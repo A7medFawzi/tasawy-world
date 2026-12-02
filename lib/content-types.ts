@@ -30,13 +30,22 @@ export interface Unit {
   lessons: LessonRef[];
 }
 
+/**
+ * Where Sawi stands when this station is current. Default: right of the station, above the road
+ * (as on board Map-L1). Physical sides, because stage coordinates are physical.
+ */
+export interface GuidePlacement {
+  side?: 'left' | 'right';
+  below?: boolean;
+}
+
 export interface LevelMapLayout {
   board: string;
   background: ImageRef & { blurPx: number };
   signs: (StagePoint & { unit: string })[];
   badges: (StagePoint & { unit: string })[];
   /** Station centres, in path order. */
-  stations: (StagePoint & { lesson: string })[];
+  stations: (StagePoint & { lesson: string; guide?: GuidePlacement })[];
   guide: { image: ImageRef; bubble: string };
 }
 

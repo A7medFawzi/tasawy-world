@@ -5,7 +5,8 @@ import u2 from '@/content/units/L1-U2.json';
 import u3 from '@/content/units/L1-U3.json';
 import u4 from '@/content/units/L1-U4.json';
 
-const levels: Record<string, Level> = { L1: level1 };
+// JSON imports widen string unions; scripts/validate-content.mjs checks the shape.
+const levels: Record<string, Level> = { L1: level1 as Level };
 const units: Record<string, Unit> = Object.fromEntries(
   ([u1, u2, u3, u4] as Unit[]).map((u) => [u.id, u]),
 );

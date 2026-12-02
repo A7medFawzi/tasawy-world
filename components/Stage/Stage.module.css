@@ -29,3 +29,10 @@
   background: var(--tasawi-cream);
   line-height: 1.4;
 }
+
+/* Phone held upright: the stage would be too small to use; RotateHint shows instead. */
+@media (orientation: portrait) and (max-width: 639px) {
+  .frame {
+    display: none;
+  }
+}

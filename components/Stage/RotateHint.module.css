@@ -1,0 +1,40 @@
+.hint {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-block);
+  background: var(--tasawi-cream);
+}
+
+.sawi {
+  block-size: 200px;
+  inline-size: auto;
+}
+
+.device {
+  transform-origin: 60px 54px;
+  animation: turn 2.4s ease-in-out infinite;
+}
+
+@keyframes turn {
+  0%, 25% { transform: rotate(0deg); }
+  55%, 85% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device {
+    animation: none;
+    transform: rotate(90deg);
+  }
+}
+
+/* Phone held upright: show the hint, hide the stage (Stage.module.css). */
+@media (orientation: portrait) and (max-width: 639px) {
+  .hint {
+    display: flex;
+  }
+}

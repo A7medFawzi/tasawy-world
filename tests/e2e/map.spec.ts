@@ -37,6 +37,10 @@ async function pixelDiff(page: Page, a: Buffer, b: Buffer, threshold = 40): Prom
 }
 
 test.describe('level 1 map', () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name === 'phone', 'an upright phone shows the rotate hint instead (tested below)');
+  });
+
   test('matches board Map-L1 at 1280×720', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'board comparison runs at the design size only');
     await openMap(page, '?demo=board');
@@ -67,6 +71,40 @@ test.describe('level 1 map', () => {
     const bubble = (await page.getByText('يلا نكمّل!').boundingBox())!;
     expect(bubble.x).toBeGreaterThanOrEqual(stage.x);
     expect(bubble.x + bubble.width).toBeLessThanOrEqual(stage.x + stage.width);
+  });
+
+  // Founder's quality bar: nothing touches or overlaps anything else. Checked for every station.
+  test('Sawi and his bubble never overlap the top bar, signs, badges or other stations', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'layout is in design pixels; one viewport is enough');
+    const lessons = JSON.parse(fs.readFileSync(path.join(__dirname, '../../content/levels/L1.json'), 'utf8'))
+      .map.stations.map((s: { lesson: string }) => s.lesson) as string[];
+    const problems: string[] = [];
+    for (const lesson of lessons) {
+      await openMap(page, `?demo=${lesson}`);
+      problems.push(
+        ...(await page.evaluate((lesson) => {
+          const GAP = 4;
+          const box = (el: Element) => el.getBoundingClientRect();
+          const stage = box(document.querySelector('[data-testid="stage"]')!);
+          const guide = ['guide-image', 'guide-bubble'].map((id) => [id, box(document.querySelector(`[data-testid="${id}"]`)!)] as const);
+          const obstacles: [string, DOMRect][] = [];
+          document.querySelectorAll('[data-testid="stage"] button, [data-testid="stage"] h1, [role="img"], [data-testid="map-sign"]').forEach((el) => {
+            if (el.closest('[data-testid="guide"]')) return;
+            obstacles.push([el.getAttribute('aria-label') ?? el.textContent ?? el.tagName, box(el.closest('[data-testid="level-pill"]') ?? el)]);
+          });
+          const out: string[] = [];
+          for (const [id, g] of guide) {
+            if (g.left < stage.left || g.right > stage.right || g.top < stage.top || g.bottom > stage.bottom) out.push(`${lesson}: ${id} leaves the stage`);
+            for (const [name, o] of obstacles) {
+              const hit = g.left < o.right + GAP && g.right > o.left - GAP && g.top < o.bottom + GAP && g.bottom > o.top - GAP;
+              if (hit) out.push(`${lesson}: ${id} touches «${name.trim()}»`);
+            }
+          }
+          return out;
+        }, lesson)),
+      );
+    }
+    expect(problems).toEqual([]);
   });
 
   test('every unit sign is shown in order', async ({ page }) => {
@@ -102,4 +140,35 @@ test.describe('level 1 map', () => {
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations).toEqual([]);
   });
+});
+
+test.describe('phone held upright', () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'phone', 'portrait phone only');
+  });
+
+  test('shows the rotate hint instead of a tiny map', async ({ page }) => {
+    await page.goto('/map/1');
+    await expect(page.getByRole('img', { name: 'أدِر الجهاز لترى الخريطة' })).toBeVisible();
+    await expect(page.getByTestId('stage')).toBeHidden();
+  });
+
+  test('shows the map once the phone is turned', async ({ page }) => {
+    await page.goto('/map/1');
+    await page.setViewportSize({ width: 915, height: 412 });
+    await expect(page.getByTestId('stage')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'أدِر الجهاز لترى الخريطة' })).toBeHidden();
+  });
+});
+
+test('stations have a tap area of at least 44px on a landscape phone', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-landscape', 'landscape phone only');
+  await page.goto('/map/1');
+  await expect(page.getByTestId('stage')).toBeVisible();
+  const size = await page.locator('[data-state="locked"]').first().evaluate((el) => {
+    const r = getComputedStyle(el, '::before');
+    const scale = el.closest('[data-testid="stage"]')!.getBoundingClientRect().width / 1280;
+    return parseFloat(r.width) * scale;
+  });
+  expect(size).toBeGreaterThanOrEqual(44);
 });

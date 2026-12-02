@@ -45,3 +45,15 @@ describe('buildLevelMap', () => {
     expect(view.units.every((u) => u.complete)).toBe(true);
   });
 });
+
+describe('level map layout', () => {
+  it('keeps stations far enough apart that their 96px tap areas never overlap', () => {
+    const stations = level.map.stations;
+    for (const a of stations) {
+      for (const b of stations) {
+        if (a === b) continue;
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.lesson} ↔ ${b.lesson}`).toBeGreaterThanOrEqual(96);
+      }
+    }
+  });
+});

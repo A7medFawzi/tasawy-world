@@ -79,6 +79,18 @@
   cursor: pointer;
   transition: transform 0.12s ease;
 }
+/* Invisible tap area of 96 design px, so a station stays ≥ 48 real px on a landscape phone
+   360px tall (scale 0.5). Neighbouring stations are ≥ 100 design px apart, so tap areas never overlap. */
+.station::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  inline-size: 96px;
+  block-size: 96px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
 .station:active:not([aria-disabled='true']) { transform: translateY(2px); }
 
 .station[data-state='done'] {
@@ -137,7 +149,7 @@
   transform: rotate(45deg);
   border-radius: 3px;
 }
-.guide[data-flip] .bubbleTail { left: auto; right: -7px; }
+.guide[data-side='left'] .bubbleTail { left: auto; right: -7px; }
 
 .levelPill {
   position: absolute;

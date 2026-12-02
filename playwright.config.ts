@@ -15,7 +15,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'phone-landscape', use: { ...devices['Pixel 7 landscape'] } },
   ],
   webServer: {
     command: `node scripts/next.mjs start -p ${PORT}`,

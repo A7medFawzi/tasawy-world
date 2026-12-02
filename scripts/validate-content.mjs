@@ -95,7 +95,15 @@ for (const file of listJson(path.join(root, 'content/levels'))) {
     for (const id of lv.units) if (!seen.has(id)) fail(file, `map.${kind}: no entry for ${id}`);
   }
   const stationIds = (map.stations ?? []).map((s) => s.lesson);
-  for (const s of map.stations ?? []) checkPoint(file, `map.stations ${s.lesson}`, s);
+  for (const s of map.stations ?? []) {
+    checkPoint(file, `map.stations ${s.lesson}`, s);
+    if (s.guide !== undefined) {
+      const { side, below, ...rest } = s.guide;
+      if (side !== undefined && side !== 'left' && side !== 'right') fail(file, `map.stations ${s.lesson}: guide.side must be "left" or "right"`);
+      if (below !== undefined && typeof below !== 'boolean') fail(file, `map.stations ${s.lesson}: guide.below must be true or false`);
+      if (Object.keys(rest).length) fail(file, `map.stations ${s.lesson}: unknown guide keys ${Object.keys(rest).join(', ')}`);
+    }
+  }
   if (JSON.stringify(stationIds) !== JSON.stringify(levelLessons))
     fail(file, 'map.stations must list every lesson of the level exactly once, in unit order');
 }

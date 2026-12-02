@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './Stage.module.css';
+import { RotateHint } from './RotateHint';
 
 export const STAGE_WIDTH = 1280;
 export const STAGE_HEIGHT = 720;
@@ -38,6 +39,8 @@ export function Stage({ label, children }: StageProps) {
   }, []);
 
   return (
+    <>
+    <RotateHint />
     <div ref={frameRef} className={styles.frame}>
       <div
         className={styles.box}
@@ -53,5 +56,6 @@ export function Stage({ label, children }: StageProps) {
         </section>
       </div>
     </div>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import type { Level, StagePoint, Unit } from '@/lib/content-types';
+import type { GuidePlacement, Level, StagePoint, Unit } from '@/lib/content-types';
 
 export type StationState = 'done' | 'current' | 'locked';
 
@@ -9,6 +9,7 @@ export interface StationView extends StagePoint {
   index: number;
   unitId: string;
   state: StationState;
+  guide: Required<GuidePlacement>;
 }
 
 export interface UnitView {
@@ -46,7 +47,8 @@ export function buildLevelMap(level: Level, units: Unit[], completed: ReadonlySe
       state = 'current';
       currentAssigned = true;
     } else state = 'locked';
-    return { ...station, lessonId: station.lesson, lessonNumber: lesson.number, index: i + 1, unitId: lesson.unitId, state };
+    const guide = { side: station.guide?.side ?? 'right', below: station.guide?.below ?? false } as const;
+    return { x: station.x, y: station.y, guide, lessonId: station.lesson, lessonNumber: lesson.number, index: i + 1, unitId: lesson.unitId, state };
   });
 
   const unitViews = units.map((unit) => ({

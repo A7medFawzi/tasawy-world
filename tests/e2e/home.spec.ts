@@ -28,7 +28,7 @@ test('pages make no third-party requests and load fonts locally', async ({ page,
     const url = new URL(r.url());
     if (url.protocol !== 'data:' && url.origin !== origin) external.push(r.url());
   });
-  for (const path of ['/', '/map/1']) {
+  for (const path of ['/map/1', '/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
   }

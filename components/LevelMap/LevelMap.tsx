@@ -14,9 +14,9 @@ const STATE_LABEL: Record<StationView['state'], string> = {
 };
 
 // Sawi stands beside the current station (offsets measured on board Map-L1).
-const GUIDE = { height: 100, width: 54, dx: 38, dy: -121, shadowDx: 44, shadowDy: -27, bubbleDx: 104, bubbleDy: -117 };
-// Past this x the bubble would leave the stage, so Sawi stands on the other side.
-const GUIDE_FLIP_X = 1000;
+// Each station chooses its side and whether Sawi stands above or below the road
+// (content/levels/*.json, `guide`), so he never covers the top bar, a sign or another station.
+const GUIDE = { height: 100, width: 54, shadowWidth: 42, dx: 38, dyAbove: -121, dyBelow: 28, shadowDy: 94, bubbleDx: 104, bubbleDy: 4 };
 
 interface LevelMapProps {
   level: Level;
@@ -47,7 +47,7 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents }: LevelMapP
       {map.signs.map((sign) => {
         const unit = unitById.get(sign.unit)!.unit;
         return (
-          <div key={sign.unit} className={styles.sign} style={at(sign.x, sign.y)}>
+          <div key={sign.unit} className={styles.sign} style={at(sign.x, sign.y)} data-testid="map-sign">
             <span className={styles.peg} data-side="start" aria-hidden="true" />
             <span className={styles.peg} data-side="end" aria-hidden="true" />
             <span className="visually-hidden">{`الوحدة ${toArabicDigits(unitNumber(sign.unit))}: `}</span>
@@ -82,7 +82,7 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents }: LevelMapP
 
       {view.current && <Guide station={view.current} image={map.guide.image} bubble={map.guide.bubble} />}
 
-      <div className={styles.levelPill}>
+      <div className={styles.levelPill} data-testid="level-pill">
         <span className={styles.avatar} aria-hidden="true">
           {/* Temporary until the avatar art is wired to the child profile (founder note on Map-L1). */}
           <img src="/art/characters/sawi_avatar.webp" alt="" width={42} height={42} />
@@ -125,25 +125,26 @@ function Station({ station, onOpen }: { station: StationView; onOpen?: (lessonId
 }
 
 function Guide({ station, image, bubble }: { station: StationView; image: { src: string; alt: string }; bubble: string }) {
-  const flip = station.x > GUIDE_FLIP_X;
-  const top = station.y + GUIDE.dy;
-  const sawiLeft = flip ? station.x - GUIDE.dx - GUIDE.width : station.x + GUIDE.dx;
-  const shadowLeft = flip ? station.x - GUIDE.shadowDx - 42 : station.x + GUIDE.shadowDx;
-  const bubbleStyle: CSSProperties = flip
-    ? { right: STAGE_WIDTH - (station.x - GUIDE.bubbleDx), top: station.y + GUIDE.bubbleDy }
-    : { left: station.x + GUIDE.bubbleDx, top: station.y + GUIDE.bubbleDy };
+  const left = station.guide.side === 'left';
+  const top = station.y + (station.guide.below ? GUIDE.dyBelow : GUIDE.dyAbove);
+  const sawiLeft = left ? station.x - GUIDE.dx - GUIDE.width : station.x + GUIDE.dx;
+  const shadowLeft = sawiLeft + (GUIDE.width - GUIDE.shadowWidth) / 2;
+  const bubbleStyle: CSSProperties = left
+    ? { right: STAGE_WIDTH - (station.x - GUIDE.bubbleDx), top: top + GUIDE.bubbleDy }
+    : { left: station.x + GUIDE.bubbleDx, top: top + GUIDE.bubbleDy };
 
   return (
-    <div className={styles.guide} data-flip={flip || undefined}>
-      <div className={styles.guideShadow} style={at(shadowLeft, station.y + GUIDE.shadowDy)} aria-hidden="true" />
+    <div className={styles.guide} data-side={station.guide.side} data-testid="guide">
+      <div className={styles.guideShadow} style={at(shadowLeft, top + GUIDE.shadowDy)} aria-hidden="true" />
       <img
         className={styles.guideImage}
         src={image.src}
         alt={image.alt}
         style={{ ...at(sawiLeft, top), height: GUIDE.height }}
         height={GUIDE.height}
+        data-testid="guide-image"
       />
-      <p className={styles.bubble} style={bubbleStyle}>
+      <p className={styles.bubble} style={bubbleStyle} data-testid="guide-bubble">
         {bubble}
         <span className={styles.bubbleTail} aria-hidden="true" />
       </p>
