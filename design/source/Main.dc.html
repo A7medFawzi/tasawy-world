@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الدرس الأول — الشريحة الأولى</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:Alexandria;src:url(../../public/art//home/claude/scene/assets/alexandria-arabic-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Alexandria;src:url(../../public/art//home/claude/scene/assets/alexandria-arabic-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Alexandria;src:url(../../public/art//home/claude/scene/assets/alexandria-arabic-800-normal.woff2) format('woff2');font-weight:800}
+@font-face{font-family:'Baloo Bhaijaan 2';src:url(../../public/art//home/claude/scene/assets/baloo-bhaijaan-2-arabic-800-normal.woff2) format('woff2');font-weight:800}
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width:1280px;height:720px;position:relative;overflow:hidden;font-family:Alexandria,sans-serif;color:#262039;background:#F6F1FD">
+<svg style="position:absolute;inset:0;width:1280px;height:720px" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4D8FA"></stop><stop offset=".7" stop-color="#F6F1FD"></stop><stop offset="1" stop-color="#FFF4E8"></stop></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD66B"></stop><stop offset=".6" stop-color="#FFBE21"></stop><stop offset="1" stop-color="#FFBE21" stop-opacity="0"></stop></radialGradient>
+      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9DFF8"></stop><stop offset="1" stop-color="#DCCDF2"></stop></linearGradient>
+      <linearGradient id="hP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A52DA"></stop><stop offset="1" stop-color="#6D2EC1"></stop></linearGradient>
+      <linearGradient id="hL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#EDE6F9"></stop></linearGradient>
+      <linearGradient id="hO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A45"></stop><stop offset="1" stop-color="#FE7101"></stop></linearGradient>
+      <linearGradient id="hD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A2B92"></stop><stop offset="1" stop-color="#240F60"></stop></linearGradient>
+      <filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#240F60" flood-opacity=".12"></feDropShadow></filter>
+    </defs>
+    <rect width="1280" height="720" fill="url(#sky)"></rect>
+    <circle cx="1080" cy="150" r="120" fill="url(#sun)" opacity=".75"></circle>
+    <!-- clouds -->
+    <g fill="#fff" opacity=".9">
+      <path d="M760 120c0-22 18-38 40-38 10-20 44-26 62-6 24-6 44 10 44 32 0 14-10 22-24 22H784c-14 0-24-4-24-10z"></path>
+      <path d="M210 230c0-16 13-28 30-28 8-14 32-18 45-4 18-4 32 8 32 23 0 10-8 16-18 16H228c-10 0-18-3-18-7z" opacity=".8"></path>
+    </g>
+    <!-- far hills -->
+    <path d="M0 470 C160 410 300 430 430 450 S700 400 860 430 1120 410 1280 440 V720 H0Z" fill="#E1D3F7"></path>
+    <!-- houses row -->
+    <g filter="url(#soft)">
+      <!-- house 1 (right) -->
+      <g transform="translate(980 250)">
+        <rect x="0" y="70" width="230" height="230" rx="28" fill="url(#hL)"></rect>
+        <path d="M-14 86 L115 0 L244 86 Q250 92 240 96 H-10 Q-20 92 -14 86Z" fill="url(#hP)"></path>
+        <rect x="34" y="122" width="62" height="62" rx="16" fill="#FFF0E3" stroke="#DCD1EE" stroke-width="4"></rect>
+        <rect x="134" y="122" width="62" height="62" rx="16" fill="#FFF0E3" stroke="#DCD1EE" stroke-width="4"></rect>
+        <rect x="88" y="206" width="56" height="94" rx="26" fill="url(#hO)"></rect>
+        <circle cx="132" cy="256" r="5" fill="#240F60"></circle>
+      </g>
+      <!-- house 2 -->
+      <g transform="translate(760 300)">
+        <rect x="0" y="40" width="190" height="210" rx="26" fill="url(#hP)"></rect>
+        <rect x="-8" y="22" width="206" height="40" rx="20" fill="url(#hD)"></rect>
+        <rect x="30" y="92" width="50" height="50" rx="14" fill="#FFE9A8"></rect>
+        <rect x="110" y="92" width="50" height="50" rx="14" fill="#FFE9A8"></rect>
+        <!-- small = sign on wall -->
+        <rect x="70" y="168" width="50" height="34" rx="10" fill="#fff"></rect>
+        <rect x="80" y="177" width="30" height="5" rx="2.5" fill="#FE7101"></rect><rect x="80" y="188" width="30" height="5" rx="2.5" fill="#FE7101"></rect>
+      </g>
+      <!-- house 3 -->
+      <g transform="translate(520 320)">
+        <rect x="0" y="50" width="180" height="180" rx="26" fill="url(#hL)"></rect>
+        <path d="M0 76 Q0 20 90 18 Q180 20 180 76 Z" fill="url(#hO)"></path>
+        <circle cx="90" cy="118" r="30" fill="#EDE6F9" stroke="#DCD1EE" stroke-width="4"></circle>
+        <path d="M90 92 V144 M64 118 H116" stroke="#DCD1EE" stroke-width="4"></path>
+      </g>
+      <!-- house 4 (left) -->
+      <g transform="translate(250 280)">
+        <rect x="0" y="60" width="220" height="200" rx="28" fill="url(#hD)"></rect>
+        <path d="M-10 74 L110 4 L230 74 Q236 80 226 84 H-6 Q-16 80 -10 74Z" fill="url(#hP)"></path>
+        <rect x="30" y="112" width="160" height="56" rx="18" fill="#FFBE21" opacity=".9"></rect>
+        <rect x="46" y="124" width="56" height="32" rx="10" fill="#FFE9A8"></rect><rect x="118" y="124" width="56" height="32" rx="10" fill="#FFE9A8"></rect>
+      </g>
+      <!-- house 5 (far left, cut) -->
+      <g transform="translate(-40 300)">
+        <rect x="0" y="40" width="210" height="220" rx="26" fill="url(#hO)"></rect>
+        <rect x="-8" y="22" width="226" height="40" rx="20" fill="url(#hP)"></rect>
+        <rect x="80" y="100" width="56" height="56" rx="16" fill="#FFF0E3"></rect>
+      </g>
+    </g>
+    <!-- trees -->
+    <g>
+      <rect x="722" y="440" width="12" height="70" rx="6" fill="#8A6A4E"></rect>
+      <circle cx="728" cy="430" r="40" fill="#9FD9A8"></circle><circle cx="708" cy="448" r="26" fill="#86CC93"></circle>
+      <rect x="490" y="460" width="10" height="56" rx="5" fill="#8A6A4E"></rect>
+      <circle cx="495" cy="452" r="30" fill="#86CC93"></circle>
+    </g>
+    <!-- sidewalk + road -->
+    <rect x="0" y="508" width="1280" height="40" fill="#F4EEFC"></rect>
+    <rect x="0" y="544" width="1280" height="8" fill="#DCD1EE"></rect>
+    <rect x="0" y="552" width="1280" height="168" fill="url(#road)"></rect>
+    <g fill="#fff" opacity=".8">
+      <rect x="60" y="636" width="90" height="10" rx="5"></rect><rect x="260" y="636" width="90" height="10" rx="5"></rect>
+      <rect x="460" y="636" width="90" height="10" rx="5"></rect><rect x="660" y="636" width="90" height="10" rx="5"></rect>
+      <rect x="860" y="636" width="90" height="10" rx="5"></rect><rect x="1060" y="636" width="90" height="10" rx="5"></rect>
+    </g>
+    <!-- street sign -->
+    <g transform="translate(90 380)">
+      <rect x="40" y="40" width="10" height="150" rx="5" fill="#240F60"></rect>
+      <rect x="-40" y="0" width="190" height="54" rx="16" fill="#6D2EC1"></rect>
+      <text x="45" y="35" text-anchor="middle" font-family="Alexandria" font-weight="700" font-size="20" fill="#fff">حي المستكشفين</text>
+    </g>
+    <!-- street lamp -->
+    <g transform="translate(1200 330)">
+      <rect x="0" y="40" width="10" height="190" rx="5" fill="#240F60"></rect>
+      <rect x="-14" y="8" width="38" height="40" rx="14" fill="#240F60"></rect>
+      <rect x="-6" y="16" width="22" height="24" rx="9" fill="#FFBE21"></rect>
+    </g>
+    <!-- character ground shadows -->
+    <g fill="#240F60" opacity=".12">
+      <ellipse cx="965" cy="660" rx="110" ry="14"></ellipse>
+      <ellipse cx="684" cy="668" rx="120" ry="15"></ellipse>
+      <ellipse cx="478" cy="668" rx="90" ry="13"></ellipse>
+    </g>
+  </svg>
+<img src="../../public/art//home/claude/scene/assets/sawi.webp" alt="ساوي يلوّح بيده" style="position:absolute;right:150px;bottom:66px;height:300px;filter:drop-shadow(0 10px 14px rgba(36,15,96,.18))">
+<img src="../../public/art//home/claude/scene/assets/salma.webp" alt="سلمى ترحّب" style="position: absolute; right: 487px; bottom: 58px; height: 360px; filter: drop-shadow(0 10px 14px rgba(36,15,96,.18))">
+<img src="../../public/art//home/claude/scene/assets/adam.webp" alt="آدم يلوّح" style="position: absolute; right: 749px; bottom: 58px; height: 368px; filter: drop-shadow(0 10px 14px rgba(36,15,96,.18))">
+
+<div style="position:absolute;top:22px;right:26px;left:26px;display:flex;align-items:center;gap:14px">
+<button aria-label="خروج من الدرس" style="width:56px;height:56px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #DCD1EE"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#240F60" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<div style="background:#fff;border-radius:999px;padding:10px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 #DCD1EE">
+<span style="background:#EDE6F9;color:#6D2EC1;font-weight:700;border-radius:999px;padding:3px 12px;font-size:15px">الدرس ١</span>
+<h1 style="margin:0;font-family:'Baloo Bhaijaan 2',Alexandria,sans-serif;font-weight:800;font-size:26px;color:#240F60;line-height:1.2">ما هو الكمبيوتر؟</h1>
+</div>
+<div aria-label="الشريحة ١ من ٦" style="margin-right:auto;display:flex;gap:8px;background:#fff;padding:12px 16px;border-radius:999px;box-shadow:0 4px 0 #DCD1EE">
+<span style="width:34px;height:14px;border-radius:999px;background:#6D2EC1"></span><span style="width:14px;height:14px;border-radius:50%;background:#DCD1EE"></span><span style="width:14px;height:14px;border-radius:50%;background:#DCD1EE"></span><span style="width:14px;height:14px;border-radius:50%;background:#DCD1EE"></span><span style="width:14px;height:14px;border-radius:50%;background:#DCD1EE"></span><span style="width:14px;height:14px;border-radius:50%;background:#DCD1EE"></span>
+</div>
+</div>
+
+<div style="position: absolute; top: 104px; right: 89px; width: 500px; box-sizing: border-box; background: #fff; border-radius: 30px; padding: 22px 28px 30px; box-shadow: 0 6px 0 #DCD1EE,0 18px 40px rgba(36,15,96,.12)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="width:10px;height:10px;border-radius:50%;background:#FE7101"></span><b style="font-weight:800;color:#6D2EC1;font-size:19px">ساوي</b></div>
+<p style="margin:0;font-size:31px;line-height:1.85;font-weight:700;color:#240F60">مَرْحَبًا! أَنَا <span style="background:linear-gradient(transparent 62%,rgba(255,190,33,.55) 62%)">سَاوِي</span>، رُوبُوتٌ جَدِيدٌ فِي حَيِّ المُسْتَكْشِفِينَ.</p>
+<svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true" style="position:absolute;bottom:-22px;right:150px"><path d="M0 0H40L14 24Z" fill="#fff"></path></svg>
+<button style="position:absolute;bottom:-18px;left:24px;background:#FE7101;color:#240F60;border:0;border-radius:999px;padding:8px 16px 8px 14px;font:700 16px Alexandria,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 #c45700"><svg width="20" height="20" viewBox="0 0 24 24" fill="#240F60" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16 8.5a5 5 0 010 7" stroke="#240F60" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>اسمع مرة أخرى</button>
+</div>
+
+<span style="position:absolute;bottom:42px;right:36px;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 16px;font-size:15px;color:#706781;font-weight:500">١ من ٥ جمل</span>
+<button style="position:absolute;bottom:30px;left:34px;background:#6D2EC1;color:#fff;border:0;border-radius:999px;padding:16px 30px 16px 22px;font:800 24px Alexandria,sans-serif;display:flex;align-items:center;gap:12px;box-shadow:0 6px 0 #240F60">التالي<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

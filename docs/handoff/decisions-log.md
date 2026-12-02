@@ -1,0 +1,92 @@
+# Founder decisions log (design phase, up to 2 December 2026)
+
+These are decisions the founder (Ahmed Fawzy) made while the Level 1 screens were designed with Claude. CLAUDE.md already carries the rules. This log adds the "why" and the details that are easy to lose.
+
+If a later instruction from the founder contradicts an entry here, the founder wins: update this log.
+
+## Brand and visual language
+- **Brand assets.** Colours and type come from the founder's brand kit (`public/art/brand-kit/`). Use the logo files (horizontal, vertical, logomark) unchanged.
+- **Feedback colours.** Option **B** was approved (board `samples/Feedback`):
+  - green #16A36F for correct;
+  - soft red #E5534B for try again;
+  - always paired with an icon and Sawi's face.
+- **Backgrounds.** Option **D** was approved (`samples/MainD`): 3D-rendered scene images made with the same tool as the characters, blurred 0.8px. Options A, B and C were rejected.
+- **No text in images.** Place names and sign text are overlaid in code.
+- **Professional finish.** The founder's quality bar:
+  - consistent alignment lines;
+  - nothing touching or overlapping anything else (≥ 24px between blocks, ≥ 30px between a bubble and any head);
+  - proportional, fixed character sizes.
+- **Light tashkeel only.** Diacritics only where a word could be misread, plus new vocabulary.
+- **Lesson numbers.** Always wrapped in LTR isolates so «٢-١» never flips.
+
+## Characters and voice
+- **Expressions.** The founder supplies all character art. Pick the expression per moment (CLAUDE.md §8). If a pose is missing, add it to the art request list; never reuse a wrong one.
+- **Sawi on a wrong answer.** He encourages (`sawi_encourage`, smile + thumbs up). There is never an error sound.
+- **Noor's lines.** The approved wording:
+  - 3.1: «لا تردّي الآن. أولًا نتعلّم: ما المعلومات الخاصة؟»
+  - 4.3: «ومن لا يخطئ أبدًا، لا يتعلّم أبدًا.»
+  - Level 1 closing: «مبروك يا بطل! أنت الآن مستكشف رقمي حقيقي!»
+- **Lesson 4.5, condition vs repetition.** The two ideas are kept visually and verbally separate:
+  - **Condition** asks «هل…؟» and is orange.
+  - **Repetition** asks «كم مرة؟» and is mint.
+  - Story line: «روتينك ينقصه سؤال صغير يا آدم: هل الجو بارد؟».
+  - Sawi: «إذا كان الجواب «نعم» نفعلها، وإذا كان «لا» نتركها.»
+  - Sawi: «الشرط يسأل: هل؟ والتكرار يسأل: كم مرة؟».
+- **Lesson 4.1 slide 1.** The bread and cheese stay where the founder placed them.
+
+## Lesson flow and motion
+- **Reveal sequence.** Approved after the founder tried the interactive demo (`samples/Seq-Quiz`). The full spec is in CLAUDE.md §8.
+- **Read-along highlight.** Each word gets a gold highlight as it is spoken (`lesson-1-1/L11-Motion`).
+- **Correct-answer celebration.** A chime plus confetti, with Sawi jumping.
+- **Lesson-end celebration.** It plays automatically on lesson completion. It is not a button the kid has to find.
+- **Sound effects.** Made in code (WebAudio), with a global mute (`lesson-1-1/L11-Celebrate`).
+- **No autoplay.** The next lesson never starts on its own. Every lesson ends with an off-screen activity.
+
+## Level map
+- **Layout.** There is one road with 18 stations.
+- **Unit signs.** Unit 1's sign reads «بوّابة الحيّ»; it replaced «شارع الأجهزة» and was chosen over «شارع الأسرار».
+- **Units.** بوّابة الحيّ (4) → بيت سلمى (4) → بيت الجدّة نور (5) → الحديقة (5).
+
+## Accounts, data and privacy
+The final rules are in CLAUDE.md §3.5. How we got there:
+- **Parent account.** It holds full name, email, country and optional city.
+- **WhatsApp.** The number is optional, with its own opt-in. Messages carry no child data.
+- **Age and grade.** Both are **required**, for safety settings and for content improvement and statistics. The founder rejected making the grade optional. Age is stored in years and never as a birth date. Age sets the band (٦–٨ / ٩–١٢).
+- **School.** It is optional. It is picked from a typeahead list that parents grow, and new names go through admin review ("option 1"). It is reported in aggregate only, with "fewer than 10" for small schools.
+- **Child names.** These changed over the design phase:
+  - At first: a nickname only, a first name kept for parents, and the full name typed at print time and never stored.
+  - **Superseded.** The founder wants the real name stored so that the verification page shows the same name as the printed certificate.
+  - **Final:**
+    - The parent picks the **display name**, which may be the real name or a nickname.
+    - The parent may set a separate **certificate name** under «أريد اسمًا مختلفًا على الشهادة».
+    - The certificate name is encrypted and printed on certificates.
+    - The certificate name is shown on verification unless the parent turns that off.
+    - The parent gives explicit consent at sign-up for this name being printed and shown on verification.
+- **Kids' PIN.** The parent picks a type per child: pictures (3 in order) or digits.
+- **Failed PIN attempts.** Back-off after 5 wrong tries: 30 s, then 1 min, then 5 min. The parent can unlock the child.
+- **Parent gate.** A grown-up check (arithmetic), with an optional 4-digit parent code.
+- **Institutions portal.** Schools and NGOs get a separate concept, deferred until after launch. See `docs/handoff/later-institutions-portal.md`.
+
+## Certificate
+- **Design.** Design **B** (modern, purple brand band) was chosen over A (classic). The founder's requests, all applied:
+  - the Tasawy logo on the certificate for identity;
+  - a fixed, well-designed QR spot;
+  - prouder, consistent wording;
+  - the name spaced away from the intro line;
+  - a visible frame on the tag line;
+  - no stray decorative line crossing the logo;
+  - «الشارات الأربع» raised and styled;
+  - the intro moved up;
+  - a reason sentence that states the learning value.
+- **Anti-forgery.** A unique random ID plus a QR to a server-signed record. The verification page also shows the certificate as issued, so a viewer can compare.
+- **Sharing.** It goes through parents only: print, PDF, image, the OS share sheet and the verification link. Kids see only «اعرضها على أسرتك وأصدقائك».
+
+## Parents' area
+- **Tone.** A calmer, adult theme. It never shows anything the child typed, comparisons, streaks or rankings.
+- **Weekly break reminder.** Sawi suggests a break after 20 or 30 minutes, or the parent turns it off.
+- **Messages.** A weekly email summary and a level-completion notice, both switchable.
+- **Account deletion.** It lives only on the privacy page.
+
+## Process
+- **Who builds.** Claude Code builds; a human developer reviews.
+- **Design source.** The canvas artifact is the design source; this package is a snapshot of it on 2 December 2026. If the canvas and this package disagree on a screen, ask the founder which one is current.

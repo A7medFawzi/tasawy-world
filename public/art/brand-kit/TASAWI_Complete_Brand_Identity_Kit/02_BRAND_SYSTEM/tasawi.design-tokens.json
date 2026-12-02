@@ -1,0 +1,86 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": "TASAWI | تَسَاوِي",
+  "version": "1.0",
+  "note": "Support colors are a brand-system proposal based on the supplied source logo. ORIGINAL logo SVG colors are untouched.",
+  "color": {
+    "deep": {
+      "$type": "color",
+      "$value": "#240F60"
+    },
+    "purple": {
+      "$type": "color",
+      "$value": "#6D2EC1"
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "#FE7101"
+    },
+    "gold": {
+      "$type": "color",
+      "$value": "#FFBE21"
+    },
+    "cream": {
+      "$type": "color",
+      "$value": "#F8F6FC"
+    },
+    "lilac": {
+      "$type": "color",
+      "$value": "#EDE6F9"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#DCD1EE"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#262039"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#706781"
+    },
+    "white": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "soft_orange": {
+      "$type": "color",
+      "$value": "#FFF0E3"
+    }
+  },
+  "typography": {
+    "arabicDisplay": {
+      "$type": "fontFamily",
+      "$value": "Noto Kufi Arabic"
+    },
+    "arabicBody": {
+      "$type": "fontFamily",
+      "$value": "Noto Sans Arabic"
+    },
+    "english": {
+      "$type": "fontFamily",
+      "$value": "Inter"
+    }
+  },
+  "radius": {
+    "small": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "32px"
+    }
+  },
+  "spacing": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "8px"
+    }
+  }
+}

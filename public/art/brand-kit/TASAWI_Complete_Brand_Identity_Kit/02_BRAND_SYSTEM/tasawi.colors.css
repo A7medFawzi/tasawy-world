@@ -1,0 +1,24 @@
+/* TASAWI color system (proposed) - source logos stay unchanged */
+:root {
+  --tasawi-deep: #240F60;
+  --tasawi-purple: #6D2EC1;
+  --tasawi-orange: #FE7101;
+  --tasawi-gold: #FFBE21;
+  --tasawi-cream: #F8F6FC;
+  --tasawi-lilac: #EDE6F9;
+  --tasawi-border: #DCD1EE;
+  --tasawi-ink: #262039;
+  --tasawi-muted: #706781;
+  --tasawi-white: #FFFFFF;
+  --tasawi-soft_orange: #FFF0E3;
+  --tasawi-radius-sm: 12px;
+  --tasawi-radius-md: 20px;
+  --tasawi-radius-lg: 32px;
+  --tasawi-font-ar-display: "Noto Kufi Arabic", sans-serif;
+  --tasawi-font-ar-body: "Noto Sans Arabic", sans-serif;
+  --tasawi-font-en: "Inter", sans-serif;
+}
+.tasawi-rtl {direction:rtl; font-family:var(--tasawi-font-ar-body)}
+.tasawi-card {background:var(--tasawi-white);border:1px solid var(--tasawi-border);border-radius:var(--tasawi-radius-lg)}
+.tasawi-btn-primary {background:var(--tasawi-deep);color:#fff;border:0;border-radius:16px;padding:14px 24px}
+.tasawi-btn-secondary {background:transparent;color:var(--tasawi-deep);border:1.5px solid var(--tasawi-deep);border-radius:16px;padding:14px 24px}
