@@ -25,6 +25,13 @@ npm run dev          # http://localhost:3000
 | `/map/1` | Level 1 map for a new visitor (lesson 1.1 current) |
 | `/map/1?demo=board` | The state drawn on board `Map-L1` (unit 1 done, lesson 2.1 current) |
 
+## Preview links (Vercel)
+
+Every pull request gets a preview link from Vercel (see the PR's checks). Rules for this project:
+- Keep **Web Analytics** and **Speed Insights** off, and the **Vercel Toolbar** off for previews (CLAUDE.md §3: no trackers or third-party scripts). Our CSP blocks third-party scripts anyway.
+- Keep **Deployment Protection** on, so previews open only for signed-in team members until the security review (CLAUDE.md §3 rule 11).
+- The app runs in guest mode only and stores nothing on a server.
+
 ## Checks
 
 ```bash
