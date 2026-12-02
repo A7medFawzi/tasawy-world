@@ -1,0 +1,49 @@
+/** Content types for levels and units (CLAUDE.md §7). Lessons arrive in step 2. */
+
+export interface ImageRef {
+  src: string;
+  /** Arabic alt text. Required for every image. */
+  alt: string;
+}
+
+/** A point in the 1280×720 stage design space (physical px from the top-left of the board). */
+export interface StagePoint {
+  x: number;
+  y: number;
+}
+
+export interface LessonRef {
+  id: string; // e.g. "L1-U1-1.1"
+  number: string; // e.g. "1.1"
+  title: string;
+}
+
+export interface Unit {
+  id: string; // e.g. "L1-U1"
+  level: number;
+  unit: number;
+  title: string;
+  place: string;
+  /** Text on the wooden signpost of the level map (with light tashkeel). */
+  sign: string;
+  badge: { id: string; name: string; image: ImageRef };
+  lessons: LessonRef[];
+}
+
+export interface LevelMapLayout {
+  board: string;
+  background: ImageRef & { blurPx: number };
+  signs: (StagePoint & { unit: string })[];
+  badges: (StagePoint & { unit: string })[];
+  /** Station centres, in path order. */
+  stations: (StagePoint & { lesson: string })[];
+  guide: { image: ImageRef; bubble: string };
+}
+
+export interface Level {
+  id: string; // e.g. "L1"
+  level: number;
+  title: string;
+  units: string[];
+  map: LevelMapLayout;
+}

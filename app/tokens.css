@@ -1,0 +1,63 @@
+/* Design tokens — CLAUDE.md §8 (TASAWI Color System V2). Do not add brand colours here. */
+:root {
+  /* brand */
+  --tasawi-deep: #240F60;
+  --tasawi-purple: #6D2EC1;
+  --tasawi-orange: #FE7101;
+  --tasawi-gold: #FFBE21;
+  --tasawi-cream: #F8F6FC;
+  --tasawi-lilac: #EDE6F9;
+  --tasawi-ink: #262039;
+  --tasawi-white: #FFFFFF;
+  --tasawi-border: #DCD1EE;
+  --tasawi-muted: #706781;
+  --tasawi-soft-orange: #FFF0E3;
+  /* feedback (founder approved option B) — always pair with an icon and Sawi's face */
+  --feedback-correct: #16A36F;
+  --feedback-correct-bg: #E6F7EF;
+  --feedback-correct-text: #0E7A55;
+  --feedback-retry: #E5534B;
+  --feedback-retry-bg: #FDECEC;
+  --feedback-retry-text: #B3261E;
+
+  /* type */
+  --font-ar: 'Alexandria', 'Montserrat', system-ui, sans-serif;
+  --font-kids-heading: 'Baloo Bhaijaan 2', 'Alexandria', system-ui, sans-serif;
+  --font-latin: 'Montserrat', 'Alexandria', system-ui, sans-serif;
+  --line-height-ar: 1.8;
+
+  /* shape (brand kit radii) */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  /* sizes */
+  --touch-min: 44px;
+  --touch-kids: 56px;
+  --gap-block: 24px;
+
+  /* stage design space (CLAUDE.md §8 scene layout) */
+  --stage-width: 1280;
+  --stage-height: 720;
+}
+
+/* Section themes (brand kit). */
+.tasawi-kids {
+  --btn-primary-bg: var(--tasawi-purple);
+  --btn-primary-shadow: var(--tasawi-deep);
+  --btn-primary-text: var(--tasawi-white);
+  --btn-secondary-bg: var(--tasawi-orange);
+  --btn-secondary-text: var(--tasawi-deep);
+  --reward: var(--tasawi-gold);
+}
+
+.tasawi-parents,
+.tasawi-institution {
+  --btn-primary-bg: var(--tasawi-deep);
+  /* TODO(design): pressable-shadow colour for deep buttons is not in the kit yet. */
+  --btn-primary-text: var(--tasawi-white);
+  --btn-secondary-bg: var(--tasawi-lilac);
+  --btn-secondary-text: var(--tasawi-deep);
+  --reward: var(--tasawi-gold);
+}
