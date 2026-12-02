@@ -1,0 +1,216 @@
+/* Board Map-L1. Colours below that are not brand tokens are the wooden-sign and badge
+   materials measured on the approved board; they belong to this map only. */
+.map {
+  --map-sign-wood: #FBEAD2;
+  --map-sign-frame: #F2923A;
+  --map-sign-frame-shadow: #C9651A;
+  --map-sign-peg-shadow: #D16F1C;
+  --map-sign-text: #7A3B12;
+  --map-gold-shadow: #E09A00;
+  --map-badge-locked-bg: #EFEAF6;
+  --map-badge-locked-star: #B9AFCB;
+  --map-lift: 0 8px 16px rgba(36, 15, 96, 0.18);
+
+  position: absolute;
+  inset: 0;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  inline-size: 1280px;
+  block-size: 720px;
+  max-inline-size: none;
+  object-fit: cover;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 246, 252, 0.16);
+}
+
+.sign {
+  position: absolute;
+  inline-size: 136px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--map-sign-wood);
+  border: 5px solid var(--map-sign-frame);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--map-sign-frame-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  font: 800 17px/1 var(--font-kids-heading);
+  color: var(--map-sign-text);
+  white-space: nowrap;
+}
+
+.peg {
+  position: absolute;
+  inset-block-start: -10px;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--map-sign-frame);
+  box-shadow: inset -2px -2px 0 var(--map-sign-peg-shadow);
+}
+.peg[data-side='start'] { inset-inline-start: 14px; }
+.peg[data-side='end'] { inset-inline-end: 14px; }
+
+.badge {
+  position: absolute;
+  inline-size: 40px;
+  block-size: 46px;
+}
+
+.stations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.station {
+  position: absolute;
+  padding: 0;
+  border: 4px solid var(--tasawi-white);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+/* Invisible tap area of 96 design px, so a station stays ≥ 48 real px on a landscape phone
+   360px tall (scale 0.5). Neighbouring stations are ≥ 100 design px apart, so tap areas never overlap. */
+.station::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  inline-size: 96px;
+  block-size: 96px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.station:active:not([aria-disabled='true']) { transform: translateY(2px); }
+
+.station[data-state='done'] {
+  background: var(--tasawi-gold);
+  box-shadow: 0 4px 0 var(--map-gold-shadow), var(--map-lift);
+}
+.station[data-state='current'] {
+  background: var(--tasawi-purple);
+  box-shadow: 0 4px 0 var(--tasawi-deep), 0 0 0 12px rgba(109, 46, 193, 0.25), var(--map-lift);
+}
+.station[data-state='locked'] {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 0 var(--tasawi-border), var(--map-lift);
+  cursor: not-allowed;
+}
+
+.stationNumber {
+  font: 800 26px/1 var(--font-ar);
+  color: var(--tasawi-white);
+}
+
+.guideShadow {
+  position: absolute;
+  inline-size: 42px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: rgba(36, 15, 96, 0.2);
+}
+
+.guideImage {
+  position: absolute;
+  inline-size: auto;
+  max-inline-size: none;
+}
+
+.bubble {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  background: var(--tasawi-white);
+  border-radius: 18px;
+  padding: 7px 16px;
+  font: 800 18px var(--font-ar);
+  color: var(--tasawi-deep);
+  box-shadow: 0 4px 0 var(--tasawi-border);
+}
+
+.bubbleTail {
+  position: absolute;
+  inset-block-start: 50%;
+  left: -7px;
+  margin-block-start: -8px;
+  inline-size: 16px;
+  block-size: 16px;
+  background: var(--tasawi-white);
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+.guide[data-side='left'] .bubbleTail { left: auto; right: -7px; }
+
+.levelPill {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--tasawi-white);
+  border-radius: var(--radius-pill);
+  padding-block: 5px;
+  padding-inline: 10px 22px;
+  box-shadow: 0 4px 0 var(--tasawi-border);
+}
+
+.avatar {
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 50%;
+  background: var(--tasawi-lilac);
+  box-shadow: inset 0 0 0 2px var(--tasawi-white);
+  overflow: hidden;
+}
+
+.levelTitle {
+  margin: 0;
+  font: 800 19px var(--font-kids-heading);
+  color: var(--tasawi-deep);
+}
+
+.divider {
+  inline-size: 2px;
+  block-size: 24px;
+  background: var(--tasawi-lilac);
+  border-radius: 2px;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stars b {
+  font: 800 17px/1 var(--font-ar);
+  color: var(--tasawi-deep);
+}
+
+.parentsButton {
+  position: absolute;
+  top: 22px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--touch-min);
+  background: var(--tasawi-white);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 11px 18px;
+  box-shadow: 0 4px 0 var(--tasawi-border);
+  font: 700 16px var(--font-ar);
+  color: var(--tasawi-deep);
+  cursor: pointer;
+}

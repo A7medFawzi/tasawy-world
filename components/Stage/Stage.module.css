@@ -1,0 +1,38 @@
+.frame {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tasawi-cream);
+  overflow: hidden;
+}
+
+.box {
+  position: relative;
+  overflow: hidden;
+}
+
+/*
+ * Inside the stage, positions are design coordinates taken from the boards (x from the left,
+ * y from the top). The art is not mirrored for RTL, so these stay physical on purpose.
+ * Text inside the stage is still RTL.
+ */
+.stage {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  direction: rtl;
+  font-family: var(--font-ar);
+  color: var(--tasawi-ink);
+  background: var(--tasawi-cream);
+  line-height: 1.4;
+}
+
+/* Phone held upright: the stage would be too small to use; RotateHint shows instead. */
+@media (orientation: portrait) and (max-width: 639px) {
+  .frame {
+    display: none;
+  }
+}
