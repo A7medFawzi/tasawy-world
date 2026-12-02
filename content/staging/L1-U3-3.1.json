@@ -1,0 +1,174 @@
+{
+  "lesson": "L1-U3-3.1",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L31-01",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_worried_tablet",
+          "alt": "سلمى قلقة تنظر إلى جهازها",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 440,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "notice",
+          "title": "رسالة جديدة",
+          "text": "من: شخص لا أعرفه",
+          "left": 930,
+          "top": 110,
+          "width": 290
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L31-02",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "network",
+        "title": "الإنترنت شبكة كبيرة تربط الأجهزة",
+        "mode": "network"
+      }
+    },
+    {
+      "n": 3,
+      "board": "L31-03",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "network",
+        "title": "الرسالة قد تُنسخ وتصل إلى كثيرين",
+        "mode": "spread",
+        "origin": "جهازي"
+      }
+    },
+    {
+      "n": 4,
+      "board": "L31-04",
+      "template": "activity",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 5,
+      "board": "L31-05",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 6,
+      "board": "L31-06",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 7,
+      "board": "L31-07",
+      "template": "reflection",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "noor_sitting",
+          "alt": "الجدة نور جالسة",
+          "right": 110,
+          "bottom": 40,
+          "height": 330
+        }
+      ],
+      "reflection": {
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك."
+      }
+    },
+    {
+      "n": 8,
+      "board": "L31-08",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 9,
+      "board": "L31-09",
+      "template": "closing",
+      "background": "bg_noor_day",
+      "blur": 2,
+      "column": {
+        "asset": "noor_welcome",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 59
+      },
+      "summary": "الآن تعرف كيف تسافر الرسائل."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

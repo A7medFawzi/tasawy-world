@@ -1,0 +1,278 @@
+{
+  "lesson": "L1-U1-1.2",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L12-01",
+      "template": "scene",
+      "background": "bg_street",
+      "blur": 0.8,
+      "cast": [
+        {
+          "asset": "sawi_mic_off",
+          "alt": "ساوي محتار ولا يسمع",
+          "right": 50,
+          "bottom": 62,
+          "height": 330
+        },
+        {
+          "asset": "salma_wave",
+          "alt": "سلمى تلوّح",
+          "right": 459,
+          "bottom": 56,
+          "height": 400
+        },
+        {
+          "asset": "adam_point",
+          "alt": "آدم يشير إلى ساوي",
+          "right": 751,
+          "bottom": 56,
+          "height": 410
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "sign",
+          "text": "حيّ المستكشفين",
+          "left": 84,
+          "top": 370,
+          "width": 192
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L12-02",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 3,
+      "board": "L12-03",
+      "template": "explain",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المُدخَلات: كيف تدخل المعلومات؟",
+        "items": [
+          {
+            "label": "لوحة المفاتيح",
+            "sub": "نكتب بها",
+            "image": "prop_keyboard",
+            "at": 1
+          },
+          {
+            "label": "الماوس",
+            "sub": "نختار به",
+            "image": "prop_mouse",
+            "at": 2
+          },
+          {
+            "label": "الميكروفون",
+            "sub": "يسمع صوتنا",
+            "image": "prop_mic",
+            "at": 3
+          },
+          {
+            "label": "الكاميرا",
+            "sub": "ترى الصور",
+            "image": "prop_camera",
+            "at": 4
+          },
+          {
+            "label": "شاشة اللمس",
+            "sub": "نلمسها",
+            "image": "prop_tablet_touch",
+            "at": 4
+          }
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "board": "L12-04",
+      "template": "explain",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المُخرَجات: كيف تخرج النتيجة؟",
+        "items": [
+          {
+            "label": "الشاشة",
+            "sub": "نرى عليها",
+            "image": "prop_monitor",
+            "at": 1
+          },
+          {
+            "label": "السمّاعات",
+            "sub": "نسمع منها",
+            "image": "prop_speakers",
+            "at": 2
+          },
+          {
+            "label": "الطابعة",
+            "sub": "تطبع على الورق",
+            "image": "prop_printer",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "board": "L12-05",
+      "template": "explain",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "plate": true,
+        "height": 238
+      },
+      "panel": {
+        "layout": "body",
+        "title": "جسمنا يشبه الكمبيوتر!",
+        "image": "adam_idle",
+        "groups": [
+          {
+            "label": "مُدخَلات",
+            "tone": "gold",
+            "at": 2,
+            "items": [
+              {
+                "label": "العين",
+                "sub": "مثل الكاميرا",
+                "at": 0
+              },
+              {
+                "label": "الأذن",
+                "sub": "مثل الميكروفون",
+                "at": 0
+              }
+            ]
+          },
+          {
+            "label": "مُخرَجات",
+            "tone": "mint",
+            "at": 3,
+            "items": [
+              {
+                "label": "الفم",
+                "sub": "مثل السمّاعة",
+                "at": 0
+              },
+              {
+                "label": "اليدان",
+                "sub": "مثل الطابعة",
+                "at": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "board": "L12-06",
+      "template": "activity",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "cardImages": {
+        "لوحة المفاتيح": "prop_keyboard",
+        "الماوس": "prop_mouse",
+        "الميكروفون": "prop_mic",
+        "الشاشة": "prop_monitor",
+        "السماعات": "prop_speakers",
+        "الطابعة": "prop_printer"
+      }
+    },
+    {
+      "n": 7,
+      "board": "L12-07",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 8,
+      "board": "L12-08",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 9,
+      "board": "L12-09",
+      "template": "offscreen",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 124
+      }
+    },
+    {
+      "n": 10,
+      "board": "L12-10",
+      "template": "closing",
+      "background": "bg_street",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "الآن تعرف كيف تدخل المعلومات وكيف تخرج."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

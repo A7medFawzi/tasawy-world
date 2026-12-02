@@ -1,0 +1,530 @@
+{
+  "id": "L1-U3-3.3",
+  "version": 1,
+  "level": 1,
+  "unit": 3,
+  "number": "3.3",
+  "title": "كلمة السر القوية",
+  "goal": "يعرف الطفل أن كلمة السر مثل مفتاح البيت، وأن القوية منها طويلة وغير متوقعة، وأنه لا يعطيها لأحد إلا لوالديه.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L33-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5,
+        "alt": "آدم يكتب كلمة سر على جهاز لعبته، والجدة نور تنظر من فوق كتفه مبتسمة."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "كلمة السر للعبتي هي اسمي: آدم! سهلة ولن أنساها.",
+          "sentences": [
+            "كلمة السر للعبتي هي اسمي: آدم!",
+            "سهلة ولن أنساها."
+          ],
+          "audio": "L1-U3-3.3-s1-01-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "وسهلة أيضاً على أي شخص يريد أن يخمّنها يا آدم.",
+          "sentences": [
+            "وسهلة أيضاً على أي شخص يريد أن يخمّنها يا آدم."
+          ],
+          "audio": "L1-U3-3.3-s1-02-noor.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "آه! لم أفكر في هذا.",
+          "sentences": [
+            "آه!",
+            "لم أفكر في هذا."
+          ],
+          "audio": "L1-U3-3.3-s1-03-adam.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_handheld",
+          "alt": "آدم يكتب كلمة السر",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "password",
+          "title": "كلمة السرّ للعبتي",
+          "text": "آدم",
+          "left": 720,
+          "top": 160,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L33-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "كلمة السر مثل مفتاح بيتك. لا نعطي مفتاح البيت لغريب، ولا لصديق في المدرسة. نعطيه فقط لوالدينا.",
+          "sentences": [
+            "كلمة السر مثل مفتاح بيتك.",
+            "لا نعطي مفتاح البيت لغريب، ولا لصديق في المدرسة.",
+            "نعطيه فقط لوالدينا."
+          ],
+          "audio": "L1-U3-3.3-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "كلمة السرّ مثل مفتاح البيت",
+        "equals": true,
+        "items": [
+          {
+            "label": "مفتاح البيت",
+            "image": "prop_key",
+            "tone": "gold",
+            "at": 0
+          },
+          {
+            "label": "كلمة السرّ",
+            "image": "icon:lock",
+            "tone": "sky",
+            "at": 0
+          }
+        ],
+        "note": {
+          "text": "نعطيه فقط لوالدينا.",
+          "at": 2
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، صفات كلمة السر القوية",
+      "board": [
+        "L33-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "كلمة السر القوية طويلة، وليست اسمك ولا تاريخ ميلادك. وفكرة جميلة: جملة من كلمات عشوائية مضحكة، مثل: قطة تأكل موزاً تحت المطر. يسهل تذكّرها ويصعب تخمينها. اختاروها دائماً مع والديكم.",
+          "sentences": [
+            "كلمة السر القوية طويلة، وليست اسمك ولا تاريخ ميلادك.",
+            "وفكرة جميلة: جملة من كلمات عشوائية مضحكة، مثل: قطة تأكل موزاً تحت المطر.",
+            "يسهل تذكّرها ويصعب تخمينها.",
+            "اختاروها دائماً مع والديكم."
+          ],
+          "audio": "L1-U3-3.3-s3-01-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "checks",
+        "title": "كلمة السرّ القوية",
+        "items": [
+          {
+            "label": "طويلة",
+            "at": 0
+          },
+          {
+            "label": "لا يخمّنها أحد",
+            "at": 0
+          },
+          {
+            "label": "سرّية",
+            "at": 0
+          }
+        ],
+        "example": {
+          "intro": "فكرة جميلة: جملة من كلمات عشوائية مضحكة، مثل:",
+          "text": "قطّة تأكل موزًا تحت المطر",
+          "at": 1
+        },
+        "warning": "لا تستخدم هذا المثال نفسه!"
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط اصنع قفلاً قوياً",
+      "board": [
+        "L33-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أي كلمات السر قوية؟",
+          "sentences": [
+            "أي كلمات السر قوية؟"
+          ],
+          "audio": "L1-U3-3.3-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "أي كلمات السر قوية؟",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "قفل قوي"
+          },
+          {
+            "id": "b2",
+            "title": "قفل ضعيف"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "12345",
+            "bucket": "b2"
+          },
+          {
+            "id": "c2",
+            "text": "آدم",
+            "bucket": "b2"
+          },
+          {
+            "id": "c3",
+            "text": "تاريخ ميلادي",
+            "bucket": "b2"
+          },
+          {
+            "id": "c4",
+            "text": "كلمة السر",
+            "bucket": "b2"
+          },
+          {
+            "id": "c5",
+            "text": "فيل يقفز فوق القمر الأزرق",
+            "bucket": "b1"
+          },
+          {
+            "id": "c6",
+            "text": "سمكة ترسم بيتاً في الصحراء",
+            "bucket": "b1"
+          }
+        ],
+        "success": {
+          "speaker": "adam",
+          "text": "سأغيّر كلمة سر لعبتي مع أبي اليوم!",
+          "sentences": [
+            "سأغيّر كلمة سر لعبتي مع أبي اليوم!"
+          ],
+          "audio": "L1-U3-3.3-s4-ok-adam.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اسأل نفسك: هل يستطيع شخص يعرفك أن يخمّنها بسهولة؟",
+          "sentences": [
+            "اسأل نفسك: هل يستطيع شخص يعرفك أن يخمّنها بسهولة؟"
+          ],
+          "audio": "L1-U3-3.3-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L33-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لمن يمكنني أن أعطي كلمة السر؟",
+          "sentences": [
+            "لمن يمكنني أن أعطي كلمة السر؟"
+          ],
+          "audio": "L1-U3-3.3-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "لمن يمكنني أن أعطي كلمة السر؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "لوالديّ فقط",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "كلمة السر بينك وبين والديك فقط.",
+              "sentences": [
+                "كلمة السر بينك وبين والديك فقط."
+              ],
+              "audio": "L1-U3-3.3-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لصديقي المقرّب",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "حتى الأصدقاء الطيبون قد يخبرون غيرهم دون قصد. كلمة السر لوالديك فقط.",
+              "sentences": [
+                "حتى الأصدقاء الطيبون قد يخبرون غيرهم دون قصد.",
+                "كلمة السر لوالديك فقط."
+              ],
+              "audio": "L1-U3-3.3-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "لأي شخص يطلبها بلطف",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "من يطلب كلمة سرك، حتى بلطف، قد يريد الدخول إلى حسابك. لا تعطها له، وأخبر أهلك.",
+              "sentences": [
+                "من يطلب كلمة سرك، حتى بلطف، قد يريد الدخول إلى حسابك.",
+                "لا تعطها له، وأخبر أهلك."
+              ],
+              "audio": "L1-U3-3.3-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L33-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أي كلمة سر أقوى؟",
+          "sentences": [
+            "أي كلمة سر أقوى؟"
+          ],
+          "audio": "L1-U3-3.3-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أي كلمة سر أقوى؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "جملة من أربع كلمات عشوائية",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الطول والكلمات العشوائية يجعلانها صعبة التخمين.",
+              "sentences": [
+                "الطول والكلمات العشوائية يجعلانها صعبة التخمين."
+              ],
+              "audio": "L1-U3-3.3-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "اسمي",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه سهلة التخمين. تذكّر مثال القطة والموز!",
+              "sentences": [
+                "هذه سهلة التخمين.",
+                "تذكّر مثال القطة والموز!"
+              ],
+              "audio": "L1-U3-3.3-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "12345",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه سهلة التخمين. تذكّر مثال القطة والموز!",
+              "sentences": [
+                "هذه سهلة التخمين.",
+                "تذكّر مثال القطة والموز!"
+              ],
+              "audio": "L1-U3-3.3-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L33-07"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "اجلس مع والديك واختاروا معاً جملة سر عائلية مضحكة. احفظوها، ولا تكتبوها في أي مكان على الإنترنت.",
+          "sentences": [
+            "اجلس مع والديك واختاروا معاً جملة سر عائلية مضحكة.",
+            "احفظوها، ولا تكتبوها في أي مكان على الإنترنت."
+          ],
+          "audio": "L1-U3-3.3-s7-01-salma.mp3"
+        }
+      ],
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى عندها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 124
+      },
+      "offscreen": {
+        "title": "جملة سرّ عائلية",
+        "steps": [
+          "احفظوها، ولا تكتبوها في أي مكان على الإنترنت."
+        ],
+        "parentNote": "كلمات سر الطفل مسؤوليتكم. احفظوها في مكان آمن، ولا تستخدموا نفس كلمة السر في أكثر من حساب."
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "الختام",
+      "board": [
+        "L33-08"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن قفلك قوي!",
+          "sentences": [
+            "الآن قفلك قوي!"
+          ],
+          "audio": "L1-U3-3.3-s8-01-sawi.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "لكن ماذا أفعل مع رسالة الغريب؟",
+          "sentences": [
+            "لكن ماذا أفعل مع رسالة الغريب؟"
+          ],
+          "audio": "L1-U3-3.3-s8-02-salma.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "هذا ما نتعلمه في الدرس القادم بالضبط.",
+          "sentences": [
+            "هذا ما نتعلمه في الدرس القادم بالضبط."
+          ],
+          "audio": "L1-U3-3.3-s8-03-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الآن قفلك قوي!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s7",
+    "title": "جملة سرّ عائلية",
+    "parentNote": "كلمات سر الطفل مسؤوليتكم. احفظوها في مكان آمن، ولا تستخدموا نفس كلمة السر في أكثر من حساب."
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "lesson": "L1-U3-3.3",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L33-01",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "adam_handheld",
+          "alt": "آدم يكتب كلمة السر",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "password",
+          "title": "كلمة السرّ للعبتي",
+          "text": "آدم",
+          "left": 720,
+          "top": 160,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L33-02",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "كلمة السرّ مثل مفتاح البيت",
+        "equals": true,
+        "items": [
+          {
+            "label": "مفتاح البيت",
+            "image": "prop_key",
+            "tone": "gold",
+            "at": 0
+          },
+          {
+            "label": "كلمة السرّ",
+            "image": "icon:lock",
+            "tone": "sky",
+            "at": 0
+          }
+        ],
+        "note": {
+          "text": "نعطيه فقط لوالدينا.",
+          "at": 2
+        }
+      }
+    },
+    {
+      "n": 3,
+      "board": "L33-03",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "checks",
+        "title": "كلمة السرّ القوية",
+        "items": [
+          {
+            "label": "طويلة",
+            "at": 0
+          },
+          {
+            "label": "لا يخمّنها أحد",
+            "at": 0
+          },
+          {
+            "label": "سرّية",
+            "at": 0
+          }
+        ],
+        "example": {
+          "intro": "فكرة جميلة: جملة من كلمات عشوائية مضحكة، مثل:",
+          "text": "قطّة تأكل موزًا تحت المطر",
+          "at": 1
+        }
+      }
+    },
+    {
+      "n": 4,
+      "board": "L33-04",
+      "template": "activity",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 5,
+      "board": "L33-05",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 6,
+      "board": "L33-06",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 7,
+      "board": "L33-07",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى عندها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 124
+      },
+      "offscreenTitle": "جملة سرّ عائلية"
+    },
+    {
+      "n": 8,
+      "board": "L33-08",
+      "template": "closing",
+      "background": "bg_noor_day",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "الآن قفلك قوي!"
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

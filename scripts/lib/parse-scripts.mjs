@@ -1,0 +1,292 @@
+// Parses «نصوص دروس عالم تساوي» (docs/handoff/lesson-scripts-L1.md) into a text model.
+// Kid-facing text comes only from this document (CLAUDE.md §2). This module never invents text:
+// anything it cannot find is left out, and the importer marks it TODO(content).
+
+const SPEAKERS = new Map([
+  ['ساوي', 'sawi'],
+  ['سلمى', 'salma'],
+  ['آدم', 'adam'],
+  ['الجدة نور', 'noor'],
+  ['الراوي', 'narrator'],
+  ['سلمى وآدم', 'salma-adam'],
+  ['آدم وسلمى', 'adam-salma'],
+]);
+
+const WESTERN = (s) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+
+/** Text between the first « and the last » on a line (quotes may nest: «زر «احفظ»»). */
+export function quoted(line) {
+  const a = line.indexOf('«');
+  const b = line.lastIndexOf('»');
+  if (a === -1 || b <= a) return null;
+  return line.slice(a + 1, b).trim();
+}
+
+/** All top-level «…» segments on a line, respecting nesting. */
+export function allQuoted(line) {
+  const out = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '«') {
+      if (depth === 0) start = i + 1;
+      depth++;
+    } else if (ch === '»' && depth > 0) {
+      depth--;
+      if (depth === 0) out.push(line.slice(start, i).trim());
+    }
+  }
+  return out;
+}
+
+/** Speaker id; a stage direction in brackets, e.g. «آدم (بحزن)», is dropped here (see speakerDirection). */
+export function speakerId(name) {
+  const id = SPEAKERS.get(name.replace(/\(.*\)/, '').trim());
+  if (!id) throw new Error(`Unknown speaker «${name}»`);
+  return id;
+}
+
+/** Splits a voiced line into sentences for the bubble («١ من ٤»). Ellipses do not end a sentence. */
+export function splitSentences(text) {
+  const parts = [];
+  let buf = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    buf += ch;
+    const isEnd = ch === '.' || ch === '!' || ch === '؟' || ch === '?';
+    if (!isEnd) continue;
+    if (ch === '.' && (text[i + 1] === '.' || text[i - 1] === '.')) continue; // "..."
+    const next = text[i + 1];
+    if (next === undefined || next === ' ') {
+      // keep a closing » that belongs to a nested quote with its sentence
+      parts.push(buf.trim());
+      buf = '';
+    }
+  }
+  if (buf.trim()) parts.push(buf.trim());
+  return parts.filter(Boolean);
+}
+
+function bulletKey(line) {
+  const m = line.match(/^\s*-\s+\*\*(.+?):\*\*\s*(.*)$/);
+  if (!m) return null;
+  return { key: m[1].trim(), rest: m[2].trim(), indent: line.match(/^\s*/)[0].length };
+}
+
+function parseOptionsInline(rest) {
+  // "مدخل ✅ / معالجة / مخرج." or «a» / «b» / «c»
+  const cleaned = rest.replace(/\.$/, '');
+  return cleaned.split(' / ').map((raw) => {
+    const correct = raw.includes('✅');
+    const text = raw.replace('✅', '').replace(/^«|»$/g, '').trim();
+    return { text, correct };
+  });
+}
+
+function gridRows(lines) {
+  return lines.map((l) => l.replace(/^\s*-\s+/, '').trim().split(/\s+/).map((d) => Number(WESTERN(d))));
+}
+
+/**
+ * Returns { units: [...], lessons: [...] } where every lesson has
+ * { number, title, goal, slides: [{ number, name, kind, explore, screen, image, lines, options, ... }] }.
+ */
+export function parseLessonScripts(markdown) {
+  const lines = markdown.split('\n');
+  const lessons = [];
+  const units = [];
+  let unit = null;
+  let lesson = null;
+  let slide = null;
+  let block = null; // nested list owner: 'voice' | 'options' | 'cards' | 'grid' | 'solution'
+
+  const finishSlide = () => {
+    if (slide && lesson) lesson.slides.push(slide);
+    slide = null;
+    block = null;
+  };
+
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    let m;
+    if ((m = line.match(/^## الوحدة (\d+): (.+)$/))) {
+      finishSlide();
+      lesson = null;
+      unit = { number: Number(m[1]), title: m[2].trim() };
+      units.push(unit);
+      continue;
+    }
+    if ((m = line.match(/^## الدرس (\d+)\.(\d+): (.+)$/))) {
+      finishSlide();
+      lesson = { unit: Number(m[1]), number: `${m[1]}.${m[2]}`, title: m[3].trim(), goal: null, slides: [] };
+      lessons.push(lesson);
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      finishSlide();
+      lesson = null;
+      continue;
+    }
+    if (!lesson) continue;
+    if ((m = line.match(/^\*\*الهدف:\*\*\s*(.+)$/))) {
+      lesson.goal = m[1].trim();
+      continue;
+    }
+    if ((m = line.match(/^### الشريحة (\d+): (.+?) \((.+)\)$/))) {
+      finishSlide();
+      const kindRaw = m[3].trim();
+      const explore = kindRaw.includes('بلا إجابة خاطئة');
+      slide = {
+        number: Number(m[1]),
+        name: m[2].trim(),
+        kind: kindRaw.split(' ')[0],
+        explore,
+        lines: [],
+        options: [],
+        feedback: { byIndex: {}, byText: {}, correct: null, wrong: null },
+      };
+      continue;
+    }
+    if (!slide) continue;
+
+    const b = bulletKey(line);
+    const nested = /^\s{2,}-\s/.test(line) && (!b || b.indent >= 2);
+
+    if (nested) {
+      const item = line.replace(/^\s*-\s+/, '');
+      if (block === 'voice') {
+        const vm = item.match(/^\*\*(.+?):\*\*\s*(.+)$/);
+        if (vm) {
+          const direction = vm[1].match(/\((.+)\)/)?.[1];
+          slide.lines.push({ speaker: speakerId(vm[1]), text: quoted(vm[2]), ...(direction ? { direction } : {}) });
+        }
+      } else if (block === 'cards') {
+        const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
+        if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+      } else if (block === 'grid') {
+        slide.grid.push(item);
+      } else if (block === 'solution') {
+        slide.solution.push(item);
+      } else if (block === 'options') {
+        // not used: options are numbered lists
+      }
+      continue;
+    }
+
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'options') {
+      const text = m[2].replace('✅', '').replace(/\.$/, '.').trim();
+      slide.options.push({ text: text.replace(/\s+$/, ''), correct: m[2].includes('✅') });
+      continue;
+    }
+
+    if (!b) continue;
+    block = null;
+    const { key, rest } = b;
+
+    if (key === 'الشاشة') {
+      slide.screen = rest;
+      // quiz prompt + inline options: «prompt» والخيارات: «a» / «b» / «c».
+      const parts = allQuoted(rest);
+      if (parts.length) slide.prompt = parts[0];
+      const om = rest.match(/والخيارات:\s*(.+)$/);
+      if (om) slide.options = parseOptionsInline(om[1]);
+      // sort buckets: **«a»** و\*\*«b»\*\*
+      const buckets = [...rest.matchAll(/\\?\*\\?\*«(.+?)»\\?\*\\?\*/g)].map((x) => x[1]);
+      if (buckets.length >= 2) slide.buckets = buckets;
+      if (rest.includes('وشبكة مكتوبة بالأرقام')) {
+        slide.grid = [];
+        block = 'grid';
+      }
+      continue;
+    }
+    if (key === 'وصف الصورة') {
+      slide.image = rest;
+      continue;
+    }
+    if (key === 'الصوت') {
+      block = 'voice';
+      continue;
+    }
+    if ((m = key.match(/^الصوت \((.+)\)$/))) {
+      const speaker = speakerId(m[1]);
+      for (const q of [quoted(rest)].filter(Boolean)) slide.lines.push({ speaker, text: q });
+      continue;
+    }
+    if ((m = key.match(/^بعد أي اختيار \((.+)\)$/))) {
+      slide.ack = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    if (key === 'الخيارات' || key === 'الخيارات (صور)') {
+      slide.optionImages = key.includes('صور');
+      if (rest) slide.options = parseOptionsInline(rest);
+      else block = 'options';
+      continue;
+    }
+    if (key === 'البطاقات') {
+      slide.cards = [];
+      block = 'cards';
+      continue;
+    }
+    if (key.startsWith('الحل الصحيح')) {
+      slide.solution = [];
+      block = 'solution';
+      continue;
+    }
+    if (key.startsWith('تلميح')) {
+      slide.hint = rest;
+      continue;
+    }
+    if (key === 'الترتيب الصحيح') {
+      slide.order = rest
+        .split(/\s*\d+\.\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      continue;
+    }
+    if (key === 'عند الصواب') {
+      slide.feedback.correct = quoted(rest);
+      continue;
+    }
+    if (key === 'عند الخطأ') {
+      slide.feedback.wrong = quoted(rest);
+      continue;
+    }
+    if ((m = key.match(/^عند اختيار (\d+)$/))) {
+      slide.feedback.byIndex[Number(m[1])] = quoted(rest);
+      continue;
+    }
+    if ((m = key.match(/^عند اختيار «(.+)»$/))) {
+      slide.feedback.byText[m[1]] = quoted(rest);
+      continue;
+    }
+    if ((m = key.match(/^عند النجاح \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    if ((m = key.match(/^عند الخطأ \((.+)\)$/))) {
+      slide.retry = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    if (key.startsWith('ملاحظة للأهل')) {
+      slide.parentNote = rest;
+      continue;
+    }
+    if (key === 'ملاحظة للكاتب') {
+      // e.g. 3.3 s3: the screen must warn «لا تستخدم هذا المثال نفسه!»
+      const warn = allQuoted(rest).find((q) => q.endsWith('!'));
+      if (warn) slide.screenWarning = warn;
+      continue;
+    }
+    // ملاحظة للبناء and other notes are for builders only.
+  }
+  finishSlide();
+
+  for (const l of lessons) {
+    for (const s of l.slides) {
+      if (s.grid) s.grid = gridRows(s.grid);
+      if (s.solution) s.solution = gridRows(s.solution);
+    }
+  }
+  return { units, lessons };
+}

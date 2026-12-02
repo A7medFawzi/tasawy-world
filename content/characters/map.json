@@ -1,0 +1,120 @@
+{
+  "_note": "Maps a character asset key to its file. \"missing\": the founder has not delivered this pose yet; a stand-in is shown and the pose is on the art request list (CLAUDE.md §8).",
+  "assets": {
+    "adam_confident": {
+      "src": "/art/characters/adam_confident.webp"
+    },
+    "adam_handheld": {
+      "src": "/art/characters/adam_handheld.webp"
+    },
+    "adam_idle": {
+      "src": "/art/characters/adam_idle.webp"
+    },
+    "adam_point": {
+      "src": "/art/characters/adam_point.webp"
+    },
+    "adam_tired": {
+      "src": "/art/characters/adam_tired.webp"
+    },
+    "adam_wave": {
+      "src": "/art/characters/adam_confident.webp",
+      "missing": true,
+      "standIn": "adam_confident"
+    },
+    "noor_celebrate": {
+      "src": "/art/characters/noor_celebrate.webp"
+    },
+    "noor_explain": {
+      "src": "/art/characters/noor_explain.webp"
+    },
+    "noor_neutral": {
+      "src": "/art/characters/noor_neutral.webp"
+    },
+    "noor_reading": {
+      "src": "/art/characters/noor_reading.webp"
+    },
+    "noor_sitting": {
+      "src": "/art/characters/noor_sitting.webp"
+    },
+    "noor_welcome": {
+      "src": "/art/characters/noor_welcome.webp"
+    },
+    "salma_board": {
+      "src": "/art/characters/salma_board.webp"
+    },
+    "salma_celebrate": {
+      "src": "/art/characters/salma_celebrate.webp"
+    },
+    "salma_idea": {
+      "src": "/art/characters/salma_idea.webp"
+    },
+    "salma_relieved": {
+      "src": "/art/characters/salma_relieved.webp"
+    },
+    "salma_sitting": {
+      "src": "/art/characters/salma_sitting.webp"
+    },
+    "salma_thinking": {
+      "src": "/art/characters/salma_thinking.webp"
+    },
+    "salma_wave": {
+      "src": "/art/characters/salma_celebrate.webp",
+      "missing": true,
+      "standIn": "salma_celebrate"
+    },
+    "salma_worried": {
+      "src": "/art/characters/salma_worried.webp"
+    },
+    "salma_worried_tablet": {
+      "src": "/art/characters/salma_worried_tablet.webp"
+    },
+    "sawi_balloons": {
+      "src": "/art/characters/sawi_balloons.webp"
+    },
+    "sawi_celebrate": {
+      "src": "/art/characters/sawi_celebrate.webp"
+    },
+    "sawi_curious": {
+      "src": "/art/characters/sawi_curious.webp"
+    },
+    "sawi_encourage": {
+      "src": "/art/characters/sawi_encourage.webp"
+    },
+    "sawi_happy": {
+      "src": "/art/characters/sawi_celebrate.webp",
+      "missing": true,
+      "standIn": "sawi_celebrate"
+    },
+    "sawi_idle": {
+      "src": "/art/characters/sawi_idle.webp"
+    },
+    "sawi_loading": {
+      "src": "/art/characters/sawi_loading.webp"
+    },
+    "sawi_mic_off": {
+      "src": "/art/characters/sawi_mic_off.webp"
+    },
+    "sawi_off": {
+      "src": "/art/characters/sawi_off.webp"
+    },
+    "sawi_oops": {
+      "src": "/art/characters/sawi_oops.webp"
+    },
+    "sawi_point": {
+      "src": "/art/characters/sawi_point.webp"
+    },
+    "sawi_rose": {
+      "src": "/art/characters/sawi_rose.webp"
+    },
+    "sawi_thinking": {
+      "src": "/art/characters/sawi_curious.webp",
+      "missing": true,
+      "standIn": "sawi_curious"
+    },
+    "sawi_wave": {
+      "src": "/art/characters/sawi_idle.webp",
+      "missing": true,
+      "standIn": "sawi_idle"
+    }
+  }
+}

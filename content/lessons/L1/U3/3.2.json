@@ -1,0 +1,575 @@
+{
+  "id": "L1-U3-3.2",
+  "version": 1,
+  "level": 1,
+  "unit": 3,
+  "number": "3.2",
+  "title": "معلوماتي الخاصة",
+  "goal": "يميّز الطفل المعلومات التي يمكن مشاركتها من المعلومات الخاصة التي لا يشاركها إلا بإذن أهله.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L32-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5,
+        "alt": "شاشة جهاز سلمى، وعليها رسالة الغريب: «مرحباً! في أي مدرسة تدرسين؟ وأين تسكنين؟»"
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "الشخص الغريب يسأل عن مدرستي وبيتي.",
+          "sentences": [
+            "الشخص الغريب يسأل عن مدرستي وبيتي."
+          ],
+          "audio": "L1-U3-3.2-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "هل نخبره؟ يبدو لطيفاً.",
+          "sentences": [
+            "هل نخبره؟",
+            "يبدو لطيفاً."
+          ],
+          "audio": "L1-U3-3.2-s1-02-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "توقفا لحظة. هذه معلومات خاصة. تعالا أشرح لكما.",
+          "sentences": [
+            "توقفا لحظة.",
+            "هذه معلومات خاصة.",
+            "تعالا أشرح لكما."
+          ],
+          "audio": "L1-U3-3.2-s1-03-noor.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_worried_tablet",
+          "alt": "سلمى تنظر إلى الرسالة",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 440,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_explain",
+          "alt": "الجدة نور",
+          "right": 870,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "message",
+          "title": "شخص لا أعرفه",
+          "text": "مرحبًا! في أي مدرسة تدرسين؟ وأين تسكنين؟",
+          "left": 880,
+          "top": 104,
+          "width": 340
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L32-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "بعض المعلومات مثل كنز في صندوق مقفل. لا نعطيها لأحد على الإنترنت إلا بإذن والدينا: الاسم الكامل، والعنوان، والمدرسة، ورقم الهاتف، والصور، والمكان الذي نحن فيه. أما لوننا المفضل ولعبتنا المفضلة، فلا بأس بمشاركتها.",
+          "sentences": [
+            "بعض المعلومات مثل كنز في صندوق مقفل.",
+            "لا نعطيها لأحد على الإنترنت إلا بإذن والدينا: الاسم الكامل، والعنوان، والمدرسة، ورقم الهاتف، والصور، والمكان الذي نحن فيه.",
+            "أما لوننا المفضل ولعبتنا المفضلة، فلا بأس بمشاركتها."
+          ],
+          "audio": "L1-U3-3.2-s2-01-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "boxes",
+        "title": "كنز في صندوق مقفل",
+        "items": [
+          {
+            "label": "معلومات خاصة",
+            "image": "prop_chest_locked",
+            "tone": "gold",
+            "at": 0,
+            "list": [
+              "الاسم الكامل",
+              "العنوان",
+              "المدرسة",
+              "رقم الهاتف",
+              "الصور",
+              "مكاني الآن",
+              "كلمات السر"
+            ]
+          },
+          {
+            "label": "يمكن مشاركتها",
+            "image": "prop_box_open",
+            "tone": "mint",
+            "at": 2,
+            "list": [
+              "لوني المفضّل",
+              "لعبتي المفضّلة",
+              "حيواني المفضّل"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، القاعدة",
+      "board": [
+        "L32-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "وإذا لم تكن متأكداً من معلومة، هل هي خاصة أم لا؟ اسأل أهلك أولاً. هذه القاعدة لا تخطئ أبداً.",
+          "sentences": [
+            "وإذا لم تكن متأكداً من معلومة، هل هي خاصة أم لا؟",
+            "اسأل أهلك أولاً.",
+            "هذه القاعدة لا تخطئ أبداً."
+          ],
+          "audio": "L1-U3-3.2-s3-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "statement",
+        "icon": "question",
+        "lines": [
+          "إذا لم أكن متأكّدًا،",
+          "أسأل أهلي أولًا."
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط التصنيف",
+      "board": [
+        "L32-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أشاركه أم أسأل أهلي أولاً؟",
+          "sentences": [
+            "أشاركه أم أسأل أهلي أولاً؟"
+          ],
+          "audio": "L1-U3-3.2-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "أشاركه أم أسأل أهلي أولاً؟",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "أشاركه بأمان"
+          },
+          {
+            "id": "b2",
+            "title": "أسأل أهلي أولاً"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "لوني المفضل",
+            "bucket": "b1"
+          },
+          {
+            "id": "c2",
+            "text": "لعبتي المفضلة",
+            "bucket": "b1"
+          },
+          {
+            "id": "c3",
+            "text": "حيواني المفضل",
+            "bucket": "b1"
+          },
+          {
+            "id": "c4",
+            "text": "طعامي المفضل",
+            "bucket": "b1"
+          },
+          {
+            "id": "c5",
+            "text": "عنوان بيتي",
+            "bucket": "b2"
+          },
+          {
+            "id": "c6",
+            "text": "رقم هاتف أمي",
+            "bucket": "b2"
+          },
+          {
+            "id": "c7",
+            "text": "اسم مدرستي",
+            "bucket": "b2"
+          },
+          {
+            "id": "c8",
+            "text": "صورتي مع اسمي الكامل",
+            "bucket": "b2"
+          }
+        ],
+        "success": {
+          "speaker": "noor",
+          "text": "أحسنت يا حارس الكنز!",
+          "sentences": [
+            "أحسنت يا حارس الكنز!"
+          ],
+          "audio": "L1-U3-3.2-s4-ok-noor.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اسأل نفسك: هل يمكن لشخص غريب أن يعرف مكاني من هذه المعلومة؟",
+          "sentences": [
+            "اسأل نفسك: هل يمكن لشخص غريب أن يعرف مكاني من هذه المعلومة؟"
+          ],
+          "audio": "L1-U3-3.2-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L32-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الشخص الغريب سأل سلمى عن مدرستها. ماذا تفعل؟",
+          "sentences": [
+            "الشخص الغريب سأل سلمى عن مدرستها.",
+            "ماذا تفعل؟"
+          ],
+          "audio": "L1-U3-3.2-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "الشخص الغريب سأل سلمى عن مدرستها. ماذا تفعل؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "لا تخبره، وتخبر أهلها",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "اسم المدرسة معلومة خاصة، والأهل يجب أن يعرفوا.",
+              "sentences": [
+                "اسم المدرسة معلومة خاصة، والأهل يجب أن يعرفوا."
+              ],
+              "audio": "L1-U3-3.2-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "تخبره لأنه لطيف",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "حتى لو كان لطيفاً، فنحن لا نعرفه. اسم المدرسة يدل على مكاننا.",
+              "sentences": [
+                "حتى لو كان لطيفاً، فنحن لا نعرفه.",
+                "اسم المدرسة يدل على مكاننا."
+              ],
+              "audio": "L1-U3-3.2-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "تخبره باسم المدرسة فقط",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "حتى لو كان لطيفاً، فنحن لا نعرفه. اسم المدرسة يدل على مكاننا.",
+              "sentences": [
+                "حتى لو كان لطيفاً، فنحن لا نعرفه.",
+                "اسم المدرسة يدل على مكاننا."
+              ],
+              "audio": "L1-U3-3.2-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L32-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أي معلومة يمكن مشاركتها بأمان؟",
+          "sentences": [
+            "أي معلومة يمكن مشاركتها بأمان؟"
+          ],
+          "audio": "L1-U3-3.2-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أي معلومة يمكن مشاركتها بأمان؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "حيواني المفضل",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الحيوان المفضل لا يدل على مكانك.",
+              "sentences": [
+                "الحيوان المفضل لا يدل على مكانك."
+              ],
+              "audio": "L1-U3-3.2-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "رقم هاتف أبي",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه معلومة خاصة. ابحث عن معلومة لا تدل على مكانك ولا على أسرتك.",
+              "sentences": [
+                "هذه معلومة خاصة.",
+                "ابحث عن معلومة لا تدل على مكانك ولا على أسرتك."
+              ],
+              "audio": "L1-U3-3.2-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "المكان الذي أنا فيه الآن",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه معلومة خاصة. ابحث عن معلومة لا تدل على مكانك ولا على أسرتك.",
+              "sentences": [
+                "هذه معلومة خاصة.",
+                "ابحث عن معلومة لا تدل على مكانك ولا على أسرتك."
+              ],
+              "audio": "L1-U3-3.2-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "تأمل",
+      "board": [
+        "L32-07"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "فكّر: هل شاركت يوماً معلومة خاصة دون أن تنتبه؟ إن حدث، أخبر أهلك. لن يلومك أحد، بل سيساعدونك.",
+          "sentences": [
+            "فكّر: هل شاركت يوماً معلومة خاصة دون أن تنتبه؟",
+            "إن حدث، أخبر أهلك.",
+            "لن يلومك أحد، بل سيساعدونك."
+          ],
+          "audio": "L1-U3-3.2-s7-01-salma.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 170,
+          "bottom": 40,
+          "height": 350
+        }
+      ],
+      "reflection": {
+        "question": "فكّر: هل شاركت يوماً معلومة خاصة دون أن تنتبه؟ إن حدث، أخبر أهلك. لن يلومك أحد، بل سيساعدونك.",
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك."
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L32-08"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "ارسم صندوق كنز على ورقة. اكتب بداخله المعلومات الخاصة التي تحميها، وخارجه الأشياء التي تحب أن تشاركها. ثم اعرضه على أسرتك.",
+          "sentences": [
+            "ارسم صندوق كنز على ورقة.",
+            "اكتب بداخله المعلومات الخاصة التي تحميها، وخارجه الأشياء التي تحب أن تشاركها.",
+            "ثم اعرضه على أسرتك."
+          ],
+          "audio": "L1-U3-3.2-s8-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "صندوق كنزي",
+        "steps": [
+          "اكتب بداخله المعلومات الخاصة التي تحميها، وخارجه الأشياء التي تحب أن تشاركها.",
+          "ثم اعرضه على أسرتك."
+        ],
+        "parentNote": "راجعوا مع طفلكم ما يظهر عنه في حسابات الأسرة على الإنترنت، مثل الصور."
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "الختام",
+      "board": [
+        "L32-09"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "لن أخبر الغريب بشيء.",
+          "sentences": [
+            "لن أخبر الغريب بشيء."
+          ],
+          "audio": "L1-U3-3.2-s9-01-salma.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "قرار حكيم. وفي الدرس القادم نتعلم كيف نصنع قفلاً قوياً لحساباتنا.",
+          "sentences": [
+            "قرار حكيم.",
+            "وفي الدرس القادم نتعلم كيف نصنع قفلاً قوياً لحساباتنا."
+          ],
+          "audio": "L1-U3-3.2-s9-02-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_welcome",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 59
+      },
+      "closing": {
+        "summary": "لن تخبر الغريب بشيء. أنت حارس الكنز!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s8",
+    "title": "صندوق كنزي",
+    "parentNote": "راجعوا مع طفلكم ما يظهر عنه في حسابات الأسرة على الإنترنت، مثل الصور."
+  }
+}

@@ -13,8 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "validate-content": "node scripts/validate-content.mjs",
-    "check": "npm run validate-content && npm test && npm run build && npm run typecheck"
+    "validate-content": "node scripts/import-lessons.mjs --check && node scripts/validate-content.mjs",
+    "check": "npm run validate-content && npm test && npm run build && npm run typecheck",
+    "import-lessons": "node scripts/import-lessons.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

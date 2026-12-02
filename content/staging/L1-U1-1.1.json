@@ -1,0 +1,243 @@
+{
+  "lesson": "L1-U1-1.1",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L11-01",
+      "template": "scene",
+      "background": "bg_street",
+      "blur": 0.8,
+      "cast": [
+        {
+          "asset": "sawi_wave",
+          "alt": "ساوي يلوّح",
+          "right": 44,
+          "bottom": 62,
+          "height": 340
+        },
+        {
+          "asset": "salma_wave",
+          "alt": "سلمى ترحّب",
+          "right": 459,
+          "bottom": 56,
+          "height": 400
+        },
+        {
+          "asset": "adam_wave",
+          "alt": "آدم يلوّح",
+          "right": 751,
+          "bottom": 56,
+          "height": 410
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "sign",
+          "text": "حيّ المستكشفين",
+          "left": 84,
+          "top": 370,
+          "width": 192
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L11-02",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 3,
+      "board": "L11-03",
+      "template": "explain",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "flow",
+        "title": "الكمبيوتر يعمل في ثلاث خطوات",
+        "items": [
+          {
+            "label": "مُدخَلات",
+            "sub": "يستقبل معلومات",
+            "image": "prop_input",
+            "tone": "gold",
+            "at": 1
+          },
+          {
+            "label": "مُعالَجة",
+            "sub": "يفكّر فيها",
+            "image": "prop_process",
+            "tone": "sky",
+            "at": 2
+          },
+          {
+            "label": "مُخرَجات",
+            "sub": "يعطي النتيجة",
+            "image": "prop_output",
+            "tone": "mint",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "board": "L11-04",
+      "template": "explain",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "adam_point",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 121
+      },
+      "panel": {
+        "layout": "flow",
+        "items": [
+          {
+            "label": "مُدخَلات",
+            "sub": "تضغط زرّ التشغيل",
+            "image": "prop_input",
+            "tone": "gold",
+            "at": 2
+          },
+          {
+            "label": "مُعالَجة",
+            "sub": "تختار البرنامج",
+            "image": "prop_process",
+            "tone": "sky",
+            "at": 3
+          },
+          {
+            "label": "مُخرَجات",
+            "sub": "تدور وتغسل",
+            "image": "prop_output",
+            "tone": "mint",
+            "at": 4
+          }
+        ],
+        "footer": {
+          "text": "الغسّالة فيها كمبيوتر صغير!",
+          "image": "prop_washer",
+          "at": 5
+        }
+      }
+    },
+    {
+      "n": 5,
+      "board": "L11-05",
+      "template": "activity",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "cardImages": {
+        "الهاتف الذكي": "prop_phone",
+        "التلفاز الذكي": "prop_tv",
+        "الساعة الذكية": "prop_watch",
+        "الغسالة الحديثة": "prop_washer",
+        "الكرة": "prop_ball",
+        "الكتاب الورقي": "prop_book",
+        "الملعقة": "prop_spoon",
+        "الوسادة": "prop_pillow"
+      }
+    },
+    {
+      "n": 6,
+      "board": "L11-06",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 7,
+      "board": "L11-07",
+      "template": "question",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 8,
+      "board": "L11-08",
+      "template": "reflection",
+      "background": "bg_salma_home",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_sitting",
+          "alt": "سلمى جالسة تفكّر",
+          "right": 140,
+          "bottom": 40,
+          "height": 360
+        }
+      ],
+      "reflection": {
+        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا."
+      }
+    },
+    {
+      "n": 9,
+      "board": "L11-09",
+      "template": "offscreen",
+      "background": "bg_street",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 10,
+      "board": "L11-10",
+      "template": "closing",
+      "background": "bg_street",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_balloons",
+        "alt": "ساوي يحمل بالونات",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "summary": "الآن تعرف سرّ الكمبيوتر المختبئ."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}
