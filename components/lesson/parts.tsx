@@ -1,8 +1,8 @@
 'use client';
 
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { CharacterImage, Line } from '@/lib/lesson-types';
-import { characterSrc } from '@/lib/characters';
+import { characterSrc, isImageLoaded, loadImage } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { SPEAKER_NAMES } from '@/engine/speech';
 import styles from './lesson.module.css';
@@ -170,15 +170,26 @@ export function CharacterFigure({
   style: CSSProperties;
 }) {
   const src = characterSrc(image.asset);
+  // A character appears only once its picture has loaded (never a half-drawn or missing figure).
+  const [ready, setReady] = useState(() => isImageLoaded(src));
+  useEffect(() => {
+    let alive = true;
+    if (!isImageLoaded(src)) void loadImage(src).then((ok) => alive && ok && setReady(true));
+    else setReady(true);
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  const shown = visible && ready;
   if (image.plate) {
     return (
-      <div className={styles.plate} data-visible={visible} data-talking={talking || undefined} data-testid="figure" style={style}>
+      <div className={styles.plate} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
         <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
       </div>
     );
   }
   return (
-    <div className={styles.figure} data-visible={visible} data-talking={talking || undefined} data-testid="figure" style={style}>
+    <div className={styles.figure} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
       <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
     </div>
@@ -319,15 +330,38 @@ export function Visible({ on, children, className }: { on: boolean; children: Re
 
 /* ---------- Start button: the first slide waits for a tap, so voice never plays on page load ---------- */
 
-export function StartButton({ onStart }: { onStart: () => void }) {
+export function StartButton({ onStart, ready }: { onStart: () => void; ready: boolean }) {
   return (
     <div className={styles.startLayer}>
-      <button type="button" className={styles.startButton} onClick={onStart} autoFocus>
-        <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-        </svg>
+      <button
+        type="button"
+        className={styles.startButton}
+        aria-disabled={!ready}
+        aria-busy={!ready}
+        data-ready={ready}
+        onClick={() => ready && onStart()}
+        autoFocus
+      >
+        {ready ? (
+          <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+          </svg>
+        ) : (
+          <span className={styles.spinner} aria-hidden="true" />
+        )}
         <span>ابدأ</span>
       </button>
+    </div>
+  );
+}
+
+/* ---------- Loading indicator (only if a slide takes longer than 0.6 s to load) ---------- */
+
+export function LoadingIndicator() {
+  return (
+    <div className={styles.loading} role="status">
+      <span className={styles.spinner} aria-hidden="true" />
+      <span className="visually-hidden">جارٍ التحميل</span>
     </div>
   );
 }

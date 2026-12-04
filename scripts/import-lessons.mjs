@@ -38,6 +38,21 @@ function vocalize(text) {
   return out;
 }
 
+/* ---------- text-keyed staging tables (cardImages, optionGrids, …) ---------- */
+// Keys are compared without tashkeel: staging is written from the plain scripts, while the text
+// has light tashkeel by the time it is looked up (founder feedback, 4 Dec 2026).
+const stripTashkeel = (t) => String(t).replace(/[\u064B-\u0652]/g, '');
+const usedKeys = new Map(); // "lesson|board|table" -> Set of keys used
+function byText(table, text, where) {
+  if (!table) return undefined;
+  const hit = Object.keys(table).find((k) => stripTashkeel(k) === stripTashkeel(text));
+  if (hit !== undefined) {
+    if (!usedKeys.has(where)) usedKeys.set(where, new Set());
+    usedKeys.get(where).add(hit);
+  }
+  return hit === undefined ? undefined : table[hit];
+}
+
 /* ---------- characters: fixed heights so scale never changes (CLAUDE.md §8) ---------- */
 const CHARACTERS = JSON.parse(fs.readFileSync(path.join(root, 'content/characters/map.json'), 'utf8')).assets;
 const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 360 };
@@ -180,7 +195,7 @@ for (const file of stagingFiles) {
             ...(fb
               ? { feedback: line(lessonId, id, `fb-${OPTION_IDS[i]}`, 'sawi', parts.body || fb, parts.title ? { title: parts.title } : {}) }
               : {}),
-            ...(st.optionGrids?.[o.text] ? { grid: st.optionGrids[o.text] === 'code' ? s.grid : st.optionGrids[o.text] } : {}),
+            ...((g) => (g ? { grid: g === 'code' ? s.grid : g } : {}))(byText(st.optionGrids, o.text, `${lessonId}|${st.board}|optionGrids`)),
           };
         }),
         ...(s.grid ? { grid: s.grid } : {}),
@@ -200,7 +215,7 @@ for (const file of stagingFiles) {
           const b = bucketTitles.indexOf(group.bucket);
           if (b === -1) todos.push(`${lessonId} ${id}: card group «${group.bucket}» matches no bucket`);
           return group.items.map((text) => ({ text, bucket: bucketId(b) }));
-        }).map((c, i) => ({ id: `c${i + 1}`, ...c, ...(st.cardImages?.[c.text] ? { image: st.cardImages[c.text] } : {}) })),
+        }).map((c, i) => ((img) => ({ id: `c${i + 1}`, ...c, ...(img ? { image: img } : {}) }))(byText(st.cardImages, c.text, `${lessonId}|${st.board}|cardImages`))),
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -292,6 +307,23 @@ for (const file of stagingFiles) {
     fs.writeFileSync(outFile, json);
   }
   written.push(path.relative(root, outFile));
+}
+
+// Every key in a text-keyed staging table must match a text (a typo or a script change fails here).
+const unused = [];
+for (const file of stagingFiles) {
+  const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
+  for (const st of staging.slides) {
+    for (const table of ['cardImages', 'optionGrids']) {
+      for (const k of Object.keys(st[table] ?? {})) {
+        if (!usedKeys.get(`${staging.lesson}|${st.board}|${table}`)?.has(k)) unused.push(`${staging.lesson} ${st.board} ${table}: «${k}» matches no text`);
+      }
+    }
+  }
+}
+if (unused.length) {
+  console.error(`Unused staging keys (${unused.length}):\n- ${unused.join('\n- ')}`);
+  process.exitCode = 1;
 }
 
 console.log(`${check ? 'Checked' : 'Wrote'} ${written.length} lessons.`);

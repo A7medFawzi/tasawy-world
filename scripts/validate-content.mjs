@@ -166,11 +166,44 @@ for (const file of lessonFiles) {
       checkLine(`${at} success`, s.sort.success);
       checkLine(`${at} retry`, s.sort.retry);
     }
+    if (s.sort) {
+      // A sort whose cards have pictures needs a picture on every card (founder feedback, 4 Dec 2026).
+      const withImage = s.sort.cards.filter((c) => c.image);
+      if (withImage.length && withImage.length < s.sort.cards.length)
+        for (const c of s.sort.cards.filter((c) => !c.image)) fail(file, `${at}: card «${c.text}» has no picture while the other cards do`);
+      for (const c of withImage) if (!fs.existsSync(path.join(root, 'public/art/props', `${c.image}.webp`))) fail(file, `${at}: card picture not found ${c.image}`);
+    }
     if (s.order && (s.order.steps?.length ?? 0) < 2) fail(file, `${at}: order needs at least two steps`);
     if (s.bits?.solution && s.bits.solution.flat().length !== s.bits.size ** 2) fail(file, `${at}: bits solution size`);
     for (const it of [...(s.panel?.items ?? []), ...(s.panel?.groups ?? [])]) {
       if (it.image && !it.image.includes(':') && it.image !== 'pixels' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
         fail(file, `${at}: panel image not found ${it.image}`);
+    }
+  }
+}
+
+// Text-keyed staging tables: every key must match a text of its slide (compared without tashkeel).
+const bare = (t) => String(t).replace(/[\u064B-\u0652]/g, '');
+const stagingDir = path.join(root, 'content/staging');
+for (const file of listJson(stagingDir)) {
+  const st = readJson(file);
+  if (!st) continue;
+  const lessonFile = lessonFiles.find((f) => readJson(f)?.id === st.lesson);
+  const lesson = lessonFile ? readJson(lessonFile) : null;
+  if (!lesson) {
+    fail(file, `staging for ${st.lesson} has no lesson file`);
+    continue;
+  }
+  for (const ss of st.slides) {
+    const slide = lesson.slides.find((x) => x.number === ss.n);
+    const texts = {
+      cardImages: (slide?.sort?.cards ?? []).map((c) => c.text),
+      optionGrids: (slide?.quiz?.options ?? []).map((o) => o.text),
+    };
+    for (const [table, list] of Object.entries(texts)) {
+      for (const k of Object.keys(ss[table] ?? {})) {
+        if (!list.some((t) => bare(t) === bare(k))) fail(file, `${ss.board} ${table}: key «${k}» matches no text on the slide`);
+      }
     }
   }
 }

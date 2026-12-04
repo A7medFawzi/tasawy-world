@@ -1,8 +1,8 @@
 {
-  "_note": "Character art (founder files, used as-is). aspect = width/height of the tightly cropped image, used to keep speech bubbles clear of heads. plate = expression portrait shown in the round 260px plate. pose sitting = keeps its board height.",
+  "_note": "Character art (founder files, used as-is). aspect = width/height of the tightly cropped image, used to keep speech bubbles clear of heads. plate = expression portrait shown in the round 260px plate. pose sitting = keeps its board height. src points to a 720 px tall copy (twice the largest display size) when the original is taller; originals stay in /art/characters.",
   "assets": {
     "adam_ask": {
-      "src": "/art/characters/adam_ask.webp",
+      "src": "/art/characters/720/adam_ask.webp",
       "aspect": 0.4422,
       "alt": "آدم يسأل"
     },
@@ -12,7 +12,7 @@
       "alt": "آدم يحتفل"
     },
     "adam_cold": {
-      "src": "/art/characters/adam_cold.webp",
+      "src": "/art/characters/720/adam_cold.webp",
       "aspect": 0.3445,
       "alt": "آدم يشعر بالبرد"
     },
@@ -22,12 +22,12 @@
       "alt": "آدم واثق"
     },
     "adam_confused": {
-      "src": "/art/characters/adam_confused.webp",
+      "src": "/art/characters/720/adam_confused.webp",
       "aspect": 0.449,
       "alt": "آدم محتار"
     },
     "adam_handheld": {
-      "src": "/art/characters/adam_handheld.webp",
+      "src": "/art/characters/720/adam_handheld.webp",
       "aspect": 0.3599,
       "alt": "آدم يكتب على جهازه"
     },
@@ -42,18 +42,18 @@
       "alt": "آدم يشير"
     },
     "adam_sitting": {
-      "src": "/art/characters/adam_sitting.webp",
+      "src": "/art/characters/720/adam_sitting.webp",
       "aspect": 0.6728,
       "pose": "sitting",
       "alt": "آدم جالس"
     },
     "adam_socks": {
-      "src": "/art/characters/adam_socks.webp",
+      "src": "/art/characters/720/adam_socks.webp",
       "aspect": 0.5446,
       "alt": "آدم يلبس جواربه"
     },
     "adam_tired": {
-      "src": "/art/characters/adam_tired.webp",
+      "src": "/art/characters/720/adam_tired.webp",
       "aspect": 0.3973,
       "alt": "آدم متعب من الشاشة"
     },
@@ -83,7 +83,7 @@
       "alt": "الجدة نور تقرأ في ألبوم الصور"
     },
     "noor_sitting": {
-      "src": "/art/characters/noor_sitting.webp",
+      "src": "/art/characters/720/noor_sitting.webp",
       "aspect": 0.8839,
       "pose": "sitting",
       "alt": "الجدة نور جالسة"
@@ -94,7 +94,7 @@
       "alt": "الجدة نور ترحّب"
     },
     "salma_board": {
-      "src": "/art/characters/salma_board.webp",
+      "src": "/art/characters/720/salma_board.webp",
       "aspect": 0.8141,
       "pose": "sitting",
       "alt": "سلمى تكتب على السبورة"
@@ -110,18 +110,18 @@
       "alt": "سلمى لديها فكرة"
     },
     "salma_mouse": {
-      "src": "/art/characters/salma_mouse.webp",
+      "src": "/art/characters/720/salma_mouse.webp",
       "aspect": 0.7463,
       "pose": "sitting",
       "alt": "سلمى تستخدم الماوس"
     },
     "salma_relieved": {
-      "src": "/art/characters/salma_relieved.webp",
+      "src": "/art/characters/720/salma_relieved.webp",
       "aspect": 0.3654,
       "alt": "سلمى مرتاحة"
     },
     "salma_sitting": {
-      "src": "/art/characters/salma_sitting.webp",
+      "src": "/art/characters/720/salma_sitting.webp",
       "aspect": 0.6904,
       "pose": "sitting",
       "alt": "سلمى جالسة تفكّر"
@@ -132,7 +132,7 @@
       "alt": "سلمى تفكّر"
     },
     "salma_typing": {
-      "src": "/art/characters/salma_typing.webp",
+      "src": "/art/characters/720/salma_typing.webp",
       "aspect": 0.9083,
       "pose": "sitting",
       "alt": "سلمى تكتب"
@@ -143,22 +143,22 @@
       "alt": "سلمى ترحّب"
     },
     "salma_worried": {
-      "src": "/art/characters/salma_worried.webp",
+      "src": "/art/characters/720/salma_worried.webp",
       "aspect": 0.384,
       "alt": "سلمى قلقة"
     },
     "salma_worried_tablet": {
-      "src": "/art/characters/salma_worried_tablet.webp",
+      "src": "/art/characters/720/salma_worried_tablet.webp",
       "aspect": 0.3708,
       "alt": "سلمى قلقة تنظر إلى جهازها"
     },
     "salma_worried_v2": {
-      "src": "/art/characters/salma_worried_v2.webp",
+      "src": "/art/characters/720/salma_worried_v2.webp",
       "aspect": 0.3802,
       "alt": "سلمى قلقة"
     },
     "sawi_balloons": {
-      "src": "/art/characters/sawi_balloons.webp",
+      "src": "/art/characters/720/sawi_balloons.webp",
       "aspect": 0.7278,
       "alt": "ساوي يحمل بالونات"
     },
@@ -180,7 +180,7 @@
       "alt": "ساوي فضولي"
     },
     "sawi_encourage": {
-      "src": "/art/characters/sawi_encourage.webp",
+      "src": "/art/characters/720/sawi_encourage.webp",
       "aspect": 0.8449,
       "plate": true,
       "alt": "ساوي يشجّع"
@@ -197,22 +197,22 @@
       "alt": "ساوي"
     },
     "sawi_loading": {
-      "src": "/art/characters/sawi_loading.webp",
+      "src": "/art/characters/720/sawi_loading.webp",
       "aspect": 0.54,
       "alt": "ساوي يفكّر وعلى شاشته دوائر تدور"
     },
     "sawi_mic_off": {
-      "src": "/art/characters/sawi_mic_off.webp",
+      "src": "/art/characters/720/sawi_mic_off.webp",
       "aspect": 0.5178,
       "alt": "ساوي لا يسمع، والميكروفون مطفأ"
     },
     "sawi_off": {
-      "src": "/art/characters/sawi_off.webp",
+      "src": "/art/characters/720/sawi_off.webp",
       "aspect": 0.5187,
       "alt": "ساوي مطفأ"
     },
     "sawi_oops": {
-      "src": "/art/characters/sawi_oops.webp",
+      "src": "/art/characters/720/sawi_oops.webp",
       "aspect": 0.492,
       "alt": "ساوي يعترف بخطئه"
     },
@@ -222,7 +222,7 @@
       "alt": "ساوي يشرح"
     },
     "sawi_rose": {
-      "src": "/art/characters/sawi_rose.webp",
+      "src": "/art/characters/720/sawi_rose.webp",
       "aspect": 0.545,
       "alt": "ساوي وعلى شاشته وردة"
     },

@@ -69,14 +69,56 @@ export function slideImages(slide: Slide): string[] {
   return [...out];
 }
 
-/** Resolves when every image is decoded (or failed), or after `timeoutMs`. */
-export function preload(srcs: string[], timeoutMs = 2500): Promise<void> {
-  const all = Promise.all(
-    srcs.map((src) => {
+/* ---------- image loading (founder feedback, 4 Dec 2026) ---------- */
+
+/** Longest wait for a slide's background before the slide starts anyway. */
+export const LOAD_LIMIT_MS = 12_000;
+/** Show a small loading indicator if loading takes longer than this. */
+export const LOAD_INDICATOR_MS = 600;
+
+const loads = new Map<string, Promise<boolean>>();
+const loaded = new Set<string>();
+
+/** Loads and decodes one image once per page; resolves true when it can be shown. */
+export function loadImage(src: string): Promise<boolean> {
+  let p = loads.get(src);
+  if (!p) {
+    p = new Promise<boolean>((resolve) => {
       const img = new Image();
+      img.onload = () => {
+        img
+          .decode()
+          .catch(() => undefined)
+          .then(() => {
+            loaded.add(src);
+            resolve(true);
+          });
+      };
+      img.onerror = () => resolve(false);
       img.src = src;
-      return img.decode().catch(() => undefined);
-    }),
-  ).then(() => undefined);
+    });
+    loads.set(src, p);
+  }
+  return p;
+}
+
+export function isImageLoaded(src: string): boolean {
+  return loaded.has(src);
+}
+
+/** Resolves when every image has loaded (or failed), or after `timeoutMs`. */
+export function preload(srcs: string[], timeoutMs = LOAD_LIMIT_MS): Promise<void> {
+  const all = Promise.all(srcs.map(loadImage)).then(() => undefined);
   return Promise.race([all, new Promise<void>((r) => window.setTimeout(r, timeoutMs))]);
+}
+
+/**
+ * Loads a lesson's images behind the «ابدأ» screen: the first `firstCount` slides first (calls
+ * `onFirstReady`), then the rest one slide at a time in the background.
+ */
+export async function preloadLesson(slides: Slide[], startIndex: number, onFirstReady: () => void, firstCount = 2): Promise<void> {
+  const order = [...slides.slice(startIndex), ...slides.slice(0, startIndex)];
+  await preload(order.slice(0, firstCount).flatMap(slideImages));
+  onFirstReady();
+  for (const slide of order.slice(firstCount)) await Promise.all(slideImages(slide).map(loadImage));
 }

@@ -10,9 +10,9 @@ import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgres
 import { splitWords, type Segment } from '@/engine/speech';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, placeBubble, type Box } from '@/engine/bubble-layout';
-import { columnPlacement, figure, figureBox, PLATE, preload, slideImages } from '@/lib/characters';
+import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
-import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, NextButton, StartButton, TopBar } from './parts';
+import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
 import { ClosingCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
 import styles from './lesson.module.css';
@@ -37,6 +37,8 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   const [muted, setMutedState] = useState(false);
   /** Voice may only start after a tap: the first slide shown waits for «ابدأ». */
   const [started, setStarted] = useState(false);
+  /** The first two slides' images are ready: «ابدأ» can be tapped. */
+  const [firstReady, setFirstReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -55,11 +57,12 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
   const slide = index === null ? null : lesson.slides[index]!;
 
-  // Preload this slide and the next one (background first, then characters and props).
+  // Load the whole lesson's images behind the «ابدأ» screen: the first two slides first, then the rest.
+  const preloading = useRef(false);
   useEffect(() => {
-    if (index === null) return;
-    const next = lesson.slides[index + 1];
-    if (next) void preload(slideImages(next), 10_000);
+    if (index === null || preloading.current) return;
+    preloading.current = true;
+    void preloadLesson(lesson.slides, index, () => setFirstReady(true));
   }, [index, lesson.slides]);
 
   useEffect(() => {
@@ -124,7 +127,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           muted={muted}
           onToggleSound={() => setMuted(!muted)}
         />
-        {!started && <StartButton onStart={() => setStarted(true)} />}
+        {!started && <StartButton ready={firstReady} onStart={() => setStarted(true)} />}
         {isClosing ? (
           <div className={styles.closingButtons}>
             <button type="button" className={styles.secondaryButton} onClick={() => router.push(mapHref)}>
@@ -196,13 +199,20 @@ function SlideView({
 }) {
   const reducedMotion = useReducedMotion();
 
-  // The background always shows first: nothing starts until this slide's images are ready.
+  // The background always shows first: the slide starts only once its background has really loaded
+  // (at most 12 s). A small indicator appears if that takes longer than 0.6 s. Each character then
+  // appears only when its own picture has loaded (CharacterFigure).
   const [ready, setReady] = useState(false);
+  const [slow, setSlow] = useState(false);
   useEffect(() => {
     let alive = true;
-    void preload(slideImages(slide)).then(() => alive && setReady(true));
+    const slowTimer = window.setTimeout(() => alive && setSlow(true), LOAD_INDICATOR_MS);
+    const limit = window.setTimeout(() => alive && setReady(true), LOAD_LIMIT_MS);
+    void loadImage(slide.background.src).then(() => alive && setReady(true));
     return () => {
       alive = false;
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(limit);
     };
   }, [slide]);
 
@@ -265,9 +275,12 @@ function SlideView({
   );
 
   const shell = (children: ReactNode) => (
-    <div className={styles.slide} data-template={slide.template} data-ready={ready} data-leaving={leaving || undefined} data-line-done={n.lineDone}>
-      {children}
-    </div>
+    <>
+      <div className={styles.slide} data-template={slide.template} data-ready={ready} data-leaving={leaving || undefined} data-line-done={n.lineDone}>
+        {children}
+      </div>
+      {!ready && slow && <LoadingIndicator />}
+    </>
   );
 
   /* ---------- scene / reflection ---------- */

@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+/** «ابدأ» enables once the first two slides' pictures have loaded. */
+async function tapStart(page: Page) {
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+}
+
+
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'phone', 'upright phones show the rotate hint');
 });
@@ -12,7 +20,7 @@ async function openLesson(page: Page, id: string) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
-  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
+  await tapStart(page);
 }
 
 const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
@@ -32,7 +40,7 @@ async function openAt(page: Page, id: string, slideId: string) {
   );
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
-  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
+  await tapStart(page);
 }
 
 async function finishSlide(page: Page) {
@@ -128,7 +136,7 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
   await page.goto('/lesson/L1-U1-1.1');
   await page.clock.runFor(10_000);
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
+  await tapStart(page);
   await page.clock.runFor(2_000);
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
 });
@@ -172,4 +180,49 @@ test('exit works before the lesson has started', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'ابدأ' })).toBeVisible();
   await page.getByRole('button', { name: 'خروج من الدرس' }).click();
   await expect(page).toHaveURL(/\/map\/1$/);
+});
+
+test('slow network: «ابدأ» waits for the first slides; the background shows first; characters only once loaded', async ({ page }) => {
+  const delayed = new Set<string>();
+  await page.route('**/art/**', async (route) => {
+    delayed.add(new URL(route.request().url()).pathname);
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.goto('/lesson/L1-U1-1.4');
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'true');
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  // Characters are never visible without their picture; the slide itself is visible once its background is ready.
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(1);
+  const unloaded = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="figure"][data-visible="true"] img')].filter((i) => !(i as HTMLImageElement).complete).length,
+  );
+  expect(unloaded).toBe(0);
+  // Character pictures come from the 720 px copies when the original is taller.
+  expect([...delayed].some((p) => p.startsWith('/art/characters/720/'))).toBe(true);
+});
+
+test('slow background: the slide waits for it and shows a loading indicator after 0.6 s', async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route('**/art/backgrounds/bg_salma_home.webp', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/lesson/L1-U1-1.1');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U1-1.1': { lessonVersion: 1, status: 'started', lastSlideId: 's8', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    ),
+  );
+  await page.reload({ waitUntil: 'domcontentloaded' }); // «load» would wait for the held-back picture
+  // s8's background is held back: the slide stays hidden and, after 0.6 s, the indicator shows.
+  await expect(page.getByRole('status').filter({ hasText: 'جارٍ التحميل' })).toBeVisible();
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(0);
+  release();
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(1);
+  await expect(page.getByRole('status').filter({ hasText: 'جارٍ التحميل' })).toHaveCount(0);
 });

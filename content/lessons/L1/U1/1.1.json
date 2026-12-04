@@ -461,7 +461,8 @@
           {
             "id": "c4",
             "text": "الغسّالة الحديثة",
-            "bucket": "b1"
+            "bucket": "b1",
+            "image": "prop_washer"
           },
           {
             "id": "c5",

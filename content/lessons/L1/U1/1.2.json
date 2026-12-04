@@ -548,7 +548,8 @@
           {
             "id": "c5",
             "text": "السمّاعات",
-            "bucket": "b2"
+            "bucket": "b2",
+            "image": "prop_speakers"
           },
           {
             "id": "c6",

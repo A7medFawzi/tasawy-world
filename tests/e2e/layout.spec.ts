@@ -2,6 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** «ابدأ» enables once the first two slides' pictures have loaded. */
+async function tapStart(page: Page) {
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+}
+
+
 /**
  * Founder's quality bar (decisions log): nothing touches or overlaps anything else.
  * For every slide of every lesson and every sentence in its bubble:
@@ -29,7 +37,7 @@ async function openAt(page: Page, id: string, slideId: string) {
     [id, slideId],
   );
   await page.reload();
-  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
+  await tapStart(page);
 }
 
 const HANG = 20; // «اسمع مرة أخرى» hangs below the bubble
