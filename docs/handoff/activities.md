@@ -210,7 +210,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - «بطل هذه الشارة» and the child's **display name** (the certificate name is only for certificates);
   - the unit's description sentence;
   - a row of the four Level 1 badges, with those not yet earned greyed;
-  - the date earned, and «الشارة ١ من ٤ في رحلة «حيّ المستكشفين»».
+  - the date earned, centred under the row.
 - **Badge sheet styling.** Unit colours: U1 #C45700 on #FFF1E6, U2 #1D5FB4 on #E9F3FF, U3 #0E7A55 on #E6F7EF, U4 #6D2EC1 on #EDE6F9. Print with `@page { size: A4 portrait; margin: 0 }`, and render the sheet in a print-only container so that nothing from the lesson UI prints.
 - **Unit 4 description (proposed text, needs founder approval):** «تكتب الخطوات بالترتيب، وتجد الأخطاء وتصلحها، وتستخدم الشرط والتكرار.» Units 1–3 use the sentence already on their unit-closing slide.
 
