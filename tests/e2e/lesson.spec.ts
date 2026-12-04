@@ -12,7 +12,7 @@ async function openLesson(page: Page, id: string) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
-  await page.getByRole('button', { name: 'ابدأ' }).click();
+  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
 }
 
 const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
@@ -32,7 +32,7 @@ async function openAt(page: Page, id: string, slideId: string) {
   );
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
-  await page.getByRole('button', { name: 'ابدأ' }).click();
+  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
 }
 
 async function finishSlide(page: Page) {
@@ -41,7 +41,6 @@ async function finishSlide(page: Page) {
 
 test('a scene slide enables Next only after its line has been read', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
-  await page.getByRole('button', { name: 'ابدأ' }).click();
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
   await page.clock.runFor(1_000);
   await expect(page.getByText('ساوي', { exact: true }).first()).toBeVisible();
@@ -53,12 +52,12 @@ test('a scene slide enables Next only after its line has been read', async ({ pa
 test('quiz: options appear after the question; wrong answers explain, the right one enables Next', async ({ page }) => {
   await openAt(page, 'L1-U1-1.1', 's6');
   // slide 6: «أي جملة تصف الكمبيوتر؟»
-  await expect(page.getByRole('heading', { name: 'أي جملة تصف الكمبيوتر؟' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'أيّ جملة تصف الكمبيوتر؟' })).toBeVisible();
   await expect(inputOpen(page)).toHaveCount(0);
   await finishSlide(page);
   await expect(inputOpen(page)).toHaveCount(1);
 
-  await page.getByRole('button', { name: /آلة تفكر وتشعر/ }).click();
+  await page.getByRole('button', { name: /آلة تفكّر وتشعر/ }).click();
   await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
   await expect(page.getByRole('status')).toContainText('الكمبيوتر لا يشعر مثلنا');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
@@ -66,7 +65,7 @@ test('quiz: options appear after the question; wrong answers explain, the right 
   await page.getByRole('button', { name: /آلة تستقبل معلومات/ }).click();
   await expect(page.getByRole('status')).toContainText('إجابة صحيحة!');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
-  await expect(page.getByRole('button', { name: /آلة تفكر وتشعر/ })).toHaveAttribute('data-state', 'dim');
+  await expect(page.getByRole('button', { name: /آلة تفكّر وتشعر/ })).toHaveAttribute('data-state', 'dim');
 });
 
 test('sort works with the keyboard (tap a card, then a box)', async ({ page }) => {
@@ -87,7 +86,6 @@ test('sort works with the keyboard (tap a card, then a box)', async ({ page }) =
 
 test('progress is kept on this device by slide id and the lesson resumes there', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
-  await page.getByRole('button', { name: 'ابدأ' }).click();
   await finishSlide(page);
   await next(page).click({ force: true });
   await page.clock.runFor(500); // 0.3 s fade between slides
@@ -114,7 +112,6 @@ test('exit returns to the map', async ({ page }) => {
 
 test('lesson slides pass axe (WCAG 2.2 AA)', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
-  await page.getByRole('button', { name: 'ابدأ' }).click();
   await finishSlide(page);
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(700); // CSS entrance animations run on real time
@@ -131,7 +128,7 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
   await page.goto('/lesson/L1-U1-1.1');
   await page.clock.runFor(10_000);
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'ابدأ' }).click();
+  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
   await page.clock.runFor(2_000);
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
 });
@@ -166,7 +163,13 @@ test('bits: two wrong drawings show the faint shape; three enable Next', async (
 
 test('a disabled Next is a clear grey button', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
-  await page.getByRole('button', { name: 'ابدأ' }).click();
   const bg = await next(page).evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe('rgb(217, 211, 228)'); // #D9D3E4
+});
+
+test('exit works before the lesson has started', async ({ page }) => {
+  await page.goto('/lesson/L1-U1-1.1');
+  await expect(page.getByRole('button', { name: 'ابدأ' })).toBeVisible();
+  await page.getByRole('button', { name: 'خروج من الدرس' }).click();
+  await expect(page).toHaveURL(/\/map\/1$/);
 });

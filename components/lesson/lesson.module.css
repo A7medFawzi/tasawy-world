@@ -136,12 +136,6 @@
   font-weight: 500;
 }
 .bubbleText { margin: 0; font-size: 24px; line-height: 1.85; font-weight: 700; color: var(--tasawi-deep); }
-.bubble[data-large] .bubbleText { font-size: 26px; }
-.bubble[data-size='1'] .bubbleText { font-size: 22px; }
-.bubble[data-large][data-size='1'] .bubbleText { font-size: 24px; }
-.bubble[data-size='2'] .bubbleText, .bubble[data-large][data-size='2'] .bubbleText { font-size: 21px; line-height: 1.75; }
-.feedback[data-size='1'] .feedbackText { font-size: 19px; }
-.feedback[data-size='2'] .feedbackText { font-size: 18px; line-height: 1.6; }
 .bubbleTail {
   position: absolute;
   bottom: -12px;
@@ -626,7 +620,7 @@
 .messageStatus { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--feedback-correct-bg); border-radius: 12px; padding: 6px 10px; font: 800 14px var(--font-ar); color: var(--feedback-correct-text); }
 
 /* ---------- start button (first slide waits for a tap) ---------- */
-.startLayer { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(36, 15, 96, 0.18); }
+.startLayer { position: absolute; inset: 0; z-index: 4; /* below the top bar: exit always works */ display: grid; place-items: center; background: rgba(36, 15, 96, 0.18); }
 .startButton {
   width: 168px;
   height: 168px;

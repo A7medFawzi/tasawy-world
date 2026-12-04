@@ -428,18 +428,20 @@ const SCENE_TOP = 96;
 const COLUMN_TOP = 110;
 /** «اسمع مرة أخرى» hangs 18 px below the bubble; the tail 12 px. */
 const BUBBLE_HANG = 20;
+// Text never goes below the boards' sizes: scene 26 → 24 px, column 24 → 22 px (board L11-03).
+// Narrower bubbles stay clear of a neighbour; wider ones are shorter. Tried in this order.
 const SCENE_OPTIONS = [
   { width: 460, size: 0 },
+  { width: 400, size: 0 },
   { width: 540, size: 0 },
+  { width: 360, size: 0 },
   { width: 620, size: 0 },
-  { width: 540, size: 1 },
+  { width: 400, size: 1 },
   { width: 620, size: 1 },
-  { width: 620, size: 2 },
 ];
 const COLUMN_OPTIONS = [
   { width: 356, size: 0 },
   { width: 356, size: 1 },
-  { width: 356, size: 2 },
 ];
 
 function PlacedBubble({
@@ -506,16 +508,16 @@ function obstacleBoxes(node: HTMLElement): Box[] {
 }
 
 /**
- * Longest bubble (in words) that still keeps 30 px clear of the head below it. Measured on the
- * boards' type sizes: a full-body child or Noor in the column leaves room for two lines, Sawi
- * (shorter) for three, a plate portrait for four; scene bubbles are wider.
+ * Longest bubble (in words) that still keeps 30 px clear of the head below it, at the boards' type
+ * sizes: a full-body child or Noor in the column leaves room for two lines, Sawi (shorter) for
+ * three, a plate portrait for four; scene bubbles are wider. tests/e2e/layout.spec.ts checks it.
  */
 function bubbleWordLimit(slide: Slide, lineIndex: number): number {
-  if (slide.template === 'scene' || slide.template === 'reflection') return 13;
+  if (slide.template === 'scene' || slide.template === 'reflection') return 7;
   const seg = { lineIndex, sentence: 0 } as Segment;
   const c = columnCharacter(slide, poseAt(slide, seg).column, null);
   if (c.plate) return 18;
-  return who(c.asset) === 'sawi' ? 13 : 9;
+  return who(c.asset) === 'sawi' ? 11 : 7;
 }
 
 /* ---------- poses ---------- */

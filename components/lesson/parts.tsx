@@ -72,6 +72,23 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
+/* ---------- Bubble text sizes (inline, so the bubble can be measured right after a change) ---------- */
+
+// Never below the approved boards' sizes (column bubble 22 px in L11-03; feedback 21 px).
+const BUBBLE_SIZES = [
+  { fontSize: 24, lineHeight: 1.85 },
+  { fontSize: 22, lineHeight: 1.85 },
+];
+const LARGE_BUBBLE_SIZES = [
+  { fontSize: 26, lineHeight: 1.85 },
+  { fontSize: 24, lineHeight: 1.85 },
+];
+const FEEDBACK_SIZES: CSSProperties[] = [{}, {}];
+
+function bubbleTextStyle(size: number, large: boolean): CSSProperties {
+  return (large ? LARGE_BUBBLE_SIZES : BUBBLE_SIZES)[size] ?? BUBBLE_SIZES[0]!;
+}
+
 /* ---------- Words with the gold read-along highlight ---------- */
 
 export function ReadAlong({ words, current, className }: { words: string[]; current: number; className?: string }) {
@@ -125,7 +142,7 @@ export function Bubble({
         <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
         {total > 1 && <span className={styles.counter}>{`${toArabicDigits(count)} من ${toArabicDigits(total)}`}</span>}
       </div>
-      <p className={styles.bubbleText} aria-live="polite">
+      <p className={styles.bubbleText} aria-live="polite" style={bubbleTextStyle(size, Boolean(large))}>
         <ReadAlong words={words} current={word} />
       </p>
       {tail !== null && <span className={styles.bubbleTail} style={{ left: tail }} aria-hidden="true" />}
@@ -197,7 +214,7 @@ export function FeedbackCard({
           <b>{title}</b>
         </div>
       )}
-      <p className={styles.feedbackText}>
+      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]}>
         <ReadAlong words={words} current={word} />
       </p>
       <button type="button" className={styles.replay} onClick={onReplay}>

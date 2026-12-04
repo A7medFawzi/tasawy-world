@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Line } from '@/lib/lesson-types';
 import { segmentsOf, splitWords, type Segment } from '@/engine/speech';
-import { TIMING } from '@/engine/timing';
+import { scaled, TIMING } from '@/engine/timing';
 import { playVoice, stopVoice } from '@/engine/audio';
 
 /**
@@ -62,7 +62,7 @@ export function useReducedMotion(): boolean {
 }
 
 const wait = (ms: number, token: { cancelled: boolean }) =>
-  new Promise<boolean>((resolve) => window.setTimeout(() => resolve(!token.cancelled), ms));
+  new Promise<boolean>((resolve) => window.setTimeout(() => resolve(!token.cancelled), scaled(ms)));
 
 export function useNarration({ lines, panelMode, itemCount, instant, reducedMotion, start, audioFor, maxWords }: Options): Narration {
   const segments = useRef<Segment[]>(segmentsOf(lines, maxWords)).current;

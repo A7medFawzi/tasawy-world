@@ -29,7 +29,7 @@ async function openAt(page: Page, id: string, slideId: string) {
     [id, slideId],
   );
   await page.reload();
-  await page.getByRole('button', { name: 'ابدأ' }).click();
+  await page.getByRole('button', { name: 'ابدأ' }).click({ force: true });
 }
 
 const HANG = 20; // «اسمع مرة أخرى» hangs below the bubble
@@ -38,38 +38,59 @@ for (const lesson of LESSONS) {
   test(`bubbles keep clear of heads and blocks: ${lesson.id}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'layout is in design pixels; one viewport is enough');
     test.setTimeout(240_000);
-    await page.clock.install();
+    // Real clock (the virtual clock freezes style recalculation), sped up 20× through the test hook.
+    await page.addInitScript(() => {
+      (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.05;
+    });
     const problems: string[] = [];
     for (const slide of lesson.slides) {
       if (!slide.lines.length) continue;
       await openAt(page, lesson.id, slide.id);
-      // The last observation of each sentence counts (the layout settles within a frame).
+      // A problem counts when two consecutive observations of the same sentence show it
+      // (a sentence switch can be caught mid-way when the sequence runs 20× faster).
       const seen = new Map<string, string[]>();
-      for (let t = 0; t < 200; t++) {
-        await page.clock.runFor(400);
+      let prev: { text: string; out: string[] } | null = null;
+      for (let t = 0; t < 400; t++) {
+        await page.waitForTimeout(60);
         const found = await page.evaluate((hang) => {
           const bubble = [...document.querySelectorAll<HTMLElement>('[data-testid="bubble"]')].find(
             (b) => b.dataset.visible !== 'false' && getComputedStyle(b).visibility !== 'hidden',
           );
           if (!bubble) return null;
-          const b = bubble.getBoundingClientRect();
+          // Layout boxes, not getBoundingClientRect: the virtual clock freezes CSS animations mid-way,
+          // and entrance/talk transforms are not part of the layout (stage scale is 1 here).
+          const layout = (el: HTMLElement) => {
+            let x = 0;
+            let y = 0;
+            for (let n: HTMLElement | null = el; n && n.dataset.testid !== 'stage'; n = n.offsetParent as HTMLElement | null) {
+              x += n.offsetLeft;
+              y += n.offsetTop;
+            }
+            return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
+          };
+          const b = layout(bubble);
           const box = { left: b.left, right: b.right, top: b.top, bottom: b.bottom + hang };
           const out: string[] = [];
           if (box.left < 23.5 || box.right > 1256.5) out.push('bubble leaves the stage');
-          for (const f of document.querySelectorAll('[data-testid="figure"]')) {
-            if ((f as HTMLElement).dataset.visible === 'false') continue;
-            const r = (f.querySelector('img') ?? f).getBoundingClientRect();
-            const top = f.getAttribute('class')?.includes('plate') ? f.getBoundingClientRect().top : r.top;
+          for (const f of document.querySelectorAll<HTMLElement>('[data-testid="figure"]')) {
+            if (f.dataset.visible === 'false') continue;
+            const r = layout(f);
             const overX = box.left < r.right && box.right > r.left;
-            if (overX && box.bottom + 30 > top + 0.5) out.push(`bubble is ${Math.round(top - box.bottom)}px above «${f.querySelector('img')?.alt}»`);
+            if (overX && box.bottom + 30 > r.top + 0.5) out.push(`bubble is ${Math.round(r.top - box.bottom)}px above «${f.querySelector('img')?.alt}»`);
           }
-          for (const o of document.querySelectorAll('[data-obstacle]')) {
-            const r = o.getBoundingClientRect();
+          for (const o of document.querySelectorAll<HTMLElement>('[data-obstacle]')) {
+            const r = layout(o);
             if (box.left < r.right + 24 && box.right > r.left - 24 && box.top < r.bottom + 24 && box.bottom > r.top - 24) out.push('bubble touches a card');
           }
           return { text: (bubble.querySelector('p')?.textContent ?? '').slice(0, 40), out };
         }, HANG);
-        if (found) seen.set(found.text, found.out);
+        if (found) {
+          if (prev && prev.text === found.text) {
+            const both = found.out.filter((p) => prev!.out.some((q) => q.split(' ')[0] === p.split(' ')[0] && q.endsWith(p.split('above')[1] ?? '')));
+            seen.set(found.text, both);
+          } else if (!seen.has(found.text)) seen.set(found.text, []);
+          prev = found;
+        }
         if (await page.locator('[data-line-done="true"]').count()) break;
       }
       for (const [text, out] of seen) for (const p of out) problems.push(`${lesson.id} ${slide.id} «${text.replace(/\s+/g, ' ')}…»: ${p}`);

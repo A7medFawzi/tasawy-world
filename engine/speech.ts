@@ -25,17 +25,20 @@ export function splitWords(text: string): string[] {
 export const MAX_BUBBLE_WORDS = 18;
 
 /**
- * Splits a sentence longer than `max` words at its natural pauses («،» «:» «؛»), choosing the pause
- * nearest the middle, so a bubble never grows tall enough to reach a character's head.
- * A sentence without pauses stays whole (the bubble then uses smaller text).
+ * Splits text longer than `max` words so a bubble never grows tall enough to reach a character's
+ * head. Split points, best first: the end of a sentence, a pause («،» «:» «؛»), the start of a
+ * clause («و…»), and only then the middle. The split nearest the middle wins within each kind.
  */
 export function splitAtPauses(text: string, max: number): string[] {
   const words = splitWords(text);
   if (words.length <= max) return [text];
-  const cuts = words.map((w, i) => (/[،:؛]$/.test(w) && i < words.length - 1 ? i + 1 : -1)).filter((i) => i > 0);
-  if (!cuts.length) return [text];
   const mid = words.length / 2;
-  const cut = cuts.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best));
+  const nearest = (cuts: number[]) => cuts.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best));
+  const after = (re: RegExp) => words.map((w, i) => (re.test(w) && i < words.length - 1 ? i + 1 : -1)).filter((i) => i > 0);
+  const before = (re: RegExp) => words.map((w, i) => (i > 1 && i < words.length - 1 && re.test(w) ? i : -1)).filter((i) => i > 0);
+  const kinds = [after(/[.!؟?]$/), after(/[،:؛]$/), before(/^و[\u0621-\u064A]{3,}/)];
+  const found = kinds.find((k) => k.length);
+  const cut = found ? nearest(found) : Math.ceil(mid);
   return [...splitAtPauses(words.slice(0, cut).join(' '), max), ...splitAtPauses(words.slice(cut).join(' '), max)];
 }
 
