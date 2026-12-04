@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { CharacterImage, Line } from '@/lib/lesson-types';
 import { characterSrc } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
@@ -100,6 +100,8 @@ export function Bubble({
   tail,
   visible,
   large,
+  size = 0,
+  ref,
 }: {
   speaker: Line['speaker'];
   words: string[];
@@ -112,9 +114,12 @@ export function Bubble({
   tail: number | null;
   visible: boolean;
   large?: boolean;
+  /** 0 = normal text; 1, 2 = smaller text, used when a long sentence would come too close to a head. */
+  size?: number;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div className={styles.bubble} data-visible={visible} data-large={large || undefined} style={style}>
+    <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>
         <span className={styles.speakerDot} aria-hidden="true" />
         <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
@@ -150,15 +155,15 @@ export function CharacterFigure({
   const src = characterSrc(image.asset);
   if (image.plate) {
     return (
-      <div className={styles.plate} data-visible={visible} data-talking={talking || undefined} style={style}>
-        <img src={src} alt={image.alt} style={{ height: image.height }} />
+      <div className={styles.plate} data-visible={visible} data-talking={talking || undefined} data-testid="figure" style={style}>
+        <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
       </div>
     );
   }
   return (
-    <div className={styles.figure} data-visible={visible} data-talking={talking || undefined} style={style}>
+    <div className={styles.figure} data-visible={visible} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
-      <img src={src} alt={image.alt} style={{ height: image.height }} />
+      <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
     </div>
   );
 }
@@ -171,15 +176,19 @@ export function FeedbackCard({
   words,
   word,
   onReplay,
+  size = 0,
+  ref,
 }: {
   tone: 'ok' | 'retry' | 'ack';
   title: string | null;
   words: string[];
   word: number;
   onReplay: () => void;
+  size?: number;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div className={styles.feedback} data-tone={tone} role="status">
+    <div ref={ref} className={styles.feedback} data-tone={tone} data-size={size} data-testid="bubble" role="status">
       {title && (
         <div className={styles.feedbackHeader}>
           <span className={styles.feedbackIcon} aria-hidden="true">
@@ -287,6 +296,21 @@ export function Visible({ on, children, className }: { on: boolean; children: Re
   return (
     <div className={`${styles.reveal} ${className ?? ''}`} data-visible={on}>
       {children}
+    </div>
+  );
+}
+
+/* ---------- Start button: the first slide waits for a tap, so voice never plays on page load ---------- */
+
+export function StartButton({ onStart }: { onStart: () => void }) {
+  return (
+    <div className={styles.startLayer}>
+      <button type="button" className={styles.startButton} onClick={onStart} autoFocus>
+        <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+        </svg>
+        <span>ابدأ</span>
+      </button>
     </div>
   );
 }

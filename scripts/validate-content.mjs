@@ -83,7 +83,8 @@ for (const file of listJson(path.join(root, 'content/levels'))) {
   }
   checkImage(file, 'map.background', map.background);
   checkImage(file, 'map.guide.image', map.guide?.image);
-  checkText(file, 'map.guide.bubble', map.guide?.bubble);
+  checkText(file, 'map.guide.bubbleStart', map.guide?.bubbleStart);
+  checkText(file, 'map.guide.bubbleContinue', map.guide?.bubbleContinue);
   for (const kind of ['signs', 'badges']) {
     const seen = new Set();
     for (const item of map[kind] ?? []) {

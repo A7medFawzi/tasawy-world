@@ -12,6 +12,7 @@ async function openLesson(page: Page, id: string) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ' }).click();
 }
 
 const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
@@ -31,6 +32,7 @@ async function openAt(page: Page, id: string, slideId: string) {
   );
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ' }).click();
 }
 
 async function finishSlide(page: Page) {
@@ -39,6 +41,7 @@ async function finishSlide(page: Page) {
 
 test('a scene slide enables Next only after its line has been read', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
+  await page.getByRole('button', { name: 'ابدأ' }).click();
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
   await page.clock.runFor(1_000);
   await expect(page.getByText('ساوي', { exact: true }).first()).toBeVisible();
@@ -84,8 +87,10 @@ test('sort works with the keyboard (tap a card, then a box)', async ({ page }) =
 
 test('progress is kept on this device by slide id and the lesson resumes there', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
+  await page.getByRole('button', { name: 'ابدأ' }).click();
   await finishSlide(page);
   await next(page).click({ force: true });
+  await page.clock.runFor(500); // 0.3 s fade between slides
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tasawy.guest.progress')!));
   expect(saved.lessons['L1-U1-1.1'].lastSlideId).toBe('s2');
@@ -109,12 +114,59 @@ test('exit returns to the map', async ({ page }) => {
 
 test('lesson slides pass axe (WCAG 2.2 AA)', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
+  await page.getByRole('button', { name: 'ابدأ' }).click();
   await finishSlide(page);
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(700); // CSS entrance animations run on real time
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
     await next(page).click({ force: true });
+    await page.clock.runFor(500);
     await finishSlide(page);
   }
+});
+
+test('the first slide waits for «ابدأ»: nothing is read before the child taps', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/lesson/L1-U1-1.1');
+  await page.clock.runFor(10_000);
+  await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'ابدأ' }).click();
+  await page.clock.runFor(2_000);
+  await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
+});
+
+test('bits: draw the plus sign; Next enables on success', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's5');
+  await finishSlide(page);
+  await expect(page.getByRole('heading', { name: 'ارسم علامة زائد!' })).toBeVisible();
+  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
+  for (const i of [2, 7, 10, 11, 12, 13, 14, 17, 22]) await cells.nth(i).click();
+  await expect(page.getByRole('status')).toContainText('رسمت علامة زائد');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('bits: two wrong drawings show the faint shape; three enable Next', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's5');
+  await finishSlide(page);
+  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
+  const wrongNine = [0, 1, 2, 3, 4, 5, 6, 8, 9]; // nine lit cells that are not the plus sign
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    for (const i of wrongNine) await cells.nth(i).click(); // light nine → an attempt
+    await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
+    if (attempt === 2) await expect(page.locator('[data-hint]')).not.toHaveCount(0);
+    if (attempt < 3) {
+      await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
+      for (const i of wrongNine) await cells.nth(i).click(); // clear
+    }
+  }
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('a disabled Next is a clear grey button', async ({ page }) => {
+  await openLesson(page, 'L1-U1-1.1');
+  await page.getByRole('button', { name: 'ابدأ' }).click();
+  const bg = await next(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgb(217, 211, 228)'); // #D9D3E4
 });

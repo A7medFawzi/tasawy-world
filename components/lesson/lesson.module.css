@@ -1,3 +1,9 @@
+/* Shared by everything on the lesson stage (slide, top bar, Next). */
+.lessonRoot {
+  --disabled: #D9D3E4;
+  --disabled-shadow: #C2BAD1;
+}
+
 /* Lesson stage (1280×720 design px). Positions inside the stage are physical design coordinates
    (see Stage.module.css); text is RTL. Sizes and colours follow the approved boards. */
 
@@ -18,7 +24,10 @@
   --card-shadow: 0 8px 0 var(--tasawi-border), 0 24px 50px rgba(36, 15, 96, 0.12);
   position: absolute;
   inset: 0;
+  transition: opacity 0.3s ease;
 }
+/* The background always shows first (after it has loaded); slides fade in and out over 0.3 s. */
+.slide[data-ready='false'], .slide[data-leaving] { opacity: 0; }
 
 .slide [data-tone='gold'] { --tone-bg: var(--tone-gold-bg); --tone-line: var(--tone-gold); }
 .slide [data-tone='sky'] { --tone-bg: var(--tone-sky-bg); --tone-line: var(--tone-sky); }
@@ -128,6 +137,11 @@
 }
 .bubbleText { margin: 0; font-size: 24px; line-height: 1.85; font-weight: 700; color: var(--tasawi-deep); }
 .bubble[data-large] .bubbleText { font-size: 26px; }
+.bubble[data-size='1'] .bubbleText { font-size: 22px; }
+.bubble[data-large][data-size='1'] .bubbleText { font-size: 24px; }
+.bubble[data-size='2'] .bubbleText, .bubble[data-large][data-size='2'] .bubbleText { font-size: 21px; line-height: 1.75; }
+.feedback[data-size='1'] .feedbackText { font-size: 19px; }
+.feedback[data-size='2'] .feedbackText { font-size: 18px; line-height: 1.6; }
 .bubbleTail {
   position: absolute;
   bottom: -12px;
@@ -268,7 +282,7 @@
   box-shadow: 0 6px 0 var(--tasawi-deep);
   cursor: pointer;
 }
-.next[aria-disabled='true'] { background: var(--disabled); box-shadow: 0 6px 0 var(--disabled-shadow); cursor: not-allowed; }
+.next[aria-disabled='true'] { background: var(--disabled); color: var(--tasawi-white); box-shadow: 0 6px 0 var(--disabled-shadow); cursor: not-allowed; }
 .next[data-pulse] { animation: pulse 1.4s ease-in-out infinite; }
 .next:active:not([aria-disabled='true']) { transform: translateY(3px); box-shadow: 0 3px 0 var(--tasawi-deep); }
 .closingButtons { position: absolute; bottom: 30px; left: 34px; z-index: 5; display: flex; gap: 14px; align-items: flex-end; }
@@ -350,7 +364,7 @@
 .bucketTitle { font: 800 22px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
 .bucketCards { display: flex; flex-wrap: wrap; gap: 10px; }
 .tray { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.cardButton { padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: opacity 0.35s ease, transform 0.2s ease; }
+.cardButton { padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: opacity 0.35s ease, transform 0.2s ease; }
 .cardButton[data-shown='false'] { opacity: 0; transform: translateY(14px); pointer-events: none; }
 .cardButton[data-dragging] { cursor: grabbing; transition: none; z-index: 10; position: relative; }
 .cardButton[data-shake='0'] { animation: shakeA 0.45s ease both; }
@@ -376,7 +390,7 @@
   text-align: center;
 }
 .sortCard[data-image] { width: 104px; min-width: 0; padding: 6px 4px 4px; font-size: 14px; line-height: 1.35; }
-.sortCard img { height: 44px; max-width: 90px; object-fit: contain; }
+.sortCard img { pointer-events: none; -webkit-user-drag: none; height: 44px; max-width: 90px; object-fit: contain; }
 .sortCard[data-state='selected'] { border-color: var(--tasawi-purple); box-shadow: 0 5px 0 var(--tasawi-purple); transform: translateY(-4px); }
 .sortCard[data-state='placed'] { background: var(--feedback-correct-bg); border-color: var(--feedback-correct); box-shadow: 0 5px 0 var(--feedback-correct); }
 .placedTick { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--feedback-correct); display: grid; place-items: center; }
@@ -424,7 +438,6 @@
 .legendCell { width: 30px; height: 30px; border-radius: 8px; background: var(--tone-lilac-bg); border: 2px solid var(--tasawi-border); }
 .legendCell[data-on='true'] { background: var(--tasawi-gold); border-color: var(--gold-shadow); }
 .bitsGridWrap { position: relative; }
-.bitsGridWrap > .pixelGrid { position: absolute; inset: 0; gap: 6px; opacity: 0.18; pointer-events: none; }
 .bitsGrid { display: grid; grid-template-columns: repeat(5, 64px); gap: 6px; direction: ltr; position: relative; }
 .bitCell {
   width: 64px;
@@ -439,6 +452,7 @@
   cursor: pointer;
   padding: 0;
 }
+.bitCell[data-hint] { background: #FFF3CF; border-style: dashed; border-color: #F0C75A; }
 .bitCell[data-on='true'] { background: var(--tasawi-gold); border-color: var(--gold-shadow); color: var(--tasawi-deep); }
 
 /* ---------- explain layouts ---------- */
@@ -489,13 +503,26 @@
 .note, .notePlain { display: flex; align-items: center; gap: 8px; border-radius: 16px; padding: 10px 16px; font: 700 18px/1.6 var(--font-ar); }
 .note { background: var(--feedback-correct-bg); color: var(--feedback-correct-text); }
 .notePlain { background: var(--tasawi-soft-orange); color: var(--tasawi-deep); }
-.body { display: flex; gap: 16px; justify-content: space-between; align-items: stretch; }
-.bodyGroup { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-.bodyGroupLabel { font: 800 18px var(--font-ar); color: var(--tasawi-deep); }
-.bodyItem { display: flex; flex-direction: column; background: var(--tone-bg); border: 3px solid var(--tone-line); border-radius: 16px; padding: 6px 12px; }
-.bodyItem b { font: 800 19px var(--font-ar); color: var(--tasawi-deep); }
-.bodyItem span { font: 700 14px var(--font-ar); color: var(--tasawi-muted); }
-.bodyImage { height: 250px; width: auto; max-inline-size: none; position: absolute; left: -190px; top: -10px; }
+/* board L12-05 (body analogy); positions in the panel's 756×380 drawing area */
+.body { position: relative; height: 380px; }
+.bodyImage { position: absolute; left: 50%; top: 0; height: 380px; width: auto; max-inline-size: none; transform: translateX(-50%); }
+.bodyLines { position: absolute; inset: 0; }
+.bodyLines path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 9; }
+.bodyLines g { transition: opacity 0.35s ease; }
+.bodyLines g[data-on='false'] { opacity: 0; }
+.bodySide { position: absolute; inset: 0; }
+.bodyItem { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--tone-bg); border: 3px solid var(--tone-line); border-radius: 18px; padding: 6px 14px; }
+.bodyItem[data-side='in'] { right: 0; width: 210px; }
+.bodyItem[data-side='out'] { left: 0; width: 220px; }
+.bodyItem[data-side='in'][data-row='0'] { top: 20px; }
+.bodyItem[data-side='in'][data-row='1'] { top: 120px; }
+.bodyItem[data-side='out'][data-row='0'] { top: 40px; }
+.bodyItem[data-side='out'][data-row='1'] { top: 170px; }
+.bodyItem b { font: 800 20px/1.4 var(--font-ar); color: var(--tasawi-deep); }
+.bodyItem span { font: 700 15px/1.4 var(--font-ar); color: var(--tasawi-ink); }
+.bodyGroupLabel { position: absolute; bottom: 0; font: 800 22px var(--font-kids-heading); }
+.bodyGroupLabel[data-side='in'] { right: 0; color: #B07A00; }
+.bodyGroupLabel[data-side='out'] { left: 0; color: #1F7A55; }
 .feature { display: flex; gap: 24px; align-items: center; }
 .featureList { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font: 700 22px var(--font-ar); color: var(--tasawi-deep); }
 .featureList li::before { content: '•'; color: var(--tasawi-purple); margin-inline-end: 10px; }
@@ -573,7 +600,16 @@
 .badgeImage { height: 290px; width: auto; max-inline-size: none; }
 
 /* ---------- scene cards ---------- */
-.placeSign { position: absolute; height: 56px; display: flex; align-items: center; justify-content: center; font: 800 24px/1.3 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
+.placeSign {
+  /* Same lettering as the map's wooden signs (board Map-L1), sized to the scene's signpost. */
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 26px/1 var(--font-kids-heading);
+  color: #7A3B12;
+  white-space: nowrap;
+}
 .sceneBoard { position: absolute; display: grid; place-items: center; font: 800 44px var(--font-kids-heading); color: var(--tasawi-purple); transform: rotate(-2deg); }
 .sceneCard, .sceneNotice, .sceneMessage { position: absolute; box-sizing: border-box; background: var(--tasawi-white); border-radius: 22px; box-shadow: 0 8px 0 var(--tasawi-border), 0 18px 36px rgba(36, 15, 96, 0.14); z-index: 3; }
 .sceneCard { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -588,6 +624,27 @@
 .sceneMessageBody { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .messageBubble { align-self: flex-end; max-width: 85%; background: #F3F1F6; border-radius: 16px 16px 16px 4px; padding: 9px 13px; font: 700 16px/1.6 var(--font-ar); color: var(--tasawi-deep); }
 .messageStatus { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--feedback-correct-bg); border-radius: 12px; padding: 6px 10px; font: 800 14px var(--font-ar); color: var(--feedback-correct-text); }
+
+/* ---------- start button (first slide waits for a tap) ---------- */
+.startLayer { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(36, 15, 96, 0.18); }
+.startButton {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 6px solid var(--tasawi-white);
+  background: var(--tasawi-purple);
+  color: var(--tasawi-white);
+  box-shadow: 0 8px 0 var(--tasawi-deep), 0 20px 40px rgba(36, 15, 96, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 800 28px var(--font-kids-heading);
+  cursor: pointer;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.startButton:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--tasawi-deep); }
 
 /* ---------- confetti ---------- */
 .confetti { position: absolute; width: 0; height: 0; z-index: 8; pointer-events: none; }
@@ -606,7 +663,8 @@
 @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(760px) rotate(540deg); opacity: 0.8; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .figure img, .plate img, .next[data-pulse], .option, .cardButton { animation: none !important; }
+  .figure img, .plate img, .next[data-pulse], .option, .cardButton, .startButton { animation: none !important; }
+  .slide { transition: none; }
   .confetti, .rain { display: none; }
 }
 

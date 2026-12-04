@@ -31,6 +31,8 @@ export interface CharacterImage {
   bottom?: number;
   /** Expression portrait in the round 260px plate instead of a full-body pose. */
   plate?: boolean;
+  /** width / height of the (tightly cropped) image, to keep bubbles clear of heads. */
+  aspect: number;
 }
 
 export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac';
@@ -106,6 +108,8 @@ export interface Bits {
   size: number;
   solution: number[][] | null;
   hintAfterAttempts: number;
+  /** Next also enables after this many attempts, so a child is never stuck. */
+  nextAfterAttempts: number | null;
   success: Line | null;
   retry: Line | null;
 }
@@ -122,6 +126,7 @@ export interface SceneCard {
   right?: number;
   bottom?: number;
   width: number;
+  height?: number;
 }
 
 export interface Slide {
@@ -134,7 +139,11 @@ export interface Slide {
   lines: Line[];
   cast?: CharacterImage[];
   column?: CharacterImage;
-  castFromLine?: Record<string, CharacterImage[]>;
+  /**
+   * Expression per moment: key "line" or "line.sentence" (0-based) → character key ("sawi", …,
+   * or "column") → the pose from that point on (CLAUDE.md §8).
+   */
+  moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
   activity?: 'quiz' | 'sort' | 'order' | 'bits';
   quiz?: Quiz;

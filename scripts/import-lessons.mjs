@@ -27,6 +27,72 @@ const stagingFiles = fs.readdirSync(STAGING).filter((f) => f.endsWith('.json'));
 
 const pad = (n) => String(n).padStart(2, '0');
 
+/* ---------- light tashkeel (CLAUDE.md §8; content/tashkeel.json) ---------- */
+const TASHKEEL = JSON.parse(fs.readFileSync(path.join(root, 'content/tashkeel.json'), 'utf8'));
+const AR_LETTER = '\\u0621-\\u064A\\u064B-\\u0652';
+const wordRe = new RegExp(`(^|[^${AR_LETTER}])(${Object.keys(TASHKEEL.words).sort((a, b) => b.length - a.length).join('|')})(?=$|[^${AR_LETTER}])`, 'g');
+function vocalize(text) {
+  if (typeof text !== 'string') return text;
+  let out = text.replace(wordRe, (m, pre, w) => pre + TASHKEEL.words[w]);
+  if (TASHKEEL.tanweenBeforeAlif) out = out.replace(/اً/g, 'ًا');
+  return out;
+}
+
+/* ---------- characters: fixed heights so scale never changes (CLAUDE.md §8) ---------- */
+const CHARACTERS = JSON.parse(fs.readFileSync(path.join(root, 'content/characters/map.json'), 'utf8')).assets;
+const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 360 };
+const PLATE_HEIGHT = 238;
+function figure(c) {
+  const meta = CHARACTERS[c.asset];
+  if (!meta) throw new Error(`character ${c.asset} is not in content/characters/map.json`);
+  const who = c.asset.split('_')[0];
+  const plate = Boolean(meta.plate);
+  const height = plate ? PLATE_HEIGHT : meta.pose === 'sitting' ? c.height : STANDING_HEIGHT[who];
+  const out = { asset: c.asset, alt: meta.alt, height, aspect: meta.aspect };
+  if (plate) out.plate = true;
+  if (c.right !== undefined) out.right = c.right;
+  if (c.bottom !== undefined) out.bottom = c.bottom;
+  return out;
+}
+
+/* ---------- founder decisions recorded in staging (applied before tashkeel) ---------- */
+function applyFounder(s, st) {
+  const f = st.founder;
+  if (!f) return s;
+  const c = structuredClone(s);
+  for (const [i, speaker] of Object.entries(f.speakers ?? {})) c.lines[Number(i)].speaker = speaker;
+  for (const [i, extra] of Object.entries(f.appendToLine ?? {})) c.lines[Number(i)].text += ` ${extra}`;
+  for (const [from, to] of Object.entries(f.replaceInLines ?? {})) for (const l of c.lines) l.text = l.text.replace(from, to);
+  if (f.retry) c.retry = f.retry;
+  if (f.bits) {
+    c.prompt = f.bits.prompt;
+    c.solution = f.bits.solution;
+    c.success = f.bits.success;
+    c.retry = f.bits.retry;
+    c.hintAfterAttempts = f.bits.hintAfterAttempts;
+    c.nextAfterAttempts = f.bits.nextAfterAttempts;
+  }
+  return c;
+}
+
+/** Light tashkeel on every kid-facing text from the scripts (parent notes and image descriptions stay as written). */
+function vocalizeSlide(s) {
+  const c = structuredClone(s);
+  for (const l of c.lines) l.text = vocalize(l.text);
+  c.prompt = vocalize(c.prompt);
+  for (const o of c.options) o.text = vocalize(o.text);
+  const fb = c.feedback;
+  for (const k of Object.keys(fb.byIndex)) fb.byIndex[k] = vocalize(fb.byIndex[k]);
+  fb.byText = Object.fromEntries(Object.entries(fb.byText).map(([k, v]) => [vocalize(k), vocalize(v)]));
+  fb.correct = vocalize(fb.correct);
+  fb.wrong = vocalize(fb.wrong);
+  for (const x of [c.ack, c.success, c.retry]) if (x) x.text = vocalize(x.text);
+  if (c.buckets) c.buckets = c.buckets.map(vocalize);
+  if (c.cards) for (const g of c.cards) { g.bucket = vocalize(g.bucket); g.items = g.items.map(vocalize); }
+  if (c.order) c.order = c.order.map(vocalize);
+  return c;
+}
+
 function line(lessonId, slideId, key, speaker, text, extra = {}) {
   return { speaker, text, sentences: splitSentences(text), audio: `${lessonId}-${slideId}-${key}-${speaker}.mp3`, ...extra };
 }
@@ -41,7 +107,8 @@ function splitTitle(text) {
 function optionFeedback(s, option, index) {
   const fb = s.feedback;
   if (fb.byIndex[index + 1]) return fb.byIndex[index + 1];
-  const byText = Object.entries(fb.byText).find(([k]) => option.text.includes(k) || k.includes(option.text));
+  const bare = (t) => t.replace(/[\u064B-\u0652]/g, '');
+  const byText = Object.entries(fb.byText).find(([k]) => bare(option.text).includes(bare(k)) || bare(k).includes(bare(option.text)));
   if (byText) return byText[1];
   return option.correct ? fb.correct : fb.wrong;
 }
@@ -59,9 +126,10 @@ for (const file of stagingFiles) {
   const script = lessons.find((l) => l.number === number);
   if (!script) throw new Error(`${file}: lesson ${number} is not in the scripts`);
 
-  const slides = script.slides.map((s) => {
-    const st = staging.slides.find((x) => x.n === s.number);
-    if (!st) throw new Error(`${lessonId}: no staging for slide ${s.number}`);
+  const slides = script.slides.map((raw) => {
+    const st = staging.slides.find((x) => x.n === raw.number);
+    if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
+    const s = vocalizeSlide(applyFounder(raw, st));
     const id = `s${s.number}`;
     const base = {
       id,
@@ -72,9 +140,22 @@ for (const file of stagingFiles) {
       background: { src: `/art/backgrounds/${st.background}.webp`, blurPx: st.blur, ...(s.image ? { alt: s.image } : {}) },
       lines: s.lines.map((l, i) => line(lessonId, id, pad(i + 1), l.speaker, l.text, l.direction ? { direction: l.direction } : {})),
     };
-    if (st.cast) base.cast = st.cast;
-    if (st.column) base.column = st.column;
-    if (st.castFromLine) base.castFromLine = st.castFromLine;
+    if (st.cast) base.cast = st.cast.map(figure);
+    if (st.column) base.column = figure(st.column);
+    if (st.moods) {
+      // Expression per moment: from line[.sentence] onwards, a character (or the column) changes pose.
+      base.moods = Object.fromEntries(
+        Object.entries(st.moods).map(([at, change]) => [
+          at,
+          Object.fromEntries(
+            Object.entries(change).map(([who, asset]) => {
+              const prev = (st.cast ?? []).find((c) => c.asset.startsWith(`${who}_`));
+              return [who, figure({ asset, ...(prev ? { right: prev.right, bottom: prev.bottom } : {}) })];
+            }),
+          ),
+        ]),
+      );
+    }
     if (st.sceneCards) base.sceneCards = st.sceneCards;
 
     // A question or activity with no voiced line: the guide reads the prompt aloud (as in board Seq-Quiz).
@@ -142,7 +223,8 @@ for (const file of stagingFiles) {
         prompt: s.prompt ?? null,
         size: 5,
         solution: s.solution ?? null,
-        hintAfterAttempts: 2,
+        hintAfterAttempts: s.hintAfterAttempts ?? 2,
+        nextAfterAttempts: s.nextAfterAttempts ?? null,
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -165,12 +247,12 @@ for (const file of stagingFiles) {
       const sentences = splitSentences(voice);
       // The first sentence is the call to action in the bubble; the rest are the numbered steps.
       base.offscreen = {
-        // TODO(content): 3.2, 3.3 and 3.4 have no title in the scripts; the approved board's title is used.
+        // 3.2, 3.3 and 3.4 have no title in the scripts; the board's title is used (approved by the founder, 4 Dec 2026).
         title: s.prompt ?? st.offscreenTitle ?? null,
         steps: sentences.length > 1 ? sentences.slice(1) : sentences,
         parentNote: s.parentNote ?? null,
       };
-      if (!s.prompt) todos.push(`${lessonId} ${id}: off-screen title not in the scripts (using the board's «${st.offscreenTitle}»)`);
+      if (!s.prompt && !st.offscreenTitle) todos.push(`${lessonId} ${id}: off-screen activity has no title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);
     }
 

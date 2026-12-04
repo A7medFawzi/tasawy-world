@@ -1,22 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CharacterImage, Lesson, Line, Slide } from '@/lib/lesson-types';
+import type { CharacterImage, Lesson, Slide } from '@/lib/lesson-types';
 import type { Unit } from '@/lib/content-types';
 import { Stage } from '@/components/Stage/Stage';
 import { isMuted, onMutedChange, playMelody, setMuted } from '@/engine/sound';
-import {
-  completeLesson,
-  loadProgress,
-  markSlideDone,
-  resumeSlideId,
-  saveProgress,
-  setLastSlide,
-} from '@/engine/progress';
-import { splitWords } from '@/engine/speech';
+import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
+import { splitWords, type Segment } from '@/engine/speech';
+import { audioUrl, stopVoice } from '@/engine/audio';
+import { bubbleProblems, placeBubble, type Box } from '@/engine/bubble-layout';
+import { columnPlacement, figure, figureBox, PLATE, preload, slideImages } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
-import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, NextButton, TopBar } from './parts';
+import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
 import { ClosingCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
 import styles from './lesson.module.css';
@@ -30,14 +26,19 @@ interface PlayerProps {
   nextUnitHref: string | null;
 }
 
+/** Fade between slides (founder feedback, 4 Dec 2026). */
+const SLIDE_FADE_MS = 300;
+
 export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHref }: PlayerProps) {
   const router = useRouter();
   const slideIds = useMemo(() => lesson.slides.map((s) => s.id), [lesson]);
   const [index, setIndex] = useState<number | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
   const [muted, setMutedState] = useState(false);
+  /** Voice may only start after a tap: the first slide shown waits for «ابدأ». */
+  const [started, setStarted] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
-  // Resume from saved guest progress (by slide id, so content edits are safe).
   useEffect(() => {
     const p = loadProgress();
     const id = resumeSlideId(p, lesson.id, slideIds);
@@ -45,10 +46,21 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     setDone(new Set(saved?.status === 'started' ? saved.doneSlides : []));
     setIndex(Math.max(0, slideIds.indexOf(id)));
     setMutedState(isMuted());
-    return onMutedChange(setMutedState);
+    const off = onMutedChange(setMutedState);
+    return () => {
+      off();
+      stopVoice();
+    };
   }, [lesson.id, slideIds]);
 
   const slide = index === null ? null : lesson.slides[index]!;
+
+  // Preload this slide and the next one (background first, then characters and props).
+  useEffect(() => {
+    if (index === null) return;
+    const next = lesson.slides[index + 1];
+    if (next) void preload(slideImages(next), 10_000);
+  }, [index, lesson.slides]);
 
   useEffect(() => {
     if (!slide) return;
@@ -66,6 +78,16 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     [lesson.id, lesson.version],
   );
 
+  const goNext = () => {
+    if (index === null || leaving) return;
+    stopVoice();
+    setLeaving(true);
+    window.setTimeout(() => {
+      setIndex(Math.min(index + 1, lesson.slides.length - 1));
+      setLeaving(false);
+    }, SLIDE_FADE_MS);
+  };
+
   if (!slide || index === null) {
     return (
       <main className="tasawi-kids">
@@ -78,7 +100,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   const slideDone = done.has(slide.id) || isClosing;
 
   return (
-    <main className="tasawi-kids">
+    <main className={`tasawi-kids ${styles.lessonRoot}`}>
       <Stage label={`الدرس ${lesson.number}: ${lesson.title}`}>
         <SlideView
           key={slide.id}
@@ -86,6 +108,8 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           lesson={lesson}
           unit={unit}
           instant={done.has(slide.id)}
+          started={started}
+          leaving={leaving}
           onComplete={() => complete(slide.id)}
         />
         <TopBar
@@ -93,10 +117,14 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           title={lesson.title}
           index={index}
           total={lesson.slides.length}
-          onExit={() => router.push(mapHref)}
+          onExit={() => {
+            stopVoice();
+            router.push(mapHref);
+          }}
           muted={muted}
           onToggleSound={() => setMuted(!muted)}
         />
+        {!started && <StartButton onStart={() => setStarted(true)} />}
         {isClosing ? (
           <div className={styles.closingButtons}>
             <button type="button" className={styles.secondaryButton} onClick={() => router.push(mapHref)}>
@@ -115,9 +143,9 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           </div>
         ) : (
           <NextButton
-            enabled={slideDone}
+            enabled={slideDone && !leaving}
             pulse={slide.template === 'question' || slide.template === 'activity'}
-            onNext={() => setIndex(Math.min(index + 1, lesson.slides.length - 1))}
+            onNext={goNext}
           />
         )}
       </Stage>
@@ -127,7 +155,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
 /* ====================================================================== */
 
-const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen']);
+const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing']);
 
 function panelModeOf(slide: Slide): PanelMode {
   if (slide.template === 'scene') return 'none';
@@ -139,39 +167,62 @@ function itemCountOf(slide: Slide): number {
   if (slide.quiz) return slide.quiz.options.length;
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
-  if (slide.bits) return 1;
   return 1;
 }
 
-const DEFAULT_EXPRESSIONS = {
-  rest: { asset: 'sawi_curious', alt: 'ساوي فضولي', height: 238, plate: true },
-  ok: { asset: 'sawi_celebrate', alt: 'ساوي يحتفل', height: 320, right: 81 },
-  retry: { asset: 'sawi_encourage', alt: 'ساوي يشجّع', height: 238, plate: true },
-} satisfies Record<string, CharacterImage>;
+/** Feedback poses (CLAUDE.md §8): exploring → curious, correct → happy, try again → encourage. */
+const EXPRESSIONS = {
+  rest: () => figure('sawi_curious'),
+  ok: () => figure('sawi_happy'),
+  retry: () => figure('sawi_encourage'),
+};
 
 function SlideView({
   slide,
   lesson,
   unit,
   instant,
+  started,
+  leaving,
   onComplete,
 }: {
   slide: Slide;
   lesson: Lesson;
   unit: Unit;
   instant: boolean;
+  started: boolean;
+  leaving: boolean;
   onComplete: () => void;
 }) {
   const reducedMotion = useReducedMotion();
+
+  // The background always shows first: nothing starts until this slide's images are ready.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void preload(slideImages(slide)).then(() => alive && setReady(true));
+    return () => {
+      alive = false;
+    };
+  }, [slide]);
+
   const panelMode = panelModeOf(slide);
-  const n = useNarration({ lines: slide.lines, panelMode, itemCount: itemCountOf(slide), instant, reducedMotion });
+  const n = useNarration({
+    lines: slide.lines,
+    panelMode,
+    itemCount: itemCountOf(slide),
+    instant,
+    reducedMotion,
+    start: ready && started,
+    audioFor: (i) => audioUrl(lesson.id, slide.lines[i]!.audio),
+    maxWords: (i) => bubbleWordLimit(slide, i),
+  });
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
-  const fb = useReadAlong(result?.line?.text ?? null, resultKey);
+  const fb = useReadAlong(result?.line?.text ?? null, resultKey, result?.line ? audioUrl(lesson.id, result.line.audio) : null);
 
   const hasActivity = Boolean(slide.activity);
-  // Slides without an activity are done when the line has been read once.
   useEffect(() => {
     if (!hasActivity && n.lineDone) onComplete();
   }, [hasActivity, n.lineDone, onComplete]);
@@ -196,9 +247,9 @@ function SlideView({
   };
 
   const seg = n.segments[n.seg];
-  const lineIndex = seg?.lineIndex ?? 0;
   const speaker = seg?.speaker ?? slide.lines[0]?.speaker ?? 'sawi';
   const bubbleVisible = n.phase >= 2 && slide.lines.length > 0;
+  const pose = poseAt(slide, seg);
 
   const background = (
     <>
@@ -207,72 +258,80 @@ function SlideView({
         src={slide.background.src}
         alt={slide.background.alt ?? ''}
         style={{ filter: `blur(${slide.background.blurPx}px)` }}
+        draggable={false}
       />
       {slide.background.blurPx >= 5 && <div className={styles.veil} aria-hidden="true" />}
     </>
   );
 
-  const bubble = (style: CSSProperties, tail: number | null, large = false) =>
-    seg ? (
-      <Bubble
-        speaker={speaker}
-        words={seg.words}
-        word={n.word}
-        count={n.seg + 1}
-        total={n.segments.length}
-        onReplay={n.replay}
-        style={style}
-        tail={tail}
-        visible={bubbleVisible}
-        large={large}
-      />
-    ) : null;
+  const shell = (children: ReactNode) => (
+    <div className={styles.slide} data-template={slide.template} data-ready={ready} data-leaving={leaving || undefined} data-line-done={n.lineDone}>
+      {children}
+    </div>
+  );
 
-  /* ---------- scene ---------- */
+  /* ---------- scene / reflection ---------- */
   if (slide.template === 'scene' || slide.template === 'reflection') {
-    const cast = castAt(slide, lineIndex);
-    const speakerFigure = cast.find((c) => speakerOf(c.asset) === speaker || speaker.includes(speakerOf(c.asset)));
-    const place = slide.template === 'reflection' ? reflectionBubble() : sceneBubble(speakerFigure, speaker);
-    return (
-      <div className={styles.slide} data-template={slide.template}>
+    const cast = pose.cast;
+    const isSpeaker = (c: CharacterImage) => speaker === who(c.asset) || speaker.split('-').includes(who(c.asset));
+    const speakerFigures = cast.filter(isSpeaker);
+    const speakerBox = speakerFigures.length ? unionBox(speakerFigures.map(figureBox)) : null;
+    return shell(
+      <>
         {background}
         {cast.map((c) => (
           <CharacterFigure
-            key={c.asset}
+            key={who(c.asset)}
             image={c}
-            visible={n.phase >= 1 || cast.length > 1}
-            talking={n.talking && (speakerOf(c.asset) === speaker || speaker.includes(speakerOf(c.asset)))}
+            visible={ready && (n.phase >= 1 || !isSpeaker(c) || instant)}
+            talking={n.talking && isSpeaker(c)}
             style={{ right: c.right, bottom: c.bottom }}
           />
         ))}
         {slide.sceneCards && <SceneCards cards={slide.sceneCards} />}
         {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone}>
+          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="">
             <ReflectionCard {...slide.reflection} />
           </div>
         )}
-        {bubble(place.style, place.tail, true)}
-      </div>
+        {seg && (
+          <PlacedBubble
+            key={n.seg}
+            mode="scene"
+            figures={cast.map(figureBox)}
+            speaker={speaker === 'narrator' ? null : speakerBox}
+            render={(ref, style, tail, size) => (
+              <Bubble
+                ref={ref}
+                speaker={speaker}
+                words={seg.words}
+                word={n.word}
+                count={n.seg + 1}
+                total={n.segments.length}
+                onReplay={n.replay}
+                style={style}
+                tail={tail}
+                visible={bubbleVisible}
+                large
+                size={size}
+              />
+            )}
+          />
+        )}
+      </>,
     );
   }
 
   /* ---------- panel + character column ---------- */
-  const column = columnCharacter(slide, result);
+  const column = columnCharacter(slide, pose.column, result);
   const columnTalking = n.talking || (result !== null && !fb.done);
-  const panelIn = panelMode === 'synced' ? n.phase >= 3 : n.phase >= 3;
 
-  let panel: React.ReactNode = null;
-  const activityProps = {
-    shown: n.items,
-    open: n.phase >= 4,
-    solved: instant,
-    onResult,
-    onComplete,
-  };
+  let panel: ReactNode = null;
+  const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete };
   if (slide.quiz) panel = <QuizActivity quiz={slide.quiz} {...activityProps} />;
   else if (slide.sort) panel = <SortActivity sort={slide.sort} {...activityProps} />;
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
-  else if (slide.bits) panel = <BitsActivity bits={slide.bits} hint={null} {...activityProps} />;
+  else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
   else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} />;
   else if (slide.offscreen)
     panel = (
@@ -288,82 +347,217 @@ function SlideView({
   else if (slide.unitClosing)
     panel = <UnitClosingCard name={unit.badge.name} summary={slide.unitClosing.summary} image={unit.badge.image} />;
 
-  const card = isClosing;
+  const columnBox: Box = column.plate
+    ? { left: 1280 - PLATE.right - PLATE.size, right: 1280 - PLATE.right, top: 720 - PLATE.bottom - PLATE.size, bottom: 720 - PLATE.bottom }
+    : figureBox({ ...column, ...columnPlacement(column) });
 
-  return (
-    <div className={styles.slide} data-template={slide.template}>
+  return shell(
+    <>
       {background}
       <section
-        className={card ? styles.closingPanel : styles.panel}
-        data-visible={panelIn || (isClosing && n.lineDone)}
+        className={isClosing ? styles.closingPanel : styles.panel}
+        data-visible={n.phase >= 3 || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         aria-label={slide.name}
       >
         {panel}
       </section>
-      {COLUMN_TEMPLATES.has(slide.template) || isClosing ? (
+      {COLUMN_TEMPLATES.has(slide.template) && (
         <CharacterFigure
+          key={column.asset}
           image={column}
-          visible={n.phase >= 1}
+          visible={ready && (n.phase >= 1 || instant)}
           talking={columnTalking}
-          style={column.plate ? { right: 72, bottom: 30 } : { right: column.right ?? 85, bottom: 30 }}
+          style={columnPlacement(column)}
         />
-      ) : null}
-      {result && result.line ? (
-        <div className={styles.columnTop}>
-          <FeedbackCard
-            tone={result.tone}
-            title={result.title}
-            words={splitWords(result.line.text)}
-            word={fb.word}
-            onReplay={() => setResultKey((k) => k + 1)}
-          />
-        </div>
-      ) : result && !result.line ? (
-        <div className={styles.columnTop}>
-          <FeedbackCard tone={result.tone} title={result.title} words={[]} word={0} onReplay={() => setResultKey((k) => k + 1)} />
-        </div>
+      )}
+      {result ? (
+        <PlacedBubble
+          key={`fb-${resultKey}`}
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          render={(ref, style, _tail, size) => (
+            <div className={styles.columnTop} style={style}>
+              <FeedbackCard
+                ref={ref}
+                tone={result.tone}
+                title={result.title}
+                words={result.line ? splitWords(result.line.text) : []}
+                word={result.line ? fb.word : 0}
+                onReplay={() => setResultKey((k) => k + 1)}
+                size={size}
+              />
+            </div>
+          )}
+        />
       ) : (
-        bubble({ top: 110, right: 24, width: 356 }, 178)
+        seg && (
+          <PlacedBubble
+            key={n.seg}
+            mode="column"
+            figures={[columnBox]}
+            speaker={null}
+            render={(ref, style, _tail, size) => (
+              <Bubble
+                ref={ref}
+                speaker={speaker}
+                words={seg.words}
+                word={n.word}
+                count={n.seg + 1}
+                total={n.segments.length}
+                onReplay={n.replay}
+                style={style}
+                tail={178}
+                visible={bubbleVisible}
+                size={size}
+              />
+            )}
+          />
+        )
       )}
       {burst && <ConfettiBurst key={burst.k} x={burst.x} y={burst.y} />}
       {rain && <ConfettiRain />}
-    </div>
+    </>,
   );
 }
 
-function speakerOf(asset: string): string {
+/* ---------- bubble placement (measured, so long sentences never cover a head) ---------- */
+
+const SCENE_TOP = 96;
+const COLUMN_TOP = 110;
+/** «اسمع مرة أخرى» hangs 18 px below the bubble; the tail 12 px. */
+const BUBBLE_HANG = 20;
+const SCENE_OPTIONS = [
+  { width: 460, size: 0 },
+  { width: 540, size: 0 },
+  { width: 620, size: 0 },
+  { width: 540, size: 1 },
+  { width: 620, size: 1 },
+  { width: 620, size: 2 },
+];
+const COLUMN_OPTIONS = [
+  { width: 356, size: 0 },
+  { width: 356, size: 1 },
+  { width: 356, size: 2 },
+];
+
+function PlacedBubble({
+  mode,
+  figures,
+  speaker,
+  render,
+}: {
+  mode: 'scene' | 'column';
+  figures: Box[];
+  speaker: Box | null;
+  render: (ref: (el: HTMLDivElement | null) => void, style: CSSProperties, tail: number | null, size: number) => ReactNode;
+}) {
+  const options = mode === 'scene' ? SCENE_OPTIONS : COLUMN_OPTIONS;
+  const [attempt, setAttempt] = useState(0);
+  const [placed, setPlaced] = useState<{ left: number; tail: number | null } | null>(null);
+  const el = useRef<HTMLDivElement | null>(null);
+  const opt = options[Math.min(attempt, options.length - 1)]!;
+  const top = mode === 'scene' ? SCENE_TOP : COLUMN_TOP;
+
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    const height = node.offsetHeight + BUBBLE_HANG;
+    const obstacles = mode === 'scene' ? obstacleBoxes(node) : [];
+    // In the column the bubble has a fixed place (x 900–1256); only its text size can change.
+    const columnLeft = 1280 - 24 - opt.width;
+    const p =
+      mode === 'scene'
+        ? placeBubble({ width: opt.width, height, top, figures, obstacles, speaker })
+        : bubbleProblems({ left: columnLeft, right: columnLeft + opt.width, top, bottom: top + height }, figures, []).length === 0
+          ? { left: columnLeft, tail: 178 }
+          : null;
+    const next =
+      p ??
+      (attempt < options.length - 1
+        ? null
+        : (placeBubble({ width: opt.width, height: 0, top, figures: [], obstacles: [], speaker }) ?? { left: 24, tail: null }));
+    if (!next) {
+      setAttempt((a) => a + 1);
+      return;
+    }
+    setPlaced((prev) => (prev && prev.left === next.left && prev.tail === next.tail ? prev : next));
+  });
+
+  const style: CSSProperties =
+    mode === 'column'
+      ? { top, right: 24, width: opt.width }
+      : { top, left: placed?.left ?? 1280 - 24 - opt.width, width: opt.width, visibility: placed ? undefined : 'hidden' };
+  return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size)}</>;
+}
+
+/** Other blocks in the scene (scene cards, reflection card) in stage px. */
+function obstacleBoxes(node: HTMLElement): Box[] {
+  const stage = node.closest('[data-testid="stage"]');
+  const slide = node.closest(`.${styles.slide}`);
+  if (!stage || !slide) return [];
+  const s = stage.getBoundingClientRect();
+  const k = s.width / 1280;
+  return [...slide.querySelectorAll('[data-obstacle]')].map((o) => {
+    const r = o.getBoundingClientRect();
+    return { left: (r.left - s.left) / k, right: (r.right - s.left) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
+  });
+}
+
+/**
+ * Longest bubble (in words) that still keeps 30 px clear of the head below it. Measured on the
+ * boards' type sizes: a full-body child or Noor in the column leaves room for two lines, Sawi
+ * (shorter) for three, a plate portrait for four; scene bubbles are wider.
+ */
+function bubbleWordLimit(slide: Slide, lineIndex: number): number {
+  if (slide.template === 'scene' || slide.template === 'reflection') return 13;
+  const seg = { lineIndex, sentence: 0 } as Segment;
+  const c = columnCharacter(slide, poseAt(slide, seg).column, null);
+  if (c.plate) return 18;
+  return who(c.asset) === 'sawi' ? 13 : 9;
+}
+
+/* ---------- poses ---------- */
+
+function who(asset: string): string {
   return asset.split('_')[0]!;
 }
 
-function castAt(slide: Slide, lineIndex: number): CharacterImage[] {
-  let cast = slide.cast ?? [];
-  for (const [from, c] of Object.entries(slide.castFromLine ?? {})) if (lineIndex >= Number(from)) cast = c;
-  return cast;
+function unionBox(boxes: Box[]): Box {
+  return {
+    left: Math.min(...boxes.map((b) => b.left)),
+    right: Math.max(...boxes.map((b) => b.right)),
+    top: Math.min(...boxes.map((b) => b.top)),
+    bottom: Math.max(...boxes.map((b) => b.bottom)),
+  };
 }
 
-const SCENE_BUBBLE_WIDTH = 460;
-
-/** The bubble sits in the sky above the speaker, its tail pointing at them (CLAUDE.md §8). */
-function sceneBubble(figure: CharacterImage | undefined, speaker: Line['speaker']): { style: CSSProperties; tail: number | null } {
-  if (!figure || speaker === 'narrator') return { style: { top: 96, right: 24, width: SCENE_BUBBLE_WIDTH }, tail: null };
-  const w = figure.height * 0.55; // approximate figure width; the art is roughly 1:1.8
-  const centerFromLeft = 1280 - (figure.right ?? 0) - w / 2;
-  const left = Math.min(Math.max(centerFromLeft - SCENE_BUBBLE_WIDTH / 2, 24), 1280 - 24 - SCENE_BUBBLE_WIDTH);
-  const tail = Math.min(Math.max(centerFromLeft - left, 48), SCENE_BUBBLE_WIDTH - 48);
-  return { style: { top: 96, left, width: SCENE_BUBBLE_WIDTH }, tail };
-}
-
-function reflectionBubble(): { style: CSSProperties; tail: number | null } {
-  return { style: { top: 110, right: 60, width: 430 }, tail: 300 };
-}
-
-function columnCharacter(slide: Slide, result: ActivityResult | null): CharacterImage {
-  if (slide.activity) {
-    if (result?.tone === 'ok') return DEFAULT_EXPRESSIONS.ok;
-    if (result?.tone === 'retry') return DEFAULT_EXPRESSIONS.retry;
-    if (slide.template === 'question') return DEFAULT_EXPRESSIONS.rest;
-    return slide.column ?? DEFAULT_EXPRESSIONS.rest;
+/** Cast and column pose at the current sentence: base poses plus every mood change up to here. */
+function poseAt(slide: Slide, seg: Segment | undefined): { cast: CharacterImage[]; column: CharacterImage | null } {
+  const cast = new Map((slide.cast ?? []).map((c) => [who(c.asset), c]));
+  let column: CharacterImage | null = null;
+  const line = seg?.lineIndex ?? 0;
+  const sentence = seg?.sentence ?? 0;
+  const keys = Object.keys(slide.moods ?? {})
+    .map((k) => ({ k, l: Number(k.split('.')[0]), s: Number(k.split('.')[1] ?? 0) }))
+    .sort((a, b) => a.l - b.l || a.s - b.s);
+  for (const { k, l, s } of keys) {
+    if (l > line || (l === line && s > sentence)) break;
+    for (const [w, img] of Object.entries(slide.moods![k]!)) {
+      if (w === 'column') column = img;
+      else cast.set(w, img);
+    }
   }
-  return slide.column ?? DEFAULT_EXPRESSIONS.rest;
+  return { cast: [...cast.values()], column };
 }
+
+function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
+  if (slide.activity) {
+    if (result?.tone === 'ok') return EXPRESSIONS.ok();
+    if (result?.tone === 'retry') return EXPRESSIONS.retry();
+    if (slide.template === 'question') return EXPRESSIONS.rest();
+  }
+  return moodColumn ?? slide.column ?? EXPRESSIONS.rest();
+}
+

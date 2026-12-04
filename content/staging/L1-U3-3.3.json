@@ -32,7 +32,15 @@
           "top": 160,
           "width": 300
         }
-      ]
+      ],
+      "moods": {
+        "1": {
+          "noor": "noor_explain"
+        },
+        "2": {
+          "adam": "adam_confused"
+        }
+      }
     },
     {
       "n": 2,
@@ -176,7 +184,18 @@
         "height": 320,
         "right": 81
       },
-      "summary": "الآن قفلك قوي!"
+      "summary": "الآن قفلك قوي!",
+      "moods": {
+        "0": {
+          "column": "sawi_celebrate"
+        },
+        "1": {
+          "column": "salma_thinking"
+        },
+        "2": {
+          "column": "noor_explain"
+        }
+      }
     }
   ],
   "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."

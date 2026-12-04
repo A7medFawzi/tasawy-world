@@ -238,6 +238,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
               aria-pressed={selected === c.id}
               aria-disabled={!open || undefined}
               style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+              onDragStart={(e) => e.preventDefault()}
               onPointerDown={(e) => onPointerDown(e, c.id)}
               onPointerMove={onPointerMove}
               onPointerUp={(e) => onPointerUp(e, c.id)}
@@ -264,7 +265,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
 function SortCard({ text, image, state }: { text: string; image?: string; state: 'idle' | 'selected' | 'placed' }) {
   return (
     <span className={styles.sortCard} data-state={state} data-image={Boolean(image) || undefined}>
-      {image && <img src={propSrc(image)} alt="" />}
+      {image && <img src={propSrc(image)} alt="" draggable={false} />}
       <span>{text}</span>
       {state === 'placed' && (
         <span className={styles.placedTick} aria-hidden="true">
@@ -384,38 +385,43 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
 
 /* ================= bits ================= */
 
-export function BitsActivity({
-  bits,
-  hint,
-  open,
-  solved,
-  onResult,
-  onComplete,
-}: ActivityProps & { bits: Bits; hint: string | null }) {
+/**
+ * Founder rules (4 Dec 2026): an attempt is a drawing with as many lit cells as the target that is
+ * not the target. After 2 attempts the target shows faintly behind the grid. Next enables on
+ * success, or after 3 attempts so a child is never stuck.
+ */
+export function BitsActivity({ bits, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
   const n = bits.size;
-  const [cells, setCells] = useState<number[]>(() => (solved && bits.solution ? bits.solution.flat() : Array(n * n).fill(0)));
-  const [attempts, setAttempts] = useState(0);
-  const [success, setSuccess] = useState(false);
   const target = bits.solution?.flat() ?? null;
   const targetCount = target?.filter(Boolean).length ?? 0;
+  const [cells, setCells] = useState<number[]>(() => (solved && target ? target.slice() : Array(n * n).fill(0)));
+  const [attempts, setAttempts] = useState(0);
+  const [success, setSuccess] = useState(solved);
 
   function toggle(i: number) {
-    if (!open) return;
+    if (!open || success) return;
     playTap();
+    const prevLit = cells.filter(Boolean).length;
     const next = cells.slice();
     next[i] = next[i] ? 0 : 1;
     setCells(next);
-    const lit = next.filter(Boolean).length;
-    if (lit > 0) onComplete(); // proposed rule: at least one cell set, then Next (activities.md)
-    if (!target || success) return;
+    if (!target) {
+      if (next.some(Boolean)) onComplete();
+      return;
+    }
     if (next.every((v, k) => v === target[k])) {
       playChime();
       setSuccess(true);
       onResult({ tone: 'ok', title: OK_TITLE, line: bits.success });
-    } else if (lit === targetCount && cells.filter(Boolean).length === targetCount - 1) {
-      // An "attempt" = the drawing reaches as many lit cells as the heart but is not the heart.
-      setAttempts((a) => a + 1);
+      onComplete();
+      return;
+    }
+    const lit = next.filter(Boolean).length;
+    if (lit === targetCount && prevLit !== targetCount) {
+      const a = attempts + 1;
+      setAttempts(a);
       onResult({ tone: 'retry', title: RETRY_TITLE, line: bits.retry });
+      if (bits.nextAfterAttempts && a >= bits.nextAfterAttempts) onComplete();
     }
   }
 
@@ -433,17 +439,17 @@ export function BitsActivity({
         </div>
       </div>
       <div className={styles.bitsGridWrap}>
-        {showHint && <PixelGrid grid={bits.solution!} size={64} />}
-        <div className={styles.bitsGrid} role="group" aria-label="شبكة خمسة في خمسة" title={showHint && hint ? hint : undefined}>
+        <div className={styles.bitsGrid} role="group" aria-label="شبكة خمسة في خمسة">
           {cells.map((v, i) => (
             <button
               key={i}
               type="button"
               className={styles.bitCell}
               data-on={v === 1}
+              data-hint={(showHint && target![i] === 1 && v === 0) || undefined}
               aria-pressed={v === 1}
               aria-label={`الصف ${toArabicDigits(Math.floor(i / n) + 1)}، العمود ${toArabicDigits((i % n) + 1)}: ${toArabicDigits(v)}`}
-              aria-disabled={!open || undefined}
+              aria-disabled={!open || success || undefined}
               onClick={() => toggle(i)}
             >
               {v}

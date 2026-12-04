@@ -22,7 +22,12 @@
           "bottom": 40,
           "height": 350
         }
-      ]
+      ],
+      "moods": {
+        "1": {
+          "salma": "salma_relieved"
+        }
+      }
     },
     {
       "n": 2,

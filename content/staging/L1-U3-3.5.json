@@ -139,6 +139,13 @@
         "alt": "ساوي يتابع",
         "plate": true,
         "height": 238
+      },
+      "founder": {
+        "source": "founder decision, 4 Dec 2026 (to be added to the lesson scripts)",
+        "retry": {
+          "speaker": "sawi",
+          "text": "فكّر مرة أخرى: متى نفعل هذا النشاط عادة؟"
+        }
       }
     },
     {
@@ -231,7 +238,18 @@
         "height": 320,
         "right": 81
       },
-      "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك."
+      "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك.",
+      "moods": {
+        "0": {
+          "column": "noor_celebrate"
+        },
+        "1": {
+          "column": "salma_celebrate"
+        },
+        "2": {
+          "column": "sawi_celebrate"
+        }
+      }
     }
   ],
   "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
