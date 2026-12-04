@@ -371,6 +371,6 @@ _الدرس 4.5: روتيني خوارزمية — 9 شرائح (ختام الو
 | 1 | `Badge-U1` | ورقة شارة الوحدة 1 (A4 طولي) | APPROVED design |
 | 2 | `Badge-U2` | ورقة شارة الوحدة 2 (A4 طولي) | APPROVED design |
 | 3 | `Badge-U3` | ورقة شارة الوحدة 3 (A4 طولي) | APPROVED design |
-| 4 | `Badge-U4` | ورقة شارة الوحدة 4 (A4 طولي) | APPROVED design; description text pending approval |
+| 4 | `Badge-U4` | ورقة شارة الوحدة 4 (A4 طولي) | APPROVED design |
 
 Behaviour: see `activities.md` §3 «Printable badge sheet».

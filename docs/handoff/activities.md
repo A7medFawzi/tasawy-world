@@ -153,7 +153,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - The kid adds arrow cards (↑ ↓ ← →) to a program bar, then taps «تشغيل».
   - Sawi moves cell by cell.
   - If Sawi hits an obstacle or leaves the grid, he stops on the bad cell, which is marked, and Sawi says what went wrong.
-- **Done:** reaches the star. The scripts also mention stages, obstacles and keys («بمراحل وعقبات ومفاتيح»); the designs show one stage with tree obstacles. Ask the founder for the stage list before building more than one.
+- **Done:** reaches the star. The scripts also mention stages, obstacles and keys («بمراحل وعقبات ومفاتيح»); the designs show one stage with tree obstacles. The 6 stages of 4.2 and the 3 plans of 4.3 are laid out in `docs/handoff/grid-stages.md`.
 - **Appears in:** L42-04. The direction explainer is L42-03.
 
 ### `debug` — find and fix the wrong step
@@ -212,7 +212,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - a row of the four Level 1 badges, with those not yet earned greyed;
   - the date earned, and «الشارة ١ من ٤ في رحلة «حيّ المستكشفين»».
 - **Badge sheet styling.** Unit colours: U1 #C45700 on #FFF1E6, U2 #1D5FB4 on #E9F3FF, U3 #0E7A55 on #E6F7EF, U4 #6D2EC1 on #EDE6F9. Print with `@page { size: A4 portrait; margin: 0 }`, and render the sheet in a print-only container so that nothing from the lesson UI prints.
-- **Unit 4 description (proposed text, needs founder approval):** «تكتب الخطوات بالترتيب، وتجد الأخطاء وتصلحها، وتستخدم الشرط والتكرار.» Units 1–3 use the sentence already on their unit-closing slide.
+- **Unit 4 description (founder approved 4 Dec 2026):** «تكتب الخطوات بالترتيب، وتجد الأخطاء وتصلحها، وتستخدم الشرط والتكرار.» Units 1–3 use the sentence already on their unit-closing slide.
 
 **Level certificate.**
 - **Design:** B, approved (`certificate/Cert-B`), A4 landscape at a 1280×905 design size.

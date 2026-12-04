@@ -79,7 +79,7 @@ The human reviewer checks every pull request.
 ## Open items the founder must close (do not guess)
 1. **Off-screen activity texts** on `Parents-6-Offline` and the weekly suggestion: they are not yet in the lesson scripts.
 2. **Completion rules marked "(proposed)"** in `docs/handoff/activities.md`.
-3. **Grid stages, obstacles and keys** for 4.2/4.3: the designs show one stage only.
+3. ~~**Grid stages, obstacles and keys** for 4.2/4.3~~ **Closed 4 Dec 2026:** the exact layouts are in `docs/handoff/grid-stages.md`.
 4. **TTS voices** per character. The service must return Arabic word timings, or plan forced alignment. The founder must review pronunciation.
 5. **Teachers in the institutions portal:** whether they see display names (`docs/handoff/later-institutions-portal.md`).
 6. **Slide numbers in lesson 1.4.** The designs have 11 boards for lesson 1.4: the opening story is split into slide 1 «الوردة» and slide «1ب» «اختفت!» (`L14-01`, `L14-02`). Board titles carry the script's slide number. Import by that number and title, not by board index, and ask the founder whether «1ب» becomes its own slide id (`s1b`).
