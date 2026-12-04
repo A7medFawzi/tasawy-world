@@ -1,0 +1,508 @@
+{
+  "id": "L1-U3-3.1",
+  "version": 1,
+  "level": 1,
+  "unit": 3,
+  "number": "3.1",
+  "title": "ما هو الإنترنت؟",
+  "goal": "يعرف الطفل أن الإنترنت شبكة تربط أجهزة كثيرة، وأن ما نرسله قد يصل إلى آخرين ولا يمكن استرجاعه بسهولة.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L31-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5,
+        "alt": "سلمى تنظر إلى جهازها بقلق، وعلى الشاشة إشعار رسالة."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "وصلتني رسالة من شخص لا أعرفه! كيف وصلت إليّ؟",
+          "sentences": [
+            "وصلتني رسالة من شخص لا أعرفه!",
+            "كيف وصلت إليّ؟"
+          ],
+          "audio": "L1-U3-3.1-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "هيا نسأل الجدة نور.",
+          "sentences": [
+            "هيا نسأل الجدة نور."
+          ],
+          "audio": "L1-U3-3.1-s1-02-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "أحسنتِ أنكِ جئتِ إليّ يا سلمى. قبل أن نعرف ماذا نفعل، دعونا نفهم كيف تسافر الرسائل.",
+          "sentences": [
+            "أحسنتِ أنكِ جئتِ إليّ يا سلمى.",
+            "قبل أن نعرف ماذا نفعل، دعونا نفهم كيف تسافر الرسائل."
+          ],
+          "audio": "L1-U3-3.1-s1-03-noor.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_worried_tablet",
+          "alt": "سلمى قلقة تنظر إلى جهازها",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 440,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "notice",
+          "title": "رسالة جديدة",
+          "text": "من: شخص لا أعرفه",
+          "left": 930,
+          "top": 110,
+          "width": 290
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L31-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الإنترنت شبكة كبيرة جداً، تربط ملايين الأجهزة في العالم. عندما ترسل رسالة أو صورة، تسافر عبر هذه الشبكة حتى تصل إلى جهاز آخر.",
+          "sentences": [
+            "الإنترنت شبكة كبيرة جداً، تربط ملايين الأجهزة في العالم.",
+            "عندما ترسل رسالة أو صورة، تسافر عبر هذه الشبكة حتى تصل إلى جهاز آخر."
+          ],
+          "audio": "L1-U3-3.1-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "network",
+        "title": "الإنترنت شبكة كبيرة تربط الأجهزة",
+        "mode": "network"
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، الرسالة لا تعود",
+      "board": [
+        "L31-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "وهنا السرّ المهم: الرسالة بعد أن تسافر، قد ينسخها الآخرون ويرسلونها لغيرهم. لذلك نفكّر جيداً قبل أن نرسل أي شيء.",
+          "sentences": [
+            "وهنا السرّ المهم: الرسالة بعد أن تسافر، قد ينسخها الآخرون ويرسلونها لغيرهم.",
+            "لذلك نفكّر جيداً قبل أن نرسل أي شيء."
+          ],
+          "audio": "L1-U3-3.1-s3-01-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "network",
+        "title": "الرسالة قد تُنسخ وتصل إلى كثيرين",
+        "mode": "spread",
+        "origin": "جهازي"
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط رحلة الرسالة",
+      "board": [
+        "L31-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "رتّب رحلة الرسالة.",
+          "sentences": [
+            "رتّب رحلة الرسالة."
+          ],
+          "audio": "L1-U3-3.1-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "order",
+      "order": {
+        "prompt": "رتّب رحلة الرسالة.",
+        "steps": [
+          {
+            "id": "t1",
+            "text": "أكتب الرسالة على جهازي."
+          },
+          {
+            "id": "t2",
+            "text": "أضغط «إرسال»."
+          },
+          {
+            "id": "t3",
+            "text": "تسافر عبر الإنترنت."
+          },
+          {
+            "id": "t4",
+            "text": "تصل إلى جهاز صديقي."
+          }
+        ],
+        "success": {
+          "speaker": "adam",
+          "text": "هكذا تسافر الرسائل!",
+          "sentences": [
+            "هكذا تسافر الرسائل!"
+          ],
+          "audio": "L1-U3-3.1-s4-ok-adam.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "فكّر: ماذا يحدث أولاً قبل أن تسافر الرسالة؟",
+          "sentences": [
+            "فكّر: ماذا يحدث أولاً قبل أن تسافر الرسالة؟"
+          ],
+          "audio": "L1-U3-3.1-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L31-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا يحدث عندما ترسل صورة عبر الإنترنت؟",
+          "sentences": [
+            "ماذا يحدث عندما ترسل صورة عبر الإنترنت؟"
+          ],
+          "audio": "L1-U3-3.1-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ماذا يحدث عندما ترسل صورة عبر الإنترنت؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "تسافر إلى جهاز آخر، وقد يراها آخرون",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لذلك نختار ما نرسله بعناية.",
+              "sentences": [
+                "لذلك نختار ما نرسله بعناية."
+              ],
+              "audio": "L1-U3-3.1-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "تبقى على جهازي فقط",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر الشبكة المضيئة: الصورة تسافر إلى أجهزة أخرى.",
+              "sentences": [
+                "تذكّر الشبكة المضيئة: الصورة تسافر إلى أجهزة أخرى."
+              ],
+              "audio": "L1-U3-3.1-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "تختفي بعد قليل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر الشبكة المضيئة: الصورة تسافر إلى أجهزة أخرى.",
+              "sentences": [
+                "تذكّر الشبكة المضيئة: الصورة تسافر إلى أجهزة أخرى."
+              ],
+              "audio": "L1-U3-3.1-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L31-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا أفعل قبل أن أرسل أي شيء؟",
+          "sentences": [
+            "ماذا أفعل قبل أن أرسل أي شيء؟"
+          ],
+          "audio": "L1-U3-3.1-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ماذا أفعل قبل أن أرسل أي شيء؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "أفكّر: هل يصح أن يراه الآخرون؟",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "«أفكّر قبل أن أرسل» قاعدة ذهبية.",
+              "sentences": [
+                "«أفكّر قبل أن أرسل» قاعدة ذهبية."
+              ],
+              "audio": "L1-U3-3.1-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "أرسله بسرعة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر كلام الجدة نور: الرسالة قد لا تعود.",
+              "sentences": [
+                "تذكّر كلام الجدة نور: الرسالة قد لا تعود."
+              ],
+              "audio": "L1-U3-3.1-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "أرسله لكل أصدقائي",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر كلام الجدة نور: الرسالة قد لا تعود.",
+              "sentences": [
+                "تذكّر كلام الجدة نور: الرسالة قد لا تعود."
+              ],
+              "audio": "L1-U3-3.1-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "تأمل",
+      "board": [
+        "L31-07"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "ما الأشياء التي ترسلها أسرتك عبر الإنترنت؟ اسألهم: كيف يقررون ماذا يرسلون؟",
+          "sentences": [
+            "ما الأشياء التي ترسلها أسرتك عبر الإنترنت؟",
+            "اسألهم: كيف يقررون ماذا يرسلون؟"
+          ],
+          "audio": "L1-U3-3.1-s7-01-noor.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "noor_sitting",
+          "alt": "الجدة نور جالسة",
+          "right": 110,
+          "bottom": 40,
+          "height": 330
+        }
+      ],
+      "reflection": {
+        "question": "ما الأشياء التي ترسلها أسرتك عبر الإنترنت؟ اسألهم: كيف يقررون ماذا يرسلون؟",
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك."
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L31-08"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "اجلسوا في دائرة. يهمس أحدكم جملة في أذن الذي بجانبه، وهكذا حتى آخر واحد. ثم قارنوا الجملة الأولى بالأخيرة. هل تغيّرت؟ هكذا تتغير الرسائل وهي تنتقل بين الناس!",
+          "sentences": [
+            "اجلسوا في دائرة.",
+            "يهمس أحدكم جملة في أذن الذي بجانبه، وهكذا حتى آخر واحد.",
+            "ثم قارنوا الجملة الأولى بالأخيرة.",
+            "هل تغيّرت؟",
+            "هكذا تتغير الرسائل وهي تنتقل بين الناس!"
+          ],
+          "audio": "L1-U3-3.1-s8-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "لعبة الهمس",
+        "steps": [
+          "يهمس أحدكم جملة في أذن الذي بجانبه، وهكذا حتى آخر واحد.",
+          "ثم قارنوا الجملة الأولى بالأخيرة.",
+          "هل تغيّرت؟",
+          "هكذا تتغير الرسائل وهي تنتقل بين الناس!"
+        ],
+        "parentNote": "تحدثوا مع طفلكم عن مثال حقيقي: صورة أو رسالة انتشرت أكثر مما أراد صاحبها."
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "الختام",
+      "board": [
+        "L31-09"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "فهمت كيف وصلتني الرسالة. لكن ماذا أفعل الآن؟",
+          "sentences": [
+            "فهمت كيف وصلتني الرسالة.",
+            "لكن ماذا أفعل الآن؟"
+          ],
+          "audio": "L1-U3-3.1-s9-01-salma.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "لا تردّي الآن. أولًا نتعلّم: ما المعلومات الخاصة؟",
+          "sentences": [
+            "لا تردّي الآن.",
+            "أولًا نتعلّم: ما المعلومات الخاصة؟"
+          ],
+          "audio": "L1-U3-3.1-s9-02-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_welcome",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 59
+      },
+      "closing": {
+        "summary": "الآن تعرف كيف تسافر الرسائل."
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s8",
+    "title": "لعبة الهمس",
+    "parentNote": "تحدثوا مع طفلكم عن مثال حقيقي: صورة أو رسالة انتشرت أكثر مما أراد صاحبها."
+  }
+}

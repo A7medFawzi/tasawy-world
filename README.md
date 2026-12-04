@@ -24,6 +24,22 @@ npm run dev          # http://localhost:3000
 | `/` | Home page (placeholder until its copy is approved) |
 | `/map/1` | Level 1 map for a new visitor (lesson 1.1 current) |
 | `/map/1?demo=board` | The state drawn on board `Map-L1` (unit 1 done, lesson 2.1 current) |
+| `/map/1?demo=L1-U3-3.1` | The map with any lesson current (reads and stores nothing) |
+| `/lesson/L1-U1-1.1` … | A lesson (units 1 and 3 so far). Guest progress stays on this device |
+
+## Lesson content
+
+Lesson JSON is generated, never edited by hand:
+
+```bash
+npm run import-lessons
+```
+
+- Text comes from `docs/handoff/lesson-scripts-L1.md` (source of truth).
+- Layout per slide (template, background, characters, panel and board copy) comes from `content/staging/<lesson id>.json`, drafted from the design boards.
+- The output goes to `content/lessons/L1/U<n>/<n.m>.json`. `npm run validate-content` fails if it is out of date.
+- Missing art is listed in `content/characters/map.json` (`"missing": true`); a stand-in is shown until the founder delivers it.
+- Reveal-sequence timings live in `engine/timing.ts`.
 
 ## Preview links (Vercel)
 
@@ -50,9 +66,9 @@ Next.js telemetry is switched off by `scripts/next.mjs`; always start Next throu
 | Path | What |
 |---|---|
 | `app/` | Routes, global CSS, design tokens (`tokens.css`), self-hosted fonts (`fonts.css`) |
-| `components/` | `Stage` (1280×720 design space), `LevelMap`, icons |
-| `engine/` | Pure logic, e.g. station states on the level path |
-| `content/` | Levels and units as JSON (lessons arrive in step 2) |
+| `components/` | `Stage` (1280×720 design space), `LevelMap`, `lesson/` (player, templates, activities), icons |
+| `engine/` | Pure logic: station states, guest progress, bubble segments, timings, sound effects |
+| `content/` | Levels, units, lessons (generated), staging (layout per slide), character map |
 | `lib/` | Content loading, Arabic helpers |
 | `public/fonts/` | Alexandria, Baloo Bhaijaan 2, Montserrat (woff2, SIL OFL, licences beside them) |
 | `scripts/` | Content validation, Next.js launcher |

@@ -1,0 +1,245 @@
+{
+  "lesson": "L1-U1-1.4",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L14-01",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "sawi_rose",
+          "alt": "ساوي وعلى شاشته وردة",
+          "right": 50,
+          "bottom": 50,
+          "height": 330
+        },
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى فرحانة",
+          "right": 500,
+          "bottom": 48,
+          "height": 380
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 48,
+          "height": 370
+        }
+      ],
+      "castFromLine": {
+        "1": [
+          {
+            "asset": "sawi_off",
+            "alt": "ساوي مطفأ",
+            "right": 40,
+            "bottom": 50,
+            "height": 330
+          },
+          {
+            "asset": "salma_worried",
+            "alt": "سلمى قلقة",
+            "right": 530,
+            "bottom": 48,
+            "height": 380
+          },
+          {
+            "asset": "noor_explain",
+            "alt": "الجدة نور",
+            "right": 840,
+            "bottom": 48,
+            "height": 370
+          }
+        ]
+      },
+      "boards": [
+        "L14-01",
+        "L14-02"
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L14-03",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "sawi_oops",
+          "alt": "ساوي يعترف بخطئه",
+          "right": 60,
+          "bottom": 50,
+          "height": 330
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 600,
+          "bottom": 48,
+          "height": 380
+        },
+        {
+          "asset": "noor_explain",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 48,
+          "height": 370
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "board": "L14-04",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 4,
+      "board": "L14-05",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "feature",
+        "title": "المُعالِج: العقل الذي يفكّر",
+        "image": "prop_process",
+        "items": [
+          {
+            "label": "يفكّر",
+            "at": 2
+          },
+          {
+            "label": "ينفّذ التعليمات",
+            "at": 2
+          },
+          {
+            "label": "يحسب بسرعة كبيرة جدًا",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "board": "L14-06",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_reading",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 109
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "التخزين: الخزانة التي تحفظ",
+        "items": [
+          {
+            "label": "التخزين في الكمبيوتر",
+            "image": "prop_storage",
+            "tone": "gold",
+            "at": 0,
+            "button": "احفظ"
+          },
+          {
+            "label": "ألبوم الجدة نور",
+            "image": "prop_photo_album",
+            "tone": "lilac",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "board": "L14-07",
+      "template": "activity",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      }
+    },
+    {
+      "n": 7,
+      "board": "L14-08",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_oops",
+        "alt": "ساوي يتذكر خطأه",
+        "plate": false,
+        "height": 320,
+        "right": 123
+      }
+    },
+    {
+      "n": 8,
+      "board": "L14-09",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 9,
+      "board": "L14-10",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 10,
+      "board": "L14-11",
+      "template": "unit-closing",
+      "background": "bg_noor_day",
+      "blur": 2,
+      "column": {
+        "asset": "noor_celebrate",
+        "alt": "الجدة نور تحتفل",
+        "plate": false,
+        "height": 380,
+        "right": 88
+      },
+      "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

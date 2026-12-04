@@ -1,0 +1,790 @@
+{
+  "id": "L1-U1-1.3",
+  "version": 1,
+  "level": 1,
+  "unit": 1,
+  "number": "1.3",
+  "title": "لغة الصفر والواحد",
+  "goal": "يفهم الطفل أن الكمبيوتر يخزّن كل شيء بحالتين فقط (مضاء ومطفأ، أو 1 و0)، ويرسم صورة بسيطة بهذه الطريقة.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L13-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5,
+        "alt": "سلمى تكتب كلمة «قطة» على لوح، وساوي ينظر إليها وعلى شاشة وجهه دوائر صغيرة تدور."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "ساوي، اقرأ هذه الكلمة: قطة.",
+          "sentences": [
+            "ساوي، اقرأ هذه الكلمة: قطة."
+          ],
+          "audio": "L1-U1-1.3-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "أنا لا أفهم الحروف كما تفهمينها يا سلمى.",
+          "sentences": [
+            "أنا لا أفهم الحروف كما تفهمينها يا سلمى."
+          ],
+          "audio": "L1-U1-1.3-s1-02-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "إذن ما اللغة التي تفهمها؟",
+          "sentences": [
+            "إذن ما اللغة التي تفهمها؟"
+          ],
+          "audio": "L1-U1-1.3-s1-03-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "لغتي سهلة جداً. فيها شيئان فقط: صفر وواحد!",
+          "sentences": [
+            "لغتي سهلة جداً.",
+            "فيها شيئان فقط: صفر وواحد!"
+          ],
+          "audio": "L1-U1-1.3-s1-04-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_board",
+          "alt": "سلمى تكتب على السبورة",
+          "right": 520,
+          "bottom": 46,
+          "height": 400
+        },
+        {
+          "asset": "sawi_loading",
+          "alt": "ساوي يفكّر",
+          "right": 60,
+          "bottom": 62,
+          "height": 320
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم يستمع",
+          "right": 960,
+          "bottom": 52,
+          "height": 360
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "board",
+          "text": "قطّة",
+          "right": 549,
+          "bottom": 280,
+          "width": 97
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "سؤال استكشافي",
+      "board": [
+        "L13-02"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "هل يمكن أن نرسم صورة بلونين فقط؟",
+          "sentences": [
+            "هل يمكن أن نرسم صورة بلونين فقط؟"
+          ],
+          "audio": "L1-U1-1.3-s2-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "هل يمكن أن نرسم صورة بلونين فقط؟",
+        "explore": true,
+        "options": [
+          {
+            "id": "a",
+            "text": "نعم"
+          },
+          {
+            "id": "b",
+            "text": "لا"
+          },
+          {
+            "id": "c",
+            "text": "لست متأكداً"
+          }
+        ],
+        "ack": {
+          "speaker": "sawi",
+          "text": "سنجرّب معاً بعد قليل، وسترى بنفسك!",
+          "sentences": [
+            "سنجرّب معاً بعد قليل، وسترى بنفسك!"
+          ],
+          "audio": "L1-U1-1.3-s2-ack-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، المصباح",
+      "board": [
+        "L13-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "تخيّل مصباحاً. إذا كان مطفأً فهو صفر. وإذا كان مضاءً فهو واحد. داخلي ملايين المصابيح الصغيرة جداً، تُضاء وتُطفأ بسرعة كبيرة.",
+          "sentences": [
+            "تخيّل مصباحاً.",
+            "إذا كان مطفأً فهو صفر.",
+            "وإذا كان مضاءً فهو واحد.",
+            "داخلي ملايين المصابيح الصغيرة جداً، تُضاء وتُطفأ بسرعة كبيرة."
+          ],
+          "audio": "L1-U1-1.3-s3-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المصباح يتكلّم بلغة الكمبيوتر",
+        "big": true,
+        "items": [
+          {
+            "label": "0",
+            "sub": "مطفأ",
+            "image": "prop_bulb_off",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "1",
+            "sub": "مضاء",
+            "image": "prop_bulb_on",
+            "tone": "gold",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "الشرح، من المصباح إلى الصورة",
+      "board": [
+        "L13-04"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "مصباح واحد يقول شيئاً بسيطاً: نعم أو لا. صف من المصابيح يقول أكثر. وشبكة كاملة من المربعات ترسم صورة!",
+          "sentences": [
+            "مصباح واحد يقول شيئاً بسيطاً: نعم أو لا.",
+            "صف من المصابيح يقول أكثر.",
+            "وشبكة كاملة من المربعات ترسم صورة!"
+          ],
+          "audio": "L1-U1-1.3-s4-01-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "إذن كل صورة على الشاشة مصنوعة من مربعات صغيرة؟",
+          "sentences": [
+            "إذن كل صورة على الشاشة مصنوعة من مربعات صغيرة؟"
+          ],
+          "audio": "L1-U1-1.3-s4-02-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "نعم! كل مربع صغير اسمه بكسل.",
+          "sentences": [
+            "نعم!",
+            "كل مربع صغير اسمه بكسل."
+          ],
+          "audio": "L1-U1-1.3-s4-03-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_point",
+        "alt": "آدم يسأل",
+        "plate": false,
+        "height": 350,
+        "right": 121
+      },
+      "panel": {
+        "layout": "flow",
+        "title": "من مصباح واحد إلى صورة كاملة",
+        "numbered": true,
+        "items": [
+          {
+            "label": "مصباح واحد: نعم أو لا",
+            "image": "bulbs:1",
+            "at": 0
+          },
+          {
+            "label": "صفّ مصابيح: يقول أكثر",
+            "image": "bulbs:5",
+            "at": 1
+          },
+          {
+            "label": "شبكة مربعات: صورة!",
+            "image": "pixels",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "نشاط الرسم",
+      "board": [
+        "L13-05"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اضغط المربعات لتحوّلها من صفر إلى واحد. المربع المضيء هو الواحد. ارسم قلباً!",
+          "sentences": [
+            "اضغط المربعات لتحوّلها من صفر إلى واحد.",
+            "المربع المضيء هو الواحد.",
+            "ارسم قلباً!"
+          ],
+          "audio": "L1-U1-1.3-s5-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "activity": "bits",
+      "bits": {
+        "prompt": "ارسم قلباً بالأصفار والآحاد!",
+        "size": 5,
+        "solution": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "hintAfterAttempts": 2,
+        "success": {
+          "speaker": "sawi",
+          "text": "رائع! رسمت قلباً بلغتي. هكذا أرسم كل الصور!",
+          "sentences": [
+            "رائع!",
+            "رسمت قلباً بلغتي.",
+            "هكذا أرسم كل الصور!"
+          ],
+          "audio": "L1-U1-1.3-s5-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اقتربت! القلب يحتاج مربعات مضيئة أكثر في الوسط.",
+          "sentences": [
+            "اقتربت!",
+            "القلب يحتاج مربعات مضيئة أكثر في الوسط."
+          ],
+          "audio": "L1-U1-1.3-s5-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "نشاط قراءة الرمز",
+      "board": [
+        "L13-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اقرأ رمز ساوي: أي صورة يرسمها؟",
+          "sentences": [
+            "اقرأ رمز ساوي: أي صورة يرسمها؟"
+          ],
+          "audio": "L1-U1-1.3-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_thinking",
+        "alt": "ساوي يفكّر",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "اقرأ رمز ساوي: أي صورة يرسمها؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "سهم يشير إلى الأعلى",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "قرأت لغة الكمبيوتر وحوّلتها إلى صورة.",
+              "sentences": [
+                "قرأت لغة الكمبيوتر وحوّلتها إلى صورة."
+              ],
+              "audio": "L1-U1-1.3-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            },
+            "grid": [
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "b",
+            "text": "قلب",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لوّن في عقلك كل مربع فيه 1. ماذا يظهر؟ جرّب مرة أخرى.",
+              "sentences": [
+                "لوّن في عقلك كل مربع فيه 1.",
+                "ماذا يظهر؟",
+                "جرّب مرة أخرى."
+              ],
+              "audio": "L1-U1-1.3-s6-fb-b-sawi.mp3"
+            },
+            "grid": [
+              [
+                0,
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "c",
+            "text": "مربع",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لوّن في عقلك كل مربع فيه 1. ماذا يظهر؟ جرّب مرة أخرى.",
+              "sentences": [
+                "لوّن في عقلك كل مربع فيه 1.",
+                "ماذا يظهر؟",
+                "جرّب مرة أخرى."
+              ],
+              "audio": "L1-U1-1.3-s6-fb-c-sawi.mp3"
+            },
+            "grid": [
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          }
+        ],
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L13-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "كيف يخزّن الكمبيوتر الصور والأصوات والألعاب؟",
+          "sentences": [
+            "كيف يخزّن الكمبيوتر الصور والأصوات والألعاب؟"
+          ],
+          "audio": "L1-U1-1.3-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "كيف يخزّن الكمبيوتر الصور والأصوات والألعاب؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "بالأصفار والآحاد",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "كل شيء داخل الكمبيوتر، حتى الأصوات، يتحول إلى أصفار وآحاد.",
+              "sentences": [
+                "كل شيء داخل الكمبيوتر، حتى الأصوات، يتحول إلى أصفار وآحاد."
+              ],
+              "audio": "L1-U1-1.3-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "بالحروف فقط",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر المصابيح: مطفأ ومضاء. الكمبيوتر يحوّل كل شيء إلى صفر وواحد.",
+              "sentences": [
+                "تذكّر المصابيح: مطفأ ومضاء.",
+                "الكمبيوتر يحوّل كل شيء إلى صفر وواحد."
+              ],
+              "audio": "L1-U1-1.3-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "بالألوان فقط",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر المصابيح: مطفأ ومضاء. الكمبيوتر يحوّل كل شيء إلى صفر وواحد.",
+              "sentences": [
+                "تذكّر المصابيح: مطفأ ومضاء.",
+                "الكمبيوتر يحوّل كل شيء إلى صفر وواحد."
+              ],
+              "audio": "L1-U1-1.3-s7-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "تأمل",
+      "board": [
+        "L13-08"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "انظر إلى أي شاشة في بيتك عن قرب، دون أن تلمسها. هل ترى أنها مصنوعة من نقاط صغيرة؟",
+          "sentences": [
+            "انظر إلى أي شاشة في بيتك عن قرب، دون أن تلمسها.",
+            "هل ترى أنها مصنوعة من نقاط صغيرة؟"
+          ],
+          "audio": "L1-U1-1.3-s8-01-salma.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 150,
+          "bottom": 40,
+          "height": 380
+        }
+      ],
+      "reflection": {
+        "question": "انظر إلى أيّ شاشة في بيتك عن قرب، دون أن تلمسها.",
+        "hint": "هل ترى أنها مصنوعة من نقاط صغيرة؟ لا تحتاج أن تكتب شيئًا هنا."
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L13-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "خذ ورقة مربعات. يكتب أحد والديك رمزاً من أصفار وآحاد، وأنت تلوّن كل مربع فيه واحد. ماذا ظهر؟ ثم اكتب أنت رمزاً ليحلّه هو!",
+          "sentences": [
+            "خذ ورقة مربعات.",
+            "يكتب أحد والديك رمزاً من أصفار وآحاد، وأنت تلوّن كل مربع فيه واحد.",
+            "ماذا ظهر؟",
+            "ثم اكتب أنت رمزاً ليحلّه هو!"
+          ],
+          "audio": "L1-U1-1.3-s9-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "رسائل سرية بالمربعات",
+        "steps": [
+          "يكتب أحد والديك رمزاً من أصفار وآحاد، وأنت تلوّن كل مربع فيه واحد.",
+          "ماذا ظهر؟",
+          "ثم اكتب أنت رمزاً ليحلّه هو!"
+        ],
+        "parentNote": "لا تحتاجون لشرح تقني. يكفي أن يربط طفلكم الصورة بالنقاط."
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "الختام",
+      "board": [
+        "L13-10"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن تعرف لغتي السرية: صفر وواحد! وفي الدرس القادم نكتشف أين أفكّر، وأين أحفظ أشيائي.",
+          "sentences": [
+            "الآن تعرف لغتي السرية: صفر وواحد!",
+            "وفي الدرس القادم نكتشف أين أفكّر، وأين أحفظ أشيائي."
+          ],
+          "audio": "L1-U1-1.3-s10-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_balloons",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "closing": {
+        "summary": "الآن تعرف لغتي السرية: صفر وواحد!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "رسائل سرية بالمربعات",
+    "parentNote": "لا تحتاجون لشرح تقني. يكفي أن يربط طفلكم الصورة بالنقاط."
+  }
+}

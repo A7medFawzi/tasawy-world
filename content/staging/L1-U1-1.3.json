@@ -1,0 +1,295 @@
+{
+  "lesson": "L1-U1-1.3",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L13-01",
+      "template": "scene",
+      "background": "bg_salma_home_nodesk",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_board",
+          "alt": "سلمى تكتب على السبورة",
+          "right": 520,
+          "bottom": 46,
+          "height": 400
+        },
+        {
+          "asset": "sawi_loading",
+          "alt": "ساوي يفكّر",
+          "right": 60,
+          "bottom": 62,
+          "height": 320
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم يستمع",
+          "right": 960,
+          "bottom": 52,
+          "height": 360
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "board",
+          "text": "قطّة",
+          "right": 549,
+          "bottom": 280,
+          "width": 97
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L13-02",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 3,
+      "board": "L13-03",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المصباح يتكلّم بلغة الكمبيوتر",
+        "big": true,
+        "items": [
+          {
+            "label": "0",
+            "sub": "مطفأ",
+            "image": "prop_bulb_off",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "1",
+            "sub": "مضاء",
+            "image": "prop_bulb_on",
+            "tone": "gold",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "board": "L13-04",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "adam_point",
+        "alt": "آدم يسأل",
+        "plate": false,
+        "height": 350,
+        "right": 121
+      },
+      "panel": {
+        "layout": "flow",
+        "title": "من مصباح واحد إلى صورة كاملة",
+        "numbered": true,
+        "items": [
+          {
+            "label": "مصباح واحد: نعم أو لا",
+            "image": "bulbs:1",
+            "at": 0
+          },
+          {
+            "label": "صفّ مصابيح: يقول أكثر",
+            "image": "bulbs:5",
+            "at": 1
+          },
+          {
+            "label": "شبكة مربعات: صورة!",
+            "image": "pixels",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "board": "L13-05",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      }
+    },
+    {
+      "n": 6,
+      "board": "L13-06",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_thinking",
+        "alt": "ساوي يفكّر",
+        "plate": true,
+        "height": 238
+      },
+      "optionGrids": {
+        "سهم يشير إلى الأعلى": "code",
+        "قلب": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "مربع": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "board": "L13-07",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 8,
+      "board": "L13-08",
+      "template": "reflection",
+      "background": "bg_salma_home_nodesk",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 150,
+          "bottom": 40,
+          "height": 380
+        }
+      ],
+      "reflection": {
+        "question": "انظر إلى أيّ شاشة في بيتك عن قرب، دون أن تلمسها.",
+        "hint": "هل ترى أنها مصنوعة من نقاط صغيرة؟ لا تحتاج أن تكتب شيئًا هنا."
+      }
+    },
+    {
+      "n": 9,
+      "board": "L13-09",
+      "template": "offscreen",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 10,
+      "board": "L13-10",
+      "template": "closing",
+      "background": "bg_salma_home_nodesk",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_balloons",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "summary": "الآن تعرف لغتي السرية: صفر وواحد!"
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

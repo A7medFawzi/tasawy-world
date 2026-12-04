@@ -108,8 +108,75 @@ for (const file of listJson(path.join(root, 'content/levels'))) {
     fail(file, 'map.stations must list every lesson of the level exactly once, in unit order');
 }
 
+// Lessons (CLAUDE.md §7): ids, speakers, audio names, alt text, quiz feedback, activities.
+const SPEAKERS = new Set(['sawi', 'salma', 'adam', 'noor', 'narrator', 'salma-adam', 'adam-salma']);
+const TEMPLATES = new Set(['scene', 'explain', 'question', 'activity', 'reflection', 'offscreen', 'closing', 'unit-closing']);
+const charMap = readJson(path.join(root, 'content/characters/map.json'))?.assets ?? {};
+const lessonsDir = path.join(root, 'content/lessons');
+let lessonCount = 0;
+let missingArt = new Set();
+const lessonFiles = fs.existsSync(lessonsDir)
+  ? fs.readdirSync(lessonsDir, { recursive: true }).filter((f) => String(f).endsWith('.json')).map((f) => path.join(lessonsDir, String(f)))
+  : [];
+for (const file of lessonFiles) {
+  const l = readJson(file);
+  if (!l) continue;
+  lessonCount++;
+  if (!lessonIds.has(l.id)) fail(file, `lesson ${l.id} is not listed in content/units`);
+  if (!Number.isInteger(l.version) || l.version < 1) fail(file, 'version must be a positive integer');
+  checkText(file, 'title', l.title);
+  if (!l.offScreen) fail(file, 'every lesson ends with an off-screen activity (CLAUDE.md §3 rule 12)');
+  const slideIds = new Set();
+  const audio = new Set();
+  const checkLine = (where, line) => {
+    if (!line) return;
+    if (!SPEAKERS.has(line.speaker)) fail(file, `${where}: unknown speaker ${line.speaker}`);
+    checkText(file, where, line.text);
+    if (!Array.isArray(line.sentences) || !line.sentences.length) fail(file, `${where}: no sentences`);
+    if (!/^L\d+-U\d+-\d+\.\d+-s\d+-[\w-]+-[a-z-]+\.mp3$/.test(line.audio ?? '')) fail(file, `${where}: bad audio name ${line.audio}`);
+    if (audio.has(line.audio)) fail(file, `${where}: duplicate audio name ${line.audio}`);
+    audio.add(line.audio);
+  };
+  for (const s of l.slides ?? []) {
+    const at = `${l.id} ${s.id}`;
+    if (!s.id || slideIds.has(s.id)) fail(file, `${at}: missing or duplicate slide id`);
+    slideIds.add(s.id);
+    if (!TEMPLATES.has(s.template)) fail(file, `${at}: unknown template ${s.template}`);
+    if (!fs.existsSync(path.join(root, 'public', s.background?.src ?? ''))) fail(file, `${at}: background not found ${s.background?.src}`);
+    for (const c of [...(s.cast ?? []), ...(s.column ? [s.column] : []), ...Object.values(s.castFromLine ?? {}).flat()]) {
+      if (!charMap[c.asset]) fail(file, `${at}: character ${c.asset} is not in content/characters/map.json`);
+      else if (charMap[c.asset].missing) missingArt.add(c.asset);
+      if (!ARABIC.test(c.alt ?? '')) fail(file, `${at}: character ${c.asset} needs Arabic alt text`);
+    }
+    s.lines?.forEach((line, i) => checkLine(`${at} line ${i + 1}`, line));
+    if (s.quiz) {
+      if (!s.quiz.options?.length) fail(file, `${at}: quiz without options`);
+      if (!s.quiz.explore) {
+        if (s.quiz.options.filter((o) => o.correct).length !== 1) fail(file, `${at}: a quiz needs exactly one correct option`);
+        for (const o of s.quiz.options) {
+          if (!o.feedback) fail(file, `${at}: option «${o.text}» has no feedback (CLAUDE.md §7)`);
+          checkLine(`${at} option ${o.id}`, o.feedback);
+        }
+      } else checkLine(`${at} ack`, s.quiz.ack);
+    }
+    if (s.sort) {
+      const buckets = new Set(s.sort.buckets.map((b) => b.id));
+      for (const c of s.sort.cards) if (!buckets.has(c.bucket)) fail(file, `${at}: card «${c.text}» has no bucket`);
+      checkLine(`${at} success`, s.sort.success);
+      checkLine(`${at} retry`, s.sort.retry);
+    }
+    if (s.order && (s.order.steps?.length ?? 0) < 2) fail(file, `${at}: order needs at least two steps`);
+    if (s.bits?.solution && s.bits.solution.flat().length !== s.bits.size ** 2) fail(file, `${at}: bits solution size`);
+    for (const it of [...(s.panel?.items ?? []), ...(s.panel?.groups ?? [])]) {
+      if (it.image && !it.image.includes(':') && it.image !== 'pixels' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
+        fail(file, `${at}: panel image not found ${it.image}`);
+    }
+  }
+}
+
 if (errors.length) {
   console.error(`Content validation failed (${errors.length}):\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`Content OK: ${units.size} units, ${lessonIds.size} lessons.`);
+console.log(`Content OK: ${units.size} units, ${lessonIds.size} lessons on the map, ${lessonCount} lesson files.`);
+if (missingArt.size) console.log(`Art still missing (stand-ins shown; on the art request list): ${[...missingArt].join(', ')}`);

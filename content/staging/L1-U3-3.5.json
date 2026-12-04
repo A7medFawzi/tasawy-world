@@ -1,0 +1,238 @@
+{
+  "lesson": "L1-U3-3.5",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L35-01",
+      "template": "scene",
+      "background": "bg_noor_evening",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "adam_tired",
+          "alt": "آدم متعب من الشاشة",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_neutral",
+          "alt": "الجدة نور",
+          "right": 480,
+          "bottom": 44,
+          "height": 380
+        },
+        {
+          "asset": "sawi_loading",
+          "alt": "ساوي يشحن",
+          "right": 1000,
+          "bottom": 44,
+          "height": 320
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L35-02",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "الشاشة صديق… بحدود",
+        "items": [
+          {
+            "label": "نتعلّم البرمجة",
+            "image": "icon:code",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "نرسم ونصنع",
+            "image": "icon:pencil",
+            "tone": "gold",
+            "at": 1
+          },
+          {
+            "label": "نكلّم من نحب",
+            "image": "icon:video",
+            "tone": "mint",
+            "at": 1
+          }
+        ],
+        "note": {
+          "text": "مثل الحلوى: القليل منها جميل، والكثير يتعبنا.",
+          "at": 2
+        }
+      }
+    },
+    {
+      "n": 3,
+      "board": "L35-03",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "donut",
+        "title": "يومي المتوازن",
+        "items": [
+          {
+            "label": "نوم",
+            "tone": "sky",
+            "at": 0,
+            "value": 9
+          },
+          {
+            "label": "مدرسة وتعلّم",
+            "tone": "gold",
+            "at": 0,
+            "value": 6
+          },
+          {
+            "label": "حركة ولعب",
+            "tone": "mint",
+            "at": 0,
+            "value": 3
+          },
+          {
+            "label": "أسرة وأصدقاء",
+            "tone": "rose",
+            "at": 0,
+            "value": 3
+          },
+          {
+            "label": "شاشة",
+            "tone": "lilac",
+            "at": 0,
+            "value": 1
+          }
+        ],
+        "note": {
+          "text": "الشاشة جزء من يومك، لكنها ليست كلّ يومك.",
+          "at": 1,
+          "plain": true
+        }
+      }
+    },
+    {
+      "n": 4,
+      "board": "L35-04",
+      "template": "activity",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 5,
+      "board": "L35-05",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "rules",
+        "title": "الأسرة كلّها تتّفق معًا",
+        "card": "قواعد بيتنا",
+        "items": [
+          {
+            "label": "لا شاشات على مائدة الطعام.",
+            "image": "icon:food",
+            "at": 0
+          },
+          {
+            "label": "لا شاشات في غرفة النوم قبل النوم.",
+            "image": "icon:bed",
+            "at": 0
+          },
+          {
+            "label": "نتّفق على الوقت قبل أن نبدأ.",
+            "image": "icon:clock",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "board": "L35-06",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 7,
+      "board": "L35-07",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 8,
+      "board": "L35-08",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "salma_board",
+        "alt": "سلمى تحمل لوحة",
+        "plate": false,
+        "height": 350,
+        "right": 59
+      }
+    },
+    {
+      "n": 9,
+      "board": "L35-09",
+      "template": "unit-closing",
+      "background": "bg_noor_evening",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

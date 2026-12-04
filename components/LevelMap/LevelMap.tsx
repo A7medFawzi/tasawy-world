@@ -23,10 +23,12 @@ interface LevelMapProps {
   view: LevelMapView;
   onOpenLesson?: (lessonId: string) => void;
   onOpenParents?: () => void;
+  /** Lessons that exist as content; others cannot open yet (units 2 and 4 arrive in step 3). */
+  isAvailable?: (lessonId: string) => boolean;
 }
 
 /** The level path (board Map-L1): background, unit signs, badges, stations and Sawi. */
-export function LevelMap({ level, view, onOpenLesson, onOpenParents }: LevelMapProps) {
+export function LevelMap({ level, view, onOpenLesson, onOpenParents, isAvailable = () => true }: LevelMapProps) {
   const { map } = level;
   const unitNumber = (unitId: string) => view.units.findIndex((u) => u.unit.id === unitId) + 1;
   const unitById = new Map(view.units.map((u) => [u.unit.id, u]));
@@ -75,7 +77,7 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents }: LevelMapP
       <ol className={styles.stations} aria-label="دروس المستوى">
         {view.stations.map((station) => (
           <li key={station.lessonId}>
-            <Station station={station} onOpen={onOpenLesson} />
+            <Station station={station} onOpen={onOpenLesson} available={isAvailable(station.lessonId)} />
           </li>
         ))}
       </ol>
@@ -103,9 +105,9 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents }: LevelMapP
   );
 }
 
-function Station({ station, onOpen }: { station: StationView; onOpen?: (lessonId: string) => void }) {
+function Station({ station, onOpen, available }: { station: StationView; onOpen?: (lessonId: string) => void; available: boolean }) {
   const size = STATION_SIZE[station.state];
-  const locked = station.state === 'locked';
+  const locked = station.state === 'locked' || !available;
   return (
     <button
       type="button"

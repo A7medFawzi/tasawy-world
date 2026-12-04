@@ -1,0 +1,709 @@
+{
+  "id": "L1-U1-1.2",
+  "version": 1,
+  "level": 1,
+  "unit": 1,
+  "number": "1.2",
+  "title": "أجزاء الكمبيوتر",
+  "goal": "يسمّي الطفل الأجزاء الرئيسية للكمبيوتر، ويفرّق بين المدخلات والمخرجات.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L12-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 0.8,
+        "alt": "سلمى تلوّح لساوي وتتكلم، وساوي ينظر إليها بحيرة، وعلى شاشة وجهه علامة استفهام."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "صباح الخير يا ساوي!",
+          "sentences": [
+            "صباح الخير يا ساوي!"
+          ],
+          "audio": "L1-U1-1.2-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "لكن ساوي لم يردّ.",
+          "sentences": [
+            "لكن ساوي لم يردّ."
+          ],
+          "audio": "L1-U1-1.2-s1-02-narrator.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "ساوي؟ هل تسمعني؟",
+          "sentences": [
+            "ساوي؟",
+            "هل تسمعني؟"
+          ],
+          "audio": "L1-U1-1.2-s1-03-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "انظري! زر الميكروفون عنده مطفأ.",
+          "sentences": [
+            "انظري!",
+            "زر الميكروفون عنده مطفأ."
+          ],
+          "audio": "L1-U1-1.2-s1-04-adam.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ضغط آدم الزر، فأضاء.",
+          "sentences": [
+            "ضغط آدم الزر، فأضاء."
+          ],
+          "audio": "L1-U1-1.2-s1-05-narrator.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "آه! الآن أسمعكِ. صباح الخير يا سلمى! بدون الميكروفون لا أسمع شيئاً.",
+          "sentences": [
+            "آه!",
+            "الآن أسمعكِ.",
+            "صباح الخير يا سلمى!",
+            "بدون الميكروفون لا أسمع شيئاً."
+          ],
+          "audio": "L1-U1-1.2-s1-06-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "sawi_mic_off",
+          "alt": "ساوي محتار ولا يسمع",
+          "right": 50,
+          "bottom": 62,
+          "height": 330
+        },
+        {
+          "asset": "salma_wave",
+          "alt": "سلمى تلوّح",
+          "right": 459,
+          "bottom": 56,
+          "height": 400
+        },
+        {
+          "asset": "adam_point",
+          "alt": "آدم يشير إلى ساوي",
+          "right": 751,
+          "bottom": 56,
+          "height": 410
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "sign",
+          "text": "حيّ المستكشفين",
+          "left": 84,
+          "top": 370,
+          "width": 192
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "سؤال استكشافي",
+      "board": [
+        "L12-02"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "كيف يعرف الكمبيوتر ما نريده؟ اختر طريقة.",
+          "sentences": [
+            "كيف يعرف الكمبيوتر ما نريده؟",
+            "اختر طريقة."
+          ],
+          "audio": "L1-U1-1.2-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "كيف يعرف الكمبيوتر ما نريده منه؟",
+        "explore": true,
+        "options": [
+          {
+            "id": "a",
+            "text": "نكتب له"
+          },
+          {
+            "id": "b",
+            "text": "نتكلم معه"
+          },
+          {
+            "id": "c",
+            "text": "نلمس الشاشة"
+          }
+        ],
+        "ack": {
+          "speaker": "sawi",
+          "text": "صحيح! وكل هذه طرق لإدخال المعلومات. هيا نتعرف عليها.",
+          "sentences": [
+            "صحيح!",
+            "وكل هذه طرق لإدخال المعلومات.",
+            "هيا نتعرف عليها."
+          ],
+          "audio": "L1-U1-1.2-s2-ack-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، المدخلات",
+      "board": [
+        "L12-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "المدخلات أجزاء تُدخل المعلومات إلى الكمبيوتر. لوحة المفاتيح نكتب بها. الماوس نختار به. الميكروفون يسمع صوتنا. والكاميرا ترى الصور.",
+          "sentences": [
+            "المدخلات أجزاء تُدخل المعلومات إلى الكمبيوتر.",
+            "لوحة المفاتيح نكتب بها.",
+            "الماوس نختار به.",
+            "الميكروفون يسمع صوتنا.",
+            "والكاميرا ترى الصور."
+          ],
+          "audio": "L1-U1-1.2-s3-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المُدخَلات: كيف تدخل المعلومات؟",
+        "items": [
+          {
+            "label": "لوحة المفاتيح",
+            "sub": "نكتب بها",
+            "image": "prop_keyboard",
+            "at": 1
+          },
+          {
+            "label": "الماوس",
+            "sub": "نختار به",
+            "image": "prop_mouse",
+            "at": 2
+          },
+          {
+            "label": "الميكروفون",
+            "sub": "يسمع صوتنا",
+            "image": "prop_mic",
+            "at": 3
+          },
+          {
+            "label": "الكاميرا",
+            "sub": "ترى الصور",
+            "image": "prop_camera",
+            "at": 4
+          },
+          {
+            "label": "شاشة اللمس",
+            "sub": "نلمسها",
+            "image": "prop_tablet_touch",
+            "at": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "الشرح، المخرجات",
+      "board": [
+        "L12-04"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "المخرجات أجزاء تُخرج النتيجة لنا. الشاشة نرى عليها. السماعات نسمع منها. والطابعة تطبع على الورق.",
+          "sentences": [
+            "المخرجات أجزاء تُخرج النتيجة لنا.",
+            "الشاشة نرى عليها.",
+            "السماعات نسمع منها.",
+            "والطابعة تطبع على الورق."
+          ],
+          "audio": "L1-U1-1.2-s4-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "المُخرَجات: كيف تخرج النتيجة؟",
+        "items": [
+          {
+            "label": "الشاشة",
+            "sub": "نرى عليها",
+            "image": "prop_monitor",
+            "at": 1
+          },
+          {
+            "label": "السمّاعات",
+            "sub": "نسمع منها",
+            "image": "prop_speakers",
+            "at": 2
+          },
+          {
+            "label": "الطابعة",
+            "sub": "تطبع على الورق",
+            "image": "prop_printer",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "تشبيه",
+      "board": [
+        "L12-05"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7,
+        "alt": "رسم لطفل، وأسهم تشير إلى عينيه وأذنيه (مدخلات)، وإلى فمه ويديه (مخرجات)."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "هذا يشبه جسمنا!",
+          "sentences": [
+            "هذا يشبه جسمنا!"
+          ],
+          "audio": "L1-U1-1.2-s5-01-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "فكرة ذكية يا آدم! العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون. والفم واليدان تُخرجان الكلام والأفعال، مثل السماعة والطابعة.",
+          "sentences": [
+            "فكرة ذكية يا آدم!",
+            "العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون.",
+            "والفم واليدان تُخرجان الكلام والأفعال، مثل السماعة والطابعة."
+          ],
+          "audio": "L1-U1-1.2-s5-02-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "plate": true,
+        "height": 238
+      },
+      "panel": {
+        "layout": "body",
+        "title": "جسمنا يشبه الكمبيوتر!",
+        "image": "adam_idle",
+        "groups": [
+          {
+            "label": "مُدخَلات",
+            "tone": "gold",
+            "at": 2,
+            "items": [
+              {
+                "label": "العين",
+                "sub": "مثل الكاميرا",
+                "at": 0
+              },
+              {
+                "label": "الأذن",
+                "sub": "مثل الميكروفون",
+                "at": 0
+              }
+            ]
+          },
+          {
+            "label": "مُخرَجات",
+            "tone": "mint",
+            "at": 3,
+            "items": [
+              {
+                "label": "الفم",
+                "sub": "مثل السمّاعة",
+                "at": 0
+              },
+              {
+                "label": "اليدان",
+                "sub": "مثل الطابعة",
+                "at": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "نشاط التصنيف",
+      "board": [
+        "L12-06"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ضع كل جزء في صندوقه.",
+          "sentences": [
+            "ضع كل جزء في صندوقه."
+          ],
+          "audio": "L1-U1-1.2-s6-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "مدخلات أم مخرجات؟",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "مدخلات"
+          },
+          {
+            "id": "b2",
+            "title": "مخرجات"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "لوحة المفاتيح",
+            "bucket": "b1",
+            "image": "prop_keyboard"
+          },
+          {
+            "id": "c2",
+            "text": "الماوس",
+            "bucket": "b1",
+            "image": "prop_mouse"
+          },
+          {
+            "id": "c3",
+            "text": "الميكروفون",
+            "bucket": "b1",
+            "image": "prop_mic"
+          },
+          {
+            "id": "c4",
+            "text": "الشاشة",
+            "bucket": "b2",
+            "image": "prop_monitor"
+          },
+          {
+            "id": "c5",
+            "text": "السماعات",
+            "bucket": "b2",
+            "image": "prop_speakers"
+          },
+          {
+            "id": "c6",
+            "text": "الطابعة",
+            "bucket": "b2",
+            "image": "prop_printer"
+          }
+        ],
+        "success": {
+          "speaker": "sawi",
+          "text": "ممتاز! أنت تعرف أجزائي أفضل مني!",
+          "sentences": [
+            "ممتاز!",
+            "أنت تعرف أجزائي أفضل مني!"
+          ],
+          "audio": "L1-U1-1.2-s6-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اقتربت! اسأل نفسك: هل هذا الجزء يُدخل المعلومة، أم يُخرج النتيجة؟",
+          "sentences": [
+            "اقتربت!",
+            "اسأل نفسك: هل هذا الجزء يُدخل المعلومة، أم يُخرج النتيجة؟"
+          ],
+          "audio": "L1-U1-1.2-s6-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L12-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "شاشة اللمس في الهاتف: مدخل أم مخرج؟",
+          "sentences": [
+            "شاشة اللمس في الهاتف: مدخل أم مخرج؟"
+          ],
+          "audio": "L1-U1-1.2-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "شاشة اللمس في الهاتف: مدخل أم مخرج؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "مدخل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "صحيح أننا نلمسها، لكننا نرى عليها النتيجة أيضاً. فكّر مرة أخرى.",
+              "sentences": [
+                "صحيح أننا نلمسها، لكننا نرى عليها النتيجة أيضاً.",
+                "فكّر مرة أخرى."
+              ],
+              "audio": "L1-U1-1.2-s7-fb-a-sawi.mp3"
+            }
+          },
+          {
+            "id": "b",
+            "text": "مخرج",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "صحيح أننا نرى عليها، لكننا نلمسها لنعطي أوامر أيضاً. فكّر مرة أخرى.",
+              "sentences": [
+                "صحيح أننا نرى عليها، لكننا نلمسها لنعطي أوامر أيضاً.",
+                "فكّر مرة أخرى."
+              ],
+              "audio": "L1-U1-1.2-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "الاثنان معاً",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "نلمسها فنُدخل الأوامر، ونرى عليها النتيجة. فهي مدخل ومخرج معاً.",
+              "sentences": [
+                "نلمسها فنُدخل الأوامر، ونرى عليها النتيجة.",
+                "فهي مدخل ومخرج معاً."
+              ],
+              "audio": "L1-U1-1.2-s7-fb-c-sawi.mp3",
+              "title": "رائع!"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L12-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "تسمع أغنية من السماعة. السماعة هنا...",
+          "sentences": [
+            "تسمع أغنية من السماعة.",
+            "السماعة هنا..."
+          ],
+          "audio": "L1-U1-1.2-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "تسمع أغنية من السماعة. السماعة هنا...",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "مدخل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الميكروفون هو الذي يُدخل الصوت. أما السماعة فيخرج منها الصوت.",
+              "sentences": [
+                "الميكروفون هو الذي يُدخل الصوت.",
+                "أما السماعة فيخرج منها الصوت."
+              ],
+              "audio": "L1-U1-1.2-s8-fb-a-sawi.mp3"
+            }
+          },
+          {
+            "id": "b",
+            "text": "مخرج",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الصوت يخرج من السماعة إلينا.",
+              "sentences": [
+                "الصوت يخرج من السماعة إلينا."
+              ],
+              "audio": "L1-U1-1.2-s8-fb-b-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L12-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "العب مع أحد والديك! هو يقول أمراً، مثل: ارسم شمساً. هذا هو المدخل. أنت تفكر، وهذه هي المعالجة. ثم ترسم، وهذا هو المخرج. ثم تبادلا الأدوار!",
+          "sentences": [
+            "العب مع أحد والديك!",
+            "هو يقول أمراً، مثل: ارسم شمساً.",
+            "هذا هو المدخل.",
+            "أنت تفكر، وهذه هي المعالجة.",
+            "ثم ترسم، وهذا هو المخرج.",
+            "ثم تبادلا الأدوار!"
+          ],
+          "audio": "L1-U1-1.2-s9-01-salma.mp3"
+        }
+      ],
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 124
+      },
+      "offscreen": {
+        "title": "لعبة: أنا الكمبيوتر",
+        "steps": [
+          "هو يقول أمراً، مثل: ارسم شمساً.",
+          "هذا هو المدخل.",
+          "أنت تفكر، وهذه هي المعالجة.",
+          "ثم ترسم، وهذا هو المخرج.",
+          "ثم تبادلا الأدوار!"
+        ],
+        "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم."
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "الختام",
+      "board": [
+        "L12-10"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_street.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "شكراً لأنك ساعدتني أسمع من جديد! الآن تعرف كيف تدخل المعلومات وكيف تخرج. وفي الدرس القادم أخبرك بسرّ: لغتي الخاصة!",
+          "sentences": [
+            "شكراً لأنك ساعدتني أسمع من جديد!",
+            "الآن تعرف كيف تدخل المعلومات وكيف تخرج.",
+            "وفي الدرس القادم أخبرك بسرّ: لغتي الخاصة!"
+          ],
+          "audio": "L1-U1-1.2-s10-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الآن تعرف كيف تدخل المعلومات وكيف تخرج."
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "لعبة: أنا الكمبيوتر",
+    "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم."
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "lesson": "L1-U3-3.2",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L32-01",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_worried_tablet",
+          "alt": "سلمى تنظر إلى الرسالة",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 440,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "noor_explain",
+          "alt": "الجدة نور",
+          "right": 870,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "message",
+          "title": "شخص لا أعرفه",
+          "text": "مرحبًا! في أي مدرسة تدرسين؟ وأين تسكنين؟",
+          "left": 880,
+          "top": 104,
+          "width": 340
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L32-02",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "boxes",
+        "title": "كنز في صندوق مقفل",
+        "items": [
+          {
+            "label": "معلومات خاصة",
+            "image": "prop_chest_locked",
+            "tone": "gold",
+            "at": 0,
+            "list": [
+              "الاسم الكامل",
+              "العنوان",
+              "المدرسة",
+              "رقم الهاتف",
+              "الصور",
+              "مكاني الآن",
+              "كلمات السر"
+            ]
+          },
+          {
+            "label": "يمكن مشاركتها",
+            "image": "prop_box_open",
+            "tone": "mint",
+            "at": 2,
+            "list": [
+              "لوني المفضّل",
+              "لعبتي المفضّلة",
+              "حيواني المفضّل"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "board": "L32-03",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "statement",
+        "icon": "question",
+        "lines": [
+          "إذا لم أكن متأكّدًا،",
+          "أسأل أهلي أولًا."
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "board": "L32-04",
+      "template": "activity",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 5,
+      "board": "L32-05",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 6,
+      "board": "L32-06",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 7,
+      "board": "L32-07",
+      "template": "reflection",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 170,
+          "bottom": 40,
+          "height": 350
+        }
+      ],
+      "reflection": {
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك."
+      }
+    },
+    {
+      "n": 8,
+      "board": "L32-08",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreenTitle": "صندوق كنزي"
+    },
+    {
+      "n": 9,
+      "board": "L32-09",
+      "template": "closing",
+      "background": "bg_noor_day",
+      "blur": 2,
+      "column": {
+        "asset": "noor_welcome",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 59
+      },
+      "summary": "لن تخبر الغريب بشيء. أنت حارس الكنز!"
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

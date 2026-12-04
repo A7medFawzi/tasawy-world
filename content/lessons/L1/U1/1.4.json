@@ -1,0 +1,708 @@
+{
+  "id": "L1-U1-1.4",
+  "version": 1,
+  "level": 1,
+  "unit": 1,
+  "number": "1.4",
+  "title": "العقل والتخزين",
+  "goal": "يفرّق الطفل بين المعالج (يفكر وينفذ) والتخزين (يحفظ)، ويعرف لماذا نحفظ عملنا.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L14-01",
+        "L14-02"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5,
+        "alt": "بيت الجدة نور. سلمى ترسم على شاشة ساوي وردة جميلة، ثم ينطفئ ساوي فجأة لأن بطاريته فرغت."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "انتهيت! انظروا إلى وردتي على شاشة ساوي.",
+          "sentences": [
+            "انتهيت!",
+            "انظروا إلى وردتي على شاشة ساوي."
+          ],
+          "audio": "L1-U1-1.4-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "وفجأة، انطفأ ساوي. ثم أُعيد تشغيله.",
+          "sentences": [
+            "وفجأة، انطفأ ساوي.",
+            "ثم أُعيد تشغيله."
+          ],
+          "audio": "L1-U1-1.4-s1-02-narrator.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "أين وردتي؟ لقد اختفت!",
+          "sentences": [
+            "أين وردتي؟",
+            "لقد اختفت!"
+          ],
+          "audio": "L1-U1-1.4-s1-03-salma.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "sawi_rose",
+          "alt": "ساوي وعلى شاشته وردة",
+          "right": 50,
+          "bottom": 50,
+          "height": 330
+        },
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى فرحانة",
+          "right": 500,
+          "bottom": 48,
+          "height": 380
+        },
+        {
+          "asset": "noor_welcome",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 48,
+          "height": 370
+        }
+      ],
+      "castFromLine": {
+        "1": [
+          {
+            "asset": "sawi_off",
+            "alt": "ساوي مطفأ",
+            "right": 40,
+            "bottom": 50,
+            "height": 330
+          },
+          {
+            "asset": "salma_worried",
+            "alt": "سلمى قلقة",
+            "right": 530,
+            "bottom": 48,
+            "height": 380
+          },
+          {
+            "asset": "noor_explain",
+            "alt": "الجدة نور",
+            "right": 840,
+            "bottom": 48,
+            "height": 370
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "خطأ ساوي",
+      "board": [
+        "L14-03"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لا تقلقي! الشاشة هي التي تحفظ الرسومات.",
+          "sentences": [
+            "لا تقلقي!",
+            "الشاشة هي التي تحفظ الرسومات."
+          ],
+          "audio": "L1-U1-1.4-s2-01-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "لكن إذا كانت الشاشة تحفظ، فلماذا اختفت الوردة؟",
+          "sentences": [
+            "لكن إذا كانت الشاشة تحفظ، فلماذا اختفت الوردة؟"
+          ],
+          "audio": "L1-U1-1.4-s2-02-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "سؤال ممتاز يا آدم. من أين عرفت ذلك يا ساوي؟",
+          "sentences": [
+            "سؤال ممتاز يا آدم.",
+            "من أين عرفت ذلك يا ساوي؟"
+          ],
+          "audio": "L1-U1-1.4-s2-03-noor.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "أوه! يبدو أنني أخطأت. الشاشة تعرض فقط، ولا تحفظ. شكراً لأنكم انتبهتم!",
+          "sentences": [
+            "أوه!",
+            "يبدو أنني أخطأت.",
+            "الشاشة تعرض فقط، ولا تحفظ.",
+            "شكراً لأنكم انتبهتم!"
+          ],
+          "audio": "L1-U1-1.4-s2-04-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "sawi_oops",
+          "alt": "ساوي يعترف بخطئه",
+          "right": 60,
+          "bottom": 50,
+          "height": 330
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 600,
+          "bottom": 48,
+          "height": 380
+        },
+        {
+          "asset": "noor_explain",
+          "alt": "الجدة نور",
+          "right": 840,
+          "bottom": 48,
+          "height": 370
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "سؤال استكشافي",
+      "board": [
+        "L14-04"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟",
+          "sentences": [
+            "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟"
+          ],
+          "audio": "L1-U1-1.4-s3-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟",
+        "explore": true,
+        "options": [
+          {
+            "id": "a",
+            "text": "تختفي"
+          },
+          {
+            "id": "b",
+            "text": "تبقى في مكان ما"
+          },
+          {
+            "id": "c",
+            "text": "لا أعرف"
+          }
+        ],
+        "ack": {
+          "speaker": "sawi",
+          "text": "هيا نكتشف معاً أين أحفظ أشيائي.",
+          "sentences": [
+            "هيا نكتشف معاً أين أحفظ أشيائي."
+          ],
+          "audio": "L1-U1-1.4-s3-ack-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "الشرح، المعالج",
+      "board": [
+        "L14-05"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "في داخلي جزء صغير اسمه المعالج. هو عقلي. يفكر، وينفذ التعليمات، ويحسب بسرعة كبيرة جداً.",
+          "sentences": [
+            "في داخلي جزء صغير اسمه المعالج.",
+            "هو عقلي.",
+            "يفكر، وينفذ التعليمات، ويحسب بسرعة كبيرة جداً."
+          ],
+          "audio": "L1-U1-1.4-s4-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "feature",
+        "title": "المُعالِج: العقل الذي يفكّر",
+        "image": "prop_process",
+        "items": [
+          {
+            "label": "يفكّر",
+            "at": 2
+          },
+          {
+            "label": "ينفّذ التعليمات",
+            "at": 2
+          },
+          {
+            "label": "يحسب بسرعة كبيرة جدًا",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "الشرح، التخزين",
+      "board": [
+        "L14-06"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "وفي داخلي أيضاً مكان اسمه التخزين. يحفظ الصور والألعاب والرسومات، حتى بعد أن أنطفئ.",
+          "sentences": [
+            "وفي داخلي أيضاً مكان اسمه التخزين.",
+            "يحفظ الصور والألعاب والرسومات، حتى بعد أن أنطفئ."
+          ],
+          "audio": "L1-U1-1.4-s5-01-sawi.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "مثل ألبوم الصور عندي! أضع فيه صوري، فتبقى سنوات.",
+          "sentences": [
+            "مثل ألبوم الصور عندي!",
+            "أضع فيه صوري، فتبقى سنوات."
+          ],
+          "audio": "L1-U1-1.4-s5-02-noor.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "بالضبط يا جدتي! لكن يجب أن نضغط زر «احفظ»، حتى تذهب الرسمة إلى الخزانة.",
+          "sentences": [
+            "بالضبط يا جدتي!",
+            "لكن يجب أن نضغط زر «احفظ»، حتى تذهب الرسمة إلى الخزانة."
+          ],
+          "audio": "L1-U1-1.4-s5-03-sawi.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "آه! أنا لم أضغط «احفظ»، لذلك اختفت الوردة.",
+          "sentences": [
+            "آه!",
+            "أنا لم أضغط «احفظ»، لذلك اختفت الوردة."
+          ],
+          "audio": "L1-U1-1.4-s5-04-salma.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_reading",
+        "alt": "الجدة نور",
+        "plate": false,
+        "height": 380,
+        "right": 109
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "التخزين: الخزانة التي تحفظ",
+        "items": [
+          {
+            "label": "التخزين في الكمبيوتر",
+            "image": "prop_storage",
+            "tone": "gold",
+            "at": 0,
+            "button": "احفظ"
+          },
+          {
+            "label": "ألبوم الجدة نور",
+            "image": "prop_photo_album",
+            "tone": "lilac",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "نشاط التصنيف",
+      "board": [
+        "L14-07"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "من يفعل ماذا؟",
+          "sentences": [
+            "من يفعل ماذا؟"
+          ],
+          "audio": "L1-U1-1.4-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "من يفعل ماذا؟",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "المعالج يفكر"
+          },
+          {
+            "id": "b2",
+            "title": "التخزين يحفظ"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "ينفذ الأوامر",
+            "bucket": "b1"
+          },
+          {
+            "id": "c2",
+            "text": "يحسب الأرقام",
+            "bucket": "b1"
+          },
+          {
+            "id": "c3",
+            "text": "يشغّل اللعبة",
+            "bucket": "b1"
+          },
+          {
+            "id": "c4",
+            "text": "يحفظ الصور",
+            "bucket": "b2"
+          },
+          {
+            "id": "c5",
+            "text": "يحفظ الرسومات",
+            "bucket": "b2"
+          },
+          {
+            "id": "c6",
+            "text": "يحفظ الألعاب",
+            "bucket": "b2"
+          }
+        ],
+        "success": {
+          "speaker": "sawi",
+          "text": "ممتاز! العقل يفكر، والخزانة تحفظ.",
+          "sentences": [
+            "ممتاز!",
+            "العقل يفكر، والخزانة تحفظ."
+          ],
+          "audio": "L1-U1-1.4-s6-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اسأل نفسك: هل هذا تفكير وعمل، أم حفظ للأشياء؟",
+          "sentences": [
+            "اسأل نفسك: هل هذا تفكير وعمل، أم حفظ للأشياء؟"
+          ],
+          "audio": "L1-U1-1.4-s6-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L14-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أي جزء ينفذ التعليمات ويفكر؟",
+          "sentences": [
+            "أي جزء ينفذ التعليمات ويفكر؟"
+          ],
+          "audio": "L1-U1-1.4-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_oops",
+        "alt": "ساوي يتذكر خطأه",
+        "plate": false,
+        "height": 320,
+        "right": 123
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أي جزء ينفذ التعليمات ويفكر؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "المعالج",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المعالج هو عقل الكمبيوتر.",
+              "sentences": [
+                "المعالج هو عقل الكمبيوتر."
+              ],
+              "audio": "L1-U1-1.4-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "الشاشة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الشاشة تعرض النتيجة فقط، تذكّر خطأ ساوي!",
+              "sentences": [
+                "الشاشة تعرض النتيجة فقط، تذكّر خطأ ساوي!"
+              ],
+              "audio": "L1-U1-1.4-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "الماوس",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الماوس مدخل نختار به، لكنه لا يفكر.",
+              "sentences": [
+                "الماوس مدخل نختار به، لكنه لا يفكر."
+              ],
+              "audio": "L1-U1-1.4-s7-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L14-09"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "رسمتَ رسمة جميلة. ماذا تفعل حتى لا تضيع؟",
+          "sentences": [
+            "رسمتَ رسمة جميلة.",
+            "ماذا تفعل حتى لا تضيع؟"
+          ],
+          "audio": "L1-U1-1.4-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "رسمتَ رسمة جميلة. ماذا تفعل حتى لا تضيع؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "أضغط «احفظ»",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الحفظ يرسل الرسمة إلى التخزين، فتبقى.",
+              "sentences": [
+                "الحفظ يرسل الرسمة إلى التخزين، فتبقى."
+              ],
+              "audio": "L1-U1-1.4-s8-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "أطفئ الجهاز بسرعة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ.",
+              "sentences": [
+                "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ."
+              ],
+              "audio": "L1-U1-1.4-s8-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "أنظر إليها جيداً",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ.",
+              "sentences": [
+                "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ."
+              ],
+              "audio": "L1-U1-1.4-s8-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "مشروع الوحدة",
+      "board": [
+        "L14-10"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "حان وقت المشروع! خذ ورقة وارسم كمبيوتراً من خيالك. اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمعالج، والتخزين. ثم قارن رسمتك بجهاز حقيقي في بيتك.",
+          "sentences": [
+            "حان وقت المشروع!",
+            "خذ ورقة وارسم كمبيوتراً من خيالك.",
+            "اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمعالج، والتخزين.",
+            "ثم قارن رسمتك بجهاز حقيقي في بيتك."
+          ],
+          "audio": "L1-U1-1.4-s9-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "مشروعك: كمبيوتر من خيالي",
+        "steps": [
+          "خذ ورقة وارسم كمبيوتراً من خيالك.",
+          "اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمعالج، والتخزين.",
+          "ثم قارن رسمتك بجهاز حقيقي في بيتك."
+        ],
+        "parentNote": "اطلبوا من طفلكم أن يشرح لكم رسمته. الشرح دليل على الفهم."
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "ختام الوحدة والشارة",
+      "board": [
+        "L14-11"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أنت الآن تعرف كيف أعمل: أستقبل، وأفكر، وأُخرج، وأحفظ. وتعرف لغتي السرية!",
+          "sentences": [
+            "أنت الآن تعرف كيف أعمل: أستقبل، وأفكر، وأُخرج، وأحفظ.",
+            "وتعرف لغتي السرية!"
+          ],
+          "audio": "L1-U1-1.4-s10-01-sawi.mp3"
+        },
+        {
+          "speaker": "salma-adam",
+          "text": "مبروك يا مستكشف الكمبيوتر!",
+          "sentences": [
+            "مبروك يا مستكشف الكمبيوتر!"
+          ],
+          "audio": "L1-U1-1.4-s10-02-salma-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "والآن استرح قليلاً. اخرج والعب، ثم عُد إلينا في الوحدة القادمة.",
+          "sentences": [
+            "والآن استرح قليلاً.",
+            "اخرج والعب، ثم عُد إلينا في الوحدة القادمة."
+          ],
+          "audio": "L1-U1-1.4-s10-03-noor.mp3"
+        }
+      ],
+      "column": {
+        "asset": "noor_celebrate",
+        "alt": "الجدة نور تحتفل",
+        "plate": false,
+        "height": 380,
+        "right": 88
+      },
+      "unitClosing": {
+        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ."
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "مشروعك: كمبيوتر من خيالي",
+    "parentNote": "اطلبوا من طفلكم أن يشرح لكم رسمته. الشرح دليل على الفهم."
+  }
+}

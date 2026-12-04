@@ -1,0 +1,200 @@
+{
+  "lesson": "L1-U3-3.4",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L34-01",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "noor_sitting",
+          "alt": "الجدة نور جالسة",
+          "right": 60,
+          "bottom": 40,
+          "height": 330
+        },
+        {
+          "asset": "salma_worried_tablet",
+          "alt": "سلمى تحمل جهازها",
+          "right": 640,
+          "bottom": 40,
+          "height": 350
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L34-02",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_explain",
+        "alt": "الجدة نور تشرح",
+        "plate": false,
+        "height": 380,
+        "right": 89
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "الخطوات الثلاث",
+        "numbered": true,
+        "items": [
+          {
+            "label": "أتوقّف",
+            "image": "icon:hand",
+            "tone": "gold",
+            "at": 0
+          },
+          {
+            "label": "لا أردّ ولا أضغط",
+            "image": "icon:block",
+            "tone": "rose",
+            "at": 1
+          },
+          {
+            "label": "أخبر شخصًا بالغًا أثق به",
+            "image": "icon:talk",
+            "tone": "mint",
+            "at": 2
+          }
+        ],
+        "note": {
+          "text": "رسالة من شخص لا أعرفه، طلب صداقة غريب، رابط يقول «اضغط هنا»، أو شيء أخافني.",
+          "at": 0,
+          "plain": true
+        }
+      }
+    },
+    {
+      "n": 3,
+      "board": "L34-03",
+      "template": "explain",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "statement",
+        "icon": "heart",
+        "lines": [
+          "لن يلومك أحد",
+          "إذا أخبرت أهلك."
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "board": "L34-04",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 5,
+      "board": "L34-05",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 6,
+      "board": "L34-06",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "noor_celebrate",
+        "alt": "الجدة نور فخورة",
+        "plate": false,
+        "height": 380,
+        "right": 88
+      }
+    },
+    {
+      "n": 7,
+      "board": "L34-07",
+      "template": "scene",
+      "background": "bg_noor_day",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "noor_sitting",
+          "alt": "الجدة نور جالسة",
+          "right": 60,
+          "bottom": 40,
+          "height": 330
+        },
+        {
+          "asset": "salma_relieved",
+          "alt": "سلمى مرتاحة",
+          "right": 640,
+          "bottom": 40,
+          "height": 350
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "message",
+          "title": "شخص لا أعرفه",
+          "text": "مرحبًا! في أي مدرسة تدرسين؟",
+          "status": "تمّ حظر المرسل والإبلاغ عنه",
+          "left": 110,
+          "top": 320,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "board": "L34-08",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      },
+      "offscreenTitle": "تمرّن على الخطوات الثلاث"
+    },
+    {
+      "n": 9,
+      "board": "L34-09",
+      "template": "closing",
+      "background": "bg_noor_day",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "أنت الآن تعرف ماذا تفعل مع الغرباء."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

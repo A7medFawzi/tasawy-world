@@ -1,31 +1,40 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { completedLessonIds, loadProgress } from '@/engine/progress';
 import type { Level, Unit } from '@/lib/content-types';
 import { buildLevelMap } from '@/engine/level-map';
 import { Stage } from '@/components/Stage/Stage';
 import { LevelMap } from './LevelMap';
 
 /**
- * The level map screen. Saved progress arrives in step 2 (guest mode, on-device only);
- * until then a new visitor sees the first lesson as current.
+ * The level map screen. Progress comes from guest progress on this device (CLAUDE.md §3 rule 9).
  *
  * `?demo=board` shows the state drawn on board Map-L1 (unit 1 done, lesson 2.1 current)
  * so the screen can be compared with the design. `?demo=<lesson id>` (e.g. `?demo=L1-U4-4.4`)
  * previews the map with that lesson current. Both read and store nothing.
  */
-export function MapScreen({ level, units }: { level: Level; units: Unit[] }) {
+export function MapScreen({ level, units, available }: { level: Level; units: Unit[]; available: string[] }) {
+  const router = useRouter();
   const demo = useSearchParams().get('demo');
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => setSaved([...completedLessonIds(loadProgress())]), []);
   const view = useMemo(() => {
-    const completed = new Set<string>(demoCompleted(demo, units));
+    const completed = new Set<string>(demo ? demoCompleted(demo, units) : saved);
     return buildLevelMap(level, units, completed);
-  }, [demo, level, units]);
+  }, [demo, saved, level, units]);
+  const lessons = new Set(available);
 
   return (
     <main className="tasawi-kids">
       <Stage label={`خريطة ${level.title}`}>
-        <LevelMap level={level} view={view} />
+        <LevelMap
+          level={level}
+          view={view}
+          isAvailable={(id) => lessons.has(id)}
+          onOpenLesson={(id) => lessons.has(id) && router.push(`/lesson/${id}`)}
+        />
       </Stage>
     </main>
   );

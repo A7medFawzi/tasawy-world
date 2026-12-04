@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+// @ts-expect-error plain ESM module without types
+import { allQuoted, parseLessonScripts, quoted, splitSentences } from '../../scripts/lib/parse-scripts.mjs';
+
+const md = fs.readFileSync(path.join(__dirname, '../../docs/handoff/lesson-scripts-L1.md'), 'utf8');
+const { lessons } = parseLessonScripts(md);
+const lesson = (n: string) => lessons.find((l: { number: string }) => l.number === n);
+
+describe('quoting helpers', () => {
+  it('keeps nested guillemets inside a quote', () => {
+    expect(quoted('**ساوي:** «اضغط زر «احفظ»، الآن.»')).toBe('اضغط زر «احفظ»، الآن.');
+    expect(allQuoted('«أ» / «ب «ج»»')).toEqual(['أ', 'ب «ج»']);
+  });
+  it('splits sentences but not ellipses', () => {
+    expect(splitSentences('لا أعرف... منذ الظهر. عيناي متعبتان!')).toEqual(['لا أعرف... منذ الظهر.', 'عيناي متعبتان!']);
+  });
+});
+
+describe('lesson scripts', () => {
+  it('finds all 18 Level 1 lessons', () => {
+    expect(lessons).toHaveLength(18);
+  });
+  it('reads lesson 1.1 slide by slide', () => {
+    const l = lesson('1.1');
+    expect(l.title).toBe('ما هو الكمبيوتر؟');
+    expect(l.slides).toHaveLength(10);
+    expect(l.slides[0].lines.map((x: { speaker: string }) => x.speaker)).toEqual(['sawi', 'salma', 'sawi', 'adam', 'sawi']);
+  });
+  it('reads quiz options, the correct one and feedback per option', () => {
+    const s = lesson('1.1').slides[5];
+    expect(s.options.map((o: { correct: boolean }) => o.correct)).toEqual([true, false, false]);
+    expect(s.feedback.byIndex[2]).toContain('لا يشعر مثلنا');
+  });
+  it('reads explore questions', () => {
+    const s = lesson('1.1').slides[1];
+    expect(s.explore).toBe(true);
+    expect(s.ack.text).toContain('تخمين جميل');
+  });
+  it('reads sort buckets and cards', () => {
+    const s = lesson('3.2').slides[3];
+    expect(s.buckets).toEqual(['أشاركه بأمان', 'أسأل أهلي أولاً']);
+    expect(s.cards[1].items).toContain('عنوان بيتي');
+  });
+  it('reads the order steps and the bits solution', () => {
+    expect(lesson('3.1').slides[3].order).toHaveLength(4);
+    expect(lesson('1.3').slides[4].solution[4]).toEqual([0, 0, 1, 0, 0]);
+  });
+});

@@ -1,0 +1,292 @@
+'use client';
+
+import type { CSSProperties, ReactNode } from 'react';
+import type { CharacterImage, Line } from '@/lib/lesson-types';
+import { characterSrc } from '@/lib/characters';
+import { lessonNumber, toArabicDigits } from '@/lib/arabic';
+import { SPEAKER_NAMES } from '@/engine/speech';
+import styles from './lesson.module.css';
+
+/* ---------- Top bar: exit, lesson pill, progress dots (y 22–78) ---------- */
+
+export function TopBar({
+  number,
+  title,
+  index,
+  total,
+  onExit,
+  muted,
+  onToggleSound,
+}: {
+  number: string;
+  title: string;
+  index: number;
+  total: number;
+  onExit: () => void;
+  muted: boolean;
+  onToggleSound: () => void;
+}) {
+  return (
+    <header className={styles.topBar}>
+      <button type="button" className={styles.roundButton} aria-label="خروج من الدرس" onClick={onExit}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" stroke="var(--tasawi-deep)" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      </button>
+      <div className={styles.lessonPill}>
+        <span className={styles.lessonChip}>{`الدرس ${lessonNumber(number)}`}</span>
+        <h1 className={styles.lessonTitle}>{title}</h1>
+      </div>
+      <button
+        type="button"
+        className={styles.roundButton}
+        aria-pressed={!muted}
+        aria-label="الصوت"
+        onClick={onToggleSound}
+      >
+        <SpeakerIcon muted={muted} />
+      </button>
+      <div
+        className={styles.dots}
+        role="progressbar"
+        aria-label="تقدّم الدرس"
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={index + 1}
+        aria-valuetext={`الشريحة ${toArabicDigits(index + 1)} من ${toArabicDigits(total)}`}
+      >
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={styles.dot} data-state={i < index ? 'done' : i === index ? 'current' : 'todo'} />
+        ))}
+      </div>
+    </header>
+  );
+}
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-deep)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-lilac)" />
+      {muted ? <path d="M17 9l4 6M21 9l-4 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
+    </svg>
+  );
+}
+
+/* ---------- Words with the gold read-along highlight ---------- */
+
+export function ReadAlong({ words, current, className }: { words: string[]; current: number; className?: string }) {
+  return (
+    <span className={className}>
+      {words.map((w, k) => (
+        <span key={k} className={styles.word} data-state={k === current ? 'now' : k < current ? 'read' : current < 0 ? 'read' : 'next'}>
+          {w}
+          {k < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/* ---------- Speech bubble ---------- */
+
+export function Bubble({
+  speaker,
+  words,
+  word,
+  count,
+  total,
+  onReplay,
+  style,
+  tail,
+  visible,
+  large,
+}: {
+  speaker: Line['speaker'];
+  words: string[];
+  word: number;
+  count: number;
+  total: number;
+  onReplay: () => void;
+  style: CSSProperties;
+  /** Tail position in px from the bubble's left edge; null = no tail (narrator). */
+  tail: number | null;
+  visible: boolean;
+  large?: boolean;
+}) {
+  return (
+    <div className={styles.bubble} data-visible={visible} data-large={large || undefined} style={style}>
+      <div className={styles.bubbleHeader}>
+        <span className={styles.speakerDot} aria-hidden="true" />
+        <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
+        {total > 1 && <span className={styles.counter}>{`${toArabicDigits(count)} من ${toArabicDigits(total)}`}</span>}
+      </div>
+      <p className={styles.bubbleText} aria-live="polite">
+        <ReadAlong words={words} current={word} />
+      </p>
+      {tail !== null && <span className={styles.bubbleTail} style={{ left: tail }} aria-hidden="true" />}
+      <button type="button" className={styles.replay} onClick={onReplay}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
+        </svg>
+        اسمع مرة أخرى
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Characters ---------- */
+
+export function CharacterFigure({
+  image,
+  talking,
+  visible,
+  style,
+}: {
+  image: CharacterImage;
+  talking: boolean;
+  visible: boolean;
+  style: CSSProperties;
+}) {
+  const src = characterSrc(image.asset);
+  if (image.plate) {
+    return (
+      <div className={styles.plate} data-visible={visible} data-talking={talking || undefined} style={style}>
+        <img src={src} alt={image.alt} style={{ height: image.height }} />
+      </div>
+    );
+  }
+  return (
+    <div className={styles.figure} data-visible={visible} data-talking={talking || undefined} style={style}>
+      <span className={styles.contactShadow} aria-hidden="true" />
+      <img src={src} alt={image.alt} style={{ height: image.height }} />
+    </div>
+  );
+}
+
+/* ---------- Feedback card (replaces the bubble in the character column) ---------- */
+
+export function FeedbackCard({
+  tone,
+  title,
+  words,
+  word,
+  onReplay,
+}: {
+  tone: 'ok' | 'retry' | 'ack';
+  title: string | null;
+  words: string[];
+  word: number;
+  onReplay: () => void;
+}) {
+  return (
+    <div className={styles.feedback} data-tone={tone} role="status">
+      {title && (
+        <div className={styles.feedbackHeader}>
+          <span className={styles.feedbackIcon} aria-hidden="true">
+            {tone === 'retry' ? <RetryIcon /> : <CheckIcon />}
+          </span>
+          <b>{title}</b>
+        </div>
+      )}
+      <p className={styles.feedbackText}>
+        <ReadAlong words={words} current={word} />
+      </p>
+      <button type="button" className={styles.replay} onClick={onReplay}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
+        </svg>
+        اسمع مرة أخرى
+      </button>
+    </div>
+  );
+}
+
+export function CheckIcon({ size = 20, color = '#fff' }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={color} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function RetryIcon({ size = 20, color = '#fff' }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M19 12a7 7 0 11-2.05-4.95M19 4v4h-4" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* ---------- Next button ---------- */
+
+export function NextButton({ enabled, pulse, onNext }: { enabled: boolean; pulse: boolean; onNext: () => void }) {
+  return (
+    <button
+      type="button"
+      className={styles.next}
+      aria-disabled={!enabled}
+      data-pulse={(enabled && pulse) || undefined}
+      onClick={() => enabled && onNext()}
+    >
+      التالي
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+/* ---------- Confetti (14-dot burst; brand colours) ---------- */
+
+const CONFETTI = ['#FFBE21', '#FE7101', '#16A36F', '#6D2EC1'];
+
+export function ConfettiBurst({ x, y }: { x: number; y: number }) {
+  return (
+    <div className={styles.confetti} style={{ left: x, top: y }} aria-hidden="true">
+      {Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2;
+        const d = 90 + (i % 3) * 30;
+        return (
+          <span
+            key={i}
+            style={
+              {
+                background: CONFETTI[i % CONFETTI.length],
+                '--dx': `${Math.round(Math.cos(a) * d)}px`,
+                '--dy': `${Math.round(Math.sin(a) * d)}px`,
+                animationDelay: `${(i % 4) * 40}ms`,
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Lesson-end confetti rain. */
+export function ConfettiRain() {
+  return (
+    <div className={styles.rain} aria-hidden="true">
+      {Array.from({ length: 60 }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${(i * 37) % 100}%`,
+            background: CONFETTI[i % CONFETTI.length],
+            animationDelay: `${((i * 53) % 600) / 1000}s`,
+            animationDuration: `${1.6 + ((i * 29) % 120) / 100}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function Visible({ on, children, className }: { on: boolean; children: ReactNode; className?: string }) {
+  return (
+    <div className={`${styles.reveal} ${className ?? ''}`} data-visible={on}>
+      {children}
+    </div>
+  );
+}
