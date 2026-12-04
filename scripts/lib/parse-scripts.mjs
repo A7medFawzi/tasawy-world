@@ -174,6 +174,10 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'tasks') {
+      slide.tasks.items.push(quoted(m[2]) ?? m[2].trim());
+      continue;
+    }
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'options') {
       const text = m[2].replace('✅', '').replace(/\.$/, '.').trim();
       slide.options.push({ text: text.replace(/\s+$/, ''), correct: m[2].includes('✅') });
@@ -258,6 +262,33 @@ export function parseLessonScripts(markdown) {
     }
     if ((m = key.match(/^عند اختيار «(.+)»$/))) {
       slide.feedback.byText[m[1]] = quoted(rest);
+      continue;
+    }
+    // «في النهاية (ساوي)» (click, canvas) and «بعد الضغط (سلمى)» (undo) are success lines too.
+    if ((m = key.match(/^(?:في النهاية|بعد الضغط) \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    // «التعليمات (الراوي)»: one more voiced line on the slide.
+    if ((m = key.match(/^التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // «المهام (الراوي)» followed by a numbered list: tasks read one at a time (canvas 2.4).
+    if ((m = key.match(/^المهام \((.+)\)$/))) {
+      slide.tasks = { speaker: speakerId(m[1]), items: [] };
+      block = 'tasks';
+      continue;
+    }
+    // «الأزواج»: «مفتاح ← وظيفة / …» — a sort with one card per box (2.1 s6).
+    if (key === 'الأزواج') {
+      const pairs = rest.replace(/\.$/, '').split(' / ').map((p) => p.split('←').map((x) => x.trim()));
+      slide.buckets = pairs.map((p) => p[1]);
+      slide.cards = pairs.map((p) => ({ bucket: p[1], items: [p[0]] }));
+      continue;
+    }
+    if (key === 'خطوة على الشاشة') {
+      slide.screenStep = quoted(rest);
       continue;
     }
     if ((m = key.match(/^عند النجاح \((.+)\)$/))) {

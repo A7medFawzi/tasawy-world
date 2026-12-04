@@ -175,6 +175,8 @@ for (const file of lessonFiles) {
     }
     if (s.order && (s.order.steps?.length ?? 0) < 2) fail(file, `${at}: order needs at least two steps`);
     if (s.bits?.solution && s.bits.solution.flat().length !== s.bits.size ** 2) fail(file, `${at}: bits solution size`);
+    if (s.bits?.solution && s.bits.attemptCells && s.bits.solution.flat().filter(Boolean).length !== s.bits.attemptCells)
+      fail(file, `${at}: the solution has ${s.bits.solution.flat().filter(Boolean).length} lit cells but the scripts say an attempt is ${s.bits.attemptCells}`);
     for (const it of [...(s.panel?.items ?? []), ...(s.panel?.groups ?? [])]) {
       if (it.image && !it.image.includes(':') && it.image !== 'pixels' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
         fail(file, `${at}: panel image not found ${it.image}`);

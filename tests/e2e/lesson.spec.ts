@@ -144,7 +144,7 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
 test('bits: draw the plus sign; Next enables on success', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's5');
   await finishSlide(page);
-  await expect(page.getByRole('heading', { name: 'ارسم علامة زائد!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ارسم علامة زائد بالأصفار والآحاد!' })).toBeVisible();
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
   for (const i of [2, 7, 10, 11, 12, 13, 14, 17, 22]) await cells.nth(i).click();

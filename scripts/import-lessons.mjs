@@ -79,6 +79,7 @@ function applyFounder(s, st) {
   for (const [i, extra] of Object.entries(f.appendToLine ?? {})) c.lines[Number(i)].text += ` ${extra}`;
   for (const [from, to] of Object.entries(f.replaceInLines ?? {})) for (const l of c.lines) l.text = l.text.replace(from, to);
   if (f.retry) c.retry = f.retry;
+  if (f.solution) c.solution = f.solution;
   if (f.bits) {
     c.prompt = f.bits.prompt;
     c.solution = f.bits.solution;
@@ -238,8 +239,11 @@ for (const file of stagingFiles) {
         prompt: s.prompt ?? null,
         size: 5,
         solution: s.solution ?? null,
-        hintAfterAttempts: s.hintAfterAttempts ?? 2,
-        nextAfterAttempts: s.nextAfterAttempts ?? null,
+        // From the scripts' hint line: «يظهر بعد محاولتين … يتفعّل «التالي» … بعد 3 محاولات».
+        hintAfterAttempts: s.hintAfterAttempts ?? (/محاولتين/.test(s.hint ?? '') ? 2 : 2),
+        nextAfterAttempts: s.nextAfterAttempts ?? (Number((s.hint ?? '').match(/بعد (\d+) محاولات/)?.[1]) || null),
+        // «المحاولة = 9 مربعات»: how many lit cells make an attempt; must match the solution.
+        attemptCells: Number((s.hint ?? '').match(/المحاولة = (\d+)/)?.[1]) || null,
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };

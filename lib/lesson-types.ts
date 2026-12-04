@@ -110,6 +110,8 @@ export interface Bits {
   hintAfterAttempts: number;
   /** Next also enables after this many attempts, so a child is never stuck. */
   nextAfterAttempts: number | null;
+  /** Lit cells that make an attempt (scripts: «المحاولة = 9 مربعات»). */
+  attemptCells: number | null;
   success: Line | null;
   retry: Line | null;
 }

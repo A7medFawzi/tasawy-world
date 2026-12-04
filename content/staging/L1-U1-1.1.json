@@ -190,12 +190,6 @@
         "الكتاب الورقي": "prop_book",
         "الملعقة": "prop_spoon",
         "الوسادة": "prop_pillow"
-      },
-      "founder": {
-        "source": "founder decision, 4 Dec 2026 (to be added to the lesson scripts)",
-        "speakers": {
-          "0": "sawi"
-        }
       }
     },
     {

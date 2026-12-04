@@ -376,7 +376,7 @@
       },
       "activity": "bits",
       "bits": {
-        "prompt": "ارسم علامة زائد!",
+        "prompt": "ارسم علامة زائد بالأصفار والآحاد!",
         "size": 5,
         "solution": [
           [
@@ -417,6 +417,7 @@
         ],
         "hintAfterAttempts": 2,
         "nextAfterAttempts": 3,
+        "attemptCells": 9,
         "success": {
           "speaker": "sawi",
           "text": "رائع! رسمت علامة زائد بلغتي. هكذا أرسم كلّ الصور!",
