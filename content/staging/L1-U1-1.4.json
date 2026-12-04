@@ -30,30 +30,19 @@
           "height": 370
         }
       ],
-      "castFromLine": {
-        "1": [
-          {
-            "asset": "sawi_off",
-            "alt": "ساوي مطفأ",
-            "right": 40,
-            "bottom": 50,
-            "height": 330
-          },
-          {
-            "asset": "salma_worried",
-            "alt": "سلمى قلقة",
-            "right": 530,
-            "bottom": 48,
-            "height": 380
-          },
-          {
-            "asset": "noor_explain",
-            "alt": "الجدة نور",
-            "right": 840,
-            "bottom": 48,
-            "height": 370
-          }
-        ]
+      "moods": {
+        "0": {
+          "sawi": "sawi_rose",
+          "salma": "salma_celebrate",
+          "noor": "noor_welcome"
+        },
+        "1": {
+          "sawi": "sawi_off"
+        },
+        "2": {
+          "salma": "salma_worried",
+          "noor": "noor_explain"
+        }
       },
       "boards": [
         "L14-01",
@@ -88,7 +77,20 @@
           "bottom": 48,
           "height": 370
         }
-      ]
+      ],
+      "moods": {
+        "0": {
+          "sawi": "sawi_point",
+          "adam": "adam_idle",
+          "noor": "noor_explain"
+        },
+        "1": {
+          "adam": "adam_confused"
+        },
+        "3": {
+          "sawi": "sawi_oops"
+        }
+      }
     },
     {
       "n": 3,
@@ -167,6 +169,20 @@
             "at": 1
           }
         ]
+      },
+      "moods": {
+        "0": {
+          "column": "sawi_point"
+        },
+        "1": {
+          "column": "noor_reading"
+        },
+        "2": {
+          "column": "sawi_point"
+        },
+        "3": {
+          "column": "salma_idea"
+        }
       }
     },
     {
@@ -238,7 +254,18 @@
         "height": 380,
         "right": 88
       },
-      "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ."
+      "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ.",
+      "moods": {
+        "0": {
+          "column": "sawi_celebrate"
+        },
+        "1": {
+          "column": "salma_celebrate"
+        },
+        "2": {
+          "column": "noor_celebrate"
+        }
+      }
     }
   ],
   "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."

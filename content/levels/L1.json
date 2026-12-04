@@ -171,7 +171,8 @@
         "src": "/art/characters/sawi_idle.webp",
         "alt": "ساوي واقف عند الدرس الحالي"
       },
-      "bubble": "يلا نكمّل!"
+      "bubbleStart": "هيا نبدأ!",
+      "bubbleContinue": "هيا نكمل!"
     }
   }
 }

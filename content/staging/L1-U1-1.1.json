@@ -5,7 +5,7 @@
       "n": 1,
       "board": "L11-01",
       "template": "scene",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 0.8,
       "cast": [
         {
@@ -16,7 +16,7 @@
           "height": 340
         },
         {
-          "asset": "salma_wave",
+          "asset": "salma_welcome",
           "alt": "سلمى ترحّب",
           "right": 459,
           "bottom": 56,
@@ -34,17 +34,35 @@
         {
           "kind": "sign",
           "text": "حيّ المستكشفين",
-          "left": 84,
-          "top": 370,
-          "width": 192
+          "left": 82,
+          "top": 366,
+          "width": 212,
+          "height": 66
         }
-      ]
+      ],
+      "moods": {
+        "0": {
+          "sawi": "sawi_wave",
+          "salma": "salma_welcome",
+          "adam": "adam_wave"
+        },
+        "2": {
+          "sawi": "sawi_point"
+        },
+        "3": {
+          "adam": "adam_ask"
+        },
+        "4": {
+          "sawi": "sawi_celebrate",
+          "adam": "adam_wave"
+        }
+      }
     },
     {
       "n": 2,
       "board": "L11-02",
       "template": "question",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "sawi_curious",
@@ -57,7 +75,7 @@
       "n": 3,
       "board": "L11-03",
       "template": "explain",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "sawi_point",
@@ -98,7 +116,7 @@
       "n": 4,
       "board": "L11-04",
       "template": "explain",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "adam_point",
@@ -137,13 +155,24 @@
           "image": "prop_washer",
           "at": 5
         }
+      },
+      "moods": {
+        "0": {
+          "column": "adam_ask"
+        },
+        "1": {
+          "column": "sawi_point"
+        },
+        "2": {
+          "column": "salma_idea"
+        }
       }
     },
     {
       "n": 5,
       "board": "L11-05",
       "template": "activity",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "sawi_point",
@@ -161,13 +190,19 @@
         "الكتاب الورقي": "prop_book",
         "الملعقة": "prop_spoon",
         "الوسادة": "prop_pillow"
+      },
+      "founder": {
+        "source": "founder decision, 4 Dec 2026 (to be added to the lesson scripts)",
+        "speakers": {
+          "0": "sawi"
+        }
       }
     },
     {
       "n": 6,
       "board": "L11-06",
       "template": "question",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "sawi_celebrate",
@@ -181,7 +216,7 @@
       "n": 7,
       "board": "L11-07",
       "template": "question",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "sawi_encourage",
@@ -213,7 +248,7 @@
       "n": 9,
       "board": "L11-09",
       "template": "offscreen",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 7,
       "column": {
         "asset": "adam_confident",
@@ -227,7 +262,7 @@
       "n": 10,
       "board": "L11-10",
       "template": "closing",
-      "background": "bg_street",
+      "background": "bg_street_d",
       "blur": 2,
       "column": {
         "asset": "sawi_balloons",

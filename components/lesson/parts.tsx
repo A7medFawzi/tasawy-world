@@ -1,8 +1,8 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { CharacterImage, Line } from '@/lib/lesson-types';
-import { characterSrc } from '@/lib/characters';
+import { characterSrc, isImageLoaded, loadImage } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { SPEAKER_NAMES } from '@/engine/speech';
 import styles from './lesson.module.css';
@@ -72,6 +72,23 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
+/* ---------- Bubble text sizes (inline, so the bubble can be measured right after a change) ---------- */
+
+// Never below the approved boards' sizes (column bubble 22 px in L11-03; feedback 21 px).
+const BUBBLE_SIZES = [
+  { fontSize: 24, lineHeight: 1.85 },
+  { fontSize: 22, lineHeight: 1.85 },
+];
+const LARGE_BUBBLE_SIZES = [
+  { fontSize: 26, lineHeight: 1.85 },
+  { fontSize: 24, lineHeight: 1.85 },
+];
+const FEEDBACK_SIZES: CSSProperties[] = [{}, {}];
+
+function bubbleTextStyle(size: number, large: boolean): CSSProperties {
+  return (large ? LARGE_BUBBLE_SIZES : BUBBLE_SIZES)[size] ?? BUBBLE_SIZES[0]!;
+}
+
 /* ---------- Words with the gold read-along highlight ---------- */
 
 export function ReadAlong({ words, current, className }: { words: string[]; current: number; className?: string }) {
@@ -100,6 +117,8 @@ export function Bubble({
   tail,
   visible,
   large,
+  size = 0,
+  ref,
 }: {
   speaker: Line['speaker'];
   words: string[];
@@ -112,15 +131,18 @@ export function Bubble({
   tail: number | null;
   visible: boolean;
   large?: boolean;
+  /** 0 = normal text; 1, 2 = smaller text, used when a long sentence would come too close to a head. */
+  size?: number;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div className={styles.bubble} data-visible={visible} data-large={large || undefined} style={style}>
+    <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>
         <span className={styles.speakerDot} aria-hidden="true" />
         <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
         {total > 1 && <span className={styles.counter}>{`${toArabicDigits(count)} من ${toArabicDigits(total)}`}</span>}
       </div>
-      <p className={styles.bubbleText} aria-live="polite">
+      <p className={styles.bubbleText} aria-live="polite" style={bubbleTextStyle(size, Boolean(large))}>
         <ReadAlong words={words} current={word} />
       </p>
       {tail !== null && <span className={styles.bubbleTail} style={{ left: tail }} aria-hidden="true" />}
@@ -148,17 +170,28 @@ export function CharacterFigure({
   style: CSSProperties;
 }) {
   const src = characterSrc(image.asset);
+  // A character appears only once its picture has loaded (never a half-drawn or missing figure).
+  const [ready, setReady] = useState(() => isImageLoaded(src));
+  useEffect(() => {
+    let alive = true;
+    if (!isImageLoaded(src)) void loadImage(src).then((ok) => alive && ok && setReady(true));
+    else setReady(true);
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  const shown = visible && ready;
   if (image.plate) {
     return (
-      <div className={styles.plate} data-visible={visible} data-talking={talking || undefined} style={style}>
-        <img src={src} alt={image.alt} style={{ height: image.height }} />
+      <div className={styles.plate} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
+        <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
       </div>
     );
   }
   return (
-    <div className={styles.figure} data-visible={visible} data-talking={talking || undefined} style={style}>
+    <div className={styles.figure} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
-      <img src={src} alt={image.alt} style={{ height: image.height }} />
+      <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
     </div>
   );
 }
@@ -171,15 +204,19 @@ export function FeedbackCard({
   words,
   word,
   onReplay,
+  size = 0,
+  ref,
 }: {
   tone: 'ok' | 'retry' | 'ack';
   title: string | null;
   words: string[];
   word: number;
   onReplay: () => void;
+  size?: number;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div className={styles.feedback} data-tone={tone} role="status">
+    <div ref={ref} className={styles.feedback} data-tone={tone} data-size={size} data-testid="bubble" role="status">
       {title && (
         <div className={styles.feedbackHeader}>
           <span className={styles.feedbackIcon} aria-hidden="true">
@@ -188,7 +225,7 @@ export function FeedbackCard({
           <b>{title}</b>
         </div>
       )}
-      <p className={styles.feedbackText}>
+      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]}>
         <ReadAlong words={words} current={word} />
       </p>
       <button type="button" className={styles.replay} onClick={onReplay}>
@@ -287,6 +324,44 @@ export function Visible({ on, children, className }: { on: boolean; children: Re
   return (
     <div className={`${styles.reveal} ${className ?? ''}`} data-visible={on}>
       {children}
+    </div>
+  );
+}
+
+/* ---------- Start button: the first slide waits for a tap, so voice never plays on page load ---------- */
+
+export function StartButton({ onStart, ready }: { onStart: () => void; ready: boolean }) {
+  return (
+    <div className={styles.startLayer}>
+      <button
+        type="button"
+        className={styles.startButton}
+        aria-disabled={!ready}
+        aria-busy={!ready}
+        data-ready={ready}
+        onClick={() => ready && onStart()}
+        autoFocus
+      >
+        {ready ? (
+          <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+          </svg>
+        ) : (
+          <span className={styles.spinner} aria-hidden="true" />
+        )}
+        <span>ابدأ</span>
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Loading indicator (only if a slide takes longer than 0.6 s to load) ---------- */
+
+export function LoadingIndicator() {
+  return (
+    <div className={styles.loading} role="status">
+      <span className={styles.spinner} aria-hidden="true" />
+      <span className="visually-hidden">جارٍ التحميل</span>
     </div>
   );
 }

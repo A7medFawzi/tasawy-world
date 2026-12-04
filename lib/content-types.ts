@@ -46,7 +46,8 @@ export interface LevelMapLayout {
   badges: (StagePoint & { unit: string })[];
   /** Station centres, in path order. */
   stations: (StagePoint & { lesson: string; guide?: GuidePlacement })[];
-  guide: { image: ImageRef; bubble: string };
+  /** Sawi's line by the current station: before any lesson is done, and after (founder decision, 4 Dec 2026). */
+  guide: { image: ImageRef; bubbleStart: string; bubbleContinue: string };
 }
 
 export interface Level {

@@ -60,28 +60,47 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           )}
         </div>
       );
-    case 'body':
+    case 'body': {
+      // Board L12-05: the body in the middle, inputs on the right (eyes, ears), outputs on the left.
+      const [inputs, outputs] = panel.groups ?? [];
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.body}>
-            {(panel.groups ?? []).map((g, gi) => (
-              <Appear key={g.label} on={on(g.at)} className={styles.bodyGroup}>
-                <span className={styles.bodyGroupLabel} data-tone={g.tone}>
-                  {g.label}
-                </span>
-                {g.items.map((it) => (
-                  <span key={it.label} className={styles.bodyItem} data-tone={g.tone}>
-                    <b>{it.label}</b>
-                    {it.sub && <span>{it.sub}</span>}
+            {panel.image && <img className={styles.bodyImage} src={characterSrc(panel.image)} alt="" draggable={false} />}
+            <svg className={styles.bodyLines} width="756" height="380" viewBox="0 0 756 380" aria-hidden="true">
+              <g data-on={inputs ? on(inputs.at) : true}>
+                <path d="M520 52 Q450 50 390 58" stroke="#E09A00" />
+                <circle cx="390" cy="58" r="7" fill="#E09A00" />
+                <path d="M520 150 Q470 110 424 78" stroke="#E09A00" />
+                <circle cx="424" cy="78" r="7" fill="#E09A00" />
+              </g>
+              <g data-on={outputs ? on(outputs.at) : true}>
+                <path d="M236 70 Q310 90 378 96" stroke="#2E9E6A" />
+                <circle cx="378" cy="96" r="7" fill="#2E9E6A" />
+                <path d="M236 200 Q295 202 330 214" stroke="#2E9E6A" />
+                <circle cx="330" cy="214" r="7" fill="#2E9E6A" />
+              </g>
+            </svg>
+            {[inputs, outputs].map((g, gi) =>
+              g ? (
+                <Appear key={g.label} on={on(g.at)} className={styles.bodySide} tone={g.tone}>
+                  {g.items.map((it, k) => (
+                    <span key={it.label} className={styles.bodyItem} data-side={gi === 0 ? 'in' : 'out'} data-row={k} data-tone={g.tone}>
+                      <b>{it.label}</b>
+                      {it.sub && <span>{it.sub}</span>}
+                    </span>
+                  ))}
+                  <span className={styles.bodyGroupLabel} data-side={gi === 0 ? 'in' : 'out'}>
+                    {g.label}
                   </span>
-                ))}
-                {gi === 0 && panel.image && <img className={styles.bodyImage} src={characterSrc(panel.image)} alt="" />}
-              </Appear>
-            ))}
+                </Appear>
+              ) : null,
+            )}
           </div>
         </div>
       );
+    }
     case 'feature':
       return (
         <div className={styles.explain}>
@@ -402,9 +421,10 @@ export function OffscreenPanel({ title, steps, note, reached, all }: { title: st
         ))}
       </ol>
       {note && (
-        <p className={styles.parentNote}>
+        // The parent note comes last, after the last step has been read.
+        <Appear on={all} className={styles.parentNote}>
           <b>ملاحظة للأهل:</b> {note}
-        </p>
+        </Appear>
       )}
     </div>
   );
@@ -458,7 +478,7 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
   return (
     <>
       {cards.map((c, i) => {
-        const pos: CSSProperties = { width: c.width, left: c.left, top: c.top, right: c.right, bottom: c.bottom };
+        const pos: CSSProperties = { width: c.width, height: c.height, left: c.left, top: c.top, right: c.right, bottom: c.bottom };
         if (c.kind === 'sign')
           return (
             <div key={i} className={styles.placeSign} style={pos}>

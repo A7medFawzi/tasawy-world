@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+/** «ابدأ» enables once the first two slides' pictures have loaded. */
+async function tapStart(page: Page) {
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+}
+
+
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'phone', 'upright phones show the rotate hint');
 });
@@ -12,6 +20,7 @@ async function openLesson(page: Page, id: string) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
+  await tapStart(page);
 }
 
 const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
@@ -31,6 +40,7 @@ async function openAt(page: Page, id: string, slideId: string) {
   );
   await page.reload();
   await expect(page.getByTestId('stage')).toBeVisible();
+  await tapStart(page);
 }
 
 async function finishSlide(page: Page) {
@@ -50,12 +60,12 @@ test('a scene slide enables Next only after its line has been read', async ({ pa
 test('quiz: options appear after the question; wrong answers explain, the right one enables Next', async ({ page }) => {
   await openAt(page, 'L1-U1-1.1', 's6');
   // slide 6: «أي جملة تصف الكمبيوتر؟»
-  await expect(page.getByRole('heading', { name: 'أي جملة تصف الكمبيوتر؟' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'أيّ جملة تصف الكمبيوتر؟' })).toBeVisible();
   await expect(inputOpen(page)).toHaveCount(0);
   await finishSlide(page);
   await expect(inputOpen(page)).toHaveCount(1);
 
-  await page.getByRole('button', { name: /آلة تفكر وتشعر/ }).click();
+  await page.getByRole('button', { name: /آلة تفكّر وتشعر/ }).click();
   await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
   await expect(page.getByRole('status')).toContainText('الكمبيوتر لا يشعر مثلنا');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
@@ -63,7 +73,7 @@ test('quiz: options appear after the question; wrong answers explain, the right 
   await page.getByRole('button', { name: /آلة تستقبل معلومات/ }).click();
   await expect(page.getByRole('status')).toContainText('إجابة صحيحة!');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
-  await expect(page.getByRole('button', { name: /آلة تفكر وتشعر/ })).toHaveAttribute('data-state', 'dim');
+  await expect(page.getByRole('button', { name: /آلة تفكّر وتشعر/ })).toHaveAttribute('data-state', 'dim');
 });
 
 test('sort works with the keyboard (tap a card, then a box)', async ({ page }) => {
@@ -86,6 +96,7 @@ test('progress is kept on this device by slide id and the lesson resumes there',
   await openLesson(page, 'L1-U1-1.1');
   await finishSlide(page);
   await next(page).click({ force: true });
+  await page.clock.runFor(500); // 0.3 s fade between slides
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tasawy.guest.progress')!));
   expect(saved.lessons['L1-U1-1.1'].lastSlideId).toBe('s2');
@@ -115,6 +126,103 @@ test('lesson slides pass axe (WCAG 2.2 AA)', async ({ page }) => {
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
     await next(page).click({ force: true });
+    await page.clock.runFor(500);
     await finishSlide(page);
   }
+});
+
+test('the first slide waits for «ابدأ»: nothing is read before the child taps', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/lesson/L1-U1-1.1');
+  await page.clock.runFor(10_000);
+  await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(0);
+  await tapStart(page);
+  await page.clock.runFor(2_000);
+  await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
+});
+
+test('bits: draw the plus sign; Next enables on success', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's5');
+  await finishSlide(page);
+  await expect(page.getByRole('heading', { name: 'ارسم علامة زائد!' })).toBeVisible();
+  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
+  for (const i of [2, 7, 10, 11, 12, 13, 14, 17, 22]) await cells.nth(i).click();
+  await expect(page.getByRole('status')).toContainText('رسمت علامة زائد');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('bits: two wrong drawings show the faint shape; three enable Next', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's5');
+  await finishSlide(page);
+  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
+  const wrongNine = [0, 1, 2, 3, 4, 5, 6, 8, 9]; // nine lit cells that are not the plus sign
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    for (const i of wrongNine) await cells.nth(i).click(); // light nine → an attempt
+    await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
+    if (attempt === 2) await expect(page.locator('[data-hint]')).not.toHaveCount(0);
+    if (attempt < 3) {
+      await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
+      for (const i of wrongNine) await cells.nth(i).click(); // clear
+    }
+  }
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('a disabled Next is a clear grey button', async ({ page }) => {
+  await openLesson(page, 'L1-U1-1.1');
+  const bg = await next(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgb(217, 211, 228)'); // #D9D3E4
+});
+
+test('exit works before the lesson has started', async ({ page }) => {
+  await page.goto('/lesson/L1-U1-1.1');
+  await expect(page.getByRole('button', { name: 'ابدأ' })).toBeVisible();
+  await page.getByRole('button', { name: 'خروج من الدرس' }).click();
+  await expect(page).toHaveURL(/\/map\/1$/);
+});
+
+test('slow network: «ابدأ» waits for the first slides; the background shows first; characters only once loaded', async ({ page }) => {
+  const delayed = new Set<string>();
+  await page.route('**/art/**', async (route) => {
+    delayed.add(new URL(route.request().url()).pathname);
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.goto('/lesson/L1-U1-1.4');
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'true');
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  // Characters are never visible without their picture; the slide itself is visible once its background is ready.
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(1);
+  const unloaded = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="figure"][data-visible="true"] img')].filter((i) => !(i as HTMLImageElement).complete).length,
+  );
+  expect(unloaded).toBe(0);
+  // Character pictures come from the 720 px copies when the original is taller.
+  expect([...delayed].some((p) => p.startsWith('/art/characters/720/'))).toBe(true);
+});
+
+test('slow background: the slide waits for it and shows a loading indicator after 0.6 s', async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route('**/art/backgrounds/bg_salma_home.webp', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/lesson/L1-U1-1.1');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U1-1.1': { lessonVersion: 1, status: 'started', lastSlideId: 's8', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    ),
+  );
+  await page.reload({ waitUntil: 'domcontentloaded' }); // «load» would wait for the held-back picture
+  // s8's background is held back: the slide stays hidden and, after 0.6 s, the indicator shows.
+  await expect(page.getByRole('status').filter({ hasText: 'جارٍ التحميل' })).toBeVisible();
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(0);
+  release();
+  await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(1);
+  await expect(page.getByRole('status').filter({ hasText: 'جارٍ التحميل' })).toHaveCount(0);
 });

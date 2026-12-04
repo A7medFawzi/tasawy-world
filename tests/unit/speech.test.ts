@@ -23,3 +23,12 @@ describe('bubble segments', () => {
     expect(segs).toHaveLength(3);
   });
 });
+
+describe('splitAtPauses', () => {
+  it('prefers a sentence end, then a comma, then a clause starting with «و»', async () => {
+    const { splitAtPauses } = await import('@/engine/speech');
+    expect(splitAtPauses('قرار حكيم. وفي الدرس القادم نتعلّم كيف نصنع قفلًا قويًا.', 7)[0]).toBe('قرار حكيم.');
+    expect(splitAtPauses('اجلس مع والديك واختاروا معًا جملة سرّ عائلية مضحكة.', 7)).toEqual(['اجلس مع والديك', 'واختاروا معًا جملة سرّ عائلية مضحكة.']);
+    expect(splitAtPauses('قصيرة جدًا', 7)).toEqual(['قصيرة جدًا']);
+  });
+});

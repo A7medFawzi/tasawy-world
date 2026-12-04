@@ -39,7 +39,12 @@
           "top": 110,
           "width": 290
         }
-      ]
+      ],
+      "moods": {
+        "1": {
+          "adam": "adam_point"
+        }
+      }
     },
     {
       "n": 2,
@@ -167,7 +172,15 @@
         "height": 380,
         "right": 59
       },
-      "summary": "الآن تعرف كيف تسافر الرسائل."
+      "summary": "الآن تعرف كيف تسافر الرسائل.",
+      "moods": {
+        "0": {
+          "column": "salma_thinking"
+        },
+        "1": {
+          "column": "noor_explain"
+        }
+      }
     }
   ],
   "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."

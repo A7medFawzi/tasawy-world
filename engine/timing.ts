@@ -30,3 +30,12 @@ export const TIMING = {
 } as const;
 
 export type TimingKey = keyof typeof TIMING;
+
+/**
+ * Test hook: end-to-end tests set `window.__TASAWY_TIME_SCALE__` (e.g. 0.05) before the page loads
+ * to run the sequence faster on the real clock. Users never set it, so it is always 1 for them.
+ */
+export function scaled(ms: number): number {
+  const k = (globalThis as { __TASAWY_TIME_SCALE__?: number }).__TASAWY_TIME_SCALE__;
+  return typeof k === 'number' && k > 0 && k <= 1 ? ms * k : ms;
+}

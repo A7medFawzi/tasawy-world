@@ -58,6 +58,7 @@ test.describe('level 1 map', () => {
     await expect(current).toHaveText('٥');
     await expect(page.getByRole('img', { name: 'شارة الوحدة ١، حصلت عليها' })).toBeVisible();
     await expect(page.getByText('٤ من ١٨')).toBeVisible();
+    await expect(page.getByText('هيا نكمل!')).toBeVisible(); // some lessons done
   });
 
   test('a new visitor starts at lesson 1.1 with everything else locked', async ({ page }) => {
@@ -68,7 +69,7 @@ test.describe('level 1 map', () => {
     await expect(page.getByText('٠ من ١٨')).toBeVisible();
     // Sawi and his bubble stay inside the stage next to the first station.
     const stage = (await page.getByTestId('stage').boundingBox())!;
-    const bubble = (await page.getByText('يلا نكمّل!').boundingBox())!;
+    const bubble = (await page.getByText('هيا نبدأ!').boundingBox())!; // no lesson done yet
     expect(bubble.x).toBeGreaterThanOrEqual(stage.x);
     expect(bubble.x + bubble.width).toBeLessThanOrEqual(stage.x + stage.width);
   });

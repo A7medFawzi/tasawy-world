@@ -82,7 +82,13 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents, isAvailable
         ))}
       </ol>
 
-      {view.current && <Guide station={view.current} image={map.guide.image} bubble={map.guide.bubble} />}
+      {view.current && (
+        <Guide
+          station={view.current}
+          image={map.guide.image}
+          bubble={view.completedCount === 0 ? map.guide.bubbleStart : map.guide.bubbleContinue}
+        />
+      )}
 
       <div className={styles.levelPill} data-testid="level-pill">
         <span className={styles.avatar} aria-hidden="true">
