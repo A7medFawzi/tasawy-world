@@ -363,3 +363,14 @@ _الدرس 4.5: روتيني خوارزمية — 9 شرائح (ختام الو
 | 4 | `MainC` | ج — خلفية 3D حقيقية (من أداة الشخصيات) | REJECTED sample |
 | 5 | `MainD` | د — الخلفية الجديدة (المعتمدة مبدئيًا) | APPROVED reference scene (background option D) |
 | 6 | `Seq-Quiz` | تسلسل الظهور (تفاعلي): سؤال الغسّالة | APPROVED interactive reference for the reveal sequence |
+
+## أوراق الشارات للطباعة — `badges` (added 4 Dec 2026)
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `Badge-U1` | ورقة شارة الوحدة 1 (A4 طولي) | APPROVED design |
+| 2 | `Badge-U2` | ورقة شارة الوحدة 2 (A4 طولي) | APPROVED design |
+| 3 | `Badge-U3` | ورقة شارة الوحدة 3 (A4 طولي) | APPROVED design |
+| 4 | `Badge-U4` | ورقة شارة الوحدة 4 (A4 طولي) | APPROVED design; description text pending approval |
+
+Behaviour: see `activities.md` §3 «Printable badge sheet».
