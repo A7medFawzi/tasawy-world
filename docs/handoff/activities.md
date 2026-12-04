@@ -202,6 +202,17 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - Unit 3: «حارس الأمان الرقمي» (`badge_guardian`);
   - Unit 4: «مفكّر الخطوات» (`badge_steps`).
 - **No engagement mechanics:** no streaks, leaderboards or comparisons.
+- **Printable badge sheet (added 4 Dec 2026, founder request).** «اطبع شارتك» must print a dedicated A4 portrait sheet, never the slide itself. Design: `badges/Badge-U1` … `Badge-U4` (905×1280 design size = A4 portrait). The sheet has:
+  - the horizontal logo;
+  - a unit pill «المستوى الأول · الوحدة ١ · بوّابة الحيّ», in the unit's colour;
+  - the badge large, over sun rays;
+  - «حصلت على شارة» and the badge name in the unit's colour;
+  - «بطل هذه الشارة» and the child's **display name** (the certificate name is only for certificates);
+  - the unit's description sentence;
+  - a row of the four Level 1 badges, with those not yet earned greyed;
+  - the date earned, and «الشارة ١ من ٤ في رحلة «حيّ المستكشفين»».
+- **Badge sheet styling.** Unit colours: U1 #C45700 on #FFF1E6, U2 #1D5FB4 on #E9F3FF, U3 #0E7A55 on #E6F7EF, U4 #6D2EC1 on #EDE6F9. Print with `@page { size: A4 portrait; margin: 0 }`, and render the sheet in a print-only container so that nothing from the lesson UI prints.
+- **Unit 4 description (proposed text, needs founder approval):** «تكتب الخطوات بالترتيب، وتجد الأخطاء وتصلحها، وتستخدم الشرط والتكرار.» Units 1–3 use the sentence already on their unit-closing slide.
 
 **Level certificate.**
 - **Design:** B, approved (`certificate/Cert-B`), A4 landscape at a 1280×905 design size.

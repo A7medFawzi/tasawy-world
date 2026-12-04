@@ -1132,6 +1132,17 @@
    "key": "sawi_confused",
    "file": "public/art/characters/sawi_confused.webp",
    "used_in": []
+  },
+  {
+   "key": "bg_street",
+   "file": "public/art/backgrounds/bg_street_d.webp",
+   "used_in": [
+    "L11-01",
+    "L11-02",
+    "L11-03",
+    "L11-04",
+    "…lesson 1.1–1.2 boards"
+   ]
   }
  ],
  "not_yet_used": [
