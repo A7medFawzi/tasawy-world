@@ -48,14 +48,17 @@ export interface PanelItem {
   list?: string[];
   button?: string;
   value?: number;
+  /** keyboard panel: the key's own label (Space, Enter…). */
+  key?: string;
+  big?: boolean;
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
-  footer?: { text: string; image?: string; at: number };
+  footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
   note?: { text: string; at: number; plain?: boolean };
   example?: { intro: string; text: string; at: number };
   warning?: string;
@@ -68,6 +71,15 @@ export interface Panel {
   numbered?: boolean;
   equals?: boolean;
   big?: boolean;
+  /** cards: a large picture before the cards (2.1 mouse). */
+  lead?: string;
+  /** cards: «اسم واضح» example under the cards (2.3). */
+  names?: { intro: string; good: string; bad: string; at: number };
+  /** bin: a file going to the recycle bin and back (2.3). */
+  file?: string;
+  deleteLabel?: string;
+  restoreLabel?: string;
+  binLabel?: string;
 }
 
 export interface QuizOption {
@@ -90,8 +102,10 @@ export interface Quiz {
 
 export interface Sort {
   prompt: string | null;
-  buckets: { id: string; title: string }[];
-  cards: { id: string; text: string; bucket: string; image?: string }[];
+  /** "shapes": drag shapes to their shadows (2.1); "pairs": a function in front of each key (2.1). */
+  layout?: 'shapes' | 'pairs';
+  buckets: { id: string; title: string; shape?: Shape; keycap?: string | null }[];
+  cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape }[];
   success: Line | null;
   retry: Line | null;
 }
@@ -116,9 +130,77 @@ export interface Bits {
   retry: Line | null;
 }
 
+export type Shape = 'circle' | 'square' | 'triangle';
+
+export interface Click {
+  prompt: string | null;
+  count: number;
+  success: Line | null;
+}
+
+export interface Typing {
+  prompt: string | null;
+  /** What the child types (no tashkeel). */
+  target: string;
+  /** The target as written in the scripts (light tashkeel). */
+  display: string;
+  layout: 'ar' | 'en';
+  /** Press the language key first (2.2 s5). */
+  switchFirst: boolean;
+  showTarget: boolean;
+  success: Line | null;
+  retry: Line | null;
+}
+
+export interface FileItem {
+  name: string;
+  type: 'drawing' | 'photo' | 'story';
+  folder?: string;
+  target?: boolean;
+}
+
+export interface Files {
+  task: 'organize' | 'newFolder' | 'restore' | 'save';
+  prompt?: string;
+  folders?: string[];
+  files?: FileItem[];
+  file?: FileItem;
+  bin?: FileItem[];
+  steps?: string[];
+  newFolderLabel?: string;
+  suggestion?: string;
+  suggestionLabel?: string;
+  binLabel?: string;
+  restoreLabel?: string;
+  windowTitle?: string;
+  nameLabel?: string;
+  folderLabel?: string;
+  folder?: string;
+  saveLabel?: string;
+  savedLabel?: string;
+  note?: string;
+  success: Line | null;
+  retry: Line | null;
+}
+
+export interface Canvas {
+  task: 'undo' | 'tools' | 'card';
+  prompt?: string;
+  preset?: 'sunScribble';
+  cardText?: string;
+  fromLabel?: string;
+  doneLabel?: string;
+  tasks: Line[];
+  success: Line | null;
+}
+
 export interface SceneCard {
   /** sign: the place name overlaid on the blank signpost of the background (no text in images). */
-  kind: 'board' | 'notice' | 'message' | 'password' | 'sign';
+  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window';
+  /** window: a small app window (title bar) showing text, a cluttered desktop or a drawing. */
+  wavy?: boolean;
+  desktop?: string[];
+  drawing?: 'sunScribble';
   title?: string;
   text: string;
   status?: string;
@@ -147,11 +229,15 @@ export interface Slide {
    */
   moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
   bits?: Bits;
+  click?: Click;
+  typing?: Typing;
+  files?: Files;
+  canvas?: Canvas;
   panel?: Panel;
   reflection?: { question: string | null; label?: string; hint?: string };
   offscreen?: { title: string | null; steps: string[]; parentNote: string | null };

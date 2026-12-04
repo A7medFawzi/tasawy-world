@@ -1,0 +1,963 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import type { Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib/lesson-types';
+import { toArabicDigits } from '@/lib/arabic';
+import { playChime, playTap } from '@/engine/sound';
+import { CheckIcon } from './parts';
+import type { ActivityResult } from './activities';
+import styles from './lesson.module.css';
+
+interface ActivityProps {
+  shown: number;
+  open: boolean;
+  solved: boolean;
+  onResult: (r: ActivityResult) => void;
+  onComplete: () => void;
+}
+
+const OK_TITLE = 'إجابة صحيحة!';
+const RETRY_TITLE = 'جرّب مرة أخرى';
+
+/** Stage scale (the stage is drawn with transform: scale). */
+function stageScale(el: Element): { scale: number; rect: DOMRect } {
+  const stage = el.closest('[data-testid="stage"]');
+  const rect = (stage ?? el).getBoundingClientRect();
+  return { scale: rect.width / 1280 || 1, rect };
+}
+
+/* ======================= click: bubble popping (2.1) ======================= */
+
+const BUBBLE_COLORS = ['#FFBE21', '#F27BA8', '#7CC3EA', '#5DC28E', '#B9A3E3', '#FE9B4B'];
+
+/**
+ * Bubbles appear a few at a time, large at first and smaller later. One click pops one.
+ * No timer, nothing moves away from the cursor, and every bubble has a ≥ 96 px tap area.
+ */
+export function ClickActivity({ click, open, solved, onResult, onComplete }: ActivityProps & { click: Click }) {
+  // Any visible bubble can be popped, in any order.
+  const [poppedSet, setPoppedSet] = useState<Set<number>>(() => new Set(solved ? Array.from({ length: click.count }, (_, i) => i) : []));
+  const popped = poppedSet.size;
+  const bubbles = useMemo(
+    () =>
+      Array.from({ length: click.count }, (_, i) => ({
+        i,
+        size: Math.round(110 - (i * 50) / Math.max(1, click.count - 1)),
+        // centres kept inside the play area (it is 330 px tall; the largest bubble is 110 px)
+        x: 14 + ((i * 37) % 72),
+        y: 24 + ((i * 53) % 52),
+        color: BUBBLE_COLORS[i % BUBBLE_COLORS.length]!,
+      })),
+    [click.count],
+  );
+  const visible = bubbles.filter((b) => !poppedSet.has(b.i)).slice(0, 3);
+
+  function pop(i: number) {
+    if (!open || poppedSet.has(i)) return;
+    playTap();
+    const nextSet = new Set(poppedSet).add(i);
+    setPoppedSet(nextSet);
+    const next = nextSet.size;
+    if (next === click.count) {
+      playChime();
+      onResult({ tone: 'ok', title: OK_TITLE, line: click.success });
+      onComplete();
+    }
+  }
+
+  return (
+    <div className={styles.clickGame}>
+      <div className={styles.clickHead}>
+        {click.prompt && <h2 className={styles.panelTitle}>{click.prompt}</h2>}
+        <span className={styles.clickDots} role="progressbar" aria-valuemin={0} aria-valuemax={click.count} aria-valuenow={popped} aria-label="الفقاعات">
+          {bubbles.map((b) => (
+            <span key={b.i} data-on={b.i < popped} />
+          ))}
+        </span>
+      </div>
+      <div className={styles.clickField}>
+        {visible.map((b, k) => (
+          <button
+            key={b.i}
+            type="button"
+            className={styles.bubbleTarget}
+            data-next={k === 0 || undefined}
+            aria-label={`فقاعة ${toArabicDigits(b.i + 1)}`}
+            aria-disabled={!open || undefined}
+            style={{ left: `${b.x}%`, top: `${b.y}%`, '--size': `${b.size}px`, '--color': b.color } as CSSProperties}
+            onClick={() => pop(b.i)}
+          >
+            <span aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ======================= on-screen keyboard ======================= */
+
+const AR_ROWS = [
+  ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', 'Backspace'],
+  ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج'],
+  ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط', 'Enter'],
+  ['ء', 'ؤ', 'ر', 'ى', 'ة', 'و', 'ز', 'ظ', 'أ', '.'],
+  ['Lang', ' '],
+];
+const EN_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Backspace'],
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'Enter'],
+  ['z', 'x', 'c', 'v', 'b', 'n', 'm', '.'],
+  ['Lang', ' '],
+];
+const KEY_LABEL: Record<string, string> = { Backspace: '⌫', Enter: '↵', Lang: 'ع / E', ' ': 'Space' };
+const KEY_NAME: Record<string, string> = { Backspace: 'المسح', Enter: 'الإدخال', Lang: 'تبديل اللغة', ' ': 'المسافة' };
+
+export function OnScreenKeyboard({
+  layout,
+  glow,
+  hint,
+  onKey,
+  disabled,
+}: {
+  layout: 'ar' | 'en';
+  /** The key to press next (gold). */
+  glow: string | null;
+  /** After a wrong key, the right key lights in another colour. */
+  hint: boolean;
+  onKey: (key: string) => void;
+  disabled?: boolean;
+}) {
+  const rows = layout === 'ar' ? AR_ROWS : EN_ROWS;
+  const norm = (k: string) => (layout === 'en' ? k.toLowerCase() : k);
+  return (
+    <div className={styles.keyboard} dir={layout === 'ar' ? 'rtl' : 'ltr'} role="group" aria-label="لوحة المفاتيح">
+      {rows.map((row, r) => (
+        <div key={r} className={styles.keyRow}>
+          {row.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={styles.key}
+              data-wide={k === ' ' || undefined}
+              data-special={k.length > 1 || undefined}
+              data-glow={glow !== null && norm(glow) === norm(k) ? (hint ? 'hint' : 'next') : undefined}
+              aria-label={KEY_NAME[k] ?? k}
+              aria-disabled={disabled || undefined}
+              onClick={() => !disabled && onKey(k)}
+            >
+              {KEY_LABEL[k] ?? k}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ======================= typing (2.2) ======================= */
+
+/** Nothing the child types is stored or sent (CLAUDE.md §3 rule 6). */
+export function TypingActivity({ typing, open, solved, onResult, onComplete }: ActivityProps & { typing: Typing }) {
+  const chars = useMemo(() => [...typing.target], [typing.target]);
+  const [layout, setLayout] = useState<'ar' | 'en'>(typing.switchFirst ? 'ar' : typing.layout);
+  const [switched, setSwitched] = useState(!typing.switchFirst || solved);
+  const [pos, setPos] = useState(solved ? chars.length : 0);
+  const [hint, setHint] = useState(false);
+  const [shake, setShake] = useState(0);
+  const done = pos >= chars.length;
+  const expected = !switched ? 'Lang' : (chars[pos] ?? null);
+  const said = useRef(false);
+
+  function press(key: string) {
+    if (!open || done) return;
+    const want = expected;
+    if (want === null) return;
+    const same = layout === 'en' || want === 'Lang' ? key.toLowerCase() === want.toLowerCase() : key === want;
+    if (same) {
+      playTap();
+      setHint(false);
+      if (want === 'Lang') {
+        setLayout(typing.layout);
+        setSwitched(true);
+        return;
+      }
+      const next = pos + 1;
+      setPos(next);
+      if (next === chars.length) {
+        playChime();
+        onResult({ tone: 'ok', title: OK_TITLE, line: typing.success });
+        onComplete();
+      }
+    } else {
+      playTap(); // gentle shake of the slot, never an error sound
+      setHint(true);
+      setShake((n) => n + 1);
+      if (typing.retry && !said.current) {
+        said.current = true;
+        onResult({ tone: 'retry', title: RETRY_TITLE, line: typing.retry });
+      }
+    }
+  }
+
+  // The physical keyboard works too.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Enter/Space on a focused on-screen button already press that button.
+      if (e.target instanceof HTMLElement && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+        e.preventDefault();
+        press(e.key);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  return (
+    <div className={styles.typing}>
+      {typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>}
+      {typing.showTarget && <p className={styles.typingTarget}>{typing.display}</p>}
+      <div className={styles.slots2} dir={typing.layout === 'ar' ? 'rtl' : 'ltr'} data-shake={shake ? shake % 2 : undefined} aria-live="polite">
+        {chars.map((c, i) => (
+          <span key={i} className={styles.letterSlot} data-state={i < pos ? 'done' : i === pos && switched ? 'next' : 'todo'} data-space={c === ' ' || undefined}>
+            {c === ' ' ? '' : c}
+          </span>
+        ))}
+      </div>
+      <OnScreenKeyboard layout={layout} glow={done ? null : expected} hint={hint} onKey={press} disabled={!open || done} />
+    </div>
+  );
+}
+
+/* ======================= files (2.3, 2.4) ======================= */
+
+function FileIcon({ type, size = 40 }: { type: FileItem['type'] | 'folder'; size?: number }) {
+  if (type === 'folder')
+    return (
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M6 16a4 4 0 014-4h14l6 6h24a4 4 0 014 4v28a4 4 0 01-4 4H10a4 4 0 01-4-4z" fill="#FFBE21" stroke="#E09A00" strokeWidth="3" />
+      </svg>
+    );
+  const color = type === 'drawing' ? '#FF8A65' : type === 'photo' ? '#5DC28E' : '#7CC3EA';
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M38 6v12h12" fill={color} stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      {type === 'drawing' && <circle cx="31" cy="38" r="8" fill={color} />}
+      {type === 'photo' && <path d="M18 48l9-11 7 8 5-5 8 8z" fill={color} />}
+      {type === 'story' && <path d="M20 30h22M20 37h22M20 44h16" stroke={color} strokeWidth="3" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+function BinIcon() {
+  return (
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-deep)" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+/** Drag (mouse, pen or finger) or tap-then-tap: shared by sorting files into folders. */
+function useDragTap(open: boolean, onDrop: (itemId: string, targetId: string, el: Element) => void) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
+  const start = useRef<{ x: number; y: number; scale: number; moved: boolean } | null>(null);
+  const itemProps = (id: string) => ({
+    'aria-pressed': selected === id,
+    'data-dragging': drag?.id === id || undefined,
+    style: drag?.id === id ? ({ transform: `translate(${drag.dx}px, ${drag.dy}px)` } as CSSProperties) : undefined,
+    onDragStart: (e: React.DragEvent) => e.preventDefault(),
+    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (!open || e.button !== 0) return;
+      start.current = { x: e.clientX, y: e.clientY, scale: stageScale(e.currentTarget).scale, moved: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDrag({ id, dx: 0, dy: 0 });
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      const st = start.current;
+      if (!st) return;
+      const dx = (e.clientX - st.x) / st.scale;
+      const dy = (e.clientY - st.y) / st.scale;
+      if (Math.hypot(dx, dy) > 6) st.moved = true;
+      setDrag({ id, dx, dy });
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      const st = start.current;
+      start.current = null;
+      setDrag(null);
+      if (!st?.moved) {
+        setSelected((s) => (s === id ? null : id));
+        return;
+      }
+      const t = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el instanceof HTMLElement && el.dataset.drop);
+      if (t instanceof HTMLElement) onDrop(id, t.dataset.drop!, t);
+    },
+    onPointerCancel: () => {
+      start.current = null;
+      setDrag(null);
+    },
+  });
+  const targetProps = (id: string) => ({
+    'data-drop': id,
+    'data-ready': (open && selected !== null) || undefined,
+    onClick: (e: React.MouseEvent<HTMLElement>) => {
+      if (selected) {
+        onDrop(selected, id, e.currentTarget);
+        setSelected(null);
+      }
+    },
+  });
+  return { selected, setSelected, itemProps, targetProps };
+}
+
+export function FilesActivity({ files, open, solved, onResult, onComplete }: ActivityProps & { files: Files }) {
+  switch (files.task) {
+    case 'organize':
+      return <OrganizeFiles files={files} open={open} solved={solved} onResult={onResult} onComplete={onComplete} />;
+    case 'newFolder':
+      return <NewFolder files={files} open={open} solved={solved} onResult={onResult} onComplete={onComplete} />;
+    case 'restore':
+      return <RestoreFile files={files} open={open} solved={solved} onResult={onResult} onComplete={onComplete} />;
+    case 'save':
+      return <SaveFile files={files} open={open} solved={solved} onResult={onResult} onComplete={onComplete} />;
+  }
+}
+
+type FilesProps = Omit<ActivityProps, 'shown'> & { files: Files };
+
+function DesktopWindow({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.window}>
+      <div className={styles.windowBar} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <b>{title}</b>
+      </div>
+      <div className={styles.windowBody}>{children}</div>
+    </div>
+  );
+}
+
+function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps) {
+  const list = files.files ?? [];
+  const [placed, setPlaced] = useState<Record<string, string>>(() =>
+    solved ? Object.fromEntries(list.map((f) => [f.name, f.folder!])) : {},
+  );
+  const [shake, setShake] = useState<{ id: string; n: number } | null>(null);
+  const dt = useDragTap(open, (name, folder) => {
+    const f = list.find((x) => x.name === name)!;
+    if (f.folder === folder) {
+      playTap();
+      const next = { ...placed, [name]: folder };
+      setPlaced(next);
+      if (Object.keys(next).length === list.length) {
+        playChime();
+        onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
+        onComplete();
+      }
+    } else {
+      playTap();
+      setShake((s) => ({ id: name, n: (s?.n ?? 0) + 1 }));
+      onResult({ tone: 'retry', title: RETRY_TITLE, line: files.retry });
+    }
+  });
+  return (
+    <div className={styles.filesTask}>
+      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      <div className={styles.folders}>
+        {(files.folders ?? []).map((folder) => (
+          <button key={folder} type="button" className={styles.folderDrop} aria-label={dt.selected ? `انقل إلى: ${folder}` : folder} {...dt.targetProps(folder)}>
+            <span className={styles.folderHead}>
+              <FileIcon type="folder" size={34} />
+              <b>{folder}</b>
+            </span>
+            <span className={styles.folderFiles}>
+              {list
+                .filter((f) => placed[f.name] === folder)
+                .map((f) => (
+                  <span key={f.name} className={styles.fileChip} data-placed="">
+                    <FileIcon type={f.type} size={26} />
+                    {f.name}
+                  </span>
+                ))}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className={styles.desk} role="group" aria-label="الملفات">
+        {list
+          .filter((f) => !placed[f.name])
+          .map((f) => (
+            <button
+              key={f.name}
+              type="button"
+              className={styles.fileIcon}
+              data-shake={shake?.id === f.name ? shake.n % 2 : undefined}
+              aria-disabled={!open || undefined}
+              {...dt.itemProps(f.name)}
+            >
+              <FileIcon type={f.type} />
+              <span>{f.name}</span>
+            </button>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+/** A name typed with the on-screen keyboard (or the suggestion). The name is not stored. */
+function NameField({ label, value, onChange, suggestion, suggestionLabel, open }: { label: string; value: string; onChange: (v: string) => void; suggestion?: string; suggestionLabel?: string; open: boolean }) {
+  return (
+    <div className={styles.nameField}>
+      <div className={styles.nameRow}>
+        <span className={styles.nameLabel}>{label}</span>
+        <span className={styles.nameValue} aria-live="polite">
+          {value}
+          <span className={styles.caret} aria-hidden="true" />
+        </span>
+      </div>
+      {suggestion && (
+        <div className={styles.suggest}>
+          {suggestionLabel && <span>{suggestionLabel}</span>}
+          <button type="button" className={styles.suggestChip} onClick={() => open && onChange(suggestion)}>
+            {suggestion}
+          </button>
+        </div>
+      )}
+      <OnScreenKeyboard
+        layout="ar"
+        glow={null}
+        hint={false}
+        disabled={!open}
+        onKey={(k) => {
+          playTap();
+          if (k === 'Backspace') onChange([...value].slice(0, -1).join(''));
+          else if (k.length === 1) onChange(value + k);
+        }}
+      />
+    </div>
+  );
+}
+
+function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
+  const [made, setMade] = useState(solved);
+  const [name, setName] = useState(solved ? (files.suggestion ?? '') : '');
+  const [named, setNamed] = useState(solved);
+  const [moved, setMoved] = useState(solved);
+  const file = files.file!;
+  const dt = useDragTap(open && named, (_, target) => {
+    if (target !== 'new') return;
+    playChime();
+    setMoved(true);
+    onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
+    onComplete();
+  });
+  return (
+    <div className={styles.filesTask}>
+      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      <div className={styles.desk2}>
+        <button type="button" className={styles.newFolderButton} aria-disabled={!open || made || undefined} onClick={() => open && !made && (playTap(), setMade(true))}>
+          + {files.newFolderLabel}
+        </button>
+        {made && (
+          <button type="button" className={styles.fileIcon} aria-label={name || files.newFolderLabel} {...(named ? dt.targetProps('new') : {})}>
+            <FileIcon type="folder" />
+            <span className={styles.folderName}>{name || '…'}</span>
+            {moved && (
+              <span className={styles.fileChip} data-placed="">
+                <FileIcon type={file.type} size={22} />
+                {file.name}
+              </span>
+            )}
+          </button>
+        )}
+        {!moved && (
+          <button type="button" className={styles.fileIcon} aria-disabled={!open || !named || undefined} {...dt.itemProps(file.name)}>
+            <FileIcon type={file.type} />
+            <span>{file.name}</span>
+          </button>
+        )}
+      </div>
+      {made && !named && (
+        <div className={styles.nameBox}>
+          <NameField label="" value={name} onChange={setName} suggestion={files.suggestion} suggestionLabel={files.suggestionLabel} open={open} />
+          <button type="button" className={styles.confirmName} aria-label="تمّ" aria-disabled={!name.trim() || undefined} onClick={() => name.trim() && (playTap(), setNamed(true))}>
+            <CheckIcon size={22} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) {
+  const [binOpen, setBinOpen] = useState(solved);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [restored, setRestored] = useState(solved);
+  const target = (files.bin ?? []).find((f) => f.target)!;
+  const step = restored ? 3 : picked ? 2 : binOpen ? 1 : 0;
+  return (
+    <div className={styles.filesTask}>
+      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      <div className={styles.restore}>
+        <button type="button" className={styles.binButton} aria-expanded={binOpen} aria-disabled={!open || undefined} onClick={() => open && (playTap(), setBinOpen(true))}>
+          <BinIcon />
+          <span>{files.binLabel}</span>
+        </button>
+        {binOpen && (
+          <DesktopWindow title={files.binLabel ?? ''}>
+            <div className={styles.binList} role="listbox" aria-label={files.binLabel}>
+              {(files.bin ?? [])
+                .filter((f) => !(restored && f.target))
+                .map((f) => (
+                  <button
+                    key={f.name}
+                    type="button"
+                    role="option"
+                    aria-selected={picked === f.name}
+                    className={styles.fileIcon}
+                    onClick={() => open && !restored && (playTap(), setPicked(f.name))}
+                  >
+                    <FileIcon type={f.type} />
+                    <span>{f.name}</span>
+                  </button>
+                ))}
+              <button
+                type="button"
+                className={styles.restoreButton}
+                aria-disabled={!picked || restored || undefined}
+                onClick={() => {
+                  if (!picked || restored) return;
+                  if (picked !== target.name) {
+                    playTap();
+                    onResult({ tone: 'retry', title: RETRY_TITLE, line: files.retry });
+                    return;
+                  }
+                  playChime();
+                  setRestored(true);
+                  onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
+                  onComplete();
+                }}
+              >
+                {files.restoreLabel}
+              </button>
+            </div>
+          </DesktopWindow>
+        )}
+        {restored && (
+          <span className={styles.fileIcon} data-restored="">
+            <FileIcon type={target.type} />
+            <span>{target.name}</span>
+          </span>
+        )}
+      </div>
+      {files.steps && (
+        <ol className={styles.miniSteps}>
+          {files.steps.map((s, i) => (
+            <li key={s} data-done={i < step || undefined}>
+              <span aria-hidden="true">{i < step ? <CheckIcon size={14} /> : toArabicDigits(i + 1)}</span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/* ---- the welcome card made in 2.4 s5 is kept for the save step (2.4 s6) ---- */
+
+const CARD_KEY = 'tasawy.guest.card';
+let cardImage: string | null = null;
+
+export function keepCard(dataUrl: string) {
+  cardImage = dataUrl;
+}
+
+/** Saves the child's card on this device only (guest mode; CLAUDE.md §3 rules 9 and 13). */
+function saveCardOnDevice(name: string, folder: string) {
+  if (!cardImage) return;
+  try {
+    window.localStorage.setItem(CARD_KEY, JSON.stringify({ name, folder, image: cardImage, savedAt: new Date().toISOString() }));
+  } catch {
+    // storage full or blocked: the card still shows; nothing else is affected
+  }
+}
+
+export function savedCard(): { name: string; image: string } | null {
+  try {
+    const raw = window.localStorage.getItem(CARD_KEY);
+    return raw ? (JSON.parse(raw) as { name: string; image: string }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function SaveFile({ files, open, solved, onResult, onComplete }: FilesProps) {
+  const [name, setName] = useState(solved ? (files.suggestion ?? '') : '');
+  const [saved, setSaved] = useState(solved);
+  // The keyboard shows only while the name is being typed, so the window fits the panel.
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className={styles.filesTask}>
+      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      <DesktopWindow title={files.windowTitle ?? ''}>
+        <div className={styles.saveForm}>
+          {editing ? (
+            <div className={styles.nameBox}>
+              <NameField label={files.nameLabel ?? ''} value={name} onChange={setName} suggestion={files.suggestion} open={open} />
+              <button type="button" className={styles.confirmName} aria-label="تمّ" onClick={() => (playTap(), setEditing(false))}>
+                <CheckIcon size={22} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className={styles.nameRow}>
+                <span className={styles.nameLabel}>{files.nameLabel}</span>
+                <button type="button" className={styles.nameValue} aria-label={`${files.nameLabel}: ${name}`} disabled={saved} onClick={() => open && setEditing(true)}>
+                  {name}
+                  {!saved && <span className={styles.caret} aria-hidden="true" />}
+                </button>
+              </div>
+              {!saved && files.suggestion && (
+                <div className={styles.suggest}>
+                  <button type="button" className={styles.suggestChip} onClick={() => open && (playTap(), setName(files.suggestion!))}>
+                    {files.suggestion}
+                  </button>
+                </div>
+              )}
+              <div className={styles.nameRow}>
+                <span className={styles.nameLabel}>{files.folderLabel}</span>
+                <span className={styles.nameValue}>
+                  <FileIcon type="folder" size={24} />
+                  {files.folder}
+                </span>
+              </div>
+              <div className={styles.saveRow}>
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  aria-disabled={!open || !name.trim() || saved || undefined}
+                  onClick={() => {
+                    if (!open || !name.trim() || saved) return;
+                    playChime();
+                    saveCardOnDevice(name.trim(), files.folder ?? '');
+                    setSaved(true);
+                    onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
+                    onComplete();
+                  }}
+                >
+                  {files.saveLabel}
+                </button>
+                {saved && (
+                  <span className={styles.savedChip} role="status">
+                    <CheckIcon size={14} color="var(--feedback-correct-text)" />
+                    {files.savedLabel}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </DesktopWindow>
+    </div>
+  );
+}
+
+/* ======================= canvas (2.4) ======================= */
+
+type Tool = 'brush' | 'eraser' | 'bucket' | 'circle' | 'square';
+type Action =
+  | { kind: 'stroke'; tool: 'brush' | 'eraser'; color: string; width: number; points: [number, number][] }
+  | { kind: 'shape'; shape: 'circle' | 'square'; x: number; y: number; r: number; color: string; fill: string | null }
+  | { kind: 'fill'; target: number | 'background'; color: string };
+
+const COLORS = ['#240F60', '#6D2EC1', '#FE7101', '#FFBE21', '#16A36F', '#7CC3EA', '#F27BA8'];
+const COLOR_NAMES = ['كحلي', 'بنفسجي', 'برتقالي', 'أصفر', 'أخضر', 'أزرق', 'وردي'];
+const W = 520;
+const H = 300;
+
+const TOOL_NAMES: Record<Tool, string> = { brush: 'الفرشاة', eraser: 'الممحاة', bucket: 'دلو التلوين', circle: 'دائرة', square: 'مربع' };
+
+function presetActions(preset?: string): Action[] {
+  if (preset !== 'sunScribble') return [];
+  const rays: Action[] = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    return { kind: 'stroke', tool: 'brush', color: '#FFBE21', width: 8, points: [[260 + Math.cos(a) * 62, 140 + Math.sin(a) * 62], [260 + Math.cos(a) * 84, 140 + Math.sin(a) * 84]] };
+  });
+  return [
+    { kind: 'shape', shape: 'circle', x: 260, y: 140, r: 46, color: '#FFBE21', fill: '#FFBE21' },
+    ...rays,
+    {
+      kind: 'stroke',
+      tool: 'brush',
+      color: '#262039',
+      width: 12,
+      points: Array.from({ length: 30 }, (_, i) => [120 + i * 10, 170 - Math.sin(i / 4) * 40] as [number, number]),
+    },
+  ];
+}
+
+function draw(ctx: CanvasRenderingContext2D, actions: Action[]) {
+  ctx.clearRect(0, 0, W, H);
+  const shapes: { idx: number; a: Extract<Action, { kind: 'shape' }> }[] = [];
+  let bg: string | null = null;
+  const fills = new Map<number, string>();
+  actions.forEach((a, i) => {
+    if (a.kind === 'shape') shapes.push({ idx: i, a });
+    if (a.kind === 'fill') {
+      if (a.target === 'background') bg = a.color;
+      else fills.set(a.target, a.color);
+    }
+  });
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+  // draw in order; eraser strokes cut through everything drawn before them
+  actions.forEach((a, i) => {
+    if (a.kind === 'shape') {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      if (a.shape === 'circle') ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      else ctx.rect(a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
+      const fill = fills.get(i) ?? a.fill;
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = a.color;
+      ctx.stroke();
+    }
+    if (a.kind === 'stroke') {
+      ctx.globalCompositeOperation = a.tool === 'eraser' ? 'destination-out' : 'source-over';
+      ctx.beginPath();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = a.tool === 'eraser' ? 28 : a.width;
+      ctx.strokeStyle = a.color;
+      a.points.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      if (a.points.length === 1) ctx.lineTo(a.points[0]![0] + 0.1, a.points[0]![1]);
+      ctx.stroke();
+    }
+  });
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/** Does an eraser stroke pass over a brush stroke? (task 3 of 2.4 s4) */
+function erases(eraser: [number, number][], stroke: [number, number][]): boolean {
+  return eraser.some(([x, y]) => stroke.some(([u, v]) => Math.hypot(x - u, y - v) < 20));
+}
+
+export function CanvasActivity({ canvas, open, solved, onResult, onComplete }: ActivityProps & { canvas: CanvasData }) {
+  const [actions, setActions] = useState<Action[]>(() => presetActions(canvas.preset));
+  const [tool, setTool] = useState<Tool>(canvas.task === 'undo' ? 'brush' : 'brush');
+  const [color, setColor] = useState(COLORS[1]!);
+  const [tasksDone, setTasksDone] = useState<number>(solved ? 3 : 0);
+  const [finished, setFinished] = useState(solved);
+  const ref = useRef<HTMLCanvasElement>(null);
+  const current = useRef<Action | null>(null);
+
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (ctx) draw(ctx, current.current ? [...actions, current.current] : actions);
+  }, [actions]);
+
+  // task tracking (2.4 s4): circle → fill it → brush line then erase it
+  useEffect(() => {
+    if (canvas.task !== 'tools' || tasksDone >= 3) return;
+    const circleIdx = actions.findIndex((a) => a.kind === 'shape' && a.shape === 'circle');
+    let done = 0;
+    if (circleIdx >= 0) done = 1;
+    if (done === 1 && actions.some((a) => a.kind === 'fill' && a.target === circleIdx)) done = 2;
+    if (done === 2) {
+      const brushes = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'brush');
+      const erasers = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'eraser');
+      if (brushes.some((b) => erasers.some((e) => erases(e.points, b.points)))) done = 3;
+    }
+    if (done > tasksDone) {
+      playTap();
+      setTasksDone(done);
+      if (done === 3) {
+        playChime();
+        onResult({ tone: 'ok', title: OK_TITLE, line: canvas.success });
+        onComplete();
+      }
+    }
+  }, [actions, canvas.task, canvas.success, tasksDone, onResult, onComplete]);
+
+  const pointAt = (e: ReactPointerEvent<HTMLCanvasElement>): [number, number] => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+  };
+
+  function apply(p: [number, number]) {
+    if (tool === 'bucket') {
+      // the topmost shape under the point, or the background
+      let target: number | 'background' = 'background';
+      actions.forEach((a, i) => {
+        if (a.kind !== 'shape') return;
+        const inside = a.shape === 'circle' ? Math.hypot(p[0] - a.x, p[1] - a.y) <= a.r : Math.abs(p[0] - a.x) <= a.r && Math.abs(p[1] - a.y) <= a.r;
+        if (inside) target = i;
+      });
+      setActions((as) => [...as, { kind: 'fill', target, color }]);
+      playTap();
+      return;
+    }
+    if (tool === 'circle' || tool === 'square') {
+      setActions((as) => [...as, { kind: 'shape', shape: tool, x: p[0], y: p[1], r: 50, color, fill: null }]);
+      playTap();
+    }
+  }
+
+  function down(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (!open || finished || canvas.task === 'undo') return;
+    const p = pointAt(e);
+    if (tool === 'brush' || tool === 'eraser') {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      current.current = { kind: 'stroke', tool, color, width: 10, points: [p] };
+      setActions((as) => [...as]);
+    } else apply(p);
+  }
+  function move(e: ReactPointerEvent<HTMLCanvasElement>) {
+    const c = current.current;
+    if (!c || c.kind !== 'stroke') return;
+    c.points.push(pointAt(e));
+    const ctx = ref.current?.getContext('2d');
+    if (ctx) draw(ctx, [...actions, c]);
+  }
+  function up() {
+    const c = current.current;
+    current.current = null;
+    if (c) setActions((as) => [...as, c]);
+  }
+
+  // Keyboard: Enter on the drawing area uses the tool at the centre (draw, fill, erase).
+  function keyDraw(e: React.KeyboardEvent) {
+    if (!open || finished || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    const c: [number, number] = [W / 2, H / 2];
+    if (tool === 'brush' || tool === 'eraser') setActions((as) => [...as, { kind: 'stroke', tool, color, width: 10, points: [[c[0] - 60, c[1]], [c[0] + 60, c[1]]] }]);
+    else apply(c);
+  }
+
+  function undo() {
+    if (!open || finished) return;
+    if (canvas.task === 'undo') {
+      if (actions.length === presetActions(canvas.preset).length) {
+        playChime();
+        setActions((as) => as.slice(0, -1)); // the black line was the last step
+        setFinished(true);
+        onResult({ tone: 'ok', title: OK_TITLE, line: canvas.success });
+        onComplete();
+      }
+      return;
+    }
+    playTap();
+    setActions((as) => as.slice(0, -1));
+  }
+
+  const tools: Tool[] = ['brush', 'eraser', 'bucket', 'circle', 'square'];
+  const area = (
+    <canvas
+      ref={ref}
+      width={W}
+      height={H}
+      className={styles.drawArea}
+      tabIndex={0}
+      role="img"
+      aria-label={canvas.task === 'undo' ? 'رسمة سلمى: شمس، وفوقها خط أسود' : 'لوحة الرسم'}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onKeyDown={keyDraw}
+    />
+  );
+
+  return (
+    <div className={styles.canvasTask} data-task={canvas.task}>
+      {canvas.prompt && <h2 className={styles.panelTitle}>{canvas.prompt}</h2>}
+      <div className={styles.canvasRow}>
+        {canvas.task === 'tools' && (
+          <ol className={styles.taskList}>
+            {canvas.tasks.map((t, i) => (
+              <li key={i} data-state={i < tasksDone ? 'done' : i === tasksDone ? 'now' : 'todo'}>
+                <span aria-hidden="true">{i < tasksDone ? <CheckIcon size={14} /> : toArabicDigits(i + 1)}</span>
+                {t.text}
+              </li>
+            ))}
+          </ol>
+        )}
+        {canvas.task === 'card' ? (
+          <div className={styles.cardTemplate}>
+            {area}
+            <p className={styles.cardText}>{canvas.cardText}</p>
+            {/* Guest mode has no display name: the child writes or draws it on the printed card. */}
+            <p className={styles.cardFrom}>{canvas.fromLabel}</p>
+          </div>
+        ) : (
+          <div className={styles.drawFrame}>{area}</div>
+        )}
+        <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
+          {canvas.task !== 'undo' &&
+            tools.map((t) => (
+              <button key={t} type="button" className={styles.toolButton} aria-pressed={tool === t} aria-label={TOOL_NAMES[t]} onClick={() => setTool(t)}>
+                <ToolIcon tool={t} />
+              </button>
+            ))}
+          <button type="button" className={styles.toolButton} data-glow={(canvas.task === 'undo' && !finished) || undefined} aria-label="التراجع" onClick={undo}>
+            <ToolIcon tool="undo" />
+          </button>
+          {canvas.task !== 'undo' && (
+            <div className={styles.palette} role="radiogroup" aria-label="الألوان">
+              {COLORS.map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLOR_NAMES[COLORS.indexOf(c)]} className={styles.swatch} style={{ background: c }} onClick={() => setColor(c)} />
+              ))}
+            </div>
+          )}
+          {canvas.task === 'card' && (
+            <button
+              type="button"
+              className={styles.doneButton}
+              aria-disabled={!open || finished || undefined}
+              onClick={() => {
+                if (!open || finished) return;
+                const url = ref.current?.toDataURL('image/png');
+                if (url) keepCard(url);
+                playChime();
+                setFinished(true);
+                onComplete();
+              }}
+            >
+              <CheckIcon size={16} />
+              {canvas.doneLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
+  const d: Record<string, string> = {
+    brush: 'M4 20c2 0 4-1 4-3a2 2 0 10-4 0M8 17L19 6a2 2 0 00-3-3L5 14',
+    eraser: 'M7 20h10M5 15l8-8 5 5-6 6H8z',
+    bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
+    circle: 'M12 4a8 8 0 100 16 8 8 0 000-16z',
+    square: 'M5 5h14v14H5z',
+    undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
+  };
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d[tool]} />
+    </svg>
+  );
+}

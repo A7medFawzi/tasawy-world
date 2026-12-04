@@ -1,0 +1,671 @@
+{
+  "id": "L1-U2-2.2",
+  "version": 1,
+  "level": 1,
+  "unit": 2,
+  "number": "2.2",
+  "title": "أكتب أول جملة",
+  "goal": "يكتب الطفل كلمة وجملة قصيرة بدقة، ويبدّل بين العربية والإنجليزية، ويعرف ما لا يكتبه في أي مكان رقمي.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L22-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5,
+        "alt": "سلمى تكتب بسرعة على لوحة المفاتيح، وعلى الشاشة كلمات ملتصقة ببعضها: «أهلابكياساوي»."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "كتبت جملة الترحيب! أهلًا بك يا ساوي.",
+          "sentences": [
+            "كتبت جملة الترحيب!",
+            "أهلًا بك يا ساوي."
+          ],
+          "audio": "L1-U2-2.2-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "لكن الكلمات ملتصقة! لا أستطيع قراءتها.",
+          "sentences": [
+            "لكن الكلمات ملتصقة!",
+            "لا أستطيع قراءتها."
+          ],
+          "audio": "L1-U2-2.2-s1-02-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "نسيتِ المسافة يا سلمى. على مهلك، الدقّة أهمّ من السرعة.",
+          "sentences": [
+            "نسيتِ المسافة يا سلمى.",
+            "على مهلك، الدقّة أهمّ من السرعة."
+          ],
+          "audio": "L1-U2-2.2-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_confused",
+          "alt": "آدم محتار",
+          "height": 350,
+          "aspect": 0.449,
+          "right": 110,
+          "bottom": 40
+        },
+        {
+          "asset": "salma_typing",
+          "alt": "سلمى تكتب",
+          "height": 330,
+          "aspect": 0.9083,
+          "right": 400,
+          "bottom": 36
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "moods": {
+        "1": {
+          "adam": {
+            "asset": "adam_confused",
+            "alt": "آدم محتار",
+            "height": 350,
+            "aspect": 0.449,
+            "right": 110,
+            "bottom": 40
+          }
+        },
+        "2": {
+          "sawi": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298,
+            "right": 1000,
+            "bottom": 44
+          }
+        }
+      },
+      "sceneCards": [
+        {
+          "kind": "window",
+          "title": "بطاقة الترحيب",
+          "text": "أهلابكياساوي",
+          "wavy": true,
+          "left": 600,
+          "top": 110,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L22-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "نكتب الحروف لنصنع كلمة. ونضغط المسافة بعد كلّ كلمة. وفي نهاية الجملة نضع نقطة. هكذا يقرأ الجميع ما نكتب.",
+          "sentences": [
+            "نكتب الحروف لنصنع كلمة.",
+            "ونضغط المسافة بعد كلّ كلمة.",
+            "وفي نهاية الجملة نضع نقطة.",
+            "هكذا يقرأ الجميع ما نكتب."
+          ],
+          "audio": "L1-U2-2.2-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "flow",
+        "title": "من حرف، إلى كلمة، إلى جملة",
+        "numbered": true,
+        "items": [
+          {
+            "label": "س",
+            "sub": "حرف",
+            "at": 0,
+            "big": true
+          },
+          {
+            "label": "ساوي",
+            "sub": "كلمة",
+            "at": 0,
+            "big": true
+          },
+          {
+            "label": "أهلًا بك!",
+            "sub": "جملة",
+            "at": 0,
+            "big": true
+          }
+        ],
+        "footer": {
+          "text": "أهلًا بك يا ساوي.",
+          "at": 1,
+          "spaces": true,
+          "legend": [
+            "مسافة بعد كل كلمة",
+            "نقطة في نهاية الجملة"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "نشاط الكتابة الأولى",
+      "board": [
+        "L22-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "اكتب اسم صديقنا: ساوي. اتبع المفتاح المضيء.",
+          "sentences": [
+            "اكتب اسم صديقنا: ساوي.",
+            "اتبع المفتاح المضيء."
+          ],
+          "audio": "L1-U2-2.2-s3-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "typing",
+      "typing": {
+        "prompt": "اكتب اسم صديقنا: ساوي",
+        "target": "ساوي",
+        "display": "ساوي",
+        "layout": "ar",
+        "switchFirst": false,
+        "showTarget": false,
+        "success": {
+          "speaker": "sawi",
+          "text": "هذا أنا! كتبت اسمي بشكل صحيح.",
+          "sentences": [
+            "هذا أنا!",
+            "كتبت اسمي بشكل صحيح."
+          ],
+          "audio": "L1-U2-2.2-s3-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "لا بأس، جرّب هذا المفتاح.",
+          "sentences": [
+            "لا بأس، جرّب هذا المفتاح."
+          ],
+          "audio": "L1-U2-2.2-s3-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط كتابة الجملة",
+      "board": [
+        "L22-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "الآن اكتب جملة الترحيب كاملة. لا تنس المسافات والنقطة.",
+          "sentences": [
+            "الآن اكتب جملة الترحيب كاملة.",
+            "لا تنس المسافات والنقطة."
+          ],
+          "audio": "L1-U2-2.2-s4-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "typing",
+      "typing": {
+        "prompt": "اكتب جملة الترحيب كاملة.",
+        "target": "أهلا بك يا ساوي.",
+        "display": "أهلًا بك يا ساوي.",
+        "layout": "ar",
+        "switchFirst": false,
+        "showTarget": true,
+        "success": {
+          "speaker": "salma",
+          "text": "رائع! جملتك أوضح من جملتي.",
+          "sentences": [
+            "رائع!",
+            "جملتك أوضح من جملتي."
+          ],
+          "audio": "L1-U2-2.2-s4-ok-salma.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "تبديل اللغة",
+      "board": [
+        "L22-05"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "ساوي يحبّ اللغتين! اضغط مفتاح اللغة، ثم اكتب كلمة Hello.",
+          "sentences": [
+            "ساوي يحبّ اللغتين!",
+            "اضغط مفتاح اللغة، ثم اكتب كلمة Hello."
+          ],
+          "audio": "L1-U2-2.2-s5-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_point",
+        "alt": "آدم يشير",
+        "height": 350,
+        "aspect": 0.4626,
+        "right": 121
+      },
+      "activity": "typing",
+      "typing": {
+        "prompt": "اضغط مفتاح اللغة، ثم اكتب Hello",
+        "target": "Hello",
+        "display": "Hello",
+        "layout": "en",
+        "switchFirst": true,
+        "showTarget": false,
+        "success": {
+          "speaker": "sawi",
+          "text": "ممتاز! الآن تكتب بالعربية والإنجليزية.",
+          "sentences": [
+            "ممتاز!",
+            "الآن تكتب بالعربية والإنجليزية."
+          ],
+          "audio": "L1-U2-2.2-s5-ok-sawi.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "درس أمان",
+      "board": [
+        "L22-06"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 1.5,
+        "alt": "بيت الجدة نور. الجدة تجلس مع الأطفال."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "هل أكتب في البطاقة عنوان بيتي ورقم هاتفنا؟",
+          "sentences": [
+            "هل أكتب في البطاقة عنوان بيتي ورقم هاتفنا؟"
+          ],
+          "audio": "L1-U2-2.2-s6-01-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "لا يا آدم. العنوان ورقم الهاتف واسم المدرسة معلومات خاصة. لا نكتبها في أيّ مكان على الكمبيوتر أو الإنترنت إلّا مع والدينا.",
+          "sentences": [
+            "لا يا آدم.",
+            "العنوان ورقم الهاتف واسم المدرسة معلومات خاصة.",
+            "لا نكتبها في أيّ مكان على الكمبيوتر أو الإنترنت إلّا مع والدينا."
+          ],
+          "audio": "L1-U2-2.2-s6-02-noor.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "في عالم تساوي، استخدم اسمك المستعار الذي اخترته في البداية.",
+          "sentences": [
+            "في عالم تساوي، استخدم اسمك المستعار الذي اخترته في البداية."
+          ],
+          "audio": "L1-U2-2.2-s6-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "noor_explain",
+          "alt": "الجدة نور تشرح",
+          "height": 360,
+          "aspect": 0.5941,
+          "right": 70,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_ask",
+          "alt": "آدم يسأل",
+          "height": 350,
+          "aspect": 0.4422,
+          "right": 520,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "moods": {
+        "0": {
+          "adam": {
+            "asset": "adam_ask",
+            "alt": "آدم يسأل",
+            "height": 350,
+            "aspect": 0.4422,
+            "right": 520,
+            "bottom": 40
+          }
+        },
+        "1": {
+          "noor": {
+            "asset": "noor_explain",
+            "alt": "الجدة نور تشرح",
+            "height": 360,
+            "aspect": 0.5941,
+            "right": 70,
+            "bottom": 40
+          }
+        },
+        "2": {
+          "sawi": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298,
+            "right": 1000,
+            "bottom": 44
+          }
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L22-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا نضغط بين كلّ كلمتين؟",
+          "sentences": [
+            "ماذا نضغط بين كلّ كلمتين؟"
+          ],
+          "audio": "L1-U2-2.2-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ماذا نضغط بين كلّ كلمتين؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "المسافة",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المسافة تفصل الكلمات حتى نقرأها.",
+              "sentences": [
+                "المسافة تفصل الكلمات حتى نقرأها."
+              ],
+              "audio": "L1-U2-2.2-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "الإدخال",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر كلمات سلمى الملتصقة. ما الذي كان ينقصها؟",
+              "sentences": [
+                "تذكّر كلمات سلمى الملتصقة.",
+                "ما الذي كان ينقصها؟"
+              ],
+              "audio": "L1-U2-2.2-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "المسح",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر كلمات سلمى الملتصقة. ما الذي كان ينقصها؟",
+              "sentences": [
+                "تذكّر كلمات سلمى الملتصقة.",
+                "ما الذي كان ينقصها؟"
+              ],
+              "audio": "L1-U2-2.2-s7-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L22-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ معلومة لا نكتبها على الإنترنت إلّا مع والدينا؟",
+          "sentences": [
+            "أيّ معلومة لا نكتبها على الإنترنت إلّا مع والدينا؟"
+          ],
+          "audio": "L1-U2-2.2-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "height": 238,
+        "aspect": 0.8449,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ معلومة لا نكتبها على الإنترنت إلّا مع والدينا؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "عنوان البيت",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "العنوان معلومة خاصة.",
+              "sentences": [
+                "العنوان معلومة خاصة."
+              ],
+              "audio": "L1-U2-2.2-s8-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لوني المفضّل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لوني ولعبتي المفضّلة يمكن مشاركتهما. أمّا العنوان فهو معلومة خاصة.",
+              "sentences": [
+                "لوني ولعبتي المفضّلة يمكن مشاركتهما.",
+                "أمّا العنوان فهو معلومة خاصة."
+              ],
+              "audio": "L1-U2-2.2-s8-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "اسم لعبتي المفضّلة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لوني ولعبتي المفضّلة يمكن مشاركتهما. أمّا العنوان فهو معلومة خاصة.",
+              "sentences": [
+                "لوني ولعبتي المفضّلة يمكن مشاركتهما.",
+                "أمّا العنوان فهو معلومة خاصة."
+              ],
+              "audio": "L1-U2-2.2-s8-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L22-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "اكتب جملة جميلة على ورقة لأحد أفراد أسرتك، ثم اقرأها له بصوت عالٍ.",
+          "sentences": [
+            "اكتب جملة جميلة على ورقة لأحد أفراد أسرتك، ثم اقرأها له بصوت عالٍ."
+          ],
+          "audio": "L1-U2-2.2-s9-01-salma.mp3"
+        }
+      ],
+      "column": {
+        "asset": "salma_board",
+        "alt": "سلمى تكتب على السبورة",
+        "height": 350,
+        "aspect": 0.8141,
+        "right": 59
+      },
+      "offscreen": {
+        "title": "رسالة لمن تحب",
+        "steps": [
+          "اكتب جملة جميلة على ورقة لأحد أفراد أسرتك، ثم اقرأها له بصوت عالٍ.",
+          "اترك مسافة بين الكلمات، ونقطة في آخر الجملة."
+        ],
+        "parentNote": "لا تستعجلوا السرعة في الكتابة. الطفل يبني الدقة أولاً."
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "الختام",
+      "board": [
+        "L22-10"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "كتبت جملة الترحيب! لكن أين نضعها حتى لا تضيع؟ هذا ما نتعلمه في الدرس القادم.",
+          "sentences": [
+            "كتبت جملة الترحيب!",
+            "لكن أين نضعها حتى لا تضيع؟",
+            "هذا ما نتعلمه في الدرس القادم."
+          ],
+          "audio": "L1-U2-2.2-s10-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "كتبت جملة الترحيب بدقّة!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "رسالة لمن تحب",
+    "parentNote": "لا تستعجلوا السرعة في الكتابة. الطفل يبني الدقة أولاً."
+  }
+}

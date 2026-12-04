@@ -14,6 +14,7 @@ import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, l
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
+import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
 import styles from './lesson.module.css';
 
@@ -345,6 +346,10 @@ function SlideView({
   else if (slide.sort) panel = <SortActivity sort={slide.sort} {...activityProps} />;
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
   else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
+  else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
+  else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
+  else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
+  else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
   else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} />;
   else if (slide.offscreen)
     panel = (

@@ -146,6 +146,7 @@ for (const file of stagingFiles) {
     const st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
     const s = vocalizeSlide(applyFounder(raw, st));
+    const ad = st.activityData;
     const id = `s${s.number}`;
     const base = {
       id,
@@ -206,7 +207,7 @@ for (const file of stagingFiles) {
       if (!s.explore && !s.options.some((o) => o.correct)) todos.push(`${lessonId} ${id}: quiz has no correct option`);
     }
 
-    if (s.kind === 'sort') {
+    if (s.kind === 'sort' && !ad) {
       const bucketTitles = s.buckets ?? s.cards.map((c) => c.bucket);
       base.activity = 'sort';
       base.sort = {
@@ -249,6 +250,69 @@ for (const file of stagingFiles) {
       };
     }
 
+    /* ---------- unit 2 activities (data drafted from the boards in staging.activityData) ---------- */
+    const ok = s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null;
+    const retry = s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null;
+    if (s.kind === 'click') {
+      base.activity = 'click';
+      base.click = { prompt: ad?.prompt ?? null, count: ad?.count ?? 10, success: ok };
+    }
+    if (s.kind === 'sort' && ad?.kind === 'sortShapes') {
+      // 2.1 s4: drag each shape to its shadow (script: «دائرة ومربع ومثلث، وفي الجهة الأخرى ظلالها»).
+      base.activity = 'sort';
+      base.sort = {
+        prompt: ad.prompt,
+        layout: 'shapes',
+        buckets: ad.cards.map((c, i) => ({ id: bucketId(i), title: `ظلّ ${c.text}`, shape: c.shape })),
+        cards: ad.cards.map((c, i) => ({ id: `c${i + 1}`, text: c.text, bucket: bucketId(i), shape: c.shape })),
+        success: ok,
+        retry,
+      };
+    }
+    if (s.kind === 'sort' && ad?.kind === 'sortPairs') {
+      // 2.1 s6 «الأزواج»: each function is placed in front of its key (board L21-06).
+      base.activity = 'sort';
+      const keys = s.cards.map((c) => c.items[0]);
+      base.sort = {
+        prompt: ad.prompt,
+        layout: 'pairs',
+        buckets: keys.map((k, i) => ({ id: bucketId(i), title: k, keycap: byText(ad.keys, k, `${lessonId}|${st.board}|keys`) ?? null })),
+        cards: s.cards.map((c, i) => ({ id: `c${i + 1}`, text: c.bucket, bucket: bucketId(i) })),
+        success: ok,
+        retry,
+      };
+    }
+    if (s.kind === 'typing') {
+      const target = ad?.target ?? s.prompt;
+      base.activity = 'typing';
+      base.typing = {
+        prompt: ad?.prompt ?? null,
+        // Keys are typed without tashkeel; the target is shown as written.
+        target: stripTashkeel(target ?? ''),
+        display: target ?? '',
+        layout: ad?.layout ?? 'ar',
+        switchFirst: Boolean(ad?.switchFirst),
+        showTarget: Boolean(ad?.showTarget),
+        success: ok,
+        retry: s.feedback.wrong ? line(lessonId, id, 'retry', 'sawi', s.feedback.wrong) : null,
+      };
+      if (!target) todos.push(`${lessonId} ${id}: typing has no target text`);
+    }
+    if (s.kind === 'files') {
+      base.activity = 'files';
+      base.files = { ...ad, success: ok, retry };
+      delete base.files.kind;
+    }
+    if (s.kind === 'canvas') {
+      base.activity = 'canvas';
+      base.canvas = {
+        ...ad,
+        tasks: (s.tasks?.items ?? []).map((t, i) => line(lessonId, id, `task-${i + 1}`, s.tasks.speaker, vocalize(t))),
+        success: ok,
+      };
+      delete base.canvas.kind;
+    }
+
     if (st.panel) base.panel = st.panel;
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
 
@@ -268,7 +332,7 @@ for (const file of stagingFiles) {
       base.offscreen = {
         // 3.2, 3.3 and 3.4 have no title in the scripts; the board's title is used (approved by the founder, 4 Dec 2026).
         title: s.prompt ?? st.offscreenTitle ?? null,
-        steps: sentences.length > 1 ? sentences.slice(1) : sentences,
+        steps: [...(sentences.length > 1 ? sentences.slice(1) : sentences), ...(s.screenStep ? [vocalize(s.screenStep)] : [])],
         parentNote: s.parentNote ?? null,
       };
       if (!s.prompt && !st.offscreenTitle) todos.push(`${lessonId} ${id}: off-screen activity has no title`);

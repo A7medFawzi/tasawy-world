@@ -1,0 +1,271 @@
+{
+  "lesson": "L1-U2-2.4",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L24-01",
+      "template": "scene",
+      "background": "bg_salma_home_nodesk",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "right": 120,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "salma_worried_v2",
+          "alt": "سلمى حزينة",
+          "right": 480,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "right": 1000,
+          "bottom": 44,
+          "height": 320
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "window",
+          "title": "لوحة الرسم",
+          "drawing": "sunScribble",
+          "left": 640,
+          "top": 104,
+          "width": 300,
+          "text": ""
+        }
+      ],
+      "moods": {
+        "0": {
+          "salma": "salma_celebrate"
+        },
+        "2": {
+          "salma": "salma_worried_v2"
+        },
+        "3": {
+          "sawi": "sawi_point"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "board": "L24-02",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "أدوات الرسم",
+        "items": [
+          {
+            "label": "الفرشاة",
+            "sub": "نرسم بها",
+            "image": "icon:brush",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "الممحاة",
+            "sub": "تمسح جزءًا صغيرًا",
+            "image": "icon:eraser",
+            "tone": "lilac",
+            "at": 2
+          },
+          {
+            "label": "دلو التلوين",
+            "sub": "يملأ مساحة بلون",
+            "image": "icon:bucket",
+            "tone": "lilac",
+            "at": 3
+          },
+          {
+            "label": "الأشكال",
+            "sub": "دائرة أو مربع بسهولة",
+            "image": "icon:shapes",
+            "tone": "lilac",
+            "at": 4
+          },
+          {
+            "label": "التراجع",
+            "sub": "يلغي آخر خطوة",
+            "image": "icon:undo",
+            "tone": "gold",
+            "at": 5
+          }
+        ],
+        "note": {
+          "text": "زرّ التراجع يلغي آخر خطوة فعلناها، مهما كانت.",
+          "at": 5,
+          "plain": true
+        }
+      }
+    },
+    {
+      "n": 3,
+      "board": "L24-03",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "salma_worried_v2",
+        "alt": "سلمى قلقة",
+        "plate": false,
+        "height": 350,
+        "right": 135
+      },
+      "activityData": {
+        "kind": "canvas",
+        "task": "undo",
+        "prompt": "ساعد سلمى! اضغط زرّ التراجع.",
+        "preset": "sunScribble"
+      }
+    },
+    {
+      "n": 4,
+      "board": "L24-04",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activityData": {
+        "kind": "canvas",
+        "task": "tools",
+        "prompt": "ثلاث مهام صغيرة"
+      }
+    },
+    {
+      "n": 5,
+      "board": "L24-05",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "activityData": {
+        "kind": "canvas",
+        "task": "card",
+        "cardText": "أهلًا بك يا ساوي في حيّ المستكشفين!",
+        "fromLabel": "من:",
+        "doneLabel": "انتهيت"
+      }
+    },
+    {
+      "n": 6,
+      "board": "L24-06",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "salma_celebrate",
+        "alt": "سلمى فرحانة",
+        "plate": false,
+        "height": 350,
+        "right": 100
+      },
+      "activityData": {
+        "kind": "files",
+        "task": "save",
+        "prompt": "سمِّ بطاقتك اسمًا واضحًا، وضعها في مجلدها.",
+        "windowTitle": "احفظ بطاقتك",
+        "nameLabel": "اسم الملف",
+        "folderLabel": "المجلد",
+        "folder": "بطاقة الترحيب",
+        "saveLabel": "احفظ",
+        "savedLabel": "تمّ الحفظ",
+        "suggestion": "بطاقة ترحيب بساوي"
+      }
+    },
+    {
+      "n": 7,
+      "board": "L24-07",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 8,
+      "board": "L24-08",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 9,
+      "board": "L24-09",
+      "template": "offscreen",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "salma_celebrate",
+        "alt": "سلمى فرحانة",
+        "plate": false,
+        "height": 350,
+        "right": 100
+      },
+      "offscreenTitle": "علّق بطاقتك في البيت"
+    },
+    {
+      "n": 10,
+      "board": "L24-10",
+      "template": "unit-closing",
+      "background": "bg_library",
+      "blur": 1,
+      "column": {
+        "asset": "adam_celebrate",
+        "alt": "آدم يحتفل",
+        "plate": false,
+        "height": 350,
+        "right": 250
+      },
+      "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ.",
+      "moods": {
+        "0": {
+          "column": "sawi_celebrate"
+        },
+        "1": {
+          "column": "salma_celebrate"
+        },
+        "2": {
+          "column": "sawi_wave"
+        }
+      }
+    }
+  ],
+  "_source": "Board copy (approved boards) and activity data drafted from the boards; voiced text comes from the scripts."
+}

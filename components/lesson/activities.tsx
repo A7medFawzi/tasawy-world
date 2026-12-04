@@ -198,7 +198,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
   }
 
   return (
-    <div className={styles.sort}>
+    <div className={styles.sort} data-layout={sort.layout}>
       {sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>}
       <div className={styles.buckets}>
         {sort.buckets.map((b, i) => (
@@ -207,19 +207,42 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
             type="button"
             className={styles.bucket}
             data-bucket={b.id}
+            data-layout={sort.layout}
+            data-filled={sort.cards.some((c) => placed[c.id] === b.id) || undefined}
             data-tone={i === 0 ? 'mint' : i === 1 ? 'muted' : 'gold'}
             data-ready={(open && selected !== null) || undefined}
             aria-label={selected ? `ضع البطاقة في: ${b.title}` : b.title}
             onClick={(e) => selected && drop(selected, b.id, e.currentTarget)}
           >
-            <span className={styles.bucketTitle}>{b.title}</span>
-            <span className={styles.bucketCards}>
-              {sort.cards
-                .filter((c) => placed[c.id] === b.id)
-                .map((c) => (
-                  <SortCard key={c.id} text={c.text} image={c.image} state="placed" />
-                ))}
-            </span>
+            {sort.layout === 'shapes' ? (
+              // a shadow: the shape in grey; the coloured shape covers it when placed
+              <ShapeIcon shape={b.shape!} shadow={!sort.cards.some((c) => placed[c.id] === b.id)} />
+            ) : sort.layout === 'pairs' ? (
+              <>
+                <span className={styles.keycap}>
+                  <b>{b.title}</b>
+                  {b.keycap && <small>{b.keycap}</small>}
+                </span>
+                <span className={styles.pairSlot}>
+                  {sort.cards
+                    .filter((c) => placed[c.id] === b.id)
+                    .map((c) => (
+                      <SortCard key={c.id} text={c.text} state="placed" />
+                    ))}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={styles.bucketTitle}>{b.title}</span>
+                <span className={styles.bucketCards}>
+                  {sort.cards
+                    .filter((c) => placed[c.id] === b.id)
+                    .map((c) => (
+                      <SortCard key={c.id} text={c.text} image={c.image} state="placed" />
+                    ))}
+                </span>
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -253,12 +276,32 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
                 }
               }}
             >
-              <SortCard text={c.text} image={c.image} state={selected === c.id ? 'selected' : 'idle'} />
+              {c.shape ? (
+                <span className={styles.shapeCard} data-state={selected === c.id ? 'selected' : 'idle'} aria-label={c.text}>
+                  <ShapeIcon shape={c.shape} />
+                </span>
+              ) : (
+                <SortCard text={c.text} image={c.image} state={selected === c.id ? 'selected' : 'idle'} />
+              )}
             </button>
           );
         })}
       </div>
     </div>
+  );
+}
+
+const SHAPE_COLORS = { circle: '#FFBE21', square: '#2BB3A3', triangle: '#FE7101' } as const;
+
+export function ShapeIcon({ shape, shadow = false }: { shape: 'circle' | 'square' | 'triangle'; shadow?: boolean }) {
+  const fill = shadow ? '#E6E1EE' : SHAPE_COLORS[shape];
+  const stroke = shadow ? '#C9C1D8' : 'none';
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      {shape === 'circle' && <circle cx="32" cy="32" r="24" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '4 4' : undefined} />}
+      {shape === 'square' && <rect x="10" y="10" width="44" height="44" rx="6" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '4 4' : undefined} />}
+      {shape === 'triangle' && <path d="M32 8l26 46H6z" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" strokeDasharray={shadow ? '4 4' : undefined} />}
+    </svg>
   );
 }
 

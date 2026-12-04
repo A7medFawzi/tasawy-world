@@ -1,0 +1,681 @@
+{
+  "id": "L1-U2-2.3",
+  "version": 1,
+  "level": 1,
+  "unit": 2,
+  "number": "2.3",
+  "title": "الملفات والمجلدات",
+  "goal": "يفهم الطفل أن الملف مثل ورقة والمجلد مثل درج، وينظّم ملفاته بأسماء واضحة، ويعرف أن المحذوف يذهب إلى سلة المحذوفات أولاً.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L23-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5,
+        "alt": "شاشة كمبيوتر مزدحمة بأيقونات كثيرة بأسماء غريبة: «123»، «ججج»، «جديد 5». آدم يحك رأسه."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "أين حفظنا جملة الترحيب؟ الشاشة مزدحمة جدًا!",
+          "sentences": [
+            "أين حفظنا جملة الترحيب؟",
+            "الشاشة مزدحمة جدًا!"
+          ],
+          "audio": "L1-U2-2.3-s1-01-adam.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "هل هي «123»؟ أم «جديد 5»؟",
+          "sentences": [
+            "هل هي «123»؟",
+            "أم «جديد 5»؟"
+          ],
+          "audio": "L1-U2-2.3-s1-02-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "هذه فوضى! نحتاج أن نرتّب أشياءنا مثل غرفتكم.",
+          "sentences": [
+            "هذه فوضى!",
+            "نحتاج أن نرتّب أشياءنا مثل غرفتكم."
+          ],
+          "audio": "L1-U2-2.3-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_confused",
+          "alt": "آدم محتار",
+          "height": 350,
+          "aspect": 0.449,
+          "right": 110,
+          "bottom": 40
+        },
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "height": 350,
+          "aspect": 0.4069,
+          "right": 570,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "moods": {
+        "0": {
+          "adam": {
+            "asset": "adam_confused",
+            "alt": "آدم محتار",
+            "height": 350,
+            "aspect": 0.449,
+            "right": 110,
+            "bottom": 40
+          }
+        },
+        "1": {
+          "salma": {
+            "asset": "salma_thinking",
+            "alt": "سلمى تفكّر",
+            "height": 350,
+            "aspect": 0.4069,
+            "right": 570,
+            "bottom": 40
+          }
+        },
+        "2": {
+          "sawi": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298,
+            "right": 1000,
+            "bottom": 44
+          }
+        }
+      },
+      "sceneCards": [
+        {
+          "kind": "window",
+          "title": "سطح المكتب",
+          "desktop": [
+            "123",
+            "ججج",
+            "جديد ٥",
+            "ملف",
+            "ااا",
+            "جديد ٢",
+            "٧٧٧",
+            "بلا اسم"
+          ],
+          "left": 730,
+          "top": 100,
+          "width": 380,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L23-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "كلّ رسمة أو صورة أو كتابة اسمها ملف، مثل الورقة. والمجلد مثل الدرج، نضع فيه الملفات المتشابهة. ونعطي كلّ ملف اسمًا واضحًا، مثل «بطاقة ساوي»، لا «123».",
+          "sentences": [
+            "كلّ رسمة أو صورة أو كتابة اسمها ملف، مثل الورقة.",
+            "والمجلد مثل الدرج، نضع فيه الملفات المتشابهة.",
+            "ونعطي كلّ ملف اسمًا واضحًا، مثل «بطاقة ساوي»، لا «123»."
+          ],
+          "audio": "L1-U2-2.3-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "الملف مثل الورقة، والمجلد مثل الدرج",
+        "items": [
+          {
+            "label": "ملف",
+            "sub": "رسمة أو صورة أو كتابة",
+            "image": "icon:file",
+            "tone": "sky",
+            "at": 0
+          },
+          {
+            "label": "مجلد",
+            "sub": "للملفات المتشابهة",
+            "image": "icon:folder",
+            "tone": "gold",
+            "at": 1
+          }
+        ],
+        "names": {
+          "intro": "أعطِ كل ملف اسمًا واضحًا:",
+          "good": "«بطاقة ساوي»",
+          "bad": "«123»",
+          "at": 2
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، سلة المحذوفات",
+      "board": [
+        "L23-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "إذا حذفنا ملفًا، يذهب أولًا إلى سلة المحذوفات. ويمكن أن نسترجعه منها، ما دمنا لم نفرّغ السلة.",
+          "sentences": [
+            "إذا حذفنا ملفًا، يذهب أولًا إلى سلة المحذوفات.",
+            "ويمكن أن نسترجعه منها، ما دمنا لم نفرّغ السلة."
+          ],
+          "audio": "L1-U2-2.3-s3-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "bin",
+        "title": "المحذوف يذهب أولًا إلى سلة المحذوفات",
+        "file": "رسمة الوردة",
+        "deleteLabel": "حذف",
+        "restoreLabel": "استرجاع",
+        "binLabel": "سلة المحذوفات",
+        "note": {
+          "text": "نستطيع استرجاعه، ما دمنا لم نفرّغ السلة.",
+          "at": 1,
+          "plain": true
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط ترتيب الملفات",
+      "board": [
+        "L23-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "اسحب كلّ ملف إلى المجلد المناسب.",
+          "sentences": [
+            "اسحب كلّ ملف إلى المجلد المناسب."
+          ],
+          "audio": "L1-U2-2.3-s4-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "files",
+      "files": {
+        "task": "organize",
+        "prompt": "اسحب كل ملف إلى المجلد المناسب.",
+        "folders": [
+          "رسوماتي",
+          "صوري",
+          "قصصي"
+        ],
+        "files": [
+          {
+            "name": "رسمة شمس",
+            "type": "drawing",
+            "folder": "رسوماتي"
+          },
+          {
+            "name": "رسمة بيت",
+            "type": "drawing",
+            "folder": "رسوماتي"
+          },
+          {
+            "name": "صورة قطة",
+            "type": "photo",
+            "folder": "صوري"
+          },
+          {
+            "name": "صورة حديقة",
+            "type": "photo",
+            "folder": "صوري"
+          },
+          {
+            "name": "قصة الأرنب",
+            "type": "story",
+            "folder": "قصصي"
+          },
+          {
+            "name": "قصة البحر",
+            "type": "story",
+            "folder": "قصصي"
+          }
+        ],
+        "success": {
+          "speaker": "salma",
+          "text": "واو! الآن نجد كلّ شيء بسهولة.",
+          "sentences": [
+            "واو!",
+            "الآن نجد كلّ شيء بسهولة."
+          ],
+          "audio": "L1-U2-2.3-s4-ok-salma.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "هذا الملف ليس في مكانه. انظر إلى صورته جيدًا.",
+          "sentences": [
+            "هذا الملف ليس في مكانه.",
+            "انظر إلى صورته جيدًا."
+          ],
+          "audio": "L1-U2-2.3-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "نشاط إنشاء مجلد",
+      "board": [
+        "L23-05"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "اضغط «مجلد جديد»، وسمّه: بطاقة الترحيب. ثم انقل إليه ملف «بطاقة ساوي».",
+          "sentences": [
+            "اضغط «مجلد جديد»، وسمّه: بطاقة الترحيب.",
+            "ثم انقل إليه ملف «بطاقة ساوي»."
+          ],
+          "audio": "L1-U2-2.3-s5-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "files",
+      "files": {
+        "task": "newFolder",
+        "prompt": "أنشئ مجلدًا جديدًا، وسمِّه: بطاقة الترحيب",
+        "newFolderLabel": "مجلد جديد",
+        "suggestion": "بطاقة الترحيب",
+        "suggestionLabel": "اقتراح للاسم:",
+        "file": {
+          "name": "بطاقة ساوي",
+          "type": "drawing"
+        },
+        "success": {
+          "speaker": "adam",
+          "text": "وجدنا مكانًا لبطاقتنا!",
+          "sentences": [
+            "وجدنا مكانًا لبطاقتنا!"
+          ],
+          "audio": "L1-U2-2.3-s5-ok-adam.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "نشاط سلة المحذوفات",
+      "board": [
+        "L23-06"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "يا إلهي! حذفت رسمة الوردة بالخطأ. هل تساعدني في استرجاعها؟",
+          "sentences": [
+            "يا إلهي!",
+            "حذفت رسمة الوردة بالخطأ.",
+            "هل تساعدني في استرجاعها؟"
+          ],
+          "audio": "L1-U2-2.3-s6-01-salma.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "افتح السلة، واختر الرسمة، واضغط «استرجاع».",
+          "sentences": [
+            "افتح السلة، واختر الرسمة، واضغط «استرجاع»."
+          ],
+          "audio": "L1-U2-2.3-s6-02-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "salma_worried_v2",
+        "alt": "سلمى قلقة",
+        "height": 350,
+        "aspect": 0.3802,
+        "right": 135
+      },
+      "activity": "files",
+      "files": {
+        "task": "restore",
+        "prompt": "افتح السلة، واختر الرسمة، واضغط «استرجاع».",
+        "binLabel": "سلة المحذوفات",
+        "restoreLabel": "استرجاع",
+        "bin": [
+          {
+            "name": "رسمة الوردة",
+            "type": "drawing",
+            "target": true
+          },
+          {
+            "name": "ملف قديم",
+            "type": "story"
+          }
+        ],
+        "steps": [
+          "افتح السلة",
+          "اختر الرسمة",
+          "اضغط استرجاع"
+        ],
+        "success": {
+          "speaker": "salma",
+          "text": "شكرًا! عادت وردتي.",
+          "sentences": [
+            "شكرًا!",
+            "عادت وردتي."
+          ],
+          "audio": "L1-U2-2.3-s6-ok-salma.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L23-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ اسم أفضل لرسمة بيتك؟",
+          "sentences": [
+            "أيّ اسم أفضل لرسمة بيتك؟"
+          ],
+          "audio": "L1-U2-2.3-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ اسم أفضل لرسمة بيتك؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "رسمة بيتي»",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الاسم الواضح يساعدك تجدها بسرعة.",
+              "sentences": [
+                "الاسم الواضح يساعدك تجدها بسرعة."
+              ],
+              "audio": "L1-U2-2.3-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "123",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر الشاشة المزدحمة. هل ستعرف ما بداخل هذا الملف من اسمه؟",
+              "sentences": [
+                "تذكّر الشاشة المزدحمة.",
+                "هل ستعرف ما بداخل هذا الملف من اسمه؟"
+              ],
+              "audio": "L1-U2-2.3-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "جديد",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر الشاشة المزدحمة. هل ستعرف ما بداخل هذا الملف من اسمه؟",
+              "sentences": [
+                "تذكّر الشاشة المزدحمة.",
+                "هل ستعرف ما بداخل هذا الملف من اسمه؟"
+              ],
+              "audio": "L1-U2-2.3-s7-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L23-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "حذفت ملفًا بالخطأ. أين تبحث عنه أولًا؟",
+          "sentences": [
+            "حذفت ملفًا بالخطأ.",
+            "أين تبحث عنه أولًا؟"
+          ],
+          "audio": "L1-U2-2.3-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "height": 238,
+        "aspect": 0.8449,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "حذفت ملفًا بالخطأ. أين تبحث عنه أولًا؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "في سلة المحذوفات",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "السلة تحتفظ به حتى نفرّغها.",
+              "sentences": [
+                "السلة تحتفظ به حتى نفرّغها."
+              ],
+              "audio": "L1-U2-2.3-s8-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لقد اختفى للأبد",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لا تقلق، الملف المحذوف يذهب أولًا إلى السلة.",
+              "sentences": [
+                "لا تقلق، الملف المحذوف يذهب أولًا إلى السلة."
+              ],
+              "audio": "L1-U2-2.3-s8-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "في الطابعة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لا تقلق، الملف المحذوف يذهب أولًا إلى السلة.",
+              "sentences": [
+                "لا تقلق، الملف المحذوف يذهب أولًا إلى السلة."
+              ],
+              "audio": "L1-U2-2.3-s8-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L23-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "رتّب أدواتك وكتبك في أدراج أو صناديق، واكتب على كلّ واحد اسمًا: ألوان، كتب، ألعاب. هكذا يعمل المجلد!",
+          "sentences": [
+            "رتّب أدواتك وكتبك في أدراج أو صناديق، واكتب على كلّ واحد اسمًا: ألوان، كتب، ألعاب.",
+            "هكذا يعمل المجلد!"
+          ],
+          "audio": "L1-U2-2.3-s9-01-adam.mp3"
+        }
+      ],
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم واثق",
+        "height": 350,
+        "aspect": 0.4048,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "رتّب «مجلداتك» في البيت",
+        "steps": [
+          "هكذا يعمل المجلد!"
+        ],
+        "parentNote": "اسألوا طفلكم وهو يرتّب: في أيّ «مجلد» نضع هذا الشيء؟ ولماذا؟"
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "الختام",
+      "board": [
+        "L23-10"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن أشياؤنا مرتّبة! في الدرس القادم نرسم بطاقة الترحيب ونزيّنها.",
+          "sentences": [
+            "الآن أشياؤنا مرتّبة!",
+            "في الدرس القادم نرسم بطاقة الترحيب ونزيّنها."
+          ],
+          "audio": "L1-U2-2.3-s10-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الآن أشياؤنا مرتّبة!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "رتّب «مجلداتك» في البيت",
+    "parentNote": "اسألوا طفلكم وهو يرتّب: في أيّ «مجلد» نضع هذا الشيء؟ ولماذا؟"
+  }
+}

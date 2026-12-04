@@ -1,0 +1,693 @@
+{
+  "id": "L1-U2-2.1",
+  "version": 1,
+  "level": 1,
+  "unit": 2,
+  "number": "2.1",
+  "title": "لوحة المفاتيح والماوس",
+  "goal": "يستخدم الطفل الماوس (نقر، ونقر مزدوج، وسحب)، ويعرف وظائف المفاتيح الأساسية.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L21-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5,
+        "alt": "سلمى وآدم أمام كمبيوتر في بيت سلمى، وساوي بجانبهما. على الشاشة سهم صغير (المؤشر)."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "نريد أن نصنع بطاقة ترحيب بساوي!",
+          "sentences": [
+            "نريد أن نصنع بطاقة ترحيب بساوي!"
+          ],
+          "audio": "L1-U2-2.1-s1-01-adam.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "لكن كيف نتحكم في الكمبيوتر؟",
+          "sentences": [
+            "لكن كيف نتحكم في الكمبيوتر؟"
+          ],
+          "audio": "L1-U2-2.1-s1-02-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "بأداتين سحريتين: الماوس ولوحة المفاتيح. هيّا أعرّفكما بهما!",
+          "sentences": [
+            "بأداتين سحريتين: الماوس ولوحة المفاتيح.",
+            "هيّا أعرّفكما بهما!"
+          ],
+          "audio": "L1-U2-2.1-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "height": 350,
+          "aspect": 0.3733,
+          "right": 120,
+          "bottom": 40
+        },
+        {
+          "asset": "salma_mouse",
+          "alt": "سلمى تستخدم الماوس",
+          "height": 360,
+          "aspect": 0.7463,
+          "right": 430,
+          "bottom": 36
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "moods": {
+        "0": {
+          "adam": {
+            "asset": "adam_idle",
+            "alt": "آدم",
+            "height": 350,
+            "aspect": 0.3733,
+            "right": 120,
+            "bottom": 40
+          }
+        },
+        "1": {
+          "salma": {
+            "asset": "salma_mouse",
+            "alt": "سلمى تستخدم الماوس",
+            "aspect": 0.7463,
+            "right": 430,
+            "bottom": 36
+          }
+        },
+        "2": {
+          "sawi": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298,
+            "right": 1000,
+            "bottom": 44
+          }
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح، الماوس",
+      "board": [
+        "L21-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "عندما تحرّك الماوس، يتحرّك السهم على الشاشة. نقرة واحدة تختار الشيء. نقرتان سريعتان تفتحانه. واضغط واسحب تنقله من مكان إلى مكان. وعلى الهاتف، إصبعك هو الماوس!",
+          "sentences": [
+            "عندما تحرّك الماوس، يتحرّك السهم على الشاشة.",
+            "نقرة واحدة تختار الشيء.",
+            "نقرتان سريعتان تفتحانه.",
+            "واضغط واسحب تنقله من مكان إلى مكان.",
+            "وعلى الهاتف، إصبعك هو الماوس!"
+          ],
+          "audio": "L1-U2-2.1-s2-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "الماوس يحرّك السهم على الشاشة",
+        "numbered": true,
+        "lead": "prop_mouse",
+        "items": [
+          {
+            "label": "نقرة واحدة",
+            "sub": "تختار الشيء",
+            "image": "icon:click1",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "نقرتان سريعتان",
+            "sub": "تفتحان الشيء",
+            "image": "icon:click2",
+            "tone": "lilac",
+            "at": 2
+          },
+          {
+            "label": "اضغط واسحب",
+            "sub": "تنقل الشيء",
+            "image": "icon:drag",
+            "tone": "lilac",
+            "at": 3
+          }
+        ],
+        "note": {
+          "text": "وعلى الهاتف، إصبعك هو الماوس!",
+          "at": 4,
+          "plain": true
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "لعبة صيد الفقاعات",
+      "board": [
+        "L21-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "اصطد الفقاعات بنقرة واحدة! لا تستعجل، المهم أن تصيب.",
+          "sentences": [
+            "اصطد الفقاعات بنقرة واحدة!",
+            "لا تستعجل، المهم أن تصيب."
+          ],
+          "audio": "L1-U2-2.1-s3-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "click",
+      "click": {
+        "prompt": "اصطد الفقاعات بنقرة واحدة!",
+        "count": 10,
+        "success": {
+          "speaker": "sawi",
+          "text": "رائع! يدك أصبحت ماهرة في النقر.",
+          "sentences": [
+            "رائع!",
+            "يدك أصبحت ماهرة في النقر."
+          ],
+          "audio": "L1-U2-2.1-s3-ok-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "لعبة اسحب الشكل",
+      "board": [
+        "L21-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "اضغط على الشكل واسحبه إلى ظله. على الهاتف: اضغط الشكل ثم اضغط الظل.",
+          "sentences": [
+            "اضغط على الشكل واسحبه إلى ظله.",
+            "على الهاتف: اضغط الشكل ثم اضغط الظل."
+          ],
+          "audio": "L1-U2-2.1-s4-01-narrator.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "اضغط على الشكل، واسحبه إلى ظلّه.",
+        "layout": "shapes",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "ظلّ دائرة",
+            "shape": "circle"
+          },
+          {
+            "id": "b2",
+            "title": "ظلّ مربع",
+            "shape": "square"
+          },
+          {
+            "id": "b3",
+            "title": "ظلّ مثلث",
+            "shape": "triangle"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "دائرة",
+            "bucket": "b1",
+            "shape": "circle"
+          },
+          {
+            "id": "c2",
+            "text": "مربع",
+            "bucket": "b2",
+            "shape": "square"
+          },
+          {
+            "id": "c3",
+            "text": "مثلث",
+            "bucket": "b3",
+            "shape": "triangle"
+          }
+        ],
+        "success": {
+          "speaker": "salma",
+          "text": "أحسنت! السحب سهل جدًا.",
+          "sentences": [
+            "أحسنت!",
+            "السحب سهل جدًا."
+          ],
+          "audio": "L1-U2-2.1-s4-ok-salma.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "الشرح، لوحة المفاتيح",
+      "board": [
+        "L21-05"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "هذه لوحة المفاتيح. المسافة تترك فراغًا بين الكلمات. مفتاح الإدخال ينقلك إلى سطر جديد. مفتاح المسح يمسح الحرف الذي قبل المؤشر. ومفتاح اللغة يبدّل بين العربية والإنجليزية.",
+          "sentences": [
+            "هذه لوحة المفاتيح.",
+            "المسافة تترك فراغًا بين الكلمات.",
+            "مفتاح الإدخال ينقلك إلى سطر جديد.",
+            "مفتاح المسح يمسح الحرف الذي قبل المؤشر.",
+            "ومفتاح اللغة يبدّل بين العربية والإنجليزية."
+          ],
+          "audio": "L1-U2-2.1-s5-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "keyboard",
+        "items": [
+          {
+            "label": "المسافة",
+            "sub": "فراغ بين الكلمات",
+            "tone": "gold",
+            "at": 1,
+            "key": "Space"
+          },
+          {
+            "label": "الإدخال",
+            "sub": "سطر جديد",
+            "tone": "sky",
+            "at": 2,
+            "key": "Enter"
+          },
+          {
+            "label": "المسح",
+            "sub": "يمسح حرفًا",
+            "tone": "rose",
+            "at": 3,
+            "key": "Backspace"
+          },
+          {
+            "label": "تبديل اللغة",
+            "sub": "عربي أو English",
+            "tone": "lilac",
+            "at": 4,
+            "key": "ع / E"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "لعبة ما وظيفة هذا المفتاح؟",
+      "board": [
+        "L21-06"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [],
+      "column": {
+        "asset": "adam_point",
+        "alt": "آدم يشير",
+        "height": 350,
+        "aspect": 0.4626,
+        "right": 121
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "ضع كل وظيفة أمام مفتاحها.",
+        "layout": "pairs",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "المسافة",
+            "keycap": "Space"
+          },
+          {
+            "id": "b2",
+            "title": "الإدخال",
+            "keycap": "↵ Enter"
+          },
+          {
+            "id": "b3",
+            "title": "المسح",
+            "keycap": "⌫ Backspace"
+          },
+          {
+            "id": "b4",
+            "title": "تبديل اللغة",
+            "keycap": "ع / E"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "فراغ بين الكلمات",
+            "bucket": "b1"
+          },
+          {
+            "id": "c2",
+            "text": "سطر جديد",
+            "bucket": "b2"
+          },
+          {
+            "id": "c3",
+            "text": "يمسح حرفًا",
+            "bucket": "b3"
+          },
+          {
+            "id": "c4",
+            "text": "عربي أو إنجليزي",
+            "bucket": "b4"
+          }
+        ],
+        "success": {
+          "speaker": "adam",
+          "text": "ممتاز! أنت تعرف المفاتيح المهمة.",
+          "sentences": [
+            "ممتاز!",
+            "أنت تعرف المفاتيح المهمة."
+          ],
+          "audio": "L1-U2-2.1-s6-ok-adam.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "جرّب مرّة أخرى. تذكّر: أيّ مفتاح نضغطه عندما نخطئ في حرف؟",
+          "sentences": [
+            "جرّب مرّة أخرى.",
+            "تذكّر: أيّ مفتاح نضغطه عندما نخطئ في حرف؟"
+          ],
+          "audio": "L1-U2-2.1-s6-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L21-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ مفتاح يمسح الحرف الذي كتبته خطأً؟",
+          "sentences": [
+            "أيّ مفتاح يمسح الحرف الذي كتبته خطأً؟"
+          ],
+          "audio": "L1-U2-2.1-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ مفتاح يمسح الحرف الذي كتبته خطأً؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "المسح",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "مفتاح المسح يمسح إلى الخلف.",
+              "sentences": [
+                "مفتاح المسح يمسح إلى الخلف."
+              ],
+              "audio": "L1-U2-2.1-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "الإدخال",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الإدخال ينقلك إلى سطر جديد، ولا يمسح.",
+              "sentences": [
+                "الإدخال ينقلك إلى سطر جديد، ولا يمسح."
+              ],
+              "audio": "L1-U2-2.1-s7-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "المسافة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المسافة تضيف فراغًا، ولا تمسح.",
+              "sentences": [
+                "المسافة تضيف فراغًا، ولا تمسح."
+              ],
+              "audio": "L1-U2-2.1-s7-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L21-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا يحدث عندما ننقر نقرتين سريعتين على ملف؟",
+          "sentences": [
+            "ماذا يحدث عندما ننقر نقرتين سريعتين على ملف؟"
+          ],
+          "audio": "L1-U2-2.1-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "height": 238,
+        "aspect": 0.8449,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ماذا يحدث عندما ننقر نقرتين سريعتين على ملف؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "يُفتح",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "نقرة واحدة تختاره، ونقرتان تفتحانه.",
+              "sentences": [
+                "نقرة واحدة تختاره، ونقرتان تفتحانه."
+              ],
+              "audio": "L1-U2-2.1-s8-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "يُحذف",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لا تقلق، النقر لا يحذف شيئًا. النقرتان تفتحان الملف.",
+              "sentences": [
+                "لا تقلق، النقر لا يحذف شيئًا.",
+                "النقرتان تفتحان الملف."
+              ],
+              "audio": "L1-U2-2.1-s8-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "يختفي",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "لا تقلق، النقر لا يحذف شيئًا. النقرتان تفتحان الملف.",
+              "sentences": [
+                "لا تقلق، النقر لا يحذف شيئًا.",
+                "النقرتان تفتحان الملف."
+              ],
+              "audio": "L1-U2-2.1-s8-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L21-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "اصنع لوحة مفاتيح من الكرتون! ارسم عليها الحروف، واكتب اسمك بالضغط على الحروف واحدًا واحدًا. ثم دع أحد والديك يجرّب.",
+          "sentences": [
+            "اصنع لوحة مفاتيح من الكرتون!",
+            "ارسم عليها الحروف، واكتب اسمك بالضغط على الحروف واحدًا واحدًا.",
+            "ثم دع أحد والديك يجرّب."
+          ],
+          "audio": "L1-U2-2.1-s9-01-salma.mp3"
+        }
+      ],
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "height": 350,
+        "aspect": 0.4417,
+        "right": 124
+      },
+      "offscreen": {
+        "title": "لوحة مفاتيح من الكرتون",
+        "steps": [
+          "ارسم عليها الحروف، واكتب اسمك بالضغط على الحروف واحدًا واحدًا.",
+          "ثم دع أحد والديك يجرّب."
+        ],
+        "parentNote": "اجلسوا بجانب طفلكم في البداية، واهتموا بجلسته: الظهر مستقيم، والشاشة أمام عينيه، والجلسة قصيرة."
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "الختام",
+      "board": [
+        "L21-10"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أصبحت ماهرًا بالماوس ولوحة المفاتيح! في الدرس القادم نكتب أول جملة في بطاقة الترحيب.",
+          "sentences": [
+            "أصبحت ماهرًا بالماوس ولوحة المفاتيح!",
+            "في الدرس القادم نكتب أول جملة في بطاقة الترحيب."
+          ],
+          "audio": "L1-U2-2.1-s10-01-sawi.mp3"
+        }
+      ],
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "أصبحت ماهرًا بالماوس ولوحة المفاتيح!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "لوحة مفاتيح من الكرتون",
+    "parentNote": "اجلسوا بجانب طفلكم في البداية، واهتموا بجلسته: الظهر مستقيم، والشاشة أمام عينيه، والجلسة قصيرة."
+  }
+}
