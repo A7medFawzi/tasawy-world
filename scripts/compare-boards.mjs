@@ -28,6 +28,8 @@ const arg = (name, fallback) => {
 const BASE = arg('base', 'http://localhost:3100');
 const UNITS = arg('units', '1,2,3').split(',').map(Number);
 const ONLY = arg('lesson', null);
+// --boards L13-09,L32-04: capture these boards again and update their rows in the last report.
+const BOARDS = arg('boards', null)?.split(',');
 const OUT = path.resolve(ROOT, arg('out', 'compare-report'));
 const SIZE = { width: 1280, height: 720 };
 
@@ -139,7 +141,7 @@ function lessons() {
     .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 }
 
-async function finalState(page, lesson, slide, pick, bubble, action) {
+async function finalState(page, lesson, slide, pick, bubble, action, retried = false) {
   await page.goto(`${BASE}/lesson/${lesson.id}`);
   await page.evaluate(
     ([id, slideId, version]) =>
@@ -187,6 +189,13 @@ async function finalState(page, lesson, slide, pick, bubble, action) {
     { timeout: 60_000 },
   );
   await page.waitForTimeout(400);
+  // The lesson must be on the slide asked for (a resume can land elsewhere under load).
+  const at = await page.getByRole('progressbar', { name: 'تقدّم الدرس' }).getAttribute('aria-valuenow');
+  const want = lesson.slides.findIndex((x) => x.id === slide.id) + 1;
+  if (Number(at) !== want) {
+    if (!retried) return finalState(page, lesson, slide, pick, bubble, action, true);
+    throw new Error(`opened slide ${at}, not ${want}`);
+  }
   let stateError = null;
   if (action) {
     try {
@@ -296,7 +305,8 @@ async function main() {
     console.log(`page → ${path.relative(ROOT, OUT)}/index.html`);
     return;
   }
-  fs.rmSync(OUT, { recursive: true, force: true });
+  const kept = BOARDS ? JSON.parse(fs.readFileSync(path.join(OUT, 'results.json'), 'utf8')) : [];
+  if (!BOARDS) fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, locale: 'ar', reducedMotion: 'reduce' });
@@ -311,6 +321,11 @@ async function main() {
     const pageDir = `lesson-${lesson.unit}-${lesson.id.split('.').pop()}`;
     for (const board of boardsOf(lesson, pageDir)) {
       const { id: boardId, slide, bubble } = board;
+      if (BOARDS && !BOARDS.includes(boardId)) {
+        const r = kept.find((k) => k.board === boardId);
+        if (r) rows.push(r);
+        continue;
+      }
       const boardFile = path.join(ROOT, 'design/screens', pageDir, `${boardId}.webp`);
       const row = {
         lesson: lesson.id,
@@ -364,6 +379,9 @@ async function main() {
     }
   }
   await browser.close();
+  // Rows of boards outside this run stay in the report.
+  if (BOARDS) for (const k of kept) if (!rows.some((r) => r.board === k.board)) rows.push(k);
+  rows.sort((a, b) => a.board.localeCompare(b.board));
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(rows, null, 2));
   writePage(rows);
   console.log(`\n${rows.length} slides → ${path.relative(ROOT, OUT)}/index.html`);
