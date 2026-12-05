@@ -147,7 +147,8 @@ test('canvas card and save: «انتهيت», then name it and save it on this d
   await page.getByRole('button', { name: 'انتهيت' }).click();
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
   await next(page).click({ force: true });
-  await expect(page.locator('[data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
+  // The save slide's own panel (the card slide's panel is still open for a moment after Next).
+  await expect(page.locator('section[aria-label="حفظ العمل"][data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
   await page.getByRole('button', { name: 'بطاقة ترحيب بساوي' }).click(); // the suggestion
   await page.getByRole('button', { name: 'احفظ', exact: true }).click();
   await expect(page.getByText('تمّ الحفظ')).toBeVisible();
