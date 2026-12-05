@@ -72,6 +72,11 @@
         "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
+      },
+      "optionImages": {
+        "نكتب له": "prop_keyboard",
+        "نتكلّم معه": "prop_mic",
+        "نلمس الشاشة": "prop_tablet_touch"
       }
     },
     {

@@ -73,24 +73,24 @@
           "alt": "ساوي يلوّح",
           "height": 320,
           "aspect": 0.6687,
-          "right": 44,
-          "bottom": 62
+          "right": 51,
+          "bottom": 44
         },
         {
           "asset": "salma_welcome",
           "alt": "سلمى ترحّب",
           "height": 350,
           "aspect": 0.7018,
-          "right": 459,
-          "bottom": 56
+          "right": 477,
+          "bottom": 40
         },
         {
           "asset": "adam_wave",
           "alt": "آدم يلوّح",
           "height": 350,
           "aspect": 0.4861,
-          "right": 751,
-          "bottom": 56
+          "right": 766,
+          "bottom": 40
         }
       ],
       "boardBubbles": {
@@ -110,24 +110,24 @@
             "alt": "ساوي يلوّح",
             "height": 320,
             "aspect": 0.6687,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_welcome",
             "alt": "سلمى ترحّب",
             "height": 350,
             "aspect": 0.7018,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           },
           "adam": {
             "asset": "adam_wave",
             "alt": "آدم يلوّح",
             "height": 350,
             "aspect": 0.4861,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         },
         "2": {
@@ -136,8 +136,8 @@
             "alt": "ساوي يشرح",
             "height": 320,
             "aspect": 0.7298,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           }
         },
         "3": {
@@ -146,8 +146,8 @@
             "alt": "آدم يسأل",
             "height": 350,
             "aspect": 0.4422,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         },
         "4": {
@@ -156,16 +156,16 @@
             "alt": "ساوي يحتفل",
             "height": 320,
             "aspect": 0.7535,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           },
           "adam": {
             "asset": "adam_wave",
             "alt": "آدم يلوّح",
             "height": 350,
             "aspect": 0.4861,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         }
       },
@@ -805,7 +805,9 @@
       },
       "reflection": {
         "question": "أيّ جهاز فاجأك أن بداخله كمبيوتر؟",
-        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا."
+        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا.",
+        "width": 470,
+        "titleSize": 28
       }
     },
     {
@@ -857,6 +859,11 @@
           "تجوّل في بيتك مع أحد والديك.",
           "ارسم خمسة أجهزة تظنّ أن بداخلها كمبيوتر.",
           "ثم ضع علامة صحّ على كلّ جهاز يستقبل أوامر منك."
+        ],
+        "stepAt": [
+          1,
+          2,
+          3
         ],
         "parentNote": "اسألوا طفلكم أثناء استخدام أي جهاز: ما المدخل هنا؟ وما المخرج؟"
       }

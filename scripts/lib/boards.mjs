@@ -86,3 +86,44 @@ export function boardSteps(id) {
     decode(m[1].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim(),
   );
 }
+
+/** Characters standing on a board: asset, right, bottom, height (design px). */
+export function boardCast(id) {
+  const src = boardSource(id);
+  if (!src) return [];
+  return [...src.matchAll(/characters\/(?:\d+\/)?([a-z_0-9]+)\.webp" alt="[^"]*" style="position:absolute;right:(\d+)px;bottom:(\d+)px;height:(\d+)px/g)].map((m) => ({
+    asset: m[1],
+    right: Number(m[2]),
+    bottom: Number(m[3]),
+    height: Number(m[4]),
+  }));
+}
+
+/**
+ * Sort bins as drawn on a board: title, dashed border colour, and its icon (a prop picture, or a
+ * line icon on a coloured tile). Geometry and pictures only; titles are used to match bins.
+ */
+export function boardBuckets(id) {
+  const src = boardSource(id)?.replace(/\s+/g, ' ');
+  if (!src) return [];
+  const out = [];
+  for (const m of src.matchAll(/border:3px dashed (#[0-9A-Fa-f]{3,6})[^"]*"><div style="display:flex;align-items:center;gap:10px">(.*?)<h3[^>]*>([^<]*)<\/h3>/g)) {
+    const icon = m[2];
+    const prop = icon.match(/props\/([a-z_0-9]+)\.webp" alt="" style="height:(\d+)px/);
+    const tile = icon.match(/<span style="width:(\d+)px;height:\d+px;border-radius:(\d+)px;background:(#[0-9A-Fa-f]+)[^"]*"><svg width="(\d+)" height="\d+" viewBox="0 0 24 24" fill="none" stroke="(#[0-9A-Fa-f]+)"[^>]*>(.*?)<\/svg>/);
+    out.push({
+      title: decode(m[3]).trim(),
+      border: m[1],
+      ...(prop ? { prop: prop[1], propHeight: Number(prop[2]) } : {}),
+      ...(tile ? { tile: { size: Number(tile[1]), radius: Number(tile[2]), bg: tile[3], icon: Number(tile[4]), stroke: tile[5], svg: tile[6] } } : {}),
+    });
+  }
+  return out;
+}
+
+/** Reflection card on a board: its width and question size (top-left card at y 110). */
+export function boardReflection(id) {
+  const src = boardSource(id)?.replace(/\s+/g, ' ');
+  const m = src?.match(/position:absolute;top:110px;left:40px;width:(\d+)px;box-sizing:border-box;background:#fff;border-radius:30px;.*?<h2 style="[^"]*font-size:(\d+)px/);
+  return m ? { width: Number(m[1]), titleSize: Number(m[2]) } : null;
+}

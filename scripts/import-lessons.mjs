@@ -3,14 +3,16 @@
 //
 //   docs/handoff/lesson-scripts-L1.md   → all kid-facing voiced text, questions, options, feedback
 //   content/staging/<lesson id>.json     → layout per slide from the design boards: template,
-//                                          background, characters and poses, panel layout and board copy
+//                                          background, characters and poses, panel layout
+//   design/source/<board>.dc.html        → geometry only (bubble boxes, panel heights, picture sizes)
+// Text never comes from the boards (decisions log, 5 Dec 2026).
 //   content/lessons/L1/U<n>/<n.m>.json   ← output (do not edit by hand; re-run this script)
 //
 // Usage: node scripts/import-lessons.mjs [--check]   (--check fails if the output is out of date)
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseLessonScripts, splitSentences } from './lib/parse-scripts.mjs';
-import { boardBubble, boardPanel, boardPanelTitleSize, boardProps, boardSteps } from './lib/boards.mjs';
+import { boardBubble, boardBuckets, boardReflection, boardCast, boardPanel, boardPanelTitleSize, boardProps } from './lib/boards.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SCRIPTS = path.join(root, 'docs/handoff/lesson-scripts-L1.md');
@@ -43,6 +45,15 @@ function vocalize(text) {
 // Keys are compared without tashkeel: staging is written from the plain scripts, while the text
 // has light tashkeel by the time it is looked up (founder feedback, 4 Dec 2026).
 const stripTashkeel = (t) => String(t).replace(/[\u064B-\u0652]/g, '');
+
+/** A card drawn inside a question panel; every text in it must be part of the doc's prompt. */
+function promptCard(card, prompt, where) {
+  const plain = stripTashkeel(prompt ?? '');
+  for (const t of [card.from, card.text, card.button].filter(Boolean)) {
+    if (!plain.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
+  }
+  return card;
+}
 /** Share of the board text's words found in a line (tashkeel and punctuation ignored). */
 function contains(line, boardText) {
   const w = (t) => stripTashkeel(t).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
@@ -63,7 +74,7 @@ function byText(table, text, where) {
 
 /* ---------- characters: fixed heights so scale never changes (CLAUDE.md §8) ---------- */
 const CHARACTERS = JSON.parse(fs.readFileSync(path.join(root, 'content/characters/map.json'), 'utf8')).assets;
-const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 360 };
+const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 380 };
 const PLATE_HEIGHT = 238;
 function figure(c) {
   const meta = CHARACTERS[c.asset];
@@ -138,11 +149,60 @@ function optionFeedback(s, option, index) {
   return option.correct ? fb.correct : fb.wrong;
 }
 
+/** Icons for icon-only options (2.1 s7 keys, 2.4 s7 drawing tools), by the option's name. */
+const OPTION_ICONS = [
+  [/المسح/, 'key-backspace'],
+  [/الإدخال/, 'key-enter'],
+  [/المسافة/, 'key-space'],
+  [/التراجع/, 'tool-undo'],
+  [/الممحاة/, 'tool-eraser'],
+  [/دلو/, 'tool-bucket'],
+];
+function optionIcon(text, where) {
+  const hit = OPTION_ICONS.find(([re]) => re.test(stripTashkeel(text)));
+  if (!hit) throw new Error(`${where}: no icon for option «${text}»`);
+  return hit[1];
+}
+
+/** When a mid-activity line is said, from the scripts' wording. */
+const PROGRESS_WHEN = {
+  'عند بقاء مفتاحين، ومنهما الإدخال': { remaining: 2, pending: 'الإدخال' },
+  'بعد إتمام مهمتين': { done: 2 },
+  'بعد ترتيب أول بطاقتين': { done: 2 },
+  'بعد وضع ثلاث بطاقات': { done: 3 },
+};
+
+/**
+ * Staging panels time their parts (`at`) in the old bubble units: one per sentence when a slide had a
+ * single line (or a line over 18 words), else one per line. Bubbles are now whole lines and parts follow
+ * the sentence being read, so `at` becomes the slide-wide index of that unit's first sentence.
+ */
+function retime(panel, lines) {
+  const first = [];
+  let sentence = 0;
+  for (const l of lines) {
+    const bySentence = lines.length === 1 || l.text.split(/\s+/).filter(Boolean).length > 18;
+    if (bySentence) l.sentences.forEach((_, k) => first.push(sentence + k));
+    else first.push(sentence);
+    sentence += l.sentences.length;
+  }
+  const fix = (o) => {
+    if (Array.isArray(o)) o.forEach(fix);
+    else if (o && typeof o === 'object') {
+      if (typeof o.at === 'number') o.at = first[o.at] ?? sentence;
+      Object.values(o).forEach(fix);
+    }
+  };
+  fix(panel);
+  return panel;
+}
+
 function bucketId(i) {
   return `b${i + 1}`;
 }
 
 const written = [];
+const replacedTitles = [];
 for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
   const lessonId = staging.lesson; // L1-U1-1.1
@@ -152,10 +212,24 @@ for (const file of stagingFiles) {
   if (!script) throw new Error(`${file}: lesson ${number} is not in the scripts`);
 
   const slides = script.slides.map((raw) => {
-    const st = staging.slides.find((x) => x.n === raw.number);
+    let st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
     const s = vocalizeSlide(applyFounder(raw, st));
-    const ad = st.activityData;
+    const ad = st.activityData ? { ...st.activityData } : undefined;
+    // An activity's panel title must be the scripts' words: kept only if every word is in this
+    // slide's text in the scripts, else the first sentence of the slide's instruction line.
+    if (ad?.prompt) {
+      const docText = [raw.screen ?? '', ...raw.lines.map((l) => l.text), ...(raw.tasks?.items ?? [])].join(' ');
+      const w = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+      const have = new Set(w(docText));
+      if (!w(ad.prompt).every((x) => have.has(x) || have.has('و' + x))) {
+        const said = raw.lines.at(-1)?.text;
+        const first = said ? splitSentences(said)[0] : null;
+        replacedTitles.push(`${lessonId} s${raw.number}: «${ad.prompt}» → «${first ?? 'TODO(content)'}»`);
+        ad.prompt = first ? vocalize(first) : null;
+        if (!first) todos.push(`${lessonId} s${raw.number}: activity has no title in the scripts`);
+      }
+    }
     const id = `s${s.number}`;
     const base = {
       id,
@@ -166,16 +240,16 @@ for (const file of stagingFiles) {
       background: { src: `/art/backgrounds/${st.background}.webp`, blurPx: st.blur, ...(s.image ? { alt: s.image } : {}) },
       lines: s.lines.map((l, i) => line(lessonId, id, pad(i + 1), l.speaker, l.text, l.direction ? { direction: l.direction } : {})),
     };
+    // Where each character stands comes from the board (its first board that draws that asset).
+    const drawn = base.board.flatMap(boardCast);
+    const placed = (c) => {
+      const b = drawn.find((d) => d.asset === c.asset);
+      return b ? { ...c, right: b.right, bottom: b.bottom, ...(CHARACTERS[c.asset]?.pose === 'sitting' ? { height: b.height } : {}) } : c;
+    };
+    if (st.cast) st = { ...st, cast: st.cast.map(placed) };
     if (st.cast) base.cast = st.cast.map(figure);
-    // Instruction lines: the scripts give them to «الراوي», the boards to Sawi. On an activity slide
-    // whose board bubble is Sawi's, his column voice reads them (founder review, 5 Dec 2026).
-    const boardSpeaker = base.board.map(boardBubble).filter(Boolean)[0]?.speaker;
-    if (st.template === 'activity' && boardSpeaker === 'sawi')
-      for (const l of base.lines) if (l.speaker === 'narrator') {
-        l.speaker = 'sawi';
-        l.audio = l.audio.replace(/-narrator\.mp3$/, '-sawi.mp3');
-      }
-    // The bubble each board draws (box, text size, tail), attached to the line it shows.
+    // The bubble box each board draws (position, width, text size, tail), attached to the line it
+    // belongs to. Only the geometry is used: the text is always the full line from the scripts.
     const bubbles = {};
     for (const b of base.board) {
       const bb = boardBubble(b);
@@ -235,9 +309,17 @@ for (const file of stagingFiles) {
               ? { feedback: line(lessonId, id, `fb-${OPTION_IDS[i]}`, 'sawi', parts.body || fb, parts.title ? { title: parts.title } : {}) }
               : {}),
             ...((g) => (g ? { grid: g === 'code' ? s.grid : g } : {}))(byText(st.optionGrids, o.text, `${lessonId}|${st.board}|optionGrids`)),
+            // Picture from the board (L12-02, L14-08), by option text.
+            ...((img) => (img ? { image: `/art/props/${img}.webp` } : {}))(byText(st.optionImages, o.text, `${lessonId}|${st.board}|optionImages`)),
+            // «طريقة العرض: … فقط، بلا كتابة»: an icon only; the name stays for alt text and feedback.
+            ...(s.iconOnly ? { icon: optionIcon(o.text, `${lessonId} ${id}`) } : {}),
           };
         }),
         ...(s.grid ? { grid: s.grid } : {}),
+        ...(s.iconOnly ? { iconOnly: true } : {}),
+        // The message or link the question is about, as a card in the panel (L34-04, L34-05).
+        // Its words must come from the doc's «الشاشة» line.
+        ...(st.promptCard ? { card: promptCard(st.promptCard, s.prompt, `${lessonId} ${id}`) } : {}),
         ...(s.ack ? { ack: line(lessonId, id, 'ack', s.ack.speaker, s.ack.text) } : {}),
       };
       if (!s.prompt) todos.push(`${lessonId} ${id}: quiz has no prompt`);
@@ -249,7 +331,18 @@ for (const file of stagingFiles) {
       base.activity = 'sort';
       base.sort = {
         prompt: s.prompt ?? null,
-        buckets: bucketTitles.map((title, i) => ({ id: bucketId(i), title })),
+        // Bin colour and icon come from the board, matched by title; the title itself is the doc's.
+        buckets: bucketTitles.map((title, i) => {
+          const key = stripTashkeel(title).trim();
+          const drawn = base.board.flatMap(boardBuckets).find((b) => stripTashkeel(b.title).trim() === key);
+          return {
+            id: bucketId(i),
+            title,
+            ...(drawn ? { border: drawn.border } : {}),
+            ...(drawn?.prop ? { icon: { prop: drawn.prop, height: drawn.propHeight } } : {}),
+            ...(drawn?.tile ? { icon: { tile: drawn.tile } } : {}),
+          };
+        }),
         cards: s.cards.flatMap((group) => {
           const b = bucketTitles.indexOf(group.bucket);
           if (b === -1) todos.push(`${lessonId} ${id}: card group «${group.bucket}» matches no bucket`);
@@ -350,7 +443,14 @@ for (const file of stagingFiles) {
       delete base.canvas.kind;
     }
 
-    if (st.panel) base.panel = st.panel;
+    // Mid-activity line (scripts doc): shown in the column bubble once the activity reaches that point.
+    if (s.progressLine) {
+      const when = PROGRESS_WHEN[stripTashkeel(s.progressLine.when)];
+      if (!when) throw new Error(`${lessonId} ${id}: unknown mid-activity moment «${s.progressLine.when}»`);
+      base.progressLine = line(lessonId, id, 'progress', s.progressLine.speaker, vocalize(s.progressLine.text), { when });
+    }
+
+    if (st.panel) base.panel = retime(structuredClone(st.panel), base.lines);
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
 
     if (st.template === 'reflection') {
@@ -359,35 +459,49 @@ for (const file of stagingFiles) {
         question: r.question ?? s.prompt ?? s.lines[0]?.text ?? null,
         ...(r.label ? { label: r.label } : {}),
         ...(r.hint ? { hint: r.hint } : {}),
+        // card width and question size as drawn on the board
+        ...(base.board.map(boardReflection).find(Boolean) ?? {}),
       };
     }
 
     if (st.template === 'offscreen') {
-      const voice = s.lines[0]?.text ?? '';
-      const sentences = splitSentences(voice);
-      // The first sentence is the call to action in the bubble; the rest are the numbered steps.
+      // Scripts doc: «الشاشة» is the title, «خطوات على الشاشة» the numbered steps; each step appears
+      // with the spoken sentence that says it. Without listed steps, the sentences after the first are
+      // the steps (the first is the call to action in the bubble), plus any «خطوة على الشاشة».
+      const voice = base.lines[0];
+      const said = voice?.sentences ?? [];
+      const steps = s.screenSteps?.length
+        ? s.screenSteps.map(vocalize)
+        : [...(said.length > 1 ? said.slice(1) : said), ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
+      const words = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+      let from = 0;
+      const stepAt = steps.map((t) => {
+        // The sentence (from the previous step's on) that shares most words with the step; none = not spoken.
+        const w = new Set(words(t));
+        let best = -1;
+        let score = 0;
+        said.forEach((x, k) => {
+          if (k < from) return;
+          const xs = words(x);
+          const v = (2 * xs.filter((y) => w.has(y)).length) / Math.max(1, xs.length + w.size);
+          if (v > score) [best, score] = [k, v];
+        });
+        // A step that is not spoken (2.2 «خطوة على الشاشة») appears with the line's last sentence.
+        if (best < 0 || score < 0.4) return Math.max(0, said.length - 1);
+        from = best;
+        return best;
+      });
       base.offscreen = {
-        // 3.2, 3.3 and 3.4 have no title in the scripts; the board's title is used (approved by the founder, 4 Dec 2026).
-        title: s.prompt ?? st.offscreenTitle ?? null,
-        steps: [...(sentences.length > 1 ? sentences.slice(1) : sentences), ...(s.screenStep ? [vocalize(s.screenStep)] : [])],
+        title: s.prompt ?? null,
+        steps,
+        // Sentence index (in the slide) at which each step appears.
+        stepAt,
         parentNote: s.parentNote ?? null,
       };
-      // The board may split the same words into other steps (3.3: one sentence drawn as 3 steps).
-      // Its split is used only when every word of every step is in the script's line.
-      const drawn = base.board.flatMap(boardSteps);
-      const said = [voice, s.screenStep ?? ''].join(' ');
-      const has = (t) => {
-        const w = (x) => stripTashkeel(x).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
-        const L = new Set(w(said));
-        return w(t).every((x) => L.has(x) || L.has('و' + x));
-      };
-      if (drawn.length && drawn.length !== base.offscreen.steps.length) {
-        if (drawn.every(has)) base.offscreen.steps = drawn.map((t) => vocalize(t));
-        else console.log("NOTE " + `${lessonId} ${id}: board steps (${drawn.length}) differ from the script (${base.offscreen.steps.length}); script kept`);
-      }
-      if (!s.prompt && !st.offscreenTitle) todos.push(`${lessonId} ${id}: off-screen activity has no title`);
+      if (!s.prompt) todos.push(`${lessonId} ${id}: off-screen activity has no «الشاشة» title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);
     }
+    if (s.afterSteps) base.lines.push(line(lessonId, id, pad(base.lines.length + 1), s.afterSteps.speaker, vocalize(s.afterSteps.text)));
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
     if (st.template === 'unit-closing')
@@ -405,7 +519,7 @@ for (const file of stagingFiles) {
     return base;
   });
 
-  // The card on the door shows the card's printed line (from the card activity of the same lesson).
+  // The card on the door shows the card's line (scripts doc, 2.4 card activity).
   const cardLine = slides.find((s) => s.canvas?.task === 'card')?.canvas.cardText;
   for (const s of slides) if (s.unitClosing?.doorCard && cardLine) s.unitClosing.doorCard.text = cardLine;
   const offscreenSlide = slides.find((s) => s.offscreen);
@@ -415,8 +529,7 @@ for (const file of stagingFiles) {
     level: 1,
     unit,
     number,
-    // The boards' title wins where it differs from the scripts (reported to the founder, 5 Dec 2026).
-    title: staging.title ?? script.title,
+    title: script.title,
     goal: script.goal,
     slides,
     offScreen: offscreenSlide
@@ -445,7 +558,7 @@ const unused = [];
 for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
   for (const st of staging.slides) {
-    for (const table of ['cardImages', 'optionGrids']) {
+    for (const table of ['cardImages', 'optionGrids', 'optionImages']) {
       for (const k of Object.keys(st[table] ?? {})) {
         if (!usedKeys.get(`${staging.lesson}|${st.board}|${table}`)?.has(k)) unused.push(`${staging.lesson} ${st.board} ${table}: «${k}» matches no text`);
       }
@@ -458,4 +571,5 @@ if (unused.length) {
 }
 
 console.log(`${check ? 'Checked' : 'Wrote'} ${written.length} lessons.`);
+if (replacedTitles.length && !check) console.log(`Activity titles not in the scripts, replaced by the instruction's first sentence (${replacedTitles.length}):\n- ${replacedTitles.join('\n- ')}`);
 if (todos.length) console.log(`TODO(content) — ${todos.length}:\n- ${todos.join('\n- ')}`);

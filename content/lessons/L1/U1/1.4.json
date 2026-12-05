@@ -56,24 +56,24 @@
           "alt": "ساوي وعلى شاشته وردة",
           "height": 320,
           "aspect": 0.545,
-          "right": 50,
-          "bottom": 50
+          "right": 53,
+          "bottom": 44
         },
         {
           "asset": "salma_celebrate",
           "alt": "سلمى فرحانة",
           "height": 350,
           "aspect": 0.5784,
-          "right": 500,
-          "bottom": 48
+          "right": 509,
+          "bottom": 40
         },
         {
           "asset": "noor_welcome",
           "alt": "الجدة نور ترحّب",
-          "height": 360,
+          "height": 380,
           "aspect": 0.75,
-          "right": 840,
-          "bottom": 48
+          "right": 836,
+          "bottom": 44
         }
       ],
       "boardBubbles": {
@@ -101,24 +101,24 @@
             "alt": "ساوي وعلى شاشته وردة",
             "height": 320,
             "aspect": 0.545,
-            "right": 50,
-            "bottom": 50
+            "right": 53,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_celebrate",
             "alt": "سلمى فرحانة",
             "height": 350,
             "aspect": 0.5784,
-            "right": 500,
-            "bottom": 48
+            "right": 509,
+            "bottom": 40
           },
           "noor": {
             "asset": "noor_welcome",
             "alt": "الجدة نور ترحّب",
-            "height": 360,
+            "height": 380,
             "aspect": 0.75,
-            "right": 840,
-            "bottom": 48
+            "right": 836,
+            "bottom": 44
           }
         },
         "1": {
@@ -127,8 +127,8 @@
             "alt": "ساوي مطفأ",
             "height": 320,
             "aspect": 0.5187,
-            "right": 50,
-            "bottom": 50
+            "right": 53,
+            "bottom": 44
           }
         },
         "2": {
@@ -137,16 +137,16 @@
             "alt": "سلمى قلقة",
             "height": 350,
             "aspect": 0.384,
-            "right": 500,
-            "bottom": 48
+            "right": 509,
+            "bottom": 40
           },
           "noor": {
             "asset": "noor_explain",
             "alt": "الجدة نور تشرح",
-            "height": 360,
+            "height": 380,
             "aspect": 0.5941,
-            "right": 840,
-            "bottom": 48
+            "right": 836,
+            "bottom": 44
           }
         }
       }
@@ -208,24 +208,24 @@
           "alt": "ساوي يعترف بخطئه",
           "height": 320,
           "aspect": 0.492,
-          "right": 60,
-          "bottom": 50
+          "right": 62,
+          "bottom": 44
         },
         {
           "asset": "adam_idle",
           "alt": "آدم",
           "height": 350,
           "aspect": 0.3733,
-          "right": 600,
-          "bottom": 48
+          "right": 606,
+          "bottom": 40
         },
         {
           "asset": "noor_explain",
           "alt": "الجدة نور تشرح",
-          "height": 360,
+          "height": 380,
           "aspect": 0.5941,
-          "right": 840,
-          "bottom": 48
+          "right": 837,
+          "bottom": 44
         }
       ],
       "boardBubbles": {
@@ -245,24 +245,24 @@
             "alt": "ساوي يشرح",
             "height": 320,
             "aspect": 0.7298,
-            "right": 60,
-            "bottom": 50
+            "right": 62,
+            "bottom": 44
           },
           "adam": {
             "asset": "adam_idle",
             "alt": "آدم",
             "height": 350,
             "aspect": 0.3733,
-            "right": 600,
-            "bottom": 48
+            "right": 606,
+            "bottom": 40
           },
           "noor": {
             "asset": "noor_explain",
             "alt": "الجدة نور تشرح",
-            "height": 360,
+            "height": 380,
             "aspect": 0.5941,
-            "right": 840,
-            "bottom": 48
+            "right": 837,
+            "bottom": 44
           }
         },
         "1": {
@@ -271,8 +271,8 @@
             "alt": "آدم محتار",
             "height": 350,
             "aspect": 0.449,
-            "right": 600,
-            "bottom": 48
+            "right": 606,
+            "bottom": 40
           }
         },
         "3": {
@@ -281,8 +281,8 @@
             "alt": "ساوي يعترف بخطئه",
             "height": 320,
             "aspect": 0.492,
-            "right": 60,
-            "bottom": 50
+            "right": 62,
+            "bottom": 44
           }
         }
       }
@@ -488,7 +488,7 @@
       "column": {
         "asset": "noor_reading",
         "alt": "الجدة نور تقرأ في ألبوم الصور",
-        "height": 360,
+        "height": 380,
         "aspect": 0.4888,
         "right": 109
       },
@@ -505,7 +505,7 @@
           "column": {
             "asset": "noor_reading",
             "alt": "الجدة نور تقرأ في ألبوم الصور",
-            "height": 360,
+            "height": 380,
             "aspect": 0.4888
           }
         },
@@ -541,7 +541,7 @@
             "label": "ألبوم الجدة نور",
             "image": "prop_photo_album",
             "tone": "lilac",
-            "at": 1
+            "at": 2
           }
         ]
       }
@@ -592,11 +592,21 @@
         "buckets": [
           {
             "id": "b1",
-            "title": "المُعالِج يفكّر"
+            "title": "المُعالِج يفكّر",
+            "border": "#7CC3EA",
+            "icon": {
+              "prop": "prop_process",
+              "height": 42
+            }
           },
           {
             "id": "b2",
-            "title": "التخزين يحفظ"
+            "title": "التخزين يحفظ",
+            "border": "#FFBE21",
+            "icon": {
+              "prop": "prop_storage",
+              "height": 42
+            }
           }
         ],
         "cards": [
@@ -710,7 +720,8 @@
               ],
               "audio": "L1-U1-1.4-s7-fb-a-sawi.mp3",
               "title": "صحيح!"
-            }
+            },
+            "image": "/art/props/prop_process.webp"
           },
           {
             "id": "b",
@@ -722,7 +733,8 @@
                 "الشاشة تعرض النتيجة فقط، تذكّر خطأ ساوي!"
               ],
               "audio": "L1-U1-1.4-s7-fb-b-sawi.mp3"
-            }
+            },
+            "image": "/art/props/prop_monitor.webp"
           },
           {
             "id": "c",
@@ -734,7 +746,8 @@
                 "الماوس مُدخَل نختار به، لكنه لا يفكّر."
               ],
               "audio": "L1-U1-1.4-s7-fb-c-sawi.mp3"
-            }
+            },
+            "image": "/art/props/prop_mouse.webp"
           }
         ]
       }
@@ -868,6 +881,11 @@
           "اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمُعالِج، والتخزين.",
           "ثم قارن رسمتك بجهاز حقيقي في بيتك."
         ],
+        "stepAt": [
+          1,
+          2,
+          3
+        ],
         "parentNote": "اطلبوا من طفلكم أن يشرح لكم رسمته. الشرح دليل على الفهم."
       }
     },
@@ -929,7 +947,7 @@
       "column": {
         "asset": "noor_celebrate",
         "alt": "الجدة نور فخورة",
-        "height": 360,
+        "height": 380,
         "aspect": 0.5984,
         "right": 88
       },
@@ -954,7 +972,7 @@
           "column": {
             "asset": "noor_celebrate",
             "alt": "الجدة نور فخورة",
-            "height": 360,
+            "height": 380,
             "aspect": 0.5984
           }
         }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { Bits, Line, Order, Quiz, Sort } from '@/lib/lesson-types';
+import type { Bits, Line, OptionIcon, Order, Quiz, Sort } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
@@ -18,6 +18,14 @@ export interface ActivityResult {
   burst?: { x: number; y: number };
 }
 
+export interface ActivityProgress {
+  /** Steps done (cards placed, cards in order, tasks finished). */
+  done: number;
+  remaining: number;
+  /** Titles of the places still empty (sort buckets). */
+  pending: string[];
+}
+
 interface ActivityProps {
   /** Items shown so far by the reveal sequence. */
   shown: number;
@@ -27,6 +35,8 @@ interface ActivityProps {
   solved: boolean;
   onResult: (r: ActivityResult) => void;
   onComplete: () => void;
+  /** Progress inside the activity, for a mid-activity line (scripts doc). */
+  onProgress?: (p: ActivityProgress) => void;
 }
 
 const LETTERS = ['١', '٢', '٣', '٤', '٥'];
@@ -53,7 +63,7 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
   );
   const [shake, setShake] = useState<{ id: string; n: number } | null>(null);
   const done = Object.values(states).some((s) => s === 'ok' || s === 'picked');
-  const pictures = quiz.options.some((o) => o.grid);
+  const pictures = quiz.options.some((o) => o.grid || o.image || o.icon);
 
   function pick(id: string, el: HTMLElement) {
     if (!open || done) return;
@@ -85,7 +95,16 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
 
   return (
     <div className={styles.quiz}>
-      {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
+      {quiz.card ? (
+        <div className={styles.quizHead}>
+          <PromptCard card={quiz.card} />
+          {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
+        </div>
+      ) : (
+        quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>
+      )}
+      {/* Board L13-06: the code grid beside the picture options, in one row. */}
+      <div className={quiz.grid && pictures ? styles.quizRow : styles.quizStack}>
       {quiz.grid && <NumberGrid grid={quiz.grid} />}
       <div className={pictures ? styles.pictureOptions : styles.options} role="group" aria-label={quiz.prompt ?? undefined}>
         {quiz.options.map((o, i) => {
@@ -100,18 +119,47 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
               data-shake={shake?.id === o.id ? shake.n % 2 : undefined}
               aria-disabled={!open || done || st === 'no' || undefined}
               aria-pressed={st === 'ok' || st === 'picked' ? true : undefined}
+              // Icon-only options: the name is the accessible name, not shown (scripts «طريقة العرض»).
+              aria-label={o.icon ? o.text : undefined}
+              data-icon={o.icon ? '' : undefined}
               onClick={(e) => pick(o.id, e.currentTarget)}
             >
               <span className={styles.optionBadge} aria-hidden="true">
                 {st === 'ok' || st === 'picked' ? <CheckIcon /> : st === 'no' ? <RetryIcon /> : LETTERS[i]}
               </span>
-              {o.grid && <PixelGrid grid={o.grid} size={18} />}
-              <span>{o.text}</span>
+              {o.grid && <PixelGrid grid={o.grid} size={16} />}
+              {o.image && <img className={styles.optionImage} src={o.image} alt="" draggable={false} />}
+              {o.icon ? <OptionIconView icon={o.icon} /> : <span>{o.text}</span>}
             </button>
           );
         })}
       </div>
+      </div>
     </div>
+  );
+}
+
+/** Icon-only options: keyboard keys (2.1 s7) and drawing tools (2.4 s7). */
+function OptionIconView({ icon }: { icon: OptionIcon }) {
+  if (icon.startsWith('key-')) {
+    const glyph = icon === 'key-backspace' ? '⌫' : icon === 'key-enter' ? '↵' : '';
+    return (
+      <span className={styles.optionKey} data-wide={icon === 'key-space' || undefined} aria-hidden="true">
+        {glyph}
+      </span>
+    );
+  }
+  const d: Record<string, string> = {
+    'tool-undo': 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
+    'tool-eraser': 'M7 20h10M5 15l8-8 5 5-6 6H8z',
+    'tool-bucket': 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
+  };
+  return (
+    <span className={styles.optionTool} aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={d[icon]} />
+      </svg>
+    </span>
   );
 }
 
@@ -139,7 +187,7 @@ export function PixelGrid({ grid, size }: { grid: number[][]; size: number }) {
 
 /* ================= sort ================= */
 
-export function SortActivity({ sort, shown, open, solved, onResult, onComplete }: ActivityProps & { sort: Sort }) {
+export function SortActivity({ sort, shown, open, solved, onResult, onComplete, onProgress }: ActivityProps & { sort: Sort }) {
   const [placed, setPlaced] = useState<Record<string, string>>(() =>
     solved ? Object.fromEntries(sort.cards.map((c) => [c.id, c.bucket])) : {},
   );
@@ -157,6 +205,12 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
       playTap();
       const next = { ...placed, [cardId]: bucketId };
       setPlaced(next);
+      const filled = new Set(Object.values(next));
+      onProgress?.({
+        done: Object.keys(next).length,
+        remaining: sort.cards.length - Object.keys(next).length,
+        pending: sort.buckets.filter((b) => !filled.has(b.id)).map((b) => b.title),
+      });
       if (Object.keys(next).length === sort.cards.length) {
         playChime();
         onResult({ tone: 'ok', title: OK_TITLE, line: sort.success, burst: el ? stagePoint(el) : undefined });
@@ -210,7 +264,8 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
             data-bucket={b.id}
             data-layout={sort.layout}
             data-filled={sort.cards.some((c) => placed[c.id] === b.id) || undefined}
-            data-tone={i === 0 ? 'mint' : i === 1 ? 'muted' : 'gold'}
+            data-tone={b.border ? undefined : i === 0 ? 'mint' : i === 1 ? 'muted' : 'gold'}
+            style={b.border ? { borderColor: b.border } : undefined}
             data-ready={(open && selected !== null) || undefined}
             aria-label={selected ? `ضع البطاقة في: ${b.title}` : b.title}
             onClick={(e) => selected && drop(selected, b.id, e.currentTarget)}
@@ -224,6 +279,10 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
                   <b>{b.title}</b>
                   {b.keycap && <small>{b.keycap}</small>}
                 </span>
+                <svg className={styles.pairArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5" />
+                  <path d="M11 6l-6 6 6 6" />
+                </svg>
                 <span className={styles.pairSlot}>
                   {sort.cards
                     .filter((c) => placed[c.id] === b.id)
@@ -234,13 +293,26 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
               </>
             ) : (
               <>
-                <span className={styles.bucketTitle}>{b.title}</span>
+                <span className={styles.bucketHead}>
+                  <BucketIcon icon={b.icon} />
+                  <span className={styles.bucketTitle}>{b.title}</span>
+                </span>
                 <span className={styles.bucketCards}>
                   {sort.cards
                     .filter((c) => placed[c.id] === b.id)
-                    .map((c) => (
-                      <SortCard key={c.id} text={c.text} image={c.image} state="placed" />
-                    ))}
+                    .map((c) =>
+                      c.image ? (
+                        <SortCard key={c.id} text={c.text} image={c.image} state="placed" />
+                      ) : (
+                        // a text card shrinks to a small pill with a tick once it is in its bin
+                        <span key={c.id} className={styles.placedPill}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                          {c.text}
+                        </span>
+                      ),
+                    )}
                 </span>
               </>
             )}
@@ -292,6 +364,57 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete }
   );
 }
 
+/**
+ * The message or link a question is about (boards L34-04, L34-05). A picture only: the prompt says
+ * the same in words, so it is hidden from screen readers, and the fake button does nothing.
+ */
+function PromptCard({ card }: { card: NonNullable<Quiz['card']> }) {
+  if (card.kind === 'link')
+    return (
+      <div className={styles.promptCard} data-kind="link" aria-hidden="true">
+        <span className={styles.promptLinkText}>{card.text}</span>
+        <span className={styles.promptLinkButton}>{card.button}</span>
+      </div>
+    );
+  return (
+    <div className={styles.promptCard} data-kind="message" aria-hidden="true">
+      <div className={styles.promptFrom}>
+        <span className={styles.promptAvatar}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="9" r="4" />
+            <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+          </svg>
+        </span>
+        <b>{card.from}</b>
+      </div>
+      <div className={styles.promptBody}>
+        {/* the request for a photo, as a picture (the doc gives no quoted message) */}
+        <span className={styles.promptBubble}>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-purple)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <circle cx="9" cy="10" r="1.8" />
+            <path d="M21 16l-5-5-8 8" />
+          </svg>
+          <b>?</b>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** A bin's icon as drawn on its board: a prop picture, or a line icon on a coloured tile. */
+function BucketIcon({ icon }: { icon: Sort['buckets'][number]['icon'] }) {
+  if (!icon) return null;
+  if ('prop' in icon) return <img src={propSrc(icon.prop)} alt="" draggable={false} style={{ height: icon.height }} />;
+  const t = icon.tile;
+  return (
+    <span className={styles.bucketTile} style={{ width: t.size, height: t.size, borderRadius: t.radius, background: t.bg }} aria-hidden="true">
+      {/* the path data comes from the design source in the repo, never from user input */}
+      <svg width={t.icon} height={t.icon} viewBox="0 0 24 24" fill="none" stroke={t.stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: t.svg }} />
+    </span>
+  );
+}
+
 const SHAPE_COLORS = { circle: '#FFBE21', square: '#2BB3A3', triangle: '#FE7101' } as const;
 
 export function ShapeIcon({ shape, shadow = false }: { shape: 'circle' | 'square' | 'triangle'; shadow?: boolean }) {
@@ -338,7 +461,7 @@ function shuffled<T>(items: T[], seed: string): T[] {
   return out;
 }
 
-export function OrderActivity({ order, shown, open, solved, onResult, onComplete }: ActivityProps & { order: Order }) {
+export function OrderActivity({ order, shown, open, solved, onResult, onComplete, onProgress }: ActivityProps & { order: Order }) {
   const trayOrder = useMemo(() => shuffled(order.steps, order.steps.map((s) => s.id).join()), [order.steps]);
   const [slots, setSlots] = useState<(string | null)[]>(() => (solved ? order.steps.map((s) => s.id) : order.steps.map(() => null)));
   const [wrong, setWrong] = useState<number | null>(null);
@@ -354,6 +477,10 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
     next[free] = stepId;
     setWrong(null);
     setSlots(next);
+    // Cards in the right place so far, from the first slot.
+    const right = next.findIndex((sid, i) => sid !== order.steps[i]!.id);
+    const inOrder = right === -1 ? next.length : right;
+    onProgress?.({ done: inOrder, remaining: next.length - inOrder, pending: [] });
     if (!next.includes(null)) check(next);
   }
 
@@ -385,6 +512,8 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
   }
 
   const stepText = (id: string) => order.steps.find((s) => s.id === id)!.text;
+  const firstOff = slots.findIndex((sid, i) => sid !== order.steps[i]!.id);
+  const inOrder = firstOff === -1 ? slots.length : firstOff;
 
   return (
     <div className={styles.order}>
@@ -395,7 +524,8 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
             <button
               type="button"
               className={styles.slot}
-              data-state={id ? (wrong === i ? 'wrong' : done || (wrong !== null && i < wrong) ? 'ok' : 'filled') : 'empty'}
+              // a step turns green as soon as it sits in its right place after other right steps (board L31-04)
+              data-state={id ? (wrong === i ? 'wrong' : done || i < inOrder ? 'ok' : 'filled') : 'empty'}
               aria-label={id ? `${toArabicDigits(i + 1)}: ${stepText(id)}` : `الخطوة ${toArabicDigits(i + 1)}: فارغة`}
               aria-disabled={!id || !open || done || undefined}
               onClick={() => remove(i)}

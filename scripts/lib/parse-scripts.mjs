@@ -287,6 +287,32 @@ export function parseLessonScripts(markdown) {
       slide.cards = pairs.map((p) => ({ bucket: p[1], items: [p[0]] }));
       continue;
     }
+    // «خطوات على الشاشة: (1) «…» (2) «…»»: numbered steps in the panel, each shown with its spoken sentence.
+    if (key === 'خطوات على الشاشة') {
+      slide.screenSteps = allQuoted(rest);
+      continue;
+    }
+    // «بعد الخطوات (سلمى)»: one more voiced line once the steps are read.
+    if ((m = key.match(/^بعد الخطوات \((.+)\)$/))) {
+      slide.afterSteps = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    // «قبل التعليمات (سلمى)»: a voiced line before the instruction (kept in document order).
+    if ((m = key.match(/^قبل التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // Mid-activity lines: «عند بقاء مفتاحين، ومنهما الإدخال (آدم)», «بعد إتمام مهمتين (ساوي)»,
+    // «بعد ترتيب أول بطاقتين (ساوي)», «بعد وضع ثلاث بطاقات (ساوي)».
+    if ((m = key.match(/^((?:عند بقاء|بعد إتمام|بعد ترتيب|بعد وضع) .+?) \(([^()]+)\)$/))) {
+      slide.progressLine = { when: m[1].trim(), speaker: speakerId(m[2]), text: quoted(rest) };
+      continue;
+    }
+    // «طريقة العرض: الخيارات صور … فقط، بلا كتابة»: icon-only options (names in alt text and feedback).
+    if (key === 'طريقة العرض') {
+      if (/فقط،? بلا كتابة/.test(rest)) slide.iconOnly = true;
+      continue;
+    }
     if (key === 'خطوة على الشاشة') {
       slide.screenStep = quoted(rest);
       continue;

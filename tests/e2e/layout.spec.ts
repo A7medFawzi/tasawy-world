@@ -82,9 +82,7 @@ for (const lesson of LESSONS) {
           const box = { left: b.left, right: b.right, top: b.top, bottom: b.bottom + hang };
           const out: string[] = [];
           if (box.left < 23.5 || box.right > 1256.5) out.push('bubble leaves the stage');
-          // A bubble copied from its design board keeps the board's box (founder review, 5 Dec 2026).
-          const fromBoard = !!bubble.closest('[data-board-box]');
-          for (const f of fromBoard ? [] : document.querySelectorAll<HTMLElement>('[data-testid="figure"]')) {
+          for (const f of document.querySelectorAll<HTMLElement>('[data-testid="figure"]')) {
             if (f.dataset.visible === 'false') continue;
             const r = layout(f);
             const overX = box.left < r.right && box.right > r.left;

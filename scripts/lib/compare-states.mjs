@@ -146,6 +146,7 @@ export const STATES = {
     await u.draw([[110, 150], [110, 150]]);
     await u.tap('الفرشاة');
     await u.draw([[230, 60], [250, 120], [270, 200], [300, 240]]);
+    await u.tap('الممحاة'); // board: two tasks done, the eraser picked for the third
   },
   'L24-05': async (u) => {
     await u.tap('دائرة');

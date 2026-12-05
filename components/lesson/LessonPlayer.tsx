@@ -13,7 +13,7 @@ import { bubbleProblems, placeBubble, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
-import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
+import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
 import { PropSizes } from './prop-sizes';
@@ -170,10 +170,14 @@ function itemCountOf(slide: Slide): number {
   return 1;
 }
 
-/** Feedback poses (CLAUDE.md §8): exploring → curious, correct → happy, try again → encourage. */
+/**
+ * Sawi on answers (decisions log, 5 Dec 2026): while the question is asked, a head-only portrait in
+ * the plate; correct → `sawi_celebrate`, full body. Wrong → `sawi_encourage`: the only file is a
+ * head-and-thumb portrait, so it stays in the plate until a full-body pose is drawn (art request).
+ */
 const EXPRESSIONS = {
   rest: () => figure('sawi_curious'),
-  ok: () => figure('sawi_happy'),
+  ok: () => figure('sawi_celebrate'),
   retry: () => figure('sawi_encourage'),
 };
 
@@ -222,12 +226,31 @@ function SlideView({
     reducedMotion,
     start: ready && started,
     audioFor: (i) => audioUrl(lesson.id, slide.lines[i]!.audio),
-    maxWords: (i) => bubbleWordLimit(slide, i),
   });
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
   const fb = useReadAlong(result?.line?.text ?? null, resultKey, result?.line ? audioUrl(lesson.id, result.line.audio) : null);
+  // Mid-activity line (scripts doc, e.g. «بقيت مهمة واحدة…»): said once, in the column bubble.
+  const [progressSaid, setProgressSaid] = useState(false);
+  const [progressOn, setProgressOn] = useState(false);
+  const [progressKey, setProgressKey] = useState(0);
+  const pl = slide.progressLine ?? null;
+  const pr = useReadAlong(progressOn && pl ? pl.text : null, progressKey, progressOn && pl ? audioUrl(lesson.id, pl.audio) : null);
+  const onProgress = (p: ActivityProgress) => {
+    if (!pl || progressSaid || p.remaining <= 0) return;
+    const w = pl.when;
+    const bare = (t: string) => t.replace(/[\u064B-\u0652]/g, '');
+    const hit =
+      (w.done === undefined || p.done >= w.done) &&
+      (w.remaining === undefined || p.remaining === w.remaining) &&
+      (!w.pending || p.pending.some((t) => bare(t) === bare(w.pending!)));
+    if (!hit) return;
+    setProgressSaid(true);
+    setResult(null);
+    setProgressOn(true);
+    setProgressKey((k) => k + 1);
+  };
 
   const hasActivity = Boolean(slide.activity);
   useEffect(() => {
@@ -248,6 +271,7 @@ function SlideView({
   }, [isClosing, n.lineDone, instant, reducedMotion]);
 
   const onResult = (r: ActivityResult) => {
+    setProgressOn(false);
     setResult(r);
     setResultKey((k) => k + 1);
     if (r.burst && !reducedMotion) setBurst({ ...r.burst, k: Date.now() });
@@ -256,7 +280,7 @@ function SlideView({
   const seg = n.segments[n.seg];
   const speaker = seg?.speaker ?? slide.lines[0]?.speaker ?? 'sawi';
   const bubbleVisible = n.phase >= 2 && slide.lines.length > 0;
-  const pose = poseAt(slide, seg);
+  const pose = poseAt(slide, seg?.lineIndex ?? 0, n.sentence);
 
   const background = (
     <>
@@ -300,7 +324,7 @@ function SlideView({
         ))}
         {slide.sceneCards && <SceneCards cards={slide.sceneCards} />}
         {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="">
+          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
             <ReflectionCard {...slide.reflection} />
           </div>
         )}
@@ -336,10 +360,10 @@ function SlideView({
 
   /* ---------- panel + character column ---------- */
   const column = columnCharacter(slide, pose.column, result);
-  const columnTalking = n.talking || (result !== null && !fb.done);
+  const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
 
   let panel: ReactNode = null;
-  const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete };
+  const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete, onProgress };
   if (slide.quiz) panel = <QuizActivity quiz={slide.quiz} {...activityProps} />;
   else if (slide.sort) panel = <SortActivity sort={slide.sort} {...activityProps} />;
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
@@ -354,6 +378,7 @@ function SlideView({
       <OffscreenPanel
         title={slide.offscreen.title}
         steps={slide.offscreen.steps}
+        stepAt={slide.offscreen.stepAt}
         note={slide.offscreen.parentNote}
         reached={n.reached}
         all={n.lineDone}
@@ -420,6 +445,29 @@ function SlideView({
                 size={size}
               />
             </div>
+          )}
+        />
+      ) : progressOn && pl ? (
+        <PlacedBubble
+          key="progress"
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          render={(ref, style, tail, size, fontSize) => (
+            <Bubble
+              ref={ref}
+              speaker={pl.speaker}
+              words={splitWords(pl.text)}
+              word={pr.word}
+              count={1}
+              total={1}
+              onReplay={() => setProgressKey((k) => k + 1)}
+              style={style}
+              tail={tail}
+              visible
+              size={size}
+              fontSize={fontSize}
+            />
           )}
         />
       ) : (
@@ -507,13 +555,7 @@ function PlacedBubble({
     const b = board ? { ...COLUMN_BOARD, fontSize: board.fontSize ?? COLUMN_BOARD.fontSize } : COLUMN_BOARD;
     return <>{render(() => {}, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)}</>;
   }
-  // data-board-box: the layout test checks these against the board, not against the placement rules.
-  if (board)
-    return (
-      <div data-board-box={board.board} style={{ display: 'contents' }}>
-        {render(() => {}, { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}
-      </div>
-    );
+  if (board) return <>{render(() => {}, { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}</>;
   return <FittedBubble mode={mode} figures={figures} speaker={speaker} render={render} />;
 }
 
@@ -593,14 +635,6 @@ function obstacleBoxes(node: HTMLElement): Box[] {
  * sizes: a full-body child or Noor in the column leaves room for two lines, Sawi (shorter) for
  * three, a plate portrait for four; scene bubbles are wider. tests/e2e/layout.spec.ts checks it.
  */
-function bubbleWordLimit(slide: Slide, lineIndex: number): number {
-  if (slide.template === 'scene' || slide.template === 'reflection') return 7;
-  const seg = { lineIndex, sentence: 0 } as Segment;
-  const c = columnCharacter(slide, poseAt(slide, seg).column, null);
-  if (c.plate) return 18;
-  return who(c.asset) === 'sawi' ? 11 : 7;
-}
-
 /* ---------- poses ---------- */
 
 function who(asset: string): string {
@@ -617,11 +651,9 @@ function unionBox(boxes: Box[]): Box {
 }
 
 /** Cast and column pose at the current sentence: base poses plus every mood change up to here. */
-function poseAt(slide: Slide, seg: Segment | undefined): { cast: CharacterImage[]; column: CharacterImage | null } {
+function poseAt(slide: Slide, line: number, sentence: number): { cast: CharacterImage[]; column: CharacterImage | null } {
   const cast = new Map((slide.cast ?? []).map((c) => [who(c.asset), c]));
   let column: CharacterImage | null = null;
-  const line = seg?.lineIndex ?? 0;
-  const sentence = seg?.sentence ?? 0;
   const keys = Object.keys(slide.moods ?? {})
     .map((k) => ({ k, l: Number(k.split('.')[0]), s: Number(k.split('.')[1] ?? 0) }))
     .sort((a, b) => a.l - b.l || a.s - b.s);

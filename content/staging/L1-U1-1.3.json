@@ -161,46 +161,6 @@
         "plate": false,
         "height": 320,
         "right": 85
-      },
-      "founder": {
-        "source": "founder decision, 4 Dec 2026: plus sign, 9 cells (middle row and middle column). The scripts export of 4 Dec still lists the heart grid under «الحل الصحيح»; remove this override once the export is fixed.",
-        "solution": [
-          [
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            1,
-            1,
-            1,
-            1,
-            1
-          ],
-          [
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
-            0,
-            0
-          ]
-        ]
       }
     },
     {

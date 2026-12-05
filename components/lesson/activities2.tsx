@@ -5,7 +5,7 @@ import type { Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib
 import { toArabicDigits } from '@/lib/arabic';
 import { playChime, playTap } from '@/engine/sound';
 import { CheckIcon } from './parts';
-import type { ActivityResult } from './activities';
+import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
 
 interface ActivityProps {
@@ -14,6 +14,8 @@ interface ActivityProps {
   solved: boolean;
   onResult: (r: ActivityResult) => void;
   onComplete: () => void;
+  /** Progress inside the activity, for a mid-activity line (scripts doc). */
+  onProgress?: (p: ActivityProgress) => void;
 }
 
 const OK_TITLE = 'إجابة صحيحة!';
@@ -772,7 +774,7 @@ function erases(eraser: [number, number][], stroke: [number, number][]): boolean
   return eraser.some(([x, y]) => stroke.some(([u, v]) => Math.hypot(x - u, y - v) < 20));
 }
 
-export function CanvasActivity({ canvas, open, solved, onResult, onComplete }: ActivityProps & { canvas: CanvasData }) {
+export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onProgress }: ActivityProps & { canvas: CanvasData }) {
   const [actions, setActions] = useState<Action[]>(() => presetActions(canvas.preset));
   const [tool, setTool] = useState<Tool>(canvas.task === 'undo' ? 'brush' : 'brush');
   const [color, setColor] = useState(COLORS[1]!);
@@ -801,13 +803,14 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete }: A
     if (done > tasksDone) {
       playTap();
       setTasksDone(done);
+      onProgress?.({ done, remaining: 3 - done, pending: [] });
       if (done === 3) {
         playChime();
         onResult({ tone: 'ok', title: OK_TITLE, line: canvas.success });
         onComplete();
       }
     }
-  }, [actions, canvas.task, canvas.success, tasksDone, onResult, onComplete]);
+  }, [actions, canvas.task, canvas.success, tasksDone, onResult, onComplete, onProgress]);
 
   const pointAt = (e: ReactPointerEvent<HTMLCanvasElement>): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -902,6 +905,55 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete }: A
     <div className={styles.canvasTask} data-task={canvas.task}>
       {canvas.prompt && <h2 className={styles.panelTitle}>{canvas.prompt}</h2>}
       <div className={styles.canvasRow}>
+        {/* Board L24-04: tools and canvas on one tinted tray at the start, the task list at the end. */}
+        <div className={styles.canvasTray} data-task={canvas.task}>
+          <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
+            {canvas.task !== 'undo' &&
+              tools.map((t) => (
+                <button key={t} type="button" className={styles.toolButton} aria-pressed={tool === t} aria-label={TOOL_NAMES[t]} onClick={() => setTool(t)}>
+                  <ToolIcon tool={t} />
+                </button>
+              ))}
+            <button type="button" className={styles.toolButton} data-glow={(canvas.task === 'undo' && !finished) || undefined} aria-label="التراجع" onClick={undo}>
+              <ToolIcon tool="undo" />
+            </button>
+            {canvas.task !== 'undo' && (
+              <div className={styles.palette} role="radiogroup" aria-label="الألوان">
+                {COLORS.map((c) => (
+                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLOR_NAMES[COLORS.indexOf(c)]} className={styles.swatch} style={{ background: c }} onClick={() => setColor(c)} />
+                ))}
+              </div>
+            )}
+            {canvas.task === 'card' && (
+              <button
+                type="button"
+                className={styles.doneButton}
+                aria-disabled={!open || finished || undefined}
+                onClick={() => {
+                  if (!open || finished) return;
+                  const url = ref.current?.toDataURL('image/png');
+                  if (url) keepCard(url);
+                  playChime();
+                  setFinished(true);
+                  onComplete();
+                }}
+              >
+                <CheckIcon size={16} />
+                {canvas.doneLabel}
+              </button>
+            )}
+          </div>
+          {canvas.task === 'card' ? (
+            <div className={styles.cardTemplate}>
+              {area}
+              <p className={styles.cardText}>{canvas.cardText}</p>
+              {/* Guest mode has no display name: the child writes or draws it on the printed card. */}
+              <p className={styles.cardFrom}>{canvas.fromLabel}</p>
+            </div>
+          ) : (
+            <div className={styles.drawFrame}>{area}</div>
+          )}
+        </div>
         {canvas.task === 'tools' && (
           <ol className={styles.taskList}>
             {canvas.tasks.map((t, i) => (
@@ -912,52 +964,6 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete }: A
             ))}
           </ol>
         )}
-        {canvas.task === 'card' ? (
-          <div className={styles.cardTemplate}>
-            {area}
-            <p className={styles.cardText}>{canvas.cardText}</p>
-            {/* Guest mode has no display name: the child writes or draws it on the printed card. */}
-            <p className={styles.cardFrom}>{canvas.fromLabel}</p>
-          </div>
-        ) : (
-          <div className={styles.drawFrame}>{area}</div>
-        )}
-        <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
-          {canvas.task !== 'undo' &&
-            tools.map((t) => (
-              <button key={t} type="button" className={styles.toolButton} aria-pressed={tool === t} aria-label={TOOL_NAMES[t]} onClick={() => setTool(t)}>
-                <ToolIcon tool={t} />
-              </button>
-            ))}
-          <button type="button" className={styles.toolButton} data-glow={(canvas.task === 'undo' && !finished) || undefined} aria-label="التراجع" onClick={undo}>
-            <ToolIcon tool="undo" />
-          </button>
-          {canvas.task !== 'undo' && (
-            <div className={styles.palette} role="radiogroup" aria-label="الألوان">
-              {COLORS.map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLOR_NAMES[COLORS.indexOf(c)]} className={styles.swatch} style={{ background: c }} onClick={() => setColor(c)} />
-              ))}
-            </div>
-          )}
-          {canvas.task === 'card' && (
-            <button
-              type="button"
-              className={styles.doneButton}
-              aria-disabled={!open || finished || undefined}
-              onClick={() => {
-                if (!open || finished) return;
-                const url = ref.current?.toDataURL('image/png');
-                if (url) keepCard(url);
-                playChime();
-                setFinished(true);
-                onComplete();
-              }}
-            >
-              <CheckIcon size={16} />
-              {canvas.doneLabel}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

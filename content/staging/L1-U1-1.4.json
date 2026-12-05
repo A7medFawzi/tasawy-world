@@ -211,6 +211,11 @@
         "plate": false,
         "height": 320,
         "right": 123
+      },
+      "optionImages": {
+        "المعالج": "prop_process",
+        "الشاشة": "prop_monitor",
+        "الماوس": "prop_mouse"
       }
     },
     {

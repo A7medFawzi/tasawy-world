@@ -10,7 +10,7 @@ export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflecti
 export interface Line {
   speaker: Speaker;
   text: string;
-  /** The text split into sentences; the bubble shows one sentence at a time («١ من ٣»). */
+  /** The text split into sentences. The bubble shows the whole line; panel parts follow its sentences. */
   sentences: string[];
   /** Pre-generated TTS file name (CLAUDE.md §9). Missing files fall back to text only. */
   audio: string;
@@ -89,6 +89,17 @@ export interface QuizOption {
   feedback?: Line;
   /** Picture option drawn as a 5×5 pixel grid (lesson 1.3). */
   grid?: number[][];
+  /** Picture from the board (prop image path). */
+  image?: string;
+  /** Icon-only option (scripts «طريقة العرض»): the text is the alt text only. */
+  icon?: OptionIcon;
+}
+
+export type OptionIcon = 'key-backspace' | 'key-enter' | 'key-space' | 'tool-undo' | 'tool-eraser' | 'tool-bucket';
+
+/** A line said mid-activity (scripts doc), e.g. after two of three tasks. */
+export interface ProgressLine extends Line {
+  when: { done?: number; remaining?: number; pending?: string };
 }
 
 export interface Quiz {
@@ -98,13 +109,24 @@ export interface Quiz {
   options: QuizOption[];
   ack?: Line;
   grid?: number[][];
+  iconOnly?: boolean;
+  /** The message or link the question is about, drawn as a card beside the prompt. */
+  card?: { kind: 'message'; from: string } | { kind: 'link'; text: string; button: string };
 }
 
 export interface Sort {
   prompt: string | null;
   /** "shapes": drag shapes to their shadows (2.1); "pairs": a function in front of each key (2.1). */
   layout?: 'shapes' | 'pairs';
-  buckets: { id: string; title: string; shape?: Shape; keycap?: string | null }[];
+  buckets: {
+    id: string;
+    title: string;
+    shape?: Shape;
+    keycap?: string | null;
+    /** Dashed border colour and icon, as drawn on the board. */
+    border?: string;
+    icon?: { prop: string; height: number } | { tile: { size: number; radius: number; bg: string; icon: number; stroke: string; svg: string } };
+  }[];
   cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape }[];
   success: Line | null;
   retry: Line | null;
@@ -258,8 +280,10 @@ export interface Slide {
   files?: Files;
   canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string };
-  offscreen?: { title: string | null; steps: string[]; parentNote: string | null };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number };
+  /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
+  offscreen?: { title: string | null; steps: string[]; stepAt: number[]; parentNote: string | null };
+  progressLine?: ProgressLine;
   closing?: { summary: string | null };
   unitClosing?: {
     summary: string | null;

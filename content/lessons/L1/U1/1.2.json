@@ -81,24 +81,24 @@
           "alt": "ساوي لا يسمع، والميكروفون مطفأ",
           "height": 320,
           "aspect": 0.5178,
-          "right": 50,
-          "bottom": 62
+          "right": 53,
+          "bottom": 44
         },
         {
           "asset": "salma_welcome",
           "alt": "سلمى ترحّب",
           "height": 350,
           "aspect": 0.7018,
-          "right": 459,
-          "bottom": 56
+          "right": 477,
+          "bottom": 40
         },
         {
           "asset": "adam_point",
           "alt": "آدم يشير",
           "height": 350,
           "aspect": 0.4626,
-          "right": 751,
-          "bottom": 56
+          "right": 765,
+          "bottom": 40
         }
       ],
       "boardBubbles": {
@@ -118,24 +118,24 @@
             "alt": "ساوي لا يسمع، والميكروفون مطفأ",
             "height": 320,
             "aspect": 0.5178,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_welcome",
             "alt": "سلمى ترحّب",
             "height": 350,
             "aspect": 0.7018,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           },
           "adam": {
             "asset": "adam_idle",
             "alt": "آدم",
             "height": 350,
             "aspect": 0.3733,
-            "right": 751,
-            "bottom": 56
+            "right": 765,
+            "bottom": 40
           }
         },
         "2": {
@@ -144,8 +144,8 @@
             "alt": "سلمى قلقة",
             "height": 350,
             "aspect": 0.3802,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           }
         },
         "3": {
@@ -154,8 +154,8 @@
             "alt": "آدم يشير",
             "height": 350,
             "aspect": 0.4626,
-            "right": 751,
-            "bottom": 56
+            "right": 765,
+            "bottom": 40
           }
         },
         "4": {
@@ -164,8 +164,8 @@
             "alt": "ساوي",
             "height": 320,
             "aspect": 0.5434,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           }
         },
         "5": {
@@ -174,16 +174,16 @@
             "alt": "ساوي يلوّح",
             "height": 320,
             "aspect": 0.6687,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_celebrate",
             "alt": "سلمى فرحانة",
             "height": 350,
             "aspect": 0.5784,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           }
         }
       },
@@ -248,15 +248,18 @@
         "options": [
           {
             "id": "a",
-            "text": "نكتب له"
+            "text": "نكتب له",
+            "image": "/art/props/prop_keyboard.webp"
           },
           {
             "id": "b",
-            "text": "نتكلّم معه"
+            "text": "نتكلّم معه",
+            "image": "/art/props/prop_mic.webp"
           },
           {
             "id": "c",
-            "text": "نلمس الشاشة"
+            "text": "نلمس الشاشة",
+            "image": "/art/props/prop_tablet_touch.webp"
           }
         ],
         "ack": {
@@ -864,10 +867,18 @@
       "offscreen": {
         "title": "لعبة: أنا الكمبيوتر",
         "steps": [
-          "يقول أحد والديك أمرًا، مثل: ارسم شمسًا. هذا هو المُدخَل.",
-          "أنت تفكّر. وهذه هي المُعالَجة.",
-          "ثم ترسم. وهذا هو المُخرَج.",
-          "تبادلا الأدوار!"
+          "هو يقول أمرًا، مثل: ارسم شمسًا.",
+          "هذا هو المُدخَل.",
+          "أنت تفكّر، وهذه هي المُعالَجة.",
+          "ثم ترسم، وهذا هو المُخرَج.",
+          "ثم تبادلا الأدوار!"
+        ],
+        "stepAt": [
+          1,
+          2,
+          3,
+          4,
+          5
         ],
         "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم."
       }

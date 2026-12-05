@@ -541,10 +541,25 @@ function SunScribble() {
 
 /* ================= other templates ================= */
 
-export function OffscreenPanel({ title, steps, note, reached, all }: { title: string | null; steps: string[]; note: string | null; reached: number; all: boolean }) {
+export function OffscreenPanel({
+  title,
+  steps,
+  stepAt,
+  note,
+  reached,
+  all,
+}: {
+  title: string | null;
+  steps: string[];
+  /** Sentence of the slide at which each step appears (the step is shown as its sentence is read). */
+  stepAt: number[];
+  note: string | null;
+  reached: number;
+  all: boolean;
+}) {
   return (
     <div className={styles.offscreen}>
-      <h2 className={styles.panelTitle} data-offscreen="">
+      <h2 className={styles.panelTitle} data-offscreen="" data-missing={title ? undefined : 'TODO(content)'}>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FE7101" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 11l8-7 8 7" />
           <path d="M6 10v10h12V10" />
@@ -553,7 +568,7 @@ export function OffscreenPanel({ title, steps, note, reached, all }: { title: st
       </h2>
       <ol className={styles.steps}>
         {steps.map((s, i) => (
-          <Appear key={i} as="li" on={all || reached >= i + 1}>
+          <Appear key={i} as="li" on={all || reached >= (stepAt[i] ?? i + 1)}>
             <span className={styles.stepNumber} aria-hidden="true">
               {toArabicDigits(i + 1)}
             </span>
@@ -571,12 +586,24 @@ export function OffscreenPanel({ title, steps, note, reached, all }: { title: st
   );
 }
 
-export function ReflectionCard({ label, question, hint }: { label?: string; question: string | null; hint?: string }) {
+export function ReflectionCard({ label, question, hint, titleSize }: { label?: string; question: string | null; hint?: string; titleSize?: number }) {
   return (
-    <div className={styles.reflection}>
+    <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
-      <h2>{question}</h2>
-      {hint && <p>{hint}</p>}
+      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>{question}</h2>
+      {hint &&
+        (label ? (
+          // «لا تكتب»: a quiet row with a thinking face (board L31-07)
+          <div className={styles.reflectionHint}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-purple)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" />
+              <path d="M9 10h.01M15 10h.01M8.5 14.5c2 2 5 2 7 0" />
+            </svg>
+            <p>{hint}</p>
+          </div>
+        ) : (
+          <p>{hint}</p>
+        ))}
     </div>
   );
 }
