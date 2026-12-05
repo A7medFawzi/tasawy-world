@@ -47,12 +47,13 @@ function vocalize(text) {
 const stripTashkeel = (t) => String(t).replace(/[\u064B-\u0652]/g, '');
 
 /** A card drawn inside a question panel; every text in it must be part of the doc's prompt. */
-function promptCard(card, prompt, where) {
-  const plain = stripTashkeel(prompt ?? '');
+function promptCard(card, prompt, where, message = null) {
+  const plainPrompt = stripTashkeel(prompt ?? '');
   for (const t of [card.from, card.text, card.button].filter(Boolean)) {
-    if (!plain.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
+    if (!plainPrompt.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
   }
-  return card;
+  // The message itself is an on-screen text from «نصوص الشاشة» (L34-04).
+  return card.kind === 'message' && message ? { ...card, message } : card;
 }
 /** Share of the board text's words found in a line (tashkeel and punctuation ignored). */
 function contains(line, boardText) {
@@ -61,6 +62,53 @@ function contains(line, boardText) {
   const L = new Set(w(line));
   return B.length ? B.filter((x) => L.has(x)).length / B.length : 0;
 }
+/* ---------- on-screen texts (scripts doc «نصوص الشاشة») ---------- */
+// Texts shown on screen but not voiced (panel titles, card labels, hints, buttons) come from the doc's
+// «نصوص الشاشة» table, by board. A board text that is neither in the table nor in the voiced script is
+// dropped and reported as TODO(content); a near copy of a table row is replaced by the table's wording.
+const SCRIPTS_MD = fs.readFileSync(SCRIPTS, 'utf8');
+const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
+const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
+const DOC_BODY = plain(SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD);
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d) \| ([^|]+) \| (.+?) \|$/gm)]
+  .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
+if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
+const screenFixes = [];
+const dice = (a, b) => {
+  const x = plain(a).split(' ');
+  const y = new Set(plain(b).split(' '));
+  return (2 * x.filter((w) => y.has(w)).length) / (x.length + y.size);
+};
+/** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
+function screenText(boards, text, where) {
+  const rows = SCREEN_TEXTS.filter((r) => boards.includes(r.board));
+  const exact = rows.find((r) => plain(r.text) === plain(text));
+  if (exact) return ((exact.used = true), exact.text);
+  if (DOC_BODY.includes(plain(text))) return text;
+  const near = rows.map((r) => [r, dice(text, r.text)]).sort((a, b) => b[1] - a[1])[0];
+  if (near && near[1] >= 0.6) {
+    near[0].used = true;
+    screenFixes.push(`${where}: «${text}» → «${near[0].text}»`);
+    return near[0].text;
+  }
+  todos.push(`${where}: board text «${text}» is not in the scripts doc`);
+  return null;
+}
+const SCREEN_SKIP = /^(board|boards|background|asset|template|alt|kind|shape|layout|src|image|prop|n|blur)$/;
+/** Every Arabic string in a staging slide, checked against the doc (keys of lookup tables are not shown). */
+function checkScreenTexts(v, boards, where, key = '') {
+  if (Array.isArray(v)) return v.map((x) => checkScreenTexts(x, boards, where));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, SCREEN_SKIP.test(k) ? x : checkScreenTexts(x, boards, where, k)]));
+  if (typeof v === 'string' && /[\u0600-\u06FF]/.test(v)) return screenText(boards, v, `${where}${key ? ` ${key}` : ''}`);
+  return v;
+}
+/** A table row of a given kind for a board («عنوان نشاط البيت», «نص الرسالة في البطاقة»). */
+function screenRow(boards, where) {
+  const r = SCREEN_TEXTS.find((x) => boards.includes(x.board) && x.where === where);
+  if (r) r.used = true;
+  return r?.text ?? null;
+}
+
 const usedKeys = new Map(); // "lesson|board|table" -> Set of keys used
 function byText(table, text, where) {
   if (!table) return undefined;
@@ -214,11 +262,12 @@ for (const file of stagingFiles) {
   const slides = script.slides.map((raw) => {
     let st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
+    st = checkScreenTexts(st, st.boards ?? [st.board], `${lessonId} s${raw.number}`);
     const s = vocalizeSlide(applyFounder(raw, st));
     const ad = st.activityData ? { ...st.activityData } : undefined;
     // An activity's panel title must be the scripts' words: kept only if every word is in this
     // slide's text in the scripts, else the first sentence of the slide's instruction line.
-    if (ad?.prompt) {
+    if (ad?.prompt && !SCREEN_TEXTS.some((r) => (st.boards ?? [st.board]).includes(r.board) && plain(r.text) === plain(ad.prompt))) {
       const docText = [raw.screen ?? '', ...raw.lines.map((l) => l.text), ...(raw.tasks?.items ?? [])].join(' ');
       const w = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       const have = new Set(w(docText));
@@ -319,7 +368,7 @@ for (const file of stagingFiles) {
         ...(s.iconOnly ? { iconOnly: true } : {}),
         // The message or link the question is about, as a card in the panel (L34-04, L34-05).
         // Its words must come from the doc's «الشاشة» line.
-        ...(st.promptCard ? { card: promptCard(st.promptCard, s.prompt, `${lessonId} ${id}`) } : {}),
+        ...(st.promptCard ? { card: promptCard(st.promptCard, s.prompt, `${lessonId} ${id}`, screenRow(base.board, 'نص الرسالة في البطاقة')) } : {}),
         ...(s.ack ? { ack: line(lessonId, id, 'ack', s.ack.speaker, s.ack.text) } : {}),
       };
       if (!s.prompt) todos.push(`${lessonId} ${id}: quiz has no prompt`);
@@ -491,14 +540,16 @@ for (const file of stagingFiles) {
         from = best;
         return best;
       });
+      // «الشاشة» in the slide, else the table's «عنوان نشاط البيت» for this board.
+      const offTitle = s.prompt ?? screenRow(base.board, 'عنوان نشاط البيت');
       base.offscreen = {
-        title: s.prompt ?? null,
+        title: offTitle,
         steps,
         // Sentence index (in the slide) at which each step appears.
         stepAt,
         parentNote: s.parentNote ?? null,
       };
-      if (!s.prompt) todos.push(`${lessonId} ${id}: off-screen activity has no «الشاشة» title`);
+      if (!offTitle) todos.push(`${lessonId} ${id}: off-screen activity has no «الشاشة» title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);
     }
     if (s.afterSteps) base.lines.push(line(lessonId, id, pad(base.lines.length + 1), s.afterSteps.speaker, vocalize(s.afterSteps.text)));
@@ -572,4 +623,7 @@ if (unused.length) {
 
 console.log(`${check ? 'Checked' : 'Wrote'} ${written.length} lessons.`);
 if (replacedTitles.length && !check) console.log(`Activity titles not in the scripts, replaced by the instruction's first sentence (${replacedTitles.length}):\n- ${replacedTitles.join('\n- ')}`);
+if (screenFixes.length) console.log(`On-screen texts corrected to the «نصوص الشاشة» table — ${screenFixes.length}:\n- ${screenFixes.join('\n- ')}`);
+const unusedScreen = SCREEN_TEXTS.filter((r) => !r.used);
+if (unusedScreen.length) console.log(`«نصوص الشاشة» rows not shown anywhere — ${unusedScreen.length}:\n- ${unusedScreen.map((r) => `${r.board} ${r.where}: «${r.text}»`).join('\n- ')}`);
 if (todos.length) console.log(`TODO(content) — ${todos.length}:\n- ${todos.join('\n- ')}`);

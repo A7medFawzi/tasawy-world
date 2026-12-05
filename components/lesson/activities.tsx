@@ -388,15 +388,19 @@ function PromptCard({ card }: { card: NonNullable<Quiz['card']> }) {
         <b>{card.from}</b>
       </div>
       <div className={styles.promptBody}>
-        {/* the request for a photo, as a picture (the doc gives no quoted message) */}
-        <span className={styles.promptBubble}>
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-purple)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2.5" />
-            <circle cx="9" cy="10" r="1.8" />
-            <path d="M21 16l-5-5-8 8" />
-          </svg>
-          <b>?</b>
-        </span>
+        {card.message ? (
+          <span className={styles.promptBubble}>{card.message}</span>
+        ) : (
+          // no message text in the doc: the request for a photo, as a picture
+          <span className={styles.promptBubble}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-purple)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <circle cx="9" cy="10" r="1.8" />
+              <path d="M21 16l-5-5-8 8" />
+            </svg>
+            <b>?</b>
+          </span>
+        )}
       </div>
     </div>
   );

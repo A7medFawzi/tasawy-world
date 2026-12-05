@@ -948,6 +948,6 @@
 .promptFrom b { font: 800 16px var(--font-ar); color: var(--tasawi-muted); }
 .promptAvatar { width: 38px; height: 38px; border-radius: 50%; background: #EEEAF3; display: grid; place-items: center; }
 .promptBody { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-.promptBubble { align-self: flex-end; display: flex; align-items: center; gap: 6px; background: #F3F1F6; border-radius: 16px 16px 16px 4px; padding: 9px 13px; font: 800 20px var(--font-ar); color: var(--tasawi-deep); }
+.promptBubble { align-self: flex-end; max-width: 85%; display: flex; align-items: center; gap: 6px; background: #F3F1F6; border-radius: 16px 16px 16px 4px; padding: 9px 13px; font: 700 16px/1.6 var(--font-ar); color: var(--tasawi-deep); }
 .promptLinkText { font: 800 18px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 .promptLinkButton { background: var(--tasawi-orange); color: var(--tasawi-deep); border-radius: 12px; padding: 6px 16px; font: 800 15px var(--font-ar); }

@@ -447,7 +447,7 @@
       "activity": "files",
       "files": {
         "task": "save",
-        "prompt": "اضغط «احفظ».",
+        "prompt": "سمِّ بطاقتك اسمًا واضحًا، وضعها في مجلدها.",
         "windowTitle": "احفظ بطاقتك",
         "nameLabel": "اسم الملف",
         "folderLabel": "المجلد",

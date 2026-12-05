@@ -442,7 +442,16 @@
         "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
         "blurPx": 7
       },
-      "lines": [],
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ضع كلّ وظيفة أمام مفتاحها.",
+          "sentences": [
+            "ضع كلّ وظيفة أمام مفتاحها."
+          ],
+          "audio": "L1-U2-2.1-s6-01-sawi.mp3"
+        }
+      ],
       "panelHeight": 440,
       "panelTitleSize": 28,
       "column": {
@@ -454,7 +463,7 @@
       },
       "activity": "sort",
       "sort": {
-        "prompt": null,
+        "prompt": "ضع كل وظيفة أمام مفتاحها.",
         "layout": "pairs",
         "buckets": [
           {
@@ -737,7 +746,7 @@
         "right": 124
       },
       "offscreen": {
-        "title": null,
+        "title": "لوحة مفاتيح من الكرتون",
         "steps": [
           "ارسم عليها الحروف، واكتب اسمك بالضغط على الحروف واحدًا واحدًا.",
           "ثم دع أحد والديك يجرّب."
@@ -796,7 +805,7 @@
   ],
   "offScreen": {
     "slide": "s9",
-    "title": null,
+    "title": "لوحة مفاتيح من الكرتون",
     "parentNote": "اجلسوا بجانب طفلكم في البداية، واهتموا بجلسته: الظهر مستقيم، والشاشة أمام عينيه، والجلسة قصيرة."
   }
 }

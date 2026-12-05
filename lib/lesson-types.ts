@@ -111,7 +111,7 @@ export interface Quiz {
   grid?: number[][];
   iconOnly?: boolean;
   /** The message or link the question is about, drawn as a card beside the prompt. */
-  card?: { kind: 'message'; from: string } | { kind: 'link'; text: string; button: string };
+  card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
 }
 
 export interface Sort {
