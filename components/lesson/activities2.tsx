@@ -1078,6 +1078,13 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
         {/* Board L24-04: tools and canvas on one tinted tray at the start, the task list at the end. */}
         <div className={styles.canvasTray} data-task={canvas.task}>
           <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
+            {canvas.task === 'undo' &&
+              // Board L24-03: the whole toolbar is there; only «التراجع» is lit, the others wait.
+              UNDO_TOOLBAR.map(([name, d]) => (
+                <button key={name} type="button" className={styles.toolButton} aria-label={name} aria-disabled="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
+                </button>
+              ))}
             {canvas.task !== 'undo' &&
               tools.map((t) => (
                 <button key={t} type="button" className={styles.toolButton} aria-pressed={tool === t} aria-label={TOOL_NAMES[t]} onClick={() => setTool(t)}>
@@ -1136,6 +1143,14 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
     </div>
   );
 }
+
+/** Board L24-03 toolbar icons (from the design source, never from user input). */
+const UNDO_TOOLBAR: [string, string][] = [
+  ['الفرشاة', '<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>'],
+  ['الممحاة', '<path d="M4 15l9-9 7 7-7 7H8z"/><path d="M9 11l6 6M8 20h12"/>'],
+  ['دلو التلوين', '<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14c1 1.6 1.5 2.6 1.5 3.3a1.5 1.5 0 01-3 0c0-.7.5-1.7 1.5-3.3z"/>'],
+  ['الأشكال', '<circle cx="8" cy="8" r="4"/><rect x="12" y="12" width="8" height="8" rx="1"/>'],
+];
 
 function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
   const d: Record<string, string> = {

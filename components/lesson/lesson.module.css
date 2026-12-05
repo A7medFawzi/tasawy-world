@@ -1083,3 +1083,9 @@
 .miniSteps[data-big] li span { width: 44px; height: 44px; flex: none; font: 800 21px var(--font-ar); color: var(--tasawi-deep); }
 .miniSteps[data-big] li[data-done] span { color: var(--tasawi-white); }
 .restoredFile { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; background: var(--feedback-correct-bg); border: 2px solid var(--feedback-correct); border-radius: 14px; padding: 4px 12px; font: 700 15px var(--font-ar); color: var(--tasawi-deep); }
+/* board L24-03: the full toolbar beside Salma's drawing; only «التراجع» is lit */
+.canvasTray[data-task='undo'] .toolButton { border-radius: 16px; box-shadow: 0 3px 0 var(--tasawi-border); }
+.canvasTray[data-task='undo'] .toolButton[aria-disabled='true'] { cursor: default; }
+.canvasTray[data-task='undo'] .toolButton[data-glow] { background: #FFF3CF; border: 3px solid #E09A00; box-shadow: 0 4px 0 #E09A00, 0 0 0 7px rgba(255, 190, 33, 0.35); }
+.canvasTray[data-task='undo'] .drawArea { width: auto; height: 292px; max-width: 100%; margin-inline: auto; border-radius: 16px; }
+.canvasTray[data-task='undo'] { justify-content: space-between; }

@@ -535,6 +535,36 @@ function MouseIcon({ kind }: { kind: string }) {
   );
 }
 
+/** Board L23-01: the cluttered desktop's files, each a different colour and kind, in board order. */
+const MESSY: [string, 'lines' | 'plain' | 'dot' | 'photo'][] = [
+  ['#B9AFCB', 'lines'],
+  ['#FF8A65', 'plain'],
+  ['#7CC3EA', 'dot'],
+  ['#B9AFCB', 'plain'],
+  ['#9EE0D6', 'lines'],
+  ['#FFBE21', 'plain'],
+  ['#F7A9C4', 'photo'],
+  ['#B9AFCB', 'lines'],
+];
+function MessyFile({ k }: { k: number }) {
+  const [color, kind] = MESSY[k % MESSY.length]!;
+  return (
+    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M38 6v12h12" fill={color} stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      {kind === 'lines' && <path d="M20 30h22M20 37h22M20 44h16" stroke="#B9AFCB" strokeWidth="3" strokeLinecap="round" />}
+      {kind === 'dot' && <circle cx="31" cy="38" r="8" fill="#FFBE21" />}
+      {kind === 'photo' && (
+        <>
+          <rect x="19" y="28" width="24" height="22" rx="3" fill="#B9D7FF" />
+          <circle cx="31" cy="40" r="6" fill="#8C84A3" />
+          <path d="M26 35l2-4 2 4M32 35l2-4 2 4" fill="#8C84A3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /** Board L23-02: a sheet of paper with a folded corner and a gold dot. */
 function FileSheet() {
   return (
@@ -915,9 +945,9 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
                 {c.text && <p className={c.wavy ? styles.wavyText : undefined}>{c.text}</p>}
                 {c.desktop && (
                   <div className={styles.messyDesktop}>
-                    {c.desktop.map((n) => (
+                    {c.desktop.map((n, k) => (
                       <span key={n}>
-                        <ItemImage image="icon:file" />
+                        <MessyFile k={k} />
                         {n}
                       </span>
                     ))}

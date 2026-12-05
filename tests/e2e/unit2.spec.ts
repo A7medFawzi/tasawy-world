@@ -192,6 +192,9 @@ test('files: open the bin, pick the drawing, restore it', async ({ page }) => {
 
 test('canvas: undo removes the black line', async ({ page }) => {
   await openAt(page, 'L1-U2-2.4', 's3');
+  // board L24-03: the whole toolbar is shown; only «التراجع» is lit
+  for (const t of ['الفرشاة', 'الممحاة', 'دلو التلوين', 'الأشكال'])
+    await expect(page.getByRole('button', { name: t, exact: true })).toHaveAttribute('aria-disabled', 'true');
   await page.getByRole('button', { name: 'التراجع' }).click({ force: true }); // it pulses
   await expect(status(page)).toContainText('اختفى الخط');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
