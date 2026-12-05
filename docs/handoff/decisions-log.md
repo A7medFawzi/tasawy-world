@@ -90,3 +90,8 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 ## Process
 - **Who builds.** Claude Code builds; a human developer reviews.
 - **Design source.** The canvas artifact is the design source; this package is a snapshot of it on 2 December 2026. If the canvas and this package disagree on a screen, ask the founder which one is current.
+
+## Decisions of 5 December 2026
+- **Character heights.** One scale everywhere: Sawi 320, Salma and Adam 350, Grandma Noor 380. The unit-1 street scenes (L11-01, L12-01, L13-01, L14-01..03, MainD, L11-Motion) were drawn larger and are now resized to these heights.
+- **Sawi on answers.** Full body after an answer: `sawi_celebrate` when correct, `sawi_encourage` when wrong. The round plate is only for head-only portraits, such as while the question is asked.
+- **Text vs boards.** Kid-facing text comes only from the scripts doc. Boards supply layout, sizes, positions and pictures.
