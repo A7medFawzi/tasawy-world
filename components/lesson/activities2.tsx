@@ -901,6 +901,14 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
     />
   );
 
+  const palette = (
+    <div className={styles.palette} role="radiogroup" aria-label="الألوان">
+      {COLORS.map((c) => (
+        <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLOR_NAMES[COLORS.indexOf(c)]} className={styles.swatch} style={{ background: c }} onClick={() => setColor(c)} />
+      ))}
+    </div>
+  );
+
   return (
     <div className={styles.canvasTask} data-task={canvas.task}>
       {canvas.prompt && <h2 className={styles.panelTitle}>{canvas.prompt}</h2>}
@@ -917,13 +925,7 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
             <button type="button" className={styles.toolButton} data-glow={(canvas.task === 'undo' && !finished) || undefined} aria-label="التراجع" onClick={undo}>
               <ToolIcon tool="undo" />
             </button>
-            {canvas.task !== 'undo' && (
-              <div className={styles.palette} role="radiogroup" aria-label="الألوان">
-                {COLORS.map((c) => (
-                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLOR_NAMES[COLORS.indexOf(c)]} className={styles.swatch} style={{ background: c }} onClick={() => setColor(c)} />
-                ))}
-              </div>
-            )}
+            {canvas.task === 'card' && palette}
             {canvas.task === 'card' && (
               <button
                 type="button"
@@ -951,7 +953,11 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
               <p className={styles.cardFrom}>{canvas.fromLabel}</p>
             </div>
           ) : (
-            <div className={styles.drawFrame}>{area}</div>
+            // the colours sit in a row under the canvas, so the tool column stays as short as the board's
+            <div className={styles.drawColumn}>
+              <div className={styles.drawFrame}>{area}</div>
+              {canvas.task === 'tools' && palette}
+            </div>
           )}
         </div>
         {canvas.task === 'tools' && (

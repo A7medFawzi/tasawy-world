@@ -880,6 +880,8 @@
 .canvasTray { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: stretch; }
 .canvasTray:not([data-task='card']) { position: relative; background: #F3EDF9; border-radius: 22px; padding: 10px; }
 .canvasTray[data-task='card'] .toolbar { order: 1; }
+.drawColumn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.drawColumn .palette { display: flex; justify-content: center; gap: 8px; }
 .canvasTray:not([data-task='card']) .drawFrame { border: 0; border-radius: 16px; }
 .taskList { flex: none; width: 210px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 700 15px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 .taskList li { display: flex; gap: 8px; align-items: flex-start; border-radius: 12px; padding: 6px 8px; background: var(--tasawi-cream); }

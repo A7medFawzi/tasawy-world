@@ -71,8 +71,8 @@ export function ui(page) {
   }
   /** Drag on the drawing canvas, in canvas units (520×300). */
   async function draw(points) {
-    const box = await slide().locator('[role="img"][aria-label]').filter({ has: page.locator('svg, canvas') }).first().boundingBox()
-      .catch(() => null) || await slide().locator('svg[role="img"], [role="img"]').last().boundingBox();
+    const box = await slide().locator('canvas[role="img"]').first().boundingBox({ timeout: 2000 }).catch(() => null)
+      || await slide().locator('svg[role="img"], [role="img"]').last().boundingBox();
     const at = ([x, y]) => [box.x + (x / 520) * box.width, box.y + (y / 300) * box.height];
     const [sx, sy] = at(points[0]);
     await page.mouse.move(sx, sy);
@@ -139,13 +139,15 @@ export const STATES = {
     await u.tap('رسمة الوردة');
   },
   'L24-04': async (u) => {
+    // a circle is placed with one tap (radius 50), then filled at the same point
     await u.tap('دائرة');
-    await u.draw([[60, 100], [110, 150], [160, 200]]);
+    await u.draw([[160, 150], [160, 150]]);
     await u.tap('أزرق');
     await u.tap('دلو التلوين');
-    await u.draw([[110, 150], [110, 150]]);
+    await u.draw([[160, 150], [160, 150]]);
+    await u.tap('برتقالي');
     await u.tap('الفرشاة');
-    await u.draw([[230, 60], [250, 120], [270, 200], [300, 240]]);
+    await u.draw([[300, 60], [330, 120], [310, 190], [350, 240]]);
     await u.tap('الممحاة'); // board: two tasks done, the eraser picked for the third
   },
   'L24-05': async (u) => {
