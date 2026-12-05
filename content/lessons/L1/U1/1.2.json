@@ -271,6 +271,9 @@
             "هيّا نتعرف عليها."
           ],
           "audio": "L1-U1-1.2-s2-ack-sawi.mp3"
+        },
+        "hint": {
+          "text": "اختر طريقة"
         }
       }
     },
@@ -766,7 +769,11 @@
               "title": "رائع!"
             }
           }
-        ]
+        ],
+        "promptImage": {
+          "src": "/art/props/prop_phone.webp",
+          "height": 110
+        }
       }
     },
     {
@@ -838,7 +845,12 @@
               "title": "أحسنت!"
             }
           }
-        ]
+        ],
+        "promptImage": {
+          "src": "/art/props/prop_speakers.webp",
+          "height": 120
+        },
+        "optionsRow": true
       }
     },
     {

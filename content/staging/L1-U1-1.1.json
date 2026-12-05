@@ -69,6 +69,9 @@
         "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
+      },
+      "quizHint": {
+        "text": "اختر ما تظنّه"
       }
     },
     {

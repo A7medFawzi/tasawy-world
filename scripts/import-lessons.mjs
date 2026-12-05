@@ -409,6 +409,10 @@ for (const file of stagingFiles) {
         // Its words must come from the doc's «الشاشة» line.
         ...(st.promptCard ? { card: promptCard(st.promptCard, s.prompt, `${lessonId} ${id}`, screenRow(base.board, 'نص الرسالة في البطاقة')) } : {}),
         ...(s.ack ? { ack: line(lessonId, id, 'ack', s.ack.speaker, s.ack.text) } : {}),
+        // From the boards, approved by the founder (Unit 1 review): a guide line, a picture, one row.
+        ...(st.quizHint ? { hint: st.quizHint } : {}),
+        ...(st.promptImage ? { promptImage: { src: `/art/props/${st.promptImage.prop}.webp`, height: st.promptImage.height } } : {}),
+        ...(st.optionsRow ? { optionsRow: true } : {}),
       };
       if (!s.prompt) todos.push(`${lessonId} ${id}: quiz has no prompt`);
       if (!s.explore && !s.options.some((o) => o.correct)) todos.push(`${lessonId} ${id}: quiz has no correct option`);
@@ -435,7 +439,10 @@ for (const file of stagingFiles) {
           const b = bucketTitles.indexOf(group.bucket);
           if (b === -1) todos.push(`${lessonId} ${id}: card group «${group.bucket}» matches no bucket`);
           return group.items.map((text) => ({ text, bucket: bucketId(b) }));
-        }).map((c, i) => ((img) => ({ id: `c${i + 1}`, ...c, ...(img ? { image: img } : {}) }))(byText(st.cardImages, c.text, `${lessonId}|${st.board}|cardImages`))),
+        }).map((c, i) => ((img, icon) => ({ id: `c${i + 1}`, ...c, ...(img ? { image: img } : {}), ...(icon ? { icon } : {}) }))(
+          byText(st.cardImages, c.text, `${lessonId}|${st.board}|cardImages`),
+          byText(st.cardIcons, c.text, `${lessonId}|${st.board}|cardIcons`),
+        )),
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -456,6 +463,7 @@ for (const file of stagingFiles) {
       base.activity = 'bits';
       base.bits = {
         prompt: s.prompt ?? null,
+        ...(st.bitsHint ? { hint: st.bitsHint } : {}),
         size: 5,
         solution: s.solution ?? null,
         // From the scripts' hint line: «يظهر بعد محاولتين … يتفعّل «التالي» … بعد 3 محاولات».
@@ -668,7 +676,7 @@ const unused = [];
 for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
   for (const st of staging.slides) {
-    for (const table of ['cardImages', 'optionGrids', 'optionImages']) {
+    for (const table of ['cardImages', 'cardIcons', 'optionGrids', 'optionImages']) {
       for (const k of Object.keys(st[table] ?? {})) {
         if (!usedKeys.get(`${staging.lesson}|${st.board}|${table}`)?.has(k)) unused.push(`${staging.lesson} ${st.board} ${table}: «${k}» matches no text`);
       }

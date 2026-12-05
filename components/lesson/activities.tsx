@@ -100,13 +100,25 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
           <PromptCard card={quiz.card} />
           {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
         </div>
+      ) : quiz.promptImage ? (
+        // Boards L12-07, L12-08: the thing the question is about, beside the prompt
+        <div className={styles.quizHead}>
+          <img src={quiz.promptImage.src} alt="" draggable={false} style={{ height: quiz.promptImage.height }} />
+          {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
+        </div>
       ) : (
         quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>
+      )}
+      {quiz.hint && (quiz.hint.text || quiz.hint.swatches?.length) && (
+        <p className={styles.quizHint}>
+          {quiz.hint.swatches?.map((c) => <span key={c} className={styles.hintSwatch} style={{ background: c }} aria-hidden="true" />)}
+          {quiz.hint.text}
+        </p>
       )}
       {/* Board L13-06: the code grid beside the picture options, in one row. */}
       <div className={quiz.grid && pictures ? styles.quizRow : styles.quizStack}>
       {quiz.grid && <NumberGrid grid={quiz.grid} />}
-      <div className={pictures ? styles.pictureOptions : styles.options} role="group" aria-label={quiz.prompt ?? undefined}>
+      <div className={pictures ? styles.pictureOptions : styles.options} data-row={quiz.optionsRow || undefined} role="group" aria-label={quiz.prompt ?? undefined}>
         {quiz.options.map((o, i) => {
           const st = states[o.id] ?? 'idle';
           return (
@@ -324,8 +336,8 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                   {sort.cards
                     .filter((c) => placed[c.id] === b.id)
                     .map((c) =>
-                      c.image ? (
-                        <SortCard key={c.id} text={c.text} image={c.image} state="placed" />
+                      c.image || c.icon ? (
+                        <SortCard key={c.id} text={c.text} image={c.image} icon={c.icon} state="placed" />
                       ) : (
                         // a text card shrinks to a small pill with a tick once it is in its bin
                         <span key={c.id} className={styles.placedPill}>
@@ -388,7 +400,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                   <ShapeIcon shape={c.shape} size={76} />
                 </span>
               ) : (
-                <SortCard text={c.text} image={c.image} state={selected === c.id ? 'selected' : 'idle'} />
+                <SortCard text={c.text} image={c.image} icon={c.icon} state={selected === c.id ? 'selected' : 'idle'} />
               )}
             </button>
           );
@@ -467,11 +479,17 @@ export function ShapeIcon({ shape, shadow = false, size = 64 }: { shape: 'circle
   );
 }
 
-function SortCard({ text, image, state }: { text: string; image?: string; state: 'idle' | 'selected' | 'placed' }) {
+function SortCard({ text, image, icon, state }: { text: string; image?: string; icon?: string; state: 'idle' | 'selected' | 'placed' }) {
   const sized = usePropStyle(image);
   return (
-    <span className={styles.sortCard} data-state={state} data-image={Boolean(image) || undefined}>
+    <span className={styles.sortCard} data-state={state} data-image={Boolean(image) || undefined} data-icon={Boolean(icon) || undefined}>
       {image && <img src={propSrc(image)} alt="" draggable={false} style={sized} />}
+      {icon && (
+        // Board L14-07: a line icon on a lilac tile (the SVG comes from the board, never from user input)
+        <span className={styles.sortIconTile} aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6D2EC1" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: icon }} />
+        </span>
+      )}
       <span>{text}</span>
       {state === 'placed' && (
         <span className={styles.placedTick} aria-hidden="true">
@@ -644,6 +662,16 @@ export function BitsActivity({ bits, open, solved, onResult, onComplete }: Activ
     <div className={styles.bits}>
       <div className={styles.bitsText}>
         {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+        {bits.hint?.some(Boolean) && (
+          <p className={styles.bitsHint}>
+            {bits.hint.filter((l): l is string => Boolean(l)).map((l, i) => (
+              <span key={i}>
+                {/* «0» muted and «1» gold-brown, as on board L13-05 */}
+                {l.split(/([01])/).map((part, k) => (part === '0' ? <b key={k} data-bit="0">0</b> : part === '1' ? <b key={k} data-bit="1">1</b> : part))}
+              </span>
+            ))}
+          </p>
+        )}
         <div className={styles.legend}>
           <span className={styles.legendCell} data-on="true" aria-hidden="true" />
           <span>= 1</span>

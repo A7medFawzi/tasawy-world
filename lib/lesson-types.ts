@@ -119,6 +119,12 @@ export interface Quiz {
   iconOnly?: boolean;
   /** The message or link the question is about, drawn as a card beside the prompt. */
   card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
+  /** A short guide under the prompt (boards L11-02, L12-02, L13-02; founder approved), with colour swatches. */
+  hint?: { text: string | null; swatches?: string[] };
+  /** A picture before the prompt (boards L12-07, L12-08). */
+  promptImage?: { src: string; height: number };
+  /** Options side by side in one row (board L12-08). */
+  optionsRow?: boolean;
 }
 
 export interface Sort {
@@ -134,7 +140,7 @@ export interface Sort {
     border?: string;
     icon?: { prop: string; height: number } | { tile: { size: number; radius: number; bg: string; icon: number; stroke: string; svg: string } };
   }[];
-  cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape }[];
+  cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
   success: Line | null;
   retry: Line | null;
 }
@@ -148,6 +154,8 @@ export interface Order {
 
 export interface Bits {
   prompt: string | null;
+  /** How to play, under the title (board L13-05; founder approved): «0» and «1» are drawn as digits. */
+  hint?: (string | null)[];
   size: number;
   solution: number[][] | null;
   hintAfterAttempts: number;

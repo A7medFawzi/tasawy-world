@@ -1089,3 +1089,20 @@
 .canvasTray[data-task='undo'] .toolButton[data-glow] { background: #FFF3CF; border: 3px solid #E09A00; box-shadow: 0 4px 0 #E09A00, 0 0 0 7px rgba(255, 190, 33, 0.35); }
 .canvasTray[data-task='undo'] .drawArea { width: auto; height: 292px; max-width: 100%; margin-inline: auto; border-radius: 16px; }
 .canvasTray[data-task='undo'] { justify-content: space-between; }
+
+/* boards L11-02, L12-02, L13-02: a short guide under the question */
+.quizHint { margin: -8px 0 0; display: flex; align-items: center; gap: 10px; font: 500 18px var(--font-ar); color: var(--tasawi-muted); }
+.hintSwatch { width: 36px; height: 36px; border-radius: 10px; flex: none; border: 2px solid var(--tasawi-border); box-sizing: border-box; }
+.hintSwatch:first-child { border-color: transparent; }
+/* board L12-08: the two answers in one row */
+.options[data-row] { flex-direction: row; gap: 16px; }
+.options[data-row] > * { flex: 1; }
+/* board L14-07: cards with an icon tile */
+.sortCard[data-icon] { width: 116px; box-sizing: border-box; flex-direction: column; gap: 6px; padding: 10px 6px; border-radius: 20px; font: 700 15px/1.5 var(--font-ar); text-align: center; }
+.sortIconTile { width: 52px; height: 52px; border-radius: 16px; background: var(--tasawi-lilac); display: grid; place-items: center; }
+/* board L13-05: how to play, under the title */
+.bitsHint { margin: 0; display: flex; flex-direction: column; font: 700 20px/1.8 var(--font-ar); color: var(--tasawi-deep); }
+.bitsHint b[data-bit='0'] { color: var(--tasawi-muted); }
+.bitsHint b[data-bit='1'] { color: #8A5F00; }
+.quizHead:has(> img) { align-items: center; gap: 18px; }
+.quizHead:has(> img) .panelTitle { font-size: 30px; }

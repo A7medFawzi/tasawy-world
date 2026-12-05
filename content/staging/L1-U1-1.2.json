@@ -77,6 +77,9 @@
         "نكتب له": "prop_keyboard",
         "نتكلّم معه": "prop_mic",
         "نلمس الشاشة": "prop_tablet_touch"
+      },
+      "quizHint": {
+        "text": "اختر طريقة"
       }
     },
     {
@@ -263,6 +266,10 @@
         "plate": false,
         "height": 320,
         "right": 81
+      },
+      "promptImage": {
+        "prop": "prop_phone",
+        "height": 110
       }
     },
     {
@@ -276,7 +283,12 @@
         "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
-      }
+      },
+      "promptImage": {
+        "prop": "prop_speakers",
+        "height": 120
+      },
+      "optionsRow": true
     },
     {
       "n": 9,
