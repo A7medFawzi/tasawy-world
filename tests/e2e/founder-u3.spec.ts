@@ -6,7 +6,7 @@ test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'phone', 'upright phones show the rotate hint');
 });
 
-async function openAt(page: Page, id: string, slideId: string) {
+async function openAt(page: Page, id: string, slideId: string, kind: 'activity' | 'scene' = 'activity') {
   await page.addInitScript(() => {
     (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.02;
   });
@@ -23,7 +23,9 @@ async function openAt(page: Page, id: string, slideId: string) {
   const start = page.getByRole('button', { name: 'ابدأ' });
   await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
   await start.click({ force: true });
-  await expect(page.locator('[data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
+  if (kind === 'scene')
+    await expect(page.getByRole('button', { name: 'التالي', exact: true })).toHaveAttribute('aria-disabled', 'false', { timeout: 20_000 });
+  else await expect(page.locator('[data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
 }
 
 test('3.1 drawings: six devices on tiles round the globe; the message copied to ten devices', async ({ page }) => {
@@ -94,3 +96,49 @@ for (const [id, slide, idea, step] of [
     await expect(panel.getByText(step, { exact: false })).toBeVisible({ timeout: 30_000 });
   });
 }
+
+test('order: cards are dragged into the slot under the finger; tapping still works', async ({ page }) => {
+  await openAt(page, 'L1-U3-3.1', 's4');
+  const slot = (n: number) => page.locator(`[data-slot="${n}"]`);
+  const card = (t: string) => page.getByRole('button', { name: t, exact: true });
+  async function dragTo(t: string, n: number) {
+    const from = (await card(t).boundingBox())!;
+    const to = (await slot(n).boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+  }
+  // the last step straight into slot 4, then the third into slot 3
+  await dragTo('تصل إلى جهاز صديقي.', 3);
+  await expect(slot(3)).toContainText('تصل إلى جهاز صديقي.');
+  await dragTo('تسافر عبر الإنترنت.', 2);
+  await expect(slot(2)).toContainText('تسافر عبر الإنترنت.');
+  // a tap fills the first empty slot
+  await card('أكتب الرسالة على جهازي.').click();
+  await expect(slot(0)).toContainText('أكتب الرسالة على جهازي.');
+  await dragTo('أضغط «إرسال».', 1);
+  await expect(page.getByRole('button', { name: 'التالي', exact: true })).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
+});
+
+test('message cards show the unknown sender as a grey person (3.1, 3.4)', async ({ page }) => {
+  await openAt(page, 'L1-U3-3.1', 's1', 'scene');
+  await expect(page.locator('[data-scene-card="notice"] svg')).toHaveCount(1);
+  await openAt(page, 'L1-U3-3.4', 's7', 'scene');
+  await expect(page.locator('[data-scene-card="message"] svg').first()).toBeVisible();
+  // the question stays on one line, as on board L34-07
+  const q = page.getByText('مرحبًا! في أي مدرسة تدرسين؟', { exact: true });
+  const lines = await q.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const inner = (el as HTMLElement).offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    return Math.round(inner / parseFloat(cs.lineHeight));
+  });
+  expect(lines).toBe(1);
+});
+
+test('the bubble counter counts only bubble pages, not the steps read in the panel', async ({ page }) => {
+  await openAt(page, 'L1-U3-3.4', 's8');
+  const bubble = page.getByTestId('bubble').filter({ hasText: 'تمرّن مع أسرتك!' });
+  await expect(bubble).toBeVisible({ timeout: 15_000 });
+  await expect(bubble).not.toContainText('من');
+});

@@ -522,12 +522,15 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
   const [slots, setSlots] = useState<(string | null)[]>(() => (solved ? order.steps.map((s) => s.id) : order.steps.map(() => null)));
   const [wrong, setWrong] = useState<number | null>(null);
   const [done, setDone] = useState(solved);
+  const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
+  const dragStart = useRef<{ x: number; y: number; scale: number; moved: boolean } | null>(null);
   const placedIds = new Set(slots.filter(Boolean));
 
-  function place(stepId: string) {
+  /** A tap puts the card in the first empty slot; a drag drops it in the empty slot under the finger. */
+  function place(stepId: string, at?: number) {
     if (!open || done) return;
-    const free = slots.indexOf(null);
-    if (free === -1) return;
+    const free = at ?? slots.indexOf(null);
+    if (free === -1 || slots[free]) return;
     playTap();
     const next = slots.slice();
     next[free] = stepId;
@@ -567,6 +570,35 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
     }, 1200);
   }
 
+  // Drag with mouse, pen or finger (founder, Unit 3 review); tap and keyboard still work.
+  function onPointerDown(e: ReactPointerEvent<HTMLButtonElement>, id: string) {
+    if (!open || done || e.button !== 0) return;
+    const stage = e.currentTarget.closest('[data-testid="stage"]');
+    const scale = stage ? stage.getBoundingClientRect().width / 1280 : 1;
+    dragStart.current = { x: e.clientX, y: e.clientY, scale, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ id, dx: 0, dy: 0 });
+  }
+  function onPointerMove(e: ReactPointerEvent<HTMLButtonElement>) {
+    const st = dragStart.current;
+    if (!st || !drag) return;
+    const dx = (e.clientX - st.x) / st.scale;
+    const dy = (e.clientY - st.y) / st.scale;
+    if (Math.hypot(dx, dy) > 6) st.moved = true;
+    setDrag({ ...drag, dx, dy });
+  }
+  function onPointerUp(e: ReactPointerEvent<HTMLButtonElement>, id: string) {
+    const st = dragStart.current;
+    dragStart.current = null;
+    setDrag(null);
+    if (!st?.moved) {
+      place(id);
+      return;
+    }
+    const target = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el instanceof HTMLElement && el.dataset.slot !== undefined);
+    if (target instanceof HTMLElement) place(id, Number(target.dataset.slot));
+  }
+
   const stepText = (id: string) => order.steps.find((s) => s.id === id)!.text;
   const firstOff = slots.findIndex((sid, i) => sid !== order.steps[i]!.id);
   const inOrder = firstOff === -1 ? slots.length : firstOff;
@@ -580,6 +612,8 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
             <button
               type="button"
               className={styles.slot}
+              data-slot={i}
+              data-ready={(drag && !id) || undefined}
               // a step turns green as soon as it sits in its right place after other right steps (board L31-04)
               data-state={id ? (wrong === i ? 'wrong' : done || i < inOrder ? 'ok' : 'filled') : 'empty'}
               aria-label={id ? `${toArabicDigits(i + 1)}: ${stepText(id)}` : `الخطوة ${toArabicDigits(i + 1)}: فارغة`}
@@ -602,8 +636,23 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
               type="button"
               className={styles.orderCard}
               data-shown={i < shown}
+              data-dragging={drag?.id === s.id || undefined}
+              style={drag?.id === s.id ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
               aria-disabled={!open || done || undefined}
-              onClick={() => place(s.id)}
+              onDragStart={(e) => e.preventDefault()}
+              onPointerDown={(e) => onPointerDown(e, s.id)}
+              onPointerMove={onPointerMove}
+              onPointerUp={(e) => onPointerUp(e, s.id)}
+              onPointerCancel={() => {
+                dragStart.current = null;
+                setDrag(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  place(s.id);
+                }
+              }}
             >
               {s.text}
             </button>

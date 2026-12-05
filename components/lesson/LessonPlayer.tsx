@@ -378,6 +378,9 @@ function SlideView({
   const inPanel = Boolean(off && seg && seg.lineIndex >= off.panelFrom && seg.lineIndex < off.panelFrom + off.panelLines);
   // The idea said first stays in the bubble while the steps are read in the panel (board L22-09).
   const ideaSeg = off && off.panelFrom > 0 && inPanel ? n.segments[off.panelFrom - 1] : undefined;
+  // The bubble's «١ من ٢» counts only what is said in the bubble, never the lines read in the panel
+  // (founder, Unit 3 review: a single bubble page said «١ من ٢»).
+  const bubbleSegs = off ? n.segments.filter((g) => g.lineIndex < off.panelFrom || g.lineIndex >= off.panelFrom + off.panelLines) : n.segments;
   // …and the panel comes in only once the idea has been said.
   const panelWaits = Boolean(off && off.panelFrom > 0 && !n.lineDone && n.seg < off.panelFrom);
   const panelRead: PanelRead | null =
@@ -542,8 +545,8 @@ function SlideView({
               speaker={ideaSeg.speaker}
               words={ideaSeg.words}
               word={ideaSeg.words.length}
-              count={ideaSeg.lineIndex + 1}
-              total={n.segments.length}
+              count={bubbleSegs.indexOf(ideaSeg) + 1}
+              total={bubbleSegs.length}
               onReplay={n.replay}
               style={style}
               tail={tail}
@@ -569,8 +572,8 @@ function SlideView({
                 speaker={speaker}
                 words={seg.words}
                 word={n.word}
-                count={n.seg + 1}
-                total={n.segments.length}
+                count={bubbleSegs.indexOf(seg) + 1}
+                total={bubbleSegs.length}
                 onReplay={n.replay}
                 style={style}
                 tail={tail}

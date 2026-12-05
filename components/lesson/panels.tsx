@@ -681,6 +681,18 @@ function Donut({ items }: { items: PanelItem[] }) {
   );
 }
 
+/** The unknown sender's picture on the message cards (boards L31-01, L32-01, L34-07): a grey person. */
+function Avatar({ size, icon }: { size: number; icon: number }) {
+  return (
+    <span className={styles.avatarDot} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="9" r="4" />
+        <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+      </svg>
+    </span>
+  );
+}
+
 /** Device pictures on the 3.1 boards (24×24 line art). */
 const DEVICE: Record<'phone' | 'laptop' | 'tablet', ReactNode> = {
   phone: (
@@ -1095,7 +1107,7 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
         if (c.kind === 'notice')
           return (
             <div key={i} className={styles.sceneNotice} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              <span className={styles.avatarDot} aria-hidden="true" />
+              <Avatar size={46} icon={26} />
               <span>
                 <b>{c.title}</b>
                 <span>{c.text}</span>
@@ -1105,7 +1117,7 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
         return (
           <div key={i} className={styles.sceneMessage} style={pos} data-obstacle="" data-scene-card={c.kind}>
             <div className={styles.sceneMessageHead}>
-              <span className={styles.avatarDot} aria-hidden="true" />
+              <Avatar size={38} icon={22} />
               <b>{c.title}</b>
             </div>
             <div className={styles.sceneMessageBody}>
