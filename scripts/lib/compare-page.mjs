@@ -55,6 +55,17 @@ figure img{width:100%;aspect-ratio:16/9;display:block;border-radius:8px;border:1
 figcaption{font-size:13px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
 figcaption button{font:inherit;font-size:13px;border:0;background:none;color:var(--purple);cursor:pointer;padding:0;text-decoration:underline}
 .note{font-size:13px;color:var(--muted);max-width:70ch}
+.reason{font-size:14px;color:var(--ink);background:var(--midbg);border-radius:8px;padding:6px 10px;margin:0 0 10px}
+.lines{font-size:13px;color:var(--muted);margin:0 0 10px;display:grid;gap:2px}
+.lines b{color:var(--ink);font-weight:600}
+.warn{color:var(--bad)}
+h2.sec{font-size:22px;color:var(--deep);margin:28px 0 6px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{color:var(--purple)}
 @media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band" dir="rtl" lang="ar"><div class="wrap">
@@ -65,6 +76,7 @@ figcaption button{font:inherit;font-size:13px;border:0;background:none;color:var
     <div class="legend"><span><i class="t-ok"></i>قريبة من اللوحة (أقل من 8٪)</span><span><i class="t-mid"></i>تحتاج نظرة (8–14٪)</span><span><i class="t-bad"></i>اختلاف واضح (أكثر من 14٪)</span></div>
   </div>
   <p class="note">نسبة الاختلاف = نسبة النقاط التي يختلف لونها بوضوح بين الصورتين (بعد تصغيرهما ونعومة خفيفة). الخلفية والشخصيات متطابقة غالبًا، فأي رقم كبير يعني أن عنصرًا تحرّك أو تغيّر شكله أو حجمه. «خريطة الاختلاف» تلوّن الفروق بالأحمر.</p>
+  <section id="mm"></section>
   <div class="tools" id="tools"></div>
   <div id="list"></div>
 </div></div>
@@ -112,6 +124,9 @@ function list() {
       '<span class="pill p-' + tone(r.diff) + '">' + num(r.diff) + '</span>' +
       '<span class="meta">' + e(r.board || 'بلا لوحة') + ' · ' + e(r.template) + (r.state ? ' · ' + e(r.state) : '') + '</span>' +
       (r.error ? '<span class="err">' + e(r.error) + '</span>' : '') + '</div>' +
+      (r.reason ? '<p class="reason">' + e(r.reason) + '</p>' : '') +
+      (r.boardLine ? '<div class="lines"><span>اللوحة: <b>' + e(r.boardLine.speaker || '') + '</b>' + (r.boardLine.m ? ' (' + r.boardLine.n.toLocaleString('ar-EG') + ' من ' + r.boardLine.m.toLocaleString('ar-EG') + ')' : '') + ': ' + e(r.boardLine.text) + '</span>' +
+        (r.appLine ? '<span' + (r.appLine.score < 0.6 ? ' class="warn"' : '') + '>المنصة: (' + r.appLine.k.toLocaleString('ar-EG') + ' من ' + r.appLine.total.toLocaleString('ar-EG') + '): ' + e(r.appLine.text) + '</span>' : '') + '</div>' : '') +
       '<div class="pair"><figure><img loading="lazy" src="' + e(r.app || '') + '" data-app="' + e(r.app || '') + '" data-diff="' + e(r.diffImg || '') + '" alt="الشريحة في المنصة"><figcaption><span>المنصة</span>' + (r.diffImg ? '<button type="button" data-swap>خريطة الاختلاف</button>' : '') + '</figcaption></figure>' +
       '<figure><img loading="lazy" src="' + e(r.boardImg || '') + '" alt="اللوحة"><figcaption><span>اللوحة ' + e(r.board || '') + '</span></figcaption></figure></div></article>';
   }
@@ -130,7 +145,17 @@ document.addEventListener('click', (ev) => {
     t.closest('figcaption').firstChild.textContent = onDiff ? 'المنصة' : 'الاختلاف بالأحمر';
   }
 });
-tools(); list();
+function mismatches() {
+  const rs = rows.filter(r => r.boardLine && r.boardLine.m && r.appLine && r.boardLine.m !== r.appLine.total);
+  const moved = rows.filter(r => r.listedSlide && r.listedSlide !== r.slide);
+  let h = '<h2 class="sec">عدد جمل الفقاعة: اللوحة والمنصة</h2><p class="note">في ' + rs.length.toLocaleString('ar-EG') + ' لوحة لا يطابق «ن من م» في اللوحة عدد الفقاعات في المنصة. العمود الأخير يبيّن عدد أسطر الشريحة في مستند النصوص. لم أدمج ولم أقسم أي شريحة.</p>';
+  h += '<div class="scroll"><table><thead><tr><th>اللوحة</th><th>الشريحة</th><th>اللوحة</th><th>المنصة</th><th>أسطر النص</th><th>الجملة في اللوحة</th></tr></thead><tbody>' +
+    rs.map(r => '<tr><td class="n"><a href="#s-' + e(r.board) + '">' + e(r.board) + '</a></td><td class="n">' + e(lessonNo(r.lesson)) + ' · ' + slideNo(r.slide) + '</td><td class="n">' + (r.boardLine.n || '').toLocaleString('ar-EG') + ' من ' + r.boardLine.m.toLocaleString('ar-EG') + '</td><td class="n">' + r.appLine.total.toLocaleString('ar-EG') + '</td><td class="n">' + (r.scriptLines ?? 0).toLocaleString('ar-EG') + '</td><td>' + e(r.boardLine.text) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+  if (moved.length) h += '<p class="note warn">لوحات نُسبت لشريحة غير المسجّلة لها (بالمحتوى): ' + moved.map(r => e(r.board) + ' → ' + e(r.slide) + ' (كانت ' + e(r.listedSlide) + ')').join('، ') + '</p>';
+  document.getElementById('mm').innerHTML = h;
+}
+mismatches(); tools(); list();
 }
 </script>
 `;

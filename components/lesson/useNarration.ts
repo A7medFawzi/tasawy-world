@@ -161,6 +161,18 @@ export function useNarration({ lines, panelMode, itemCount, instant, reducedMoti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [read, revealPanel]);
 
+  // Board comparison hook (scripts/compare-boards.mjs): once the slide is in its final state,
+  // show the sentence a design board shows. Never set in the product.
+  const held = useRef(false);
+  useEffect(() => {
+    if (held.current || s.phase < 4 || !s.lineDone) return;
+    const pick = (window as unknown as { __TASAWY_PICK_SEGMENT__?: (segs: Segment[]) => number }).__TASAWY_PICK_SEGMENT__;
+    if (typeof pick !== 'function') return;
+    held.current = true;
+    const k = pick(segments);
+    if (k >= 0 && k < segments.length) setS((p) => ({ ...p, seg: k, word: segments[k]!.words.length }));
+  }, [s.phase, s.lineDone, segments]);
+
   const current = segments[s.seg];
   const talking = s.phase >= 2 && !!current && s.word >= 0 && s.word < current.words.length;
   return { ...s, segments, talking, replay };

@@ -17,6 +17,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { comparePage } from './lib/compare-page.mjs';
+import { STATES } from './lib/compare-states.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2);
@@ -56,6 +57,78 @@ function boardPick(boardId) {
   return null;
 }
 
+const SPEAKERS = { 'ساوي': 'sawi', 'سلمى': 'salma', 'آدم': 'adam', 'الجدة نور': 'noor', 'الراوي': 'narrator', 'سلمى وآدم': 'salma-adam', 'آدم وسلمى': 'adam-salma' };
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const toNum = (s) => Number(String(s).replace(/[٠-٩]/g, (d) => AR_DIGITS.indexOf(d)));
+const words = (s) => strip(s).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+
+/** Text nodes of a board, in document order (no svg, style or script). */
+function boardNodes(boardId) {
+  const file = path.join(ROOT, 'design/source', `${boardId}.dc.html`);
+  if (!fs.existsSync(file)) return [];
+  const src = fs
+    .readFileSync(file, 'utf8')
+    .replace(/<svg[\s\S]*?<\/svg>/g, '')
+    .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<title[\s\S]*?<\/title>/g, '');
+  return [...src.matchAll(/>([^<]+)</g)].map((m) => decode(m[1]).replace(/[\u2066-\u2069]/g, '').trim()).filter(Boolean);
+}
+
+/** The bubble a board shows: speaker, «n من m» and the sentence. */
+function boardBubble(boardId) {
+  const n = boardNodes(boardId);
+  const ci = n.findIndex((x) => /^[٠-٩\d]+ من [٠-٩\d]+$/.test(x));
+  const si = n.findIndex((x) => x in SPEAKERS);
+  if (si < 0 && ci < 0) return { nodes: n };
+  const from = ci >= 0 ? ci + 1 : si + 1;
+  const end = n.findIndex((x, i) => i >= from && (x === 'اسمع مرة أخرى' || x === 'التالي'));
+  const text = n.slice(from, end > from ? end : from + 1).join(' ').replace(/\s+/g, ' ').trim();
+  const [cn, cm] = ci >= 0 ? n[ci].split(' من ').map(toNum) : [null, null];
+  return { nodes: n, speaker: si >= 0 ? SPEAKERS[n[si]] : null, speakerName: si >= 0 ? n[si] : null, n: cn, m: cm, text };
+}
+
+/** Word overlap (Dice) of two texts, tashkeel and punctuation ignored. */
+function overlap(a, b) {
+  const A = words(a);
+  const B = new Set(words(b));
+  if (!A.length || !B.size) return 0;
+  return (2 * A.filter((w) => B.has(w)).length) / (A.length + B.size);
+}
+
+/** Every text a slide can show (lines, prompt, options, panel), for mapping boards by content. */
+function slideText(slide) {
+  return JSON.stringify(slide, (k, v) => (k === 'audio' || k === 'src' || k === 'board' || k === 'alt' ? undefined : v))
+    .replace(/"[a-zA-Z]+":/g, ' ')
+    .replace(/[{}\[\]",]/g, ' ');
+}
+
+/** Boards of a lesson page (L11-01…), each mapped to the slide whose content it shows. */
+function boardsOf(lesson, pageDir) {
+  const dir = path.join(ROOT, 'design/screens', pageDir);
+  if (!fs.existsSync(dir)) return [];
+  const prefix = `L${lesson.unit}${lesson.id.split('.').pop()}-`;
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.startsWith(prefix) && /^L\d\d-\d\d\.webp$/.test(f))
+    .sort()
+    .map((f) => {
+      const id = f.replace('.webp', '');
+      const bubble = boardBubble(id);
+      const listed = lesson.slides.find((s) => (s.board || []).includes(id));
+      // Content: the bubble sentence against the slide's lines; else all board text against all slide text.
+      const score = (s) =>
+        bubble.text
+          ? Math.max(...s.lines.map((l) => overlap(bubble.text, l.text)), overlap(bubble.text, slideText(s)) * 0.8) + (listed === s ? 0.05 : 0)
+          : overlap(bubble.nodes.join(' '), slideText(s)) + (listed === s ? 0.05 : 0);
+      const ranked = lesson.slides.map((s) => ({ s, v: score(s) })).sort((a, b) => b.v - a.v);
+      // Keep the slide the staging lists unless another slide's content clearly matches better.
+      const own = listed ? ranked.find((r) => r.s === listed) : null;
+      const pick = own && !(ranked[0].v >= 0.75 && ranked[0].v - own.v >= 0.3) ? own : ranked[0];
+      return { id, bubble, slide: pick.s, listed, score: pick.v };
+    });
+}
+
 function lessons() {
   const dir = path.join(ROOT, 'content/lessons/L1');
   return fs
@@ -66,7 +139,7 @@ function lessons() {
     .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 }
 
-async function finalState(page, lesson, slide, pick) {
+async function finalState(page, lesson, slide, pick, bubble, action) {
   await page.goto(`${BASE}/lesson/${lesson.id}`);
   await page.evaluate(
     ([id, slideId, version]) =>
@@ -77,6 +150,27 @@ async function finalState(page, lesson, slide, pick) {
     [lesson.id, slide.id, lesson.version],
   );
   await page.reload();
+  // Show the sentence the board shows, once everything has been revealed (useNarration hook).
+  await page.evaluate((b) => {
+    window.__TASAWY_PICKED__ = null;
+    if (!b || !b.text) return;
+    const n = (s) => String(s || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+    const dice = (a, c) => {
+      const A = n(a);
+      const B = new Set(n(c));
+      return A.length && B.size ? (2 * A.filter((w) => B.has(w)).length) / (A.length + B.size) : 0;
+    };
+    window.__TASAWY_PICK_SEGMENT__ = (segs) => {
+      let best = -1;
+      let bestV = -1;
+      segs.forEach((g, k) => {
+        const v = dice(g.text, b.text) + (b.speaker && g.speaker === b.speaker ? 0.15 : 0) + (b.m === segs.length && k === b.n - 1 ? 0.1 : 0);
+        if (v > bestV) [best, bestV] = [k, v];
+      });
+      window.__TASAWY_PICKED__ = { k: best, total: segs.length, text: segs[best]?.text, speaker: segs[best]?.speaker, score: bestV };
+      return best;
+    };
+  }, bubble);
   const start = page.getByRole('button', { name: 'ابدأ' });
   await start.waitFor({ timeout: 20_000 });
   for (let t = 0; t < 200 && (await start.getAttribute('aria-disabled')) !== 'false'; t++) await page.waitForTimeout(100);
@@ -93,6 +187,16 @@ async function finalState(page, lesson, slide, pick) {
     { timeout: 60_000 },
   );
   await page.waitForTimeout(400);
+  let stateError = null;
+  if (action) {
+    try {
+      const { ui } = await import('./lib/compare-states.mjs');
+      await action(ui(page));
+    } catch (e) {
+      stateError = String(e.message || e).split('\n')[0];
+    }
+    await page.waitForTimeout(600);
+  }
   let picked = null;
   if (pick) {
     picked = await page.evaluate((want) => {
@@ -116,7 +220,8 @@ async function finalState(page, lesson, slide, pick) {
     }
   }
   await page.waitForTimeout(1200);
-  return { picked };
+  const seg = await page.evaluate(() => window.__TASAWY_PICKED__);
+  return { picked, seg, stateError };
 }
 
 /** Percentage of pixels that differ clearly (any channel > 48 after a light blur), at 640×360. */
@@ -165,6 +270,9 @@ async function diff(page, a, b) {
   );
 }
 
+const NOTES_FILE = path.join(ROOT, 'scripts/compare-notes.json');
+const NOTES = fs.existsSync(NOTES_FILE) ? JSON.parse(fs.readFileSync(NOTES_FILE, 'utf8')) : {};
+
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 
 function writePage(rows) {
@@ -182,7 +290,9 @@ function writePage(rows) {
 
 async function main() {
   if (args.includes('--page-only')) {
-    writePage(JSON.parse(fs.readFileSync(path.join(OUT, 'results.json'), 'utf8')));
+    const rows = JSON.parse(fs.readFileSync(path.join(OUT, 'results.json'), 'utf8'));
+    for (const r of rows) r.reason = NOTES[r.board] ?? undefined;
+    writePage(rows);
     console.log(`page → ${path.relative(ROOT, OUT)}/index.html`);
     return;
   }
@@ -198,20 +308,31 @@ async function main() {
   page.on('pageerror', (e) => errors.push(e.message));
   const rows = [];
   for (const lesson of lessons()) {
-    const page_ = `lesson-${lesson.unit}-${lesson.id.split('.').pop()}`;
-    for (const slide of lesson.slides) {
-      const boardId = (slide.board || []).at(-1);
-      const boardFile = boardId && path.join(ROOT, 'design/screens', page_, `${boardId}.webp`);
-      const row = { lesson: lesson.id, title: lesson.title, slide: slide.id, template: slide.template, board: boardId, page: page_ };
+    const pageDir = `lesson-${lesson.unit}-${lesson.id.split('.').pop()}`;
+    for (const board of boardsOf(lesson, pageDir)) {
+      const { id: boardId, slide, bubble } = board;
+      const boardFile = path.join(ROOT, 'design/screens', pageDir, `${boardId}.webp`);
+      const row = {
+        lesson: lesson.id,
+        title: lesson.title,
+        slide: slide.id,
+        template: slide.template,
+        board: boardId,
+        page: pageDir,
+        listedSlide: board.listed?.id ?? null,
+        mapScore: Math.round(board.score * 100) / 100,
+        boardLine: bubble.text ? { speaker: bubble.speakerName, n: bubble.n, m: bubble.m, text: bubble.text } : null,
+        scriptLines: slide.lines.length,
+      };
       errors.length = 0;
       try {
-        const pick = boardId ? boardPick(boardId) : null;
-        const { picked } = await finalState(page, lesson, slide, pick);
-        row.state = pick ? (picked ? `${pick.state === 'correct' ? 'إجابة صحيحة' : 'حاول مرة أخرى'}: ${pick.text}` : `لم أجد الخيار: ${pick.text}`) : '';
-        const shot = path.join(OUT, 'img', `${boardId || lesson.id + '-' + slide.id}-app.webp`);
+        const pick = boardPick(boardId);
+        const { picked, seg, stateError } = await finalState(page, lesson, slide, pick, bubble, STATES[boardId]);
+        row.state = pick ? (picked ? `${pick.state === 'correct' ? 'إجابة صحيحة' : 'حاول مرة أخرى'}: ${pick.text}` : `لم أجد الخيار: ${pick.text}`) : STATES[boardId] ? 'حالة النشاط كما في اللوحة' : '';
+        if (stateError) row.error = `state: ${stateError}`;
+        if (seg) row.appLine = { k: seg.k + 1, total: seg.total, text: seg.text, speaker: seg.speaker, score: Math.round(seg.score * 100) / 100 };
+        const shot = path.join(OUT, 'img', `${boardId}-app.webp`);
         const png = await page.locator('[data-testid="stage"]').screenshot({ type: 'png' });
-        fs.writeFileSync(shot + '.png', png);
-        // webp via the browser keeps the report small
         const webp = await page.evaluate(async (src) => {
           const i = new Image();
           await new Promise((r) => ((i.onload = r), (i.src = src)));
@@ -223,22 +344,23 @@ async function main() {
           return btoa(bin);
         }, `data:image/png;base64,${png.toString('base64')}`);
         fs.writeFileSync(shot, Buffer.from(webp, 'base64'));
-        fs.rmSync(shot + '.png');
         row.app = `img/${path.basename(shot)}`;
-        if (boardFile && fs.existsSync(boardFile)) {
-          fs.copyFileSync(boardFile, path.join(OUT, 'img', `${boardId}-board.webp`));
-          row.boardImg = `img/${boardId}-board.webp`;
-          const d = await diff(page, dataUrl(shot, 'image/webp'), dataUrl(boardFile, 'image/webp'));
-          row.diff = Math.round(d.pct * 10) / 10;
-          fs.writeFileSync(path.join(OUT, 'img', `${boardId}-diff.webp`), Buffer.from(d.heat, 'base64'));
-          row.diffImg = `img/${boardId}-diff.webp`;
-        }
-        if (errors.length) row.error = errors.join(' | ').slice(0, 200);
+        fs.copyFileSync(boardFile, path.join(OUT, 'img', `${boardId}-board.webp`));
+        row.boardImg = `img/${boardId}-board.webp`;
+        const d = await diff(page, dataUrl(shot, 'image/webp'), dataUrl(boardFile, 'image/webp'));
+        row.diff = Math.round(d.pct * 10) / 10;
+        fs.writeFileSync(path.join(OUT, 'img', `${boardId}-diff.webp`), Buffer.from(d.heat, 'base64'));
+        row.diffImg = `img/${boardId}-diff.webp`;
+        if (errors.length) row.error = [row.error, errors.join(' | ')].filter(Boolean).join(' | ').slice(0, 200);
       } catch (e) {
         row.error = String(e.message || e).split('\n')[0].slice(0, 200);
       }
+      const notes = NOTES[boardId];
+      if (notes) row.reason = notes;
       rows.push(row);
-      console.log(`${lesson.id} ${slide.id} ${boardId ?? '-'} ${row.diff ?? '?'}% ${row.state ?? ''} ${row.error ?? ''}`);
+      const bl = row.boardLine ? `${row.boardLine.n ?? '-'}/${row.boardLine.m ?? '-'}` : '';
+      const al = row.appLine ? `${row.appLine.k}/${row.appLine.total}` : '';
+      console.log(`${lesson.id} ${slide.id}${board.listed && board.listed !== slide ? `(listed ${board.listed.id})` : ''} ${boardId} ${row.diff ?? '?'}% board ${bl} app ${al} ${row.state ?? ''} ${row.error ?? ''}`);
     }
   }
   await browser.close();
