@@ -19,9 +19,9 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
-          <div className={styles.flow}>
+          <div className={styles.flow} data-plain={panel.plain || undefined}>
             {items.map((it, i) => (
-              <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} />
+              <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} plain={panel.plain} />
             ))}
           </div>
           {panel.footer && (
@@ -56,7 +56,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
-          <div className={styles.cards} data-big={panel.big || undefined}>
+          <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined}>
             {panel.lead && (
               <span className={styles.leadImage}>
                 <img src={propSrc(panel.lead)} alt="" draggable={false} />
@@ -86,8 +86,17 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                   ) : (
                     <ItemImage image={it.image} big={panel.big} />
                   )}
-                  <b className={styles.cardLabel}>{it.label}</b>
-                  {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
+                  {panel.wide ? (
+                    <span className={styles.cardWords}>
+                      <b className={styles.cardLabel}>{it.label}</b>
+                      {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
+                    </span>
+                  ) : (
+                    <>
+                      <b className={styles.cardLabel}>{it.label}</b>
+                      {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
+                    </>
+                  )}
                   {it.button && (
                     <span className={styles.saveChip}>
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -105,15 +114,25 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
             <Appear on={on(panel.names.at)} className={styles.namesExample}>
               <span>{panel.names.intro}</span>
               <span className={styles.goodName}>
-                <CheckIcon size={14} color="var(--feedback-correct-text)" />
+                <span className={styles.nameIcon} aria-hidden="true">
+                  <CheckIcon size={16} color="#fff" />
+                </span>
                 {panel.names.good}
               </span>
-              <span className={styles.badName}>✕ {panel.names.bad}</span>
+              <span className={styles.badName}>
+                <span className={styles.nameIcon} aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </span>
+                {panel.names.bad}
+              </span>
             </Appear>
           )}
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={panel.note.plain ? styles.notePlain : styles.note}>
-              {!panel.note.plain && <CheckIcon size={16} color="var(--feedback-correct-text)" />}
+            <Appear on={on(panel.note.at)} className={panel.note.icon ? styles.noteHint : panel.note.plain ? styles.notePlain : styles.note}>
+              {panel.note.icon && <LineIcon name={panel.note.icon} size={30} color="var(--tasawi-deep)" width={2.4} />}
+              {!panel.note.plain && !panel.note.icon && <CheckIcon size={16} color="var(--feedback-correct-text)" />}
               {panel.note.text}
             </Appear>
           )}
@@ -425,7 +444,7 @@ function Appear({
   );
 }
 
-function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index: number; last: boolean; on: boolean; numbered?: boolean }) {
+function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem; index: number; last: boolean; on: boolean; numbered?: boolean; plain?: boolean }) {
   return (
     <>
       <Appear on={on} className={styles.flowItem} tone={item.tone}>
@@ -438,7 +457,7 @@ function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index:
       </Appear>
       {!last && (
         <span className={styles.flowArrow} aria-hidden="true">
-          <ArrowIcon color="var(--tasawi-purple)" />
+          <ArrowIcon color={plain ? '#B9AFCB' : 'var(--tasawi-purple)'} size={plain ? 30 : undefined} />
         </span>
       )}
     </>
@@ -447,6 +466,7 @@ function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index:
 
 const ICONS: Record<string, string> = {
   lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
+  finger: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
   hand: 'M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7s-5-2-6.5-5L3.5 13a1.5 1.5 0 012.5-1.5L8 14',
   block: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
   talk: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
@@ -488,6 +508,44 @@ function ArrowIcon({ color, size = 38, toEnd = true }: { color: string; size?: n
   );
 }
 
+/** Board L21-02: the mouse with its click arcs (one, two) or a drag arrow. */
+function MouseIcon({ kind }: { kind: string }) {
+  const body = (wheel: string) => (
+    <>
+      <rect x="20" y="10" width="24" height="40" rx="12" fill="#fff" stroke="#240F60" strokeWidth="3" />
+      <path d="M32 10v14M20 24h24" stroke="#240F60" strokeWidth="3" />
+      <rect x="29.5" y="15" width="5" height="7" rx="2.5" fill={wheel} />
+    </>
+  );
+  return (
+    <svg className={styles.mouseIcon} width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      {kind === 'drag' ? (
+        <>
+          <g transform="translate(-6 4)">{body('#2BB3A3')}</g>
+          <path d="M42 40h14M50 34l6 6-6 6" fill="none" stroke="#FE7101" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          {body('#FFBE21')}
+          <path d="M14 16 a8 8 0 0 1 8 -8" fill="none" stroke="#FE7101" strokeWidth="3" strokeLinecap="round" />
+          {kind === 'click2' && <path d="M9 16 a13 13 0 0 1 13 -13" fill="none" stroke="#FE7101" strokeWidth="3" strokeLinecap="round" />}
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Board L23-02: a sheet of paper with a folded corner and a gold dot. */
+function FileSheet() {
+  return (
+    <svg width="110" height="110" viewBox="0 0 64 64" aria-hidden="true" style={{ flex: 'none' }}>
+      <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke="#7CC3EA" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M38 6v12h12" fill="#7CC3EA" stroke="#7CC3EA" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="31" cy="38" r="8" fill="#FFBE21" />
+    </svg>
+  );
+}
+
 function ItemImage({ image, big }: { image?: string; big?: boolean }) {
   const sized = usePropStyle(image);
   if (!image) return null;
@@ -501,6 +559,8 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
       </span>
     );
   }
+  if (image.startsWith('mouse:')) return <MouseIcon kind={image.slice(6)} />;
+  if (image === 'sheet') return <FileSheet />;
   if (image.startsWith('bulbs:')) {
     const n = Number(image.slice(6));
     const pattern = n === 1 ? [1] : [1, 0, 1, 1, 0];
@@ -677,7 +737,8 @@ export function OffscreenPanel({
   all: boolean;
   /** The voice in the panel, or null when no panel line is being read. */
   read: PanelRead | null;
-  onReplay: () => void;
+  /** «اسمع مرة أخرى» in the panel, when no bubble carries it. */
+  onReplay?: () => void;
 }) {
   const count = (t: string) => t.split(/\s+/).filter(Boolean).length;
   // highlight position for each step (and the title) for the sentence being read
@@ -709,7 +770,7 @@ export function OffscreenPanel({
         </svg>
         {title && <PanelWords text={title} current={titleState} />}
         {/* the steps have no bubble, so «اسمع مرة أخرى» sits in the panel */}
-        {all && (
+        {all && onReplay && (
           <button type="button" className={styles.panelReplay} onClick={onReplay}>
             <ReplayIcon />
             اسمع مرة أخرى

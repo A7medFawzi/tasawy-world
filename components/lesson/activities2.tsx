@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { playChime, playTap } from '@/engine/sound';
+import { scaled } from '@/engine/timing';
 import { CheckIcon } from './parts';
 import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
@@ -34,13 +35,19 @@ function stageScale(el: Element): { scale: number; rect: DOMRect } {
  * The five places, sizes and colours of board L21-03 (play area 764×280). They never overlap and
  * keep ≥ 24 px between bubbles. A popped bubble's place is taken by the next one.
  */
+/** Board L21-03's five places, plus three more so a new bubble never comes back where one just popped. */
 const SLOTS = [
   { left: 60, top: 40, size: 110, color: '#FFD36B' },
   { left: 230, top: 120, size: 96, color: '#9EE0D6' },
   { left: 390, top: 30, size: 88, color: '#F7A9C4' },
   { left: 520, top: 140, size: 104, color: '#B9D7FF' },
   { left: 640, top: 40, size: 70, color: '#FFC48C' },
+  { left: 120, top: 172, size: 84, color: '#C9B8EC' },
+  { left: 360, top: 176, size: 78, color: '#FFD36B' },
+  { left: 660, top: 150, size: 88, color: '#9EE0D6' },
 ];
+/** At most five bubbles at once, as on the board; a popped one is replaced after a short pause, elsewhere. */
+const VISIBLE = 5;
 const RING_DOTS = [
   [-38, 0], [38, 0], [0, -38], [0, 38], [-27, -27], [27, -27], [-27, 27], [27, 27],
 ] as const;
@@ -53,8 +60,11 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
   const [popped, setPopped] = useState(solved ? click.count : 0);
   // Which bubble (by number) waits in each place; null = empty.
   const [slots, setSlots] = useState<(number | null)[]>(() =>
-    SLOTS.map((_, k) => (!solved && k < click.count ? k : null)),
+    SLOTS.map((_, k) => (!solved && k < Math.min(VISIBLE, click.count) ? k : null)),
   );
+  const nextId = useRef(solved ? click.count : Math.min(VISIBLE, click.count));
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const [ring, setRing] = useState<{ x: number; y: number; color: string; k: number } | null>(null);
 
   function pop(slot: number) {
@@ -63,9 +73,20 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
     playTap();
     const place = SLOTS[slot]!;
     setRing({ x: place.left + place.size / 2, y: place.top + place.size / 2, color: place.color, k: Date.now() });
-    const waiting = Math.max(-1, ...slots.map((x) => x ?? -1));
-    const nextId = waiting + 1 < click.count ? waiting + 1 : null;
-    setSlots((s) => s.map((x, k) => (k === slot ? nextId : x)));
+    // The popped bubble is gone; the next one floats in a moment later in another free place.
+    setSlots((s) => s.map((x, k) => (k === slot ? null : x)));
+    if (nextId.current < click.count) {
+      const id = nextId.current++;
+      timers.current.push(
+        window.setTimeout(() => {
+          setSlots((s) => {
+            const free = s.map((x, k) => (x === null && k !== slot ? k : -1)).filter((k) => k >= 0);
+            const at = free.length ? free[(id * 3) % free.length]! : slot;
+            return s.map((x, k) => (k === at ? id : x));
+          });
+        }, scaled(600)),
+      );
+    }
     const next = popped + 1;
     setPopped(next);
     if (next === click.count) {
@@ -96,7 +117,7 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
               className={styles.bubbleTarget}
               aria-label={`فقاعة ${toArabicDigits(id + 1)}`}
               aria-disabled={!open || undefined}
-              style={{ left: place.left, top: place.top, width: place.size, height: place.size, '--color': place.color } as CSSProperties}
+              style={{ left: place.left, top: place.top, width: place.size, height: place.size, '--color': place.color, '--bob-delay': `${-(k * 0.7) % 3}s` } as CSSProperties}
               onClick={() => pop(k)}
             />
           );
@@ -188,8 +209,10 @@ export function OnScreenKeyboard({
 /** Nothing the child types is stored or sent (CLAUDE.md §3 rule 6). */
 export function TypingActivity({ typing, open, solved, onResult, onComplete }: ActivityProps & { typing: Typing }) {
   const chars = useMemo(() => [...typing.target], [typing.target]);
-  const [layout, setLayout] = useState<'ar' | 'en'>(typing.switchFirst ? 'ar' : typing.layout);
-  const [switched, setSwitched] = useState(!typing.switchFirst || solved);
+  const [layout, setLayout] = useState<'ar' | 'en'>(typing.switchFirst && !solved ? 'ar' : typing.layout);
+  // On a «switch the language first» slide the keyboard must be in the target's language before
+  // typing; the language key (on screen, or the real keyboard's switch) changes it at any time.
+  const switched = !typing.switchFirst || layout === typing.layout;
   const [pos, setPos] = useState(solved ? chars.length : 0);
   const [hint, setHint] = useState(false);
   const [shake, setShake] = useState(0);
@@ -197,45 +220,65 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
   const expected = !switched ? 'Lang' : (chars[pos] ?? null);
   const said = useRef(false);
 
-  function press(key: string) {
-    if (!open || done) return;
-    const want = expected;
-    if (want === null) return;
-    const same = layout === 'en' || want === 'Lang' ? key.toLowerCase() === want.toLowerCase() : key === want;
-    if (same) {
-      playTap();
-      setHint(false);
-      if (want === 'Lang') {
-        setLayout(typing.layout);
-        setSwitched(true);
-        return;
-      }
-      const next = pos + 1;
-      setPos(next);
-      if (next === chars.length) {
-        playChime();
-        onResult({ tone: 'ok', title: OK_TITLE, line: typing.success });
-        onComplete();
-      }
-    } else {
-      playTap(); // gentle shake of the slot, never an error sound
-      setHint(true);
-      setShake((n) => n + 1);
-      if (typing.retry && !said.current) {
-        said.current = true;
-        onResult({ tone: 'retry', title: RETRY_TITLE, line: typing.retry });
-      }
+  function wrong() {
+    playTap(); // gentle shake of the slot, never an error sound
+    setHint(true);
+    setShake((n) => n + 1);
+    if (typing.retry && !said.current) {
+      said.current = true;
+      onResult({ tone: 'retry', title: RETRY_TITLE, line: typing.retry });
     }
   }
 
-  // The physical keyboard works too.
+  function press(key: string, now: 'ar' | 'en' = layout) {
+    if (!open || done) return;
+    if (key === 'Lang' && typing.switchFirst) {
+      playTap();
+      setHint(false);
+      setLayout(now === 'ar' ? 'en' : 'ar');
+      return;
+    }
+    const want = typing.switchFirst && now !== typing.layout ? 'Lang' : (chars[pos] ?? null);
+    if (want === null) return;
+    const same = now === 'en' || want === 'Lang' ? key.toLowerCase() === want.toLowerCase() : key === want;
+    if (!same) return wrong();
+    playTap();
+    setHint(false);
+    const next = pos + 1;
+    setPos(next);
+    if (next === chars.length) {
+      playChime();
+      onResult({ tone: 'ok', title: OK_TITLE, line: typing.success });
+      onComplete();
+    }
+  }
+
+  // The physical keyboard works too. Its language switch (Alt+Shift, Ctrl+Shift, Win/Ctrl+Space)
+  // cannot be read directly, so the letters tell: a Latin letter means the keyboard is in English,
+  // an Arabic one that it is in Arabic, and the on-screen keyboard follows.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const shortcut =
+        (e.key === 'Shift' && (e.altKey || e.ctrlKey)) || ((e.key === 'Alt' || e.key === 'Control') && e.shiftKey) || (e.key === ' ' && (e.metaKey || e.ctrlKey));
+      if (shortcut) {
+        if (typing.switchFirst) press('Lang');
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Enter/Space on a focused on-screen button already press that button.
       if (e.target instanceof HTMLElement && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
       if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
         e.preventDefault();
+        if (typing.switchFirst && open && !done) {
+          const lang = /^[a-z]$/i.test(e.key) ? 'en' : /^[\u0600-\u06FF]$/.test(e.key) ? 'ar' : null;
+          if (lang && lang !== layout) {
+            setLayout(lang);
+            setHint(false);
+            // An Arabic letter where English is wanted: the language key glows as the hint.
+            if (lang !== typing.layout) return wrong();
+            return press(e.key, lang);
+          }
+        }
         press(e.key);
       }
     };
@@ -245,7 +288,21 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
 
   return (
     <div className={styles.typing}>
-      {typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>}
+      {typing.switchFirst ? (
+        // Board L22-05: beside the task, a chip that turns green once the keyboard is in English
+        <div className={styles.typingHead}>
+          {typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>}
+          <span className={styles.langChip} data-on={switched || undefined} dir="ltr" aria-hidden="true">
+            ع
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+            EN
+          </span>
+        </div>
+      ) : (
+        typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>
+      )}
       {typing.showTarget ? (
         // A whole sentence (board L22-04): the sentence to copy, then the field it is typed into;
         // each typed space shows as a gold mark so the child sees the gaps between words.
@@ -305,10 +362,13 @@ function FileIcon({ type, size = 40, tone = 0 }: { type: FileItem['type'] | 'fol
   );
 }
 
-function BinIcon() {
+/** Board L23-06: the recycle bin, sky blue with dark outline. */
+function BinIcon({ size = 44 }: { size?: number }) {
   return (
-    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-deep)" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M16 20h32l-3 34a3 3 0 01-3 3H22a3 3 0 01-3-3z" fill="#DDF0FB" stroke="#240F60" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M12 20h40M26 14h12" stroke="#240F60" strokeWidth="3" strokeLinecap="round" />
+      <path d="M27 28v22M37 28v22" stroke="#7CC3EA" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -494,7 +554,36 @@ function NameField({ label, value, onChange, suggestion, suggestionLabel, open, 
   );
 }
 
-function NameKeyboard({ value, onChange, open }: { value: string; onChange: (v: string) => void; open: boolean }) {
+/** Typing a name works with the on-screen keys and with a real keyboard (founder, Unit 2 round 3). */
+function NameKeyboard({ value, onChange, open, onEnter }: { value: string; onChange: (v: string) => void; open: boolean; onEnter?: () => void }) {
+  const type = (k: string) => {
+    if (k === 'Backspace') onChange([...value].slice(0, -1).join(''));
+    else if (k.length === 1) onChange(value + k);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.key === 'Enter') {
+        // Enter on a focused button presses that button; otherwise it confirms the name.
+        if (!(t instanceof HTMLElement && t.closest('button')) && onEnter) {
+          e.preventDefault();
+          onEnter();
+        }
+        return;
+      }
+      if (e.key === 'Backspace' || e.key.length === 1) {
+        // Space types a space here, even when a button still has the focus.
+        e.preventDefault();
+        playTap();
+        type(e.key);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   return (
     <OnScreenKeyboard
       layout="name"
@@ -503,8 +592,7 @@ function NameKeyboard({ value, onChange, open }: { value: string; onChange: (v: 
       disabled={!open}
       onKey={(k) => {
         playTap();
-        if (k === 'Backspace') onChange([...value].slice(0, -1).join(''));
-        else if (k.length === 1) onChange(value + k);
+        type(k);
       }}
     />
   );
@@ -567,7 +655,7 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
       </div>
       {naming && (
         <div className={styles.nameBox}>
-          <NameKeyboard value={name} onChange={setName} open={open} />
+          <NameKeyboard value={name} onChange={setName} open={open} onEnter={() => name.trim() && (playTap(), setNamed(true))} />
           <button type="button" className={styles.confirmName} aria-label="تمّ" aria-disabled={!name.trim() || undefined} onClick={() => name.trim() && (playTap(), setNamed(true))}>
             <CheckIcon size={22} />
           </button>
@@ -586,13 +674,14 @@ function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) 
   return (
     <div className={styles.filesTask}>
       {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
-      <div className={styles.restore}>
-        <button type="button" className={styles.binButton} aria-expanded={binOpen} aria-disabled={!open || undefined} onClick={() => open && (playTap(), setBinOpen(true))}>
-          <BinIcon />
-          <span>{files.binLabel}</span>
+      {/* Board L23-06: the bin is a window across the panel; its title bar opens it */}
+      <div className={styles.binWindow} data-open={binOpen || undefined}>
+        <button type="button" className={styles.binBar} aria-expanded={binOpen} aria-disabled={!open || undefined} onClick={() => open && !binOpen && (playTap(), setBinOpen(true))}>
+          <BinIcon size={34} />
+          <b>{files.binLabel}</b>
         </button>
-        {binOpen && (
-          <DesktopWindow title={files.binLabel ?? ''}>
+        <div className={styles.binBody}>
+          {binOpen ? (
             <div className={styles.binList} role="listbox" aria-label={files.binLabel}>
               {(files.bin ?? [])
                 .filter((f) => !(restored && f.target))
@@ -602,51 +691,61 @@ function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) 
                     type="button"
                     role="option"
                     aria-selected={picked === f.name}
-                    className={styles.fileIcon}
+                    className={styles.binFile}
                     onClick={() => open && !restored && (playTap(), setPicked(f.name))}
                   >
-                    <FileIcon type={f.type} />
+                    <FileIcon type={f.type} size={60} />
                     <span>{f.name}</span>
                   </button>
                 ))}
-              <button
-                type="button"
-                className={styles.restoreButton}
-                aria-disabled={!picked || restored || undefined}
-                onClick={() => {
-                  if (!picked || restored) return;
-                  if (picked !== target.name) {
-                    playTap();
-                    onResult({ tone: 'retry', title: RETRY_TITLE, line: files.retry });
-                    return;
-                  }
-                  playChime();
-                  setRestored(true);
-                  onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
-                  onComplete();
-                }}
-              >
-                {files.restoreLabel}
-              </button>
             </div>
-          </DesktopWindow>
-        )}
-        {restored && (
-          <span className={styles.fileIcon} data-restored="">
-            <FileIcon type={target.type} />
-            <span>{target.name}</span>
-          </span>
-        )}
+          ) : (
+            <span className={styles.binClosed} aria-hidden="true">
+              <BinIcon size={64} />
+            </span>
+          )}
+          {binOpen && (
+            <button
+              type="button"
+              className={styles.restoreButton}
+              aria-disabled={!picked || restored || undefined}
+              onClick={() => {
+                if (!picked || restored) return;
+                if (picked !== target.name) {
+                  playTap();
+                  onResult({ tone: 'retry', title: RETRY_TITLE, line: files.retry });
+                  return;
+                }
+                playChime();
+                setRestored(true);
+                onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
+                onComplete();
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 12a8 8 0 11-2.3-5.6" />
+                <path d="M20 4v5h-5" />
+              </svg>
+              {files.restoreLabel}
+            </button>
+          )}
+        </div>
       </div>
       {files.steps && (
-        <ol className={styles.miniSteps}>
+        <ol className={styles.miniSteps} data-big="">
           {files.steps.map((s, i) => (
             <li key={s} data-done={i < step || undefined}>
-              <span aria-hidden="true">{i < step ? <CheckIcon size={14} /> : toArabicDigits(i + 1)}</span>
+              <span aria-hidden="true">{i < step ? <CheckIcon size={22} /> : toArabicDigits(i + 1)}</span>
               {s}
             </li>
           ))}
         </ol>
+      )}
+      {restored && (
+        <span className={styles.restoredFile} data-restored="">
+          <FileIcon type={target.type} size={40} />
+          <span>{target.name}</span>
+        </span>
       )}
     </div>
   );

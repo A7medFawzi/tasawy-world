@@ -593,14 +593,25 @@ for (const file of stagingFiles) {
         // Sentence index (in the slide) at which each step appears.
         stepAt,
         parentNote: s.parentNote ?? null,
-        // Lines read along in the panel (the instruction with the steps); later lines («بعد الخطوات»)
-        // are the reaction, in the bubble (CLAUDE.md §8).
+        // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
+        // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
+        panelFrom: 0,
         panelLines: base.lines.length,
       };
       if (!offTitle) todos.push(`${lessonId} ${id}: off-screen activity has no «الشاشة» title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);
     }
-    if (s.afterSteps) base.lines.push(line(lessonId, id, pad(base.lines.length + 1), s.afterSteps.speaker, vocalize(s.afterSteps.text)));
+    if (s.afterSteps) {
+      const reaction = line(lessonId, id, pad(base.lines.length + 1), s.afterSteps.speaker, vocalize(s.afterSteps.text));
+      if (base.offscreen) {
+        // Founder (Unit 2 review, round 3): the character says the idea first, in the bubble; then the
+        // steps appear in the panel and are read along there. The scripts' words are unchanged.
+        base.lines = [reaction, ...base.lines].map((l, k) => ({ ...l, audio: `${lessonId}-${id}-${pad(k + 1)}-${l.speaker}.mp3` }));
+        const shift = reaction.sentences.length;
+        base.offscreen.stepAt = base.offscreen.stepAt.map((k) => k + shift);
+        base.offscreen.panelFrom = 1;
+      } else base.lines.push(reaction);
+    }
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
     if (st.template === 'unit-closing')

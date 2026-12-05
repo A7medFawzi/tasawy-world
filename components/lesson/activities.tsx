@@ -275,7 +275,16 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
           >
             {sort.layout === 'shapes' ? (
               // a shadow: the shape in grey; the coloured shape covers it when placed
-              <ShapeIcon shape={b.shape!} shadow={!sort.cards.some((c) => placed[c.id] === b.id)} />
+              <>
+                <ShapeIcon shape={b.shape!} shadow={!sort.cards.some((c) => placed[c.id] === b.id)} size={76} />
+                {sort.cards.some((c) => placed[c.id] === b.id) && (
+                  <span className={styles.shapeTick} aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                )}
+              </>
             ) : sort.layout === 'pairs' ? (
               <>
                 {/* Board L21-06: each key keeps its colour; the key symbol (⌫ ↵) sits beside the name */}
@@ -333,7 +342,18 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
           </button>
         ))}
       </div>
+      {sort.layout === 'shapes' && (
+        // Board L21-04: a dotted path from the shapes to their shadows
+        <svg className={styles.shapePath} width="300" height="200" viewBox="0 0 300 200" aria-hidden="true">
+          <path d="M260 30 C 180 40, 120 120, 40 150" fill="none" stroke="#B9AFCB" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />
+        </svg>
+      )}
       <div className={styles.tray} role="group" aria-label="البطاقات">
+        {sort.layout === 'shapes' &&
+          // a placed shape leaves its empty box behind, so the column keeps its shape
+          sort.cards
+            .filter((c) => placed[c.id])
+            .map((c) => <span key={c.id} className={styles.shapeSlot} style={{ order: sort.cards.indexOf(c) }} aria-hidden="true" />)}
         {tray.map((c) => {
           const i = sort.cards.indexOf(c);
           const dragging = drag?.id === c.id;
@@ -345,9 +365,9 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
               data-shown={i < shown}
               data-shake={shake?.id === c.id ? shake.n % 2 : undefined}
               data-dragging={dragging || undefined}
+              style={{ ...(sort.layout === 'shapes' ? { order: i } : {}), ...(dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : {}) }}
               aria-pressed={selected === c.id}
               aria-disabled={!open || undefined}
-              style={dragging ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
               onDragStart={(e) => e.preventDefault()}
               onPointerDown={(e) => onPointerDown(e, c.id)}
               onPointerMove={onPointerMove}
@@ -365,7 +385,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
             >
               {c.shape ? (
                 <span className={styles.shapeCard} data-state={selected === c.id ? 'selected' : 'idle'} aria-label={c.text}>
-                  <ShapeIcon shape={c.shape} />
+                  <ShapeIcon shape={c.shape} size={76} />
                 </span>
               ) : (
                 <SortCard text={c.text} image={c.image} state={selected === c.id ? 'selected' : 'idle'} />
@@ -433,16 +453,16 @@ function BucketIcon({ icon }: { icon: Sort['buckets'][number]['icon'] }) {
   );
 }
 
-const SHAPE_COLORS = { circle: '#FFBE21', square: '#2BB3A3', triangle: '#FE7101' } as const;
+const SHAPE_COLORS = { circle: '#FFBE21', square: '#2BB3A3', triangle: '#FF8A65' } as const; // board L21-04
 
-export function ShapeIcon({ shape, shadow = false }: { shape: 'circle' | 'square' | 'triangle'; shadow?: boolean }) {
-  const fill = shadow ? '#E6E1EE' : SHAPE_COLORS[shape];
-  const stroke = shadow ? '#C9C1D8' : 'none';
+export function ShapeIcon({ shape, shadow = false, size = 64 }: { shape: 'circle' | 'square' | 'triangle'; shadow?: boolean; size?: number }) {
+  const fill = shadow ? '#EEEAF3' : SHAPE_COLORS[shape];
+  const stroke = shadow ? '#B9AFCB' : 'rgba(36,15,96,.15)';
   return (
-    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-      {shape === 'circle' && <circle cx="32" cy="32" r="24" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '4 4' : undefined} />}
-      {shape === 'square' && <rect x="10" y="10" width="44" height="44" rx="6" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '4 4' : undefined} />}
-      {shape === 'triangle' && <path d="M32 8l26 46H6z" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" strokeDasharray={shadow ? '4 4' : undefined} />}
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      {shape === 'circle' && <circle cx="32" cy="32" r="24" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '6 5' : undefined} />}
+      {shape === 'square' && <rect x="10" y="10" width="44" height="44" rx="6" fill={fill} stroke={stroke} strokeWidth="3" strokeDasharray={shadow ? '6 5' : undefined} />}
+      {shape === 'triangle' && <path d="M32 8l26 46H6z" fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round" strokeDasharray={shadow ? '6 5' : undefined} />}
     </svg>
   );
 }

@@ -82,14 +82,14 @@
           {
             "label": "ملف",
             "sub": "رسمة أو صورة أو كتابة",
-            "image": "icon:file",
+            "image": "sheet",
             "tone": "sky",
             "at": 0
           },
           {
             "label": "مجلد",
             "sub": "للملفات المتشابهة",
-            "image": "icon:folder",
+            "image": "prop_drawer",
             "tone": "gold",
             "at": 1
           }
@@ -99,7 +99,8 @@
           "good": "«بطاقة ساوي»",
           "bad": "«123»",
           "at": 2
-        }
+        },
+        "wide": true
       }
     },
     {

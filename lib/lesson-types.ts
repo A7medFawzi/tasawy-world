@@ -62,7 +62,7 @@ export interface Panel {
   items?: PanelItem[];
   groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
   footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
-  note?: { text: string; at: number; plain?: boolean };
+  note?: { text: string; at: number; plain?: boolean; icon?: 'finger' };
   example?: { intro: string; text: string; at: number };
   warning?: string;
   lines?: string[];
@@ -72,6 +72,10 @@ export interface Panel {
   origin?: string;
   card?: string;
   numbered?: boolean;
+  /** cards / flow: white cards with gold number badges and grey arrows (boards L21-02, L22-02). */
+  plain?: boolean;
+  /** cards: picture beside the words, side by side (board L23-02). */
+  wide?: boolean;
   equals?: boolean;
   big?: boolean;
   /** cards: a large picture before the cards (2.1 mouse). */
@@ -290,7 +294,9 @@ export interface Slide {
     steps: string[];
     stepAt: number[];
     parentNote: string | null;
-    /** The first `panelLines` lines are read along in the panel, without a bubble. */
+    /** Lines `panelFrom` … `panelFrom + panelLines - 1` are read along in the panel, without a bubble;
+     *  the lines before them (the character's idea) are said first, in the bubble. */
+    panelFrom: number;
     panelLines: number;
   };
   progressLine?: ProgressLine;

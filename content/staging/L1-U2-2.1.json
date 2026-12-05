@@ -64,30 +64,28 @@
           {
             "label": "نقرة واحدة",
             "sub": "تختار الشيء",
-            "image": "icon:click1",
-            "tone": "lilac",
+            "image": "mouse:click1",
             "at": 1
           },
           {
             "label": "نقرتان سريعتان",
             "sub": "تفتحان الشيء",
-            "image": "icon:click2",
-            "tone": "lilac",
+            "image": "mouse:click2",
             "at": 2
           },
           {
             "label": "اضغط واسحب",
             "sub": "تنقل الشيء",
-            "image": "icon:drag",
-            "tone": "lilac",
+            "image": "mouse:drag",
             "at": 3
           }
         ],
         "note": {
           "text": "وعلى الهاتف، إصبعك هو الماوس!",
           "at": 4,
-          "plain": true
-        }
+          "icon": "finger"
+        },
+        "plain": true
       }
     },
     {

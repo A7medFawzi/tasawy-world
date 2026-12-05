@@ -374,7 +374,12 @@ function SlideView({
   const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
 
   // Off-screen slides: the instruction is read along in the panel, without a bubble (CLAUDE.md §8).
-  const inPanel = Boolean(slide.offscreen && seg && seg.lineIndex < slide.offscreen.panelLines);
+  const off = slide.offscreen;
+  const inPanel = Boolean(off && seg && seg.lineIndex >= off.panelFrom && seg.lineIndex < off.panelFrom + off.panelLines);
+  // The idea said first stays in the bubble while the steps are read in the panel (board L22-09).
+  const ideaSeg = off && off.panelFrom > 0 && inPanel ? n.segments[off.panelFrom - 1] : undefined;
+  // …and the panel comes in only once the idea has been said.
+  const panelWaits = Boolean(off && off.panelFrom > 0 && !n.lineDone && n.seg < off.panelFrom);
   const panelRead: PanelRead | null =
     inPanel && seg && n.word < seg.words.length
       ? {
@@ -405,7 +410,7 @@ function SlideView({
         reached={n.reached}
         all={n.lineDone}
         read={panelRead}
-        onReplay={n.replay}
+        onReplay={off && off.panelFrom > 0 ? undefined : n.replay}
       />
     );
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
@@ -430,7 +435,7 @@ function SlideView({
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
         className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
-        data-visible={n.phase >= 3 || (isClosing && n.lineDone)}
+        data-visible={(n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         aria-label={slide.name}
         style={{
@@ -518,6 +523,31 @@ function SlideView({
               style={style}
               tail={tail}
               visible
+              size={size}
+              fontSize={fontSize}
+            />
+          )}
+        />
+      ) : ideaSeg ? (
+        <PlacedBubble
+          key="idea"
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          board={slide.boardBubbles?.[ideaSeg.lineIndex] ?? null}
+          onHeight={onColumnHeight}
+          render={(ref, style, tail, size, fontSize) => (
+            <Bubble
+              ref={ref}
+              speaker={ideaSeg.speaker}
+              words={ideaSeg.words}
+              word={ideaSeg.words.length}
+              count={ideaSeg.lineIndex + 1}
+              total={n.segments.length}
+              onReplay={n.replay}
+              style={style}
+              tail={tail}
+              visible={bubbleVisible}
               size={size}
               fontSize={fontSize}
             />

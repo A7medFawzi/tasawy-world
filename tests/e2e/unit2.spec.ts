@@ -39,6 +39,25 @@ test('click: ten bubbles, one click each, no timer; Next after the last', async 
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
+test('click: one click pops a bubble, and the next one never appears where it was (founder, round 3)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.1', 's3');
+  const bubbles = page.locator('[aria-label^="فقاعة"]');
+  const first = bubbles.first();
+  const name = await first.getAttribute('aria-label');
+  const spot = await first.evaluate((el) => `${(el as HTMLElement).style.left},${(el as HTMLElement).style.top}`);
+  await first.click();
+  // a single click: that bubble is gone at once and the count moves
+  await expect(page.locator(`[aria-label="${name}"]`)).toHaveCount(0);
+  await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', '1');
+  await page.waitForTimeout(200); // the next bubble comes in (time scale 0.02)
+  const spots = await bubbles.evaluateAll((els) => els.map((el) => `${(el as HTMLElement).style.left},${(el as HTMLElement).style.top}`));
+  expect(spots).not.toContain(spot);
+  // the bubbles float: the drawn bubble moves, the button under it stays still
+  await expect(first).toBeVisible();
+  const anim = await page.evaluate(() => getComputedStyle(document.querySelector('[aria-label^="فقاعة"]')!, '::before').animationName);
+  expect(anim).not.toBe('none');
+});
+
 test('sort shapes to their shadows (tap the shape, then its shadow)', async ({ page }) => {
   await openAt(page, 'L1-U2-2.1', 's4');
   for (const shape of ['دائرة', 'مربع', 'مثلث']) {
@@ -71,6 +90,25 @@ test('typing: switch the language key first, then type Hello', async ({ page }) 
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
+test('typing: the real keyboard switches the language too (founder, round 3)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's5');
+  const keyboard = page.getByRole('group', { name: 'لوحة المفاتيح' });
+  const send = (key: string, alt = false) =>
+    page.evaluate(
+      ({ k, a }: { k: string; a: boolean }) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, altKey: a, shiftKey: a })),
+      { k: key, a: alt },
+    );
+  // Alt+Shift on the real keyboard: the on-screen keyboard turns English
+  await send('Shift', true);
+  await expect(keyboard.getByRole('button', { name: 'h', exact: true })).toHaveAttribute('data-glow', 'next');
+  // back to Arabic with an Arabic letter: the language key lights as the hint
+  await send('ا');
+  await expect(keyboard.getByRole('button', { name: 'تبديل اللغة' })).toHaveAttribute('data-glow', 'hint');
+  // a Latin letter means the keyboard is in English: it switches and the letter counts
+  for (const k of 'Hello') await send(k);
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
 test('files: organise six files into their folders (a wrong folder sends the file back)', async ({ page }) => {
   await openAt(page, 'L1-U2-2.3', 's4');
   await page.getByRole('button', { name: 'صورة قطة' }).click();
@@ -100,6 +138,47 @@ test('files: create a folder, name it, move the card into it', async ({ page }) 
   // the new folder (the suggestion chip in the toolbar carries the same name)
   await page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).and(page.locator('[data-drop="new"]')).click();
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('files: the folder name can be typed on the real keyboard (founder, round 3)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.3', 's5');
+  await page.getByRole('button', { name: /مجلد جديد/ }).click();
+  // Arabic letters from a real keyboard arrive as keydown events with the letter as the key.
+  for (const key of 'بطاقتي') await page.evaluate((k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k })), key);
+  await expect(page.getByTestId('name-value')).toHaveText('بطاقتي');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('name-value')).toHaveText('بطاقت ');
+  await page.getByRole('button', { name: 'تمّ' }).click();
+  await page.getByRole('button', { name: 'بطاقة ساوي' }).click();
+  await page.getByRole('button', { name: 'بطاقت', exact: true }).and(page.locator('[data-drop="new"]')).click();
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('off-screen: the character says the idea first, then the steps appear in the panel (founder, round 3)', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.3;
+  });
+  await page.goto('/lesson/L1-U2-2.2');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U2-2.2': { lessonVersion: 1, status: 'started', lastSlideId: 's9', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    ),
+  );
+  await page.reload();
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  const panel = page.locator('section[aria-label="نشاط بلا شاشة"]');
+  // Salma's idea in the bubble, while the panel waits
+  await expect(page.getByText('سأكتب رسالة لجدّتي نور!')).toBeVisible({ timeout: 15_000 });
+  await expect(panel).toHaveAttribute('data-visible', 'false');
+  // then the panel comes in with the steps, and the idea stays in the bubble
+  await expect(panel).toHaveAttribute('data-visible', 'true', { timeout: 30_000 });
+  await expect(panel.getByText('اترك مسافة بين الكلمات', { exact: false })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('سأكتب رسالة لجدّتي نور!')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'اسمع مرة أخرى' })).toHaveCount(0);
 });
 
 test('files: open the bin, pick the drawing, restore it', async ({ page }) => {

@@ -111,7 +111,12 @@ export const STATES = {
       await u.settle(500);
     }
   },
-  'L21-04': async (u) => u.place('مثلث', 'مثلث'),
+  // the shape's name sits on the card's picture (its shadow is «ظلّ مثلث»), so tap it by its exact label
+  'L21-04': async (u) => {
+    await u.slide().getByLabel('مثلث', { exact: true }).click({ force: true });
+    await u.settle();
+    await u.tap('ظل مثلث', '[data-bucket]');
+  },
   // the options are icons only, so the picked answer is tapped by its name (board: «صحيح!»)
   'L21-07': async (u) => u.tap('المسح'),
   'L21-06': sorts([['فراغ بين الكلمات', 'المسافة'], ['يمسح حرفًا', 'المسح']]),
