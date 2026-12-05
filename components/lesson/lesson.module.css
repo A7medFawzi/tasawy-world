@@ -121,6 +121,9 @@
   z-index: 4;
   transform-origin: 50% 100%;
 }
+/* Scene bubbles: 2px less at the bottom so a two-line bubble clears Grandma Noor's head by 30px
+   (founder, PR #6); text size, line height and the 30px rule are unchanged. */
+.bubble[data-large] { padding-block-end: 28px; }
 .bubble[data-visible='true'] { animation: pop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
 .bubble[data-visible='false'] { opacity: 0; pointer-events: none; }
 .bubbleHeader { display: flex; align-items: center; gap: 10px; margin-block-end: 6px; }

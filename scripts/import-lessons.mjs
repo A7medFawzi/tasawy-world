@@ -69,7 +69,8 @@ function contains(line, boardText) {
 const SCRIPTS_MD = fs.readFileSync(SCRIPTS, 'utf8');
 const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
-const DOC_BODY = plain(SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD);
+// «‖» (bubble split) is not part of the words.
+const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
 const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
@@ -225,7 +226,7 @@ const PROGRESS_WHEN = {
  * single line (or a line over 18 words), else one per line. Bubbles are now whole lines and parts follow
  * the sentence being read, so `at` becomes the slide-wide index of that unit's first sentence.
  */
-function retime(panel, lines) {
+function retime(panel, lines, toSplit = (g) => g) {
   const first = [];
   let sentence = 0;
   for (const l of lines) {
@@ -237,7 +238,7 @@ function retime(panel, lines) {
   const fix = (o) => {
     if (Array.isArray(o)) o.forEach(fix);
     else if (o && typeof o === 'object') {
-      if (typeof o.at === 'number') o.at = first[o.at] ?? sentence;
+      if (typeof o.at === 'number') o.at = toSplit(first[o.at] ?? sentence);
       Object.values(o).forEach(fix);
     }
   };
@@ -272,7 +273,7 @@ for (const file of stagingFiles) {
       const w = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       const have = new Set(w(docText));
       if (!w(ad.prompt).every((x) => have.has(x) || have.has('و' + x))) {
-        const said = raw.lines.at(-1)?.text;
+        const said = raw.lines.at(-1)?.text.replace(/\s*‖\s*/g, " ");
         const first = said ? splitSentences(said)[0] : null;
         replacedTitles.push(`${lessonId} s${raw.number}: «${ad.prompt}» → «${first ?? 'TODO(content)'}»`);
         ad.prompt = first ? vocalize(first) : null;
@@ -287,7 +288,45 @@ for (const file of stagingFiles) {
       board: st.boards ?? [st.board],
       template: st.template,
       background: { src: `/art/backgrounds/${st.background}.webp`, blurPx: st.blur, ...(s.image ? { alt: s.image } : {}) },
-      lines: s.lines.map((l, i) => line(lessonId, id, pad(i + 1), l.speaker, l.text, l.direction ? { direction: l.direction } : {})),
+      lines: [],
+    };
+    // «‖» inside a voiced line starts a new bubble for the same speaker (scripts doc): each part is
+    // its own line with its own audio file (next line index). Staging keys (moods, columnCast) and
+    // panel beats are authored against the whole scripts lines (`whole`); `partOf` maps them.
+    const whole = s.lines.map((l) => line(lessonId, id, '00', l.speaker, l.text.replace(/\s*‖\s*/g, ' ')));
+    // Per scripts line: each sentence of the split parts with the word it starts at, so a sentence
+    // of the whole line (staging keys, panel beats) maps to the part sentence holding its first word.
+    const words = (t) => t.split(/\s+/).filter(Boolean).length;
+    const partSentences = [];
+    let globalSentence = 0;
+    for (const l of s.lines) {
+      const parts = l.text.split('‖').map((t) => t.trim());
+      if (parts.some((t) => !t)) throw new Error(`${lessonId} ${id}: empty part around «‖»`);
+      const list = [];
+      let word = 0;
+      for (const [p, t] of parts.entries()) {
+        const extra = { ...(l.direction ? { direction: l.direction } : {}), ...(parts.length > 1 ? { part: p + 1, parts: parts.length } : {}) };
+        const made = line(lessonId, id, pad(base.lines.length + 1), l.speaker, t, extra);
+        made.sentences.forEach((x, k) => {
+          list.push({ index: base.lines.length, sentence: k, word, global: globalSentence++ });
+          word += words(x);
+        });
+        base.lines.push(made);
+      }
+      partSentences.push(list);
+    }
+    // Whole-line sentence k of scripts line l → { index: new line, sentence: inside that part, global }.
+    const partOf = (l, k = 0) => {
+      const list = partSentences[l];
+      if (!list) return { index: base.lines.length + (l - partSentences.length), sentence: k, global: globalSentence + k };
+      const start = whole[l].sentences.slice(0, k).reduce((n, x) => n + words(x), 0);
+      const p = list.filter((x) => x.word <= start).at(-1) ?? list[0];
+      return { index: p.index, sentence: p.sentence, global: p.global };
+    };
+    const remapKey = (k) => {
+      const [l, sn] = k.split('.').map(Number);
+      const p = partOf(l, sn || 0);
+      return p.sentence ? `${p.index}.${p.sentence}` : String(p.index);
     };
     // Where each character stands comes from the board (its first board that draws that asset).
     const drawn = base.board.flatMap(boardCast);
@@ -322,7 +361,7 @@ for (const file of stagingFiles) {
       // Expression per moment: from line[.sentence] onwards, a character (or the column) changes pose.
       base.moods = Object.fromEntries(
         Object.entries(st.moods).map(([at, change]) => [
-          at,
+          remapKey(at),
           Object.fromEntries(
             Object.entries(change).map(([who, asset]) => {
               const prev = (st.cast ?? []).find((c) => c.asset.startsWith(`${who}_`));
@@ -499,13 +538,18 @@ for (const file of stagingFiles) {
       base.progressLine = line(lessonId, id, 'progress', s.progressLine.speaker, vocalize(s.progressLine.text), { when });
     }
 
-    if (st.panel) base.panel = retime(structuredClone(st.panel), base.lines);
+    if (st.panel) base.panel = retime(structuredClone(st.panel), whole, (g) => {
+      // whole-line global sentence → sentence index across the split lines
+      let l = 0;
+      while (l < whole.length && g >= whole[l].sentences.length) g -= whole[l++].sentences.length;
+      return l < whole.length ? partOf(l, g).global : globalSentence + g;
+    });
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
 
     if (st.template === 'reflection') {
       const r = st.reflection ?? {};
       base.reflection = {
-        question: r.question ?? s.prompt ?? s.lines[0]?.text ?? null,
+        question: r.question ?? s.prompt ?? whole[0]?.text ?? null,
         ...(r.label ? { label: r.label } : {}),
         ...(r.hint ? { hint: r.hint } : {}),
         // card width and question size as drawn on the board
@@ -567,7 +611,7 @@ for (const file of stagingFiles) {
       };
     // Several characters in the column for one line (board L24-10: Adam and Salma celebrate together).
     if (st.columnCast)
-      base.columnCast = Object.fromEntries(Object.entries(st.columnCast).map(([line, figs]) => [line, figs.map(figure)]));
+      base.columnCast = Object.fromEntries(Object.entries(st.columnCast).map(([line, figs]) => [remapKey(line), figs.map(figure)]));
     if (st.template === 'question' && s.kind !== 'quiz') todos.push(`${lessonId} ${id}: template question but kind ${s.kind}`);
 
     return base;

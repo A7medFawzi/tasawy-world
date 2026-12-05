@@ -36,6 +36,7 @@ function checkPoint(file, where, p) {
 function checkText(file, where, text) {
   if (typeof text !== 'string' || !text.trim()) return fail(file, `${where}: missing text`);
   if (RETIRED.test(text)) fail(file, `${where}: uses a retired name («روبي»)`);
+  if (text.includes("‖")) fail(file, `${where}: «‖» (bubble split) must be removed by the importer`);
 }
 
 // Units

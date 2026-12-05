@@ -19,6 +19,9 @@ export interface Line {
   /** The line reads the question prompt (no separate voice line in the scripts). */
   readsPrompt?: boolean;
   direction?: string;
+  /** Part of a scripts line split with «‖»: its own bubble and audio file (1-based, of `parts`). */
+  part?: number;
+  parts?: number;
 }
 
 export interface CharacterImage {
