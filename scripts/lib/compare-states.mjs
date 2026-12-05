@@ -112,6 +112,8 @@ export const STATES = {
     }
   },
   'L21-04': async (u) => u.place('مثلث', 'مثلث'),
+  // the options are icons only, so the picked answer is tapped by its name (board: «صحيح!»)
+  'L21-07': async (u) => u.tap('المسح'),
   'L21-06': sorts([['فراغ بين الكلمات', 'المسافة'], ['يمسح حرفًا', 'المسح']]),
   'L22-03': async (u) => u.type('ساو'),
   'L22-04': async (u) => u.type('أهلا بك يا'),

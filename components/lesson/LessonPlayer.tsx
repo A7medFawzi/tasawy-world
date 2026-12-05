@@ -452,7 +452,36 @@ function SlideView({
           style={columnPlacement(column)}
         />
       )}
-      {result ? (
+      {result && ownSuccess(slide, result) ? (
+        <PlacedBubble
+          key={`fb-${resultKey}`}
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          render={(ref, style, tail, size, fontSize) => (
+            <>
+              <Bubble
+                ref={ref}
+                speaker={result.line!.speaker}
+                words={splitWords(result.line!.text)}
+                word={fb.word}
+                count={1}
+                total={1}
+                onReplay={() => setResultKey((k) => k + 1)}
+                style={style}
+                tail={tail}
+                visible
+                size={size}
+                fontSize={fontSize}
+              />
+              {/* the result is still announced, as with the feedback card */}
+              <p className={styles.srOnly} role="status">
+                {result.line!.text}
+              </p>
+            </>
+          )}
+        />
+      ) : result ? (
         <PlacedBubble
           key={`fb-${resultKey}`}
           mode="column"
@@ -798,8 +827,18 @@ function poseAt(slide: Slide, line: number, sentence: number): { cast: Character
   return { cast: [...cast.values()], column };
 }
 
+/**
+ * Board L24-06: when an activity's success line is said by the character standing in the column
+ * (not Sawi), that character celebrates and says it in a speech bubble instead of Sawi's card.
+ */
+function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
+  const who = result?.tone === 'ok' ? result.line?.speaker : undefined;
+  return Boolean(slide.activity && slide.template !== 'question' && who && who !== 'sawi' && slide.column?.asset.startsWith(`${who}_`));
+}
+
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
+    if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);
     if (result?.tone === 'ok') return EXPRESSIONS.ok();
     if (result?.tone === 'retry') return EXPRESSIONS.retry();
     if (slide.template === 'question') return EXPRESSIONS.rest();

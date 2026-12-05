@@ -71,7 +71,21 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                 )}
                 <Appear on={on(it.at)} className={styles.card} tone={it.tone}>
                   {panel.numbered && <span className={styles.cardNumber}>{toArabicDigits(i + 1)}</span>}
-                  <ItemImage image={it.image} big={panel.big} />
+                  {it.image === 'icon:lock' ? (
+                    // Board L33-02: a lock on a white tile over six password dots.
+                    <>
+                      <span className={styles.lockTile}>
+                        <LineIcon name="lock" size={54} color="var(--tasawi-purple)" />
+                      </span>
+                      <span className={styles.passDots} aria-hidden="true">
+                        {[0, 1, 2, 3, 4, 5].map((d) => (
+                          <span key={d} />
+                        ))}
+                      </span>
+                    </>
+                  ) : (
+                    <ItemImage image={it.image} big={panel.big} />
+                  )}
                   <b className={styles.cardLabel}>{it.label}</b>
                   {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
                   {it.button && (
@@ -151,18 +165,23 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.feature}>
-            <ul className={styles.featureList}>
-              {items.map((it, i) => (
-                <Appear key={i} as="li" on={on(it.at)}>
-                  {it.label}
-                </Appear>
-              ))}
-            </ul>
             {panel.image && (
               <span className={styles.featureImage}>
                 <img src={propSrc(panel.image)} alt="" />
               </span>
             )}
+            <ul className={styles.featureList}>
+              {items.map((it, i) => (
+                <Appear key={i} as="li" on={on(it.at)} className={it.image?.startsWith('icon:') ? styles.featureItem : undefined}>
+                  {it.image?.startsWith('icon:') && (
+                    <span className={styles.featureIcon}>
+                      <LineIcon name={it.image.slice(5)} color="var(--tasawi-deep)" />
+                    </span>
+                  )}
+                  {it.label}
+                </Appear>
+              ))}
+            </ul>
           </div>
         </div>
       );
@@ -244,14 +263,14 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
             <ul className={styles.donutLegend}>
               {items.map((it) => (
                 <li key={it.label}>
-                  <span data-tone={it.tone} aria-hidden="true" />
+                  <span style={{ background: DONUT_COLORS[it.tone ?? 'lilac'] }} aria-hidden="true" />
                   {it.label}
                 </li>
               ))}
             </ul>
           </div>
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={styles.notePlain}>
+            <Appear on={on(panel.note.at)} className={styles.donutNote}>
               {panel.note.text}
             </Appear>
           )}
@@ -264,24 +283,32 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           <Network mode={panel.mode ?? 'network'} origin={panel.origin} glow={all || reached >= 1} />
         </div>
       );
-    case 'keyboard':
-      // 2.1 s5: each key lights up as it is named (one per sentence).
+    case 'keyboard': {
+      // 2.1 s5 (board L21-05): each key lights up as it is named (one per sentence); its card is
+      // the highlighted one, the others keep their colour dot.
+      const current = [...items].reverse().find((it) => on(it.at)) ?? null;
+      const now = all ? null : current;
       return (
         <div className={styles.explain}>
-          <MiniKeyboard lit={items.filter((it) => on(it.at)).map((it) => it.key!)} />
+          <MiniKeyboard lit={now?.key ?? null} />
           <div className={styles.keyLegend}>
             {items.map((it) => (
-              <Appear key={it.label} on={on(it.at)} className={styles.keyCard} tone={it.tone}>
-                <span className={styles.keyName}>
-                  <b>{it.label}</b>
-                  <small>{it.key}</small>
+              <Appear key={it.label} on={on(it.at)} className={styles.keyCard}>
+                <span className={styles.keyCardInner} data-now={now === it || undefined}>
+                  <span className={styles.keyDot} style={{ background: KEY_DOT[it.key!] ?? 'var(--tasawi-border)' }} aria-hidden="true" />
+                  <span>
+                    <b className={styles.keyName}>
+                      {it.label} <small>{it.key}</small>
+                    </b>
+                    <span className={styles.keySub}>{it.sub}</span>
+                  </span>
                 </span>
-                <span>{it.sub}</span>
               </Appear>
             ))}
           </div>
         </div>
       );
+    }
     case 'bin':
       // 2.3 s3: a file goes to the recycle bin, and comes back.
       return (
@@ -289,22 +316,35 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.binDemo}>
             <span className={styles.binDemoFile}>
-              <ItemImage image="icon:file" />
-              <b>{panel.file}</b>
+              <svg width="80" height="80" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke="#F7A9C4" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M38 6v12h12" fill="#F7A9C4" stroke="#F7A9C4" strokeWidth="3" strokeLinejoin="round" />
+                <circle cx="31" cy="38" r="8" fill="#FFBE21" />
+              </svg>
+              <span className={styles.binFileName}>{panel.file}</span>
             </span>
             <span className={styles.binArrows} aria-hidden="true">
-              <span>← {panel.deleteLabel}</span>
-              <Appear on={on(1)}>
-                <span>{panel.restoreLabel} →</span>
+              <span className={`${styles.binArrow} ${styles.binDelete}`}>
+                <ArrowIcon color="var(--tasawi-orange)" size={40} />
+                {panel.deleteLabel}
+              </span>
+              <Appear on={on(1)} className={`${styles.binArrow} ${styles.binRestore}`}>
+                <ArrowIcon color="var(--feedback-correct)" size={40} toEnd={false} />
+                {panel.restoreLabel}
               </Appear>
             </span>
-            <span className={styles.binDemoFile}>
-              <ItemImage image="icon:bin" />
+            <span className={styles.binDemoFile} data-bin="">
+              <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M16 20h32l-3 34a3 3 0 01-3 3H22a3 3 0 01-3-3z" fill="#DDF0FB" stroke="#240F60" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M12 20h40M26 14h12" stroke="#240F60" strokeWidth="3" strokeLinecap="round" />
+                <path d="M27 28v22M37 28v22" stroke="#7CC3EA" strokeWidth="3" strokeLinecap="round" />
+              </svg>
               <b>{panel.binLabel}</b>
             </span>
           </div>
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={styles.notePlain}>
+            <Appear on={on(panel.note.at)} className={styles.binNote}>
+              <LineIcon name="restore" color="var(--tasawi-deep)" width={2.4} />
               {panel.note.text}
             </Appear>
           )}
@@ -315,22 +355,43 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
   }
 }
 
-const MINI_KEYS = [
-  ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', 'Backspace'],
-  ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج'],
-  ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط', 'Enter'],
-  ['ء', 'ؤ', 'ر', 'ى', 'ة', 'و', 'ز', 'ظ'],
-  ['ع / E', 'Space'],
+/** Board L21-05: a physical keyboard (left to right, as on a real one), key widths in px. */
+const MINI_KEYS: [string, number][][] = [
+  [...'١٢٣٤٥٦٧٨٩٠'].map((k): [string, number] => [k, 50]).concat([['Backspace', 130]]),
+  [...'ضصثقفغعهخحج'].map((k): [string, number] => [k, 50]).concat([['', 74]]),
+  [...'شسيبلاتنمكط'].map((k): [string, number] => [k, 50]).concat([['Enter', 74]]),
+  [['⇧', 106] as [string, number]].concat([...'ءؤرىةوزظ'].map((k): [string, number] => [k, 50]), [['⇧', 130]]),
+  [['ع / E', 106], ['Space', 400], ['', 130]],
 ];
+/** The special keys keep their colour (board L21-05); the one being named glows gold. */
+const KEY_DOT: Record<string, string> = { Space: '#FFBE21', Enter: '#7CC3EA', Backspace: '#FF8A65', 'ع / E': '#9EE0D6' };
+const KEY_TONE: Record<string, string> = { Space: '#E09A00', Enter: '#7CC3EA', Backspace: '#FF8A65', 'ع / E': '#9EE0D6' };
 
-function MiniKeyboard({ lit }: { lit: string[] }) {
+function MiniKeyboard({ lit }: { lit: string | null }) {
   return (
     <div className={styles.miniKeyboard} aria-hidden="true">
       {MINI_KEYS.map((row, r) => (
         <div key={r}>
-          {row.map((k) => (
-            <span key={k} data-wide={k === 'Space' || undefined} data-lit={lit.includes(k) || undefined}>
-              {k === 'Backspace' ? '⌫' : k === 'Enter' ? '↵' : k}
+          {row.map(([k, w], i) => (
+            <span
+              key={i}
+              style={{ width: w, ...(KEY_TONE[k] ? ({ '--key-tone': KEY_TONE[k] } as CSSProperties) : {}) }}
+              data-special={KEY_TONE[k] ? '' : undefined}
+              data-lit={lit === k || undefined}
+            >
+              {k === 'Backspace' ? (
+                <>
+                  ⌫ <small>Backspace</small>
+                </>
+              ) : k === 'Enter' ? (
+                <>
+                  ↵ <small>Enter</small>
+                </>
+              ) : k === 'Space' ? (
+                <small>Space</small>
+              ) : (
+                k
+              )}
             </span>
           ))}
         </div>
@@ -377,7 +438,7 @@ function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index:
       </Appear>
       {!last && (
         <span className={styles.flowArrow} aria-hidden="true">
-          ←
+          <ArrowIcon color="var(--tasawi-purple)" />
         </span>
       )}
     </>
@@ -385,7 +446,7 @@ function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index:
 }
 
 const ICONS: Record<string, string> = {
-  lock: 'M6 11h12v10H6zM9 11V8a3 3 0 016 0v3',
+  lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
   hand: 'M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7s-5-2-6.5-5L3.5 13a1.5 1.5 0 012.5-1.5L8 14',
   block: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
   talk: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
@@ -403,7 +464,29 @@ const ICONS: Record<string, string> = {
   bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
   shapes: 'M4 13h7v7H4zM17 4a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM17 14l4 6h-8z',
   undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z',
+  next: 'M9 6l6 6-6 6',
+  calc: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2',
+  restore: 'M20 12a8 8 0 11-2.3-5.6M20 4v5h-5',
 };
+
+/** Board icons drawn as line art at 24×24 (L14-05 item tiles, L23-03 note). */
+function LineIcon({ name, size = 26, color = 'currentColor', width = 2.2 }: { name: string; size?: number; color?: string; width?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/** A long arrow pointing to the inline end (left in RTL), as on boards L11-03 and L23-03. */
+function ArrowIcon({ color, size = 38, toEnd = true }: { color: string; size?: number; toEnd?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={toEnd ? 'M19 12H5M11 6l-6 6 6 6' : 'M5 12h14M13 6l6 6-6 6'} />
+    </svg>
+  );
+}
 
 function ItemImage({ image, big }: { image?: string; big?: boolean }) {
   const sized = usePropStyle(image);
@@ -441,27 +524,30 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
 
 const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3' };
 
+/** Board L35-03: pastel slices, drawn clockwise from the top. */
+const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC' };
+
 function Donut({ items }: { items: PanelItem[] }) {
   const total = items.reduce((a, b) => a + (b.value ?? 1), 0);
-  const r = 70;
+  const r = 100;
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <svg className={styles.donut} width="190" height="190" viewBox="0 0 190 190" role="img" aria-label={items.map((i) => i.label).join('، ')}>
+    <svg className={styles.donut} width="240" height="240" viewBox="-28 -28 276 276" role="img" aria-label={items.map((i) => i.label).join('، ')}>
       {items.map((it) => {
         const len = ((it.value ?? 1) / total) * c;
         const el = (
           <circle
             key={it.label}
-            cx="95"
-            cy="95"
+            cx="110"
+            cy="110"
             r={r}
             fill="none"
-            stroke={TONE_COLORS[it.tone ?? 'lilac']}
-            strokeWidth="34"
-            strokeDasharray={`${len - 3} ${c - len + 3}`}
+            stroke={DONUT_COLORS[it.tone ?? 'lilac']}
+            strokeWidth="44"
+            strokeDasharray={`${len} ${c - len}`}
             strokeDashoffset={-offset}
-            transform="rotate(-90 95 95)"
+            transform="rotate(-90 110 110)"
           />
         );
         offset += len;
@@ -652,7 +738,7 @@ export function OffscreenPanel({
   );
 }
 
-export function ReflectionCard({ label, question, hint, titleSize }: { label?: string; question: string | null; hint?: string; titleSize?: number }) {
+export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' }) {
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
@@ -665,6 +751,12 @@ export function ReflectionCard({ label, question, hint, titleSize }: { label?: s
               <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" />
               <path d="M9 10h.01M15 10h.01M8.5 14.5c2 2 5 2 7 0" />
             </svg>
+            <p>{hint}</p>
+          </div>
+        ) : icon === 'pixels' ? (
+          // board L13-08: a small dot picture beside the hint
+          <div className={styles.reflectionRow}>
+            <PixelGrid grid={[[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]} size={14} />
             <p>{hint}</p>
           </div>
         ) : (

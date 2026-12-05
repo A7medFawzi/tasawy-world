@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Bits, Line, OptionIcon, Order, Quiz, Sort } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { propSrc } from '@/lib/characters';
@@ -187,6 +187,9 @@ export function PixelGrid({ grid, size }: { grid: number[][]; size: number }) {
 
 /* ================= sort ================= */
 
+/** Board L21-06 key colours, in bucket order (Space, Enter, Backspace, language). */
+const PAIR_KEY_TONES = ['#FFBE21', '#7CC3EA', '#FF8A65', '#9EE0D6'];
+
 export function SortActivity({ sort, shown, open, solved, onResult, onComplete, onProgress }: ActivityProps & { sort: Sort }) {
   const [placed, setPlaced] = useState<Record<string, string>>(() =>
     solved ? Object.fromEntries(sort.cards.map((c) => [c.id, c.bucket])) : {},
@@ -275,9 +278,12 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
               <ShapeIcon shape={b.shape!} shadow={!sort.cards.some((c) => placed[c.id] === b.id)} />
             ) : sort.layout === 'pairs' ? (
               <>
-                <span className={styles.keycap}>
-                  <b>{b.title}</b>
-                  {b.keycap && <small>{b.keycap}</small>}
+                {/* Board L21-06: each key keeps its colour; the key symbol (⌫ ↵) sits beside the name */}
+                <span className={styles.keycap} style={{ '--key-tone': PAIR_KEY_TONES[i % PAIR_KEY_TONES.length] } as CSSProperties}>
+                  <b>
+                    {b.title}
+                    {b.keycap?.match(/[⌫↵]/)?.[0] && <span aria-hidden="true"> {b.keycap.match(/[⌫↵]/)![0]}</span>}
+                  </b>
                 </span>
                 <svg className={styles.pairArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M19 12H5" />
@@ -287,7 +293,15 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                   {sort.cards
                     .filter((c) => placed[c.id] === b.id)
                     .map((c) => (
-                      <SortCard key={c.id} text={c.text} state="placed" />
+                      // placed: the whole slot turns into a green bar with a tick
+                      <span key={c.id} className={styles.pairPlaced}>
+                        <span className={styles.pairTick}>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        </span>
+                        {c.text}
+                      </span>
                     ))}
                 </span>
               </>

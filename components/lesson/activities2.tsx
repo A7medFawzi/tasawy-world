@@ -130,6 +130,13 @@ const EN_ROWS = [
   ['z', 'x', 'c', 'v', 'b', 'n', 'm', '.'],
   ['Lang', ' '],
 ];
+/** Name fields (2.3 rename, 2.4 save): letters only, so the keyboard fits the panel at 44 px keys. */
+const NAME_ROWS = [
+  [...AR_ROWS[1]!, 'Backspace'],
+  AR_ROWS[2]!.filter((k) => k !== 'Enter'),
+  AR_ROWS[3]!,
+  [' '],
+];
 const KEY_LABEL: Record<string, string> = { Backspace: '⌫', Enter: '↵', Lang: 'ع / E', ' ': 'Space' };
 const KEY_NAME: Record<string, string> = { Backspace: 'المسح', Enter: 'الإدخال', Lang: 'تبديل اللغة', ' ': 'المسافة' };
 
@@ -140,7 +147,7 @@ export function OnScreenKeyboard({
   onKey,
   disabled,
 }: {
-  layout: 'ar' | 'en';
+  layout: 'ar' | 'en' | 'name';
   /** The key to press next (gold). */
   glow: string | null;
   /** After a wrong key, the right key lights in another colour. */
@@ -148,10 +155,11 @@ export function OnScreenKeyboard({
   onKey: (key: string) => void;
   disabled?: boolean;
 }) {
-  const rows = layout === 'ar' ? AR_ROWS : EN_ROWS;
+  const rows = layout === 'name' ? NAME_ROWS : layout === 'ar' ? AR_ROWS : EN_ROWS;
   const norm = (k: string) => (layout === 'en' ? k.toLowerCase() : k);
   return (
-    <div className={styles.keyboard} dir={layout === 'ar' ? 'rtl' : 'ltr'} role="group" aria-label="لوحة المفاتيح">
+    // Keys sit as on a real keyboard (١ and ض on the left, ⌫ on the right) in both languages (board L21-05).
+    <div className={styles.keyboard} dir="ltr" role="group" aria-label="لوحة المفاتيح">
       {rows.map((row, r) => (
         <div key={r} className={styles.keyRow}>
           {row.map((k) => (
@@ -238,14 +246,30 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
   return (
     <div className={styles.typing}>
       {typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>}
-      {typing.showTarget && <p className={styles.typingTarget}>{typing.display}</p>}
-      <div className={styles.slots2} dir={typing.layout === 'ar' ? 'rtl' : 'ltr'} data-shake={shake ? shake % 2 : undefined} aria-live="polite">
-        {chars.map((c, i) => (
-          <span key={i} className={styles.letterSlot} data-state={i < pos ? 'done' : i === pos && switched ? 'next' : 'todo'} data-space={c === ' ' || undefined}>
-            {c === ' ' ? '' : c}
-          </span>
-        ))}
-      </div>
+      {typing.showTarget ? (
+        // A whole sentence (board L22-04): the sentence to copy, then the field it is typed into;
+        // each typed space shows as a gold mark so the child sees the gaps between words.
+        <>
+          <p className={styles.typingTarget}>{typing.display}</p>
+          <div className={styles.typingField} dir={typing.layout === 'ar' ? 'rtl' : 'ltr'} data-shake={shake ? shake % 2 : undefined} aria-live="polite" aria-label={chars.slice(0, pos).join('')}>
+            {/* whole words in one text run, so Arabic letters join; each space is a gold mark */}
+            {chars
+              .slice(0, pos)
+              .join('')
+              .split(' ')
+              .flatMap((w, i) => (i === 0 ? [<span key={i}>{w}</span>] : [<span key={`s${i}`} className={styles.spaceMark} aria-hidden="true" />, <span key={i}>{w}</span>]))}
+            {!done && <span className={styles.fieldCaret} aria-hidden="true" />}
+          </div>
+        </>
+      ) : (
+        <div className={styles.slots2} dir={typing.layout === 'ar' ? 'rtl' : 'ltr'} data-shake={shake ? shake % 2 : undefined} aria-live="polite">
+          {chars.map((c, i) => (
+            <span key={i} className={styles.letterSlot} data-state={i < pos ? 'done' : i === pos && switched ? 'next' : 'todo'} data-space={c === ' ' || undefined}>
+              {c === ' ' ? '' : c}
+            </span>
+          ))}
+        </div>
+      )}
       <OnScreenKeyboard layout={layout} glow={done ? null : expected} hint={hint} onKey={press} disabled={!open || done} />
     </div>
   );
@@ -253,13 +277,22 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
 
 /* ======================= files (2.3, 2.4) ======================= */
 
-function FileIcon({ type, size = 40 }: { type: FileItem['type'] | 'folder'; size?: number }) {
-  if (type === 'folder')
+/** Folder colours of board L23-04, in folder order: gold, sky, orange (fill, outline). */
+const FOLDER_TONES: [string, string][] = [
+  ['#FFBE21', '#E09A00'],
+  ['#7CC3EA', '#4FA3D1'],
+  ['#FF8A65', '#E5603A'],
+];
+
+function FileIcon({ type, size = 40, tone = 0 }: { type: FileItem['type'] | 'folder'; size?: number; tone?: number }) {
+  if (type === 'folder') {
+    const [fill, line] = FOLDER_TONES[tone % FOLDER_TONES.length]!;
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M6 16a4 4 0 014-4h14l6 6h24a4 4 0 014 4v28a4 4 0 01-4 4H10a4 4 0 01-4-4z" fill="#FFBE21" stroke="#E09A00" strokeWidth="3" />
+        <path d="M6 16a4 4 0 014-4h14l6 6h24a4 4 0 014 4v28a4 4 0 01-4 4H10a4 4 0 01-4-4z" fill={fill} stroke={line} strokeWidth="3" />
       </svg>
     );
+  }
   const color = type === 'drawing' ? '#FF8A65' : type === 'photo' ? '#5DC28E' : '#7CC3EA';
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
@@ -389,19 +422,25 @@ function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps
     <div className={styles.filesTask}>
       {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
       <div className={styles.folders}>
-        {(files.folders ?? []).map((folder) => (
-          <button key={folder} type="button" className={styles.folderDrop} aria-label={dt.selected ? `انقل إلى: ${folder}` : folder} {...dt.targetProps(folder)}>
-            <span className={styles.folderHead}>
-              <FileIcon type="folder" size={34} />
-              <b>{folder}</b>
-            </span>
+        {(files.folders ?? []).map((folder, i) => (
+          // board L23-04: each folder has its colour; a placed file sits inside it as a small green tile
+          <button
+            key={folder}
+            type="button"
+            className={styles.folderDrop}
+            style={{ '--folder-tone': FOLDER_TONES[i % FOLDER_TONES.length]![0] } as CSSProperties}
+            aria-label={dt.selected ? `انقل إلى: ${folder}` : folder}
+            {...dt.targetProps(folder)}
+          >
+            <FileIcon type="folder" size={44} tone={i} />
+            <b className={styles.folderTitle}>{folder}</b>
             <span className={styles.folderFiles}>
               {list
                 .filter((f) => placed[f.name] === folder)
                 .map((f) => (
-                  <span key={f.name} className={styles.fileChip} data-placed="">
-                    <FileIcon type={f.type} size={26} />
-                    {f.name}
+                  <span key={f.name} className={styles.fileTile} data-placed="">
+                    <FileIcon type={f.type} size={28} />
+                    {f.name.split(' ').slice(1).join(' ') || f.name}
                   </span>
                 ))}
             </span>
@@ -430,16 +469,18 @@ function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps
 }
 
 /** A name typed with the on-screen keyboard (or the suggestion). The name is not stored. */
-function NameField({ label, value, onChange, suggestion, suggestionLabel, open }: { label: string; value: string; onChange: (v: string) => void; suggestion?: string; suggestionLabel?: string; open: boolean }) {
+function NameField({ label, value, onChange, suggestion, suggestionLabel, open, showValue = true }: { label: string; value: string; onChange: (v: string) => void; suggestion?: string; suggestionLabel?: string; open: boolean; showValue?: boolean }) {
   return (
     <div className={styles.nameField}>
-      <div className={styles.nameRow}>
-        <span className={styles.nameLabel}>{label}</span>
-        <span className={styles.nameValue} aria-live="polite">
-          {value}
-          <span className={styles.caret} aria-hidden="true" />
-        </span>
-      </div>
+      {showValue && (
+        <div className={styles.nameRow}>
+          <span className={styles.nameLabel}>{label}</span>
+          <span className={styles.nameValue} data-testid="name-value" aria-live="polite">
+            {value}
+            <span className={styles.caret} aria-hidden="true" />
+          </span>
+        </div>
+      )}
       {suggestion && (
         <div className={styles.suggest}>
           {suggestionLabel && <span>{suggestionLabel}</span>}
@@ -448,18 +489,24 @@ function NameField({ label, value, onChange, suggestion, suggestionLabel, open }
           </button>
         </div>
       )}
-      <OnScreenKeyboard
-        layout="ar"
-        glow={null}
-        hint={false}
-        disabled={!open}
-        onKey={(k) => {
-          playTap();
-          if (k === 'Backspace') onChange([...value].slice(0, -1).join(''));
-          else if (k.length === 1) onChange(value + k);
-        }}
-      />
+      <NameKeyboard value={value} onChange={onChange} open={open} />
     </div>
+  );
+}
+
+function NameKeyboard({ value, onChange, open }: { value: string; onChange: (v: string) => void; open: boolean }) {
+  return (
+    <OnScreenKeyboard
+      layout="name"
+      glow={null}
+      hint={false}
+      disabled={!open}
+      onKey={(k) => {
+        playTap();
+        if (k === 'Backspace') onChange([...value].slice(0, -1).join(''));
+        else if (k.length === 1) onChange(value + k);
+      }}
+    />
   );
 }
 
@@ -476,17 +523,33 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
     onResult({ tone: 'ok', title: OK_TITLE, line: files.success });
     onComplete();
   });
+  const naming = made && !named;
   return (
-    <div className={styles.filesTask}>
+    <div className={styles.filesTask} data-compact="" data-naming={naming || undefined}>
       {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
-      <div className={styles.desk2}>
+      {/* board L23-05: the toolbar holds the new-folder button and the suggested name */}
+      <div className={styles.filesBar}>
         <button type="button" className={styles.newFolderButton} aria-disabled={!open || made || undefined} onClick={() => open && !made && (playTap(), setMade(true))}>
           + {files.newFolderLabel}
         </button>
+        {files.suggestion && (
+          <span className={styles.suggest}>
+            {files.suggestionLabel && <span>{files.suggestionLabel}</span>}
+            <button type="button" className={styles.suggestChip} aria-disabled={!naming || undefined} onClick={() => open && naming && (playTap(), setName(files.suggestion!))}>
+              {files.suggestion}
+            </button>
+          </span>
+        )}
+      </div>
+      <div className={styles.desk2}>
         {made && (
           <button type="button" className={styles.fileIcon} aria-label={name || files.newFolderLabel} {...(named ? dt.targetProps('new') : {})}>
-            <FileIcon type="folder" />
-            <span className={styles.folderName}>{name || '…'}</span>
+            <FileIcon type="folder" size={56} />
+            {/* the folder's own label is the name field while it is being named */}
+            <span className={styles.folderName} data-editing={naming || undefined} data-testid={naming ? 'name-value' : undefined} aria-live="polite">
+              {name}
+              {naming && <span className={styles.caret} aria-hidden="true" />}
+            </span>
             {moved && (
               <span className={styles.fileChip} data-placed="">
                 <FileIcon type={file.type} size={22} />
@@ -502,9 +565,9 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
           </button>
         )}
       </div>
-      {made && !named && (
+      {naming && (
         <div className={styles.nameBox}>
-          <NameField label="" value={name} onChange={setName} suggestion={files.suggestion} suggestionLabel={files.suggestionLabel} open={open} />
+          <NameKeyboard value={name} onChange={setName} open={open} />
           <button type="button" className={styles.confirmName} aria-label="تمّ" aria-disabled={!name.trim() || undefined} onClick={() => name.trim() && (playTap(), setNamed(true))}>
             <CheckIcon size={22} />
           </button>

@@ -552,6 +552,7 @@ for (const file of stagingFiles) {
         question: r.question ?? s.prompt ?? whole[0]?.text ?? null,
         ...(r.label ? { label: r.label } : {}),
         ...(r.hint ? { hint: r.hint } : {}),
+        ...(r.icon ? { icon: r.icon } : {}),
         // card width and question size as drawn on the board
         ...(base.board.map(boardReflection).find(Boolean) ?? {}),
       };

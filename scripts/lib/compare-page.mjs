@@ -55,6 +55,11 @@ figure img{width:100%;aspect-ratio:16/9;display:block;border-radius:8px;border:1
 figcaption{font-size:13px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
 figcaption button{font:inherit;font-size:13px;border:0;background:none;color:var(--purple);cursor:pointer;padding:0;text-decoration:underline}
 .note{font-size:13px;color:var(--muted);max-width:70ch}
+.grp{font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.g-fix{background:var(--badbg);color:var(--bad)}.g-accepted{background:var(--okbg);color:var(--ok)}
+.change{font-size:14px;color:var(--ink);background:var(--okbg);border-radius:8px;padding:6px 10px;margin:0 0 10px}
+.change b,.reason b{font-weight:700}
+td.why{min-width:18em}
 .reason{font-size:14px;color:var(--ink);background:var(--midbg);border-radius:8px;padding:6px 10px;margin:0 0 10px}
 .lines{font-size:13px;color:var(--muted);margin:0 0 10px;display:grid;gap:2px}
 .lines b{color:var(--ink);font-weight:600}
@@ -76,6 +81,7 @@ td a{color:var(--purple)}
     <div class="legend"><span><i class="t-ok"></i>قريبة من اللوحة (أقل من 8٪)</span><span><i class="t-mid"></i>تحتاج نظرة (8–14٪)</span><span><i class="t-bad"></i>اختلاف واضح (أكثر من 14٪)</span></div>
   </div>
   <p class="note">نسبة الاختلاف = نسبة النقاط التي يختلف لونها بوضوح بين الصورتين (بعد تصغيرهما ونعومة خفيفة). الخلفية والشخصيات متطابقة غالبًا، فأي رقم كبير يعني أن عنصرًا تحرّك أو تغيّر شكله أو حجمه. «خريطة الاختلاف» تلوّن الفروق بالأحمر.</p>
+  <section id="groups"></section>
   <section id="mm"></section>
   <div class="tools" id="tools"></div>
   <div id="list"></div>
@@ -123,8 +129,10 @@ function list() {
     html += '<article class="card" id="s-' + e(key(r)) + '"><div class="head"><h3>' + (order === 'diff' ? 'الدرس ' + e(lessonNo(r.lesson)) + ' · ' : '') + 'الشريحة ' + slideNo(r.slide) + '</h3>' +
       '<span class="pill p-' + tone(r.diff) + '">' + num(r.diff) + '</span>' +
       '<span class="meta">' + e(r.board || 'بلا لوحة') + ' · ' + e(r.template) + (r.state ? ' · ' + e(r.state) : '') + '</span>' +
+      (r.group ? '<span class="grp g-' + e(r.group) + '">' + (r.group === 'fix' ? 'للإصلاح' : 'مقبول') + '</span>' : '') +
       (r.error ? '<span class="err">' + e(r.error) + '</span>' : '') + '</div>' +
-      (r.reason ? '<p class="reason">' + e(r.reason) + '</p>' : '') +
+      (r.reason ? '<p class="reason"><b>' + (r.group === 'fix' ? 'الفرق: ' : r.group === 'accepted' ? 'سبب القبول: ' : '') + '</b>' + e(r.reason) + '</p>' : '') +
+      (r.change ? '<p class="change"><b>ما تغيّر: </b>' + e(r.change) + '</p>' : '') +
       (r.boardLine ? '<div class="lines"><span>اللوحة: <b>' + e(r.boardLine.speaker || '') + '</b>' + (r.boardLine.m ? ' (' + r.boardLine.n.toLocaleString('ar-EG') + ' من ' + r.boardLine.m.toLocaleString('ar-EG') + ')' : '') + ': ' + e(r.boardLine.text) + '</span>' +
         (r.appLine ? '<span' + (r.appLine.score < 0.6 ? ' class="warn"' : '') + '>المنصة: (' + r.appLine.k.toLocaleString('ar-EG') + ' من ' + r.appLine.total.toLocaleString('ar-EG') + '): ' + e(r.appLine.text) + '</span>' : '') + '</div>' : '') +
       '<div class="pair"><figure><img loading="lazy" src="' + e(r.app || '') + '" data-app="' + e(r.app || '') + '" data-diff="' + e(r.diffImg || '') + '" alt="الشريحة في المنصة"><figcaption><span>المنصة</span>' + (r.diffImg ? '<button type="button" data-swap>خريطة الاختلاف</button>' : '') + '</figcaption></figure>' +
@@ -155,7 +163,20 @@ function mismatches() {
   if (moved.length) h += '<p class="note warn">لوحات نُسبت لشريحة غير المسجّلة لها (بالمحتوى): ' + moved.map(r => e(r.board) + ' → ' + e(r.slide) + ' (كانت ' + e(r.listedSlide) + ')').join('، ') + '</p>';
   document.getElementById('mm').innerHTML = h;
 }
-mismatches(); tools(); list();
+function groups() {
+  // Slides over 10%: «للإصلاح» first (with what changed), then «مقبول» (a decision explains the difference).
+  const over = rows.filter(r => r.diff != null && r.diff > 10);
+  const fix = rows.filter(r => r.group === 'fix');
+  const ok = over.filter(r => r.group !== 'fix');
+  const table = (rs, cols) => '<div class="scroll"><table><thead><tr><th>اللوحة</th><th>الشريحة</th><th>الاختلاف</th>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' +
+    rs.map(r => '<tr><td class="n"><a href="#s-' + e(r.board) + '">' + e(r.board) + '</a></td><td class="n">' + e(lessonNo(r.lesson)) + ' · ' + slideNo(r.slide) + '</td><td class="n"><span class="pill p-' + tone(r.diff) + '">' + num(r.diff) + '</span></td>' + cols.map(c => '<td class="why">' + e(c[1](r) || '—') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  let h = '<h2 class="sec">للإصلاح: فروق القالب أو التخطيط أو اللون أو الأيقونة أو الحالة</h2><p class="note">' + fix.length.toLocaleString('ar-EG') + ' لوحة. لكل واحدة: الفرق الذي ظهر في المقارنة السابقة، وما تغيّر في هذه النسخة، والنسبة بعد التغيير.</p>' +
+    table(fix, [['الفرق', r => r.reason], ['ما تغيّر', r => r.change]]);
+  h += '<h2 class="sec">مقبول: الفرق ناتج عن قرار</h2><p class="note">' + ok.length.toLocaleString('ar-EG') + ' لوحة فوق ١٠٪، والفرق فيها مقصود (مثل ساوي في دائرته لأن جملة المستند أطول من نص اللوحة القصير، أو جملة مقسومة تظهر جزءًا «ن من م»).</p>' +
+    table(ok, [['السبب', r => r.reason]]);
+  document.getElementById('groups').innerHTML = h;
+}
+groups(); mismatches(); tools(); list();
 }
 </script>
 `;

@@ -283,7 +283,7 @@ export interface Slide {
   files?: Files;
   canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' };
   /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
   offscreen?: {
     title: string | null;

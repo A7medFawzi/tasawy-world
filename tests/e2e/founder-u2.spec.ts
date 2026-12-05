@@ -96,7 +96,7 @@ test('2.3 rename: the on-screen keyboard types the new folder name (and ⌫ eras
   await openAt(page, 'L1-U2-2.3', 's5');
   await inputOpen(page);
   await page.getByRole('button', { name: /مجلد جديد/ }).click();
-  const value = page.locator('[class*="nameBox"] [class*="nameValue"]');
+  const value = page.getByTestId('name-value');
   for (const k of 'رسومي') await key(page, k).click();
   await expect(value).toHaveText('رسومي');
   await key(page, 'المسح').click();
@@ -123,7 +123,7 @@ test('2.4 save: the on-screen keyboard types the file name, and the card is save
   await expect(page.locator('section[aria-label="حفظ العمل"][data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
   await page.getByRole('button', { name: /^اسم الملف:/ }).click();
   for (const k of 'بطاقتي') await key(page, k).click();
-  await expect(page.locator('[class*="nameBox"] [class*="nameValue"]')).toHaveText('بطاقتي');
+  await expect(page.getByTestId('name-value')).toHaveText('بطاقتي');
   await page.getByRole('button', { name: 'تمّ' }).click();
   await expect(page.getByRole('button', { name: 'اسم الملف: بطاقتي' })).toBeVisible();
   await page.getByRole('button', { name: 'احفظ', exact: true }).click();

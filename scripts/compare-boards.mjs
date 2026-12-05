@@ -281,6 +281,21 @@ async function diff(page, a, b) {
 
 const NOTES_FILE = path.join(ROOT, 'scripts/compare-notes.json');
 const NOTES = fs.existsSync(NOTES_FILE) ? JSON.parse(fs.readFileSync(NOTES_FILE, 'utf8')) : {};
+/**
+ * A note is a reason string, or { group: 'fix' | 'accepted', reason, change }:
+ * «accepted» differences come from a decision (e.g. Sawi in his plate for a long doc line);
+ * «fix» ones are template, layout, colour, icon or state differences, with what was changed.
+ */
+function applyNote(row) {
+  const n = NOTES[row.board];
+  delete row.reason;
+  delete row.group;
+  delete row.change;
+  if (!n) return row;
+  if (typeof n === 'string') row.reason = n;
+  else Object.assign(row, { reason: n.reason, group: n.group, ...(n.change ? { change: n.change } : {}) });
+  return row;
+}
 
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 
@@ -300,7 +315,7 @@ function writePage(rows) {
 async function main() {
   if (args.includes('--page-only')) {
     const rows = JSON.parse(fs.readFileSync(path.join(OUT, 'results.json'), 'utf8'));
-    for (const r of rows) r.reason = NOTES[r.board] ?? undefined;
+    for (const r of rows) applyNote(r);
     writePage(rows);
     console.log(`page → ${path.relative(ROOT, OUT)}/index.html`);
     return;
@@ -343,7 +358,7 @@ async function main() {
       try {
         const pick = boardPick(boardId);
         const { picked, seg, stateError } = await finalState(page, lesson, slide, pick, bubble, STATES[boardId]);
-        row.state = pick ? (picked ? `${pick.state === 'correct' ? 'إجابة صحيحة' : 'حاول مرة أخرى'}: ${pick.text}` : `لم أجد الخيار: ${pick.text}`) : STATES[boardId] ? 'حالة النشاط كما في اللوحة' : '';
+        row.state = pick && (picked || !STATES[boardId]) ? (picked ? `${pick.state === 'correct' ? 'إجابة صحيحة' : 'حاول مرة أخرى'}: ${pick.text}` : `لم أجد الخيار: ${pick.text}`) : STATES[boardId] ? 'حالة النشاط كما في اللوحة' : '';
         if (stateError) row.error = `state: ${stateError}`;
         if (seg) row.appLine = { k: seg.k + 1, total: seg.total, text: seg.text, speaker: seg.speaker, score: Math.round(seg.score * 100) / 100 };
         const shot = path.join(OUT, 'img', `${boardId}-app.webp`);
@@ -370,8 +385,7 @@ async function main() {
       } catch (e) {
         row.error = String(e.message || e).split('\n')[0].slice(0, 200);
       }
-      const notes = NOTES[boardId];
-      if (notes) row.reason = notes;
+      applyNote(row);
       rows.push(row);
       const bl = row.boardLine ? `${row.boardLine.n ?? '-'}/${row.boardLine.m ?? '-'}` : '';
       const al = row.appLine ? `${row.appLine.k}/${row.appLine.total}` : '';

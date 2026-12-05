@@ -125,14 +125,17 @@
         "items": [
           {
             "label": "يفكّر",
+            "image": "icon:bulb",
             "at": 2
           },
           {
             "label": "ينفّذ التعليمات",
+            "image": "icon:next",
             "at": 2
           },
           {
             "label": "يحسب بسرعة كبيرة جدًا",
+            "image": "icon:calc",
             "at": 2
           }
         ]

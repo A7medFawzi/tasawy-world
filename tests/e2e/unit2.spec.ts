@@ -97,7 +97,8 @@ test('files: create a folder, name it, move the card into it', async ({ page }) 
   await page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).click(); // the suggestion
   await page.getByRole('button', { name: 'تمّ' }).click();
   await page.getByRole('button', { name: 'بطاقة ساوي' }).click();
-  await page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).click(); // the new folder
+  // the new folder (the suggestion chip in the toolbar carries the same name)
+  await page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).and(page.locator('[data-drop="new"]')).click();
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
