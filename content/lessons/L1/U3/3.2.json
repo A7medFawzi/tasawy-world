@@ -129,7 +129,7 @@
           ],
           "audio": "L1-U3-3.2-s2-01-noor.mp3",
           "part": 1,
-          "parts": 5
+          "parts": 6
         },
         {
           "speaker": "noor",
@@ -139,7 +139,7 @@
           ],
           "audio": "L1-U3-3.2-s2-02-noor.mp3",
           "part": 2,
-          "parts": 5
+          "parts": 6
         },
         {
           "speaker": "noor",
@@ -149,7 +149,7 @@
           ],
           "audio": "L1-U3-3.2-s2-03-noor.mp3",
           "part": 3,
-          "parts": 5
+          "parts": 6
         },
         {
           "speaker": "noor",
@@ -159,17 +159,27 @@
           ],
           "audio": "L1-U3-3.2-s2-04-noor.mp3",
           "part": 4,
-          "parts": 5
+          "parts": 6
         },
         {
           "speaker": "noor",
-          "text": "أمّا لوننا المفضّل ولعبتنا المفضّلة، فلا بأس بمشاركتها.",
+          "text": "أمّا لوننا المفضّل ولعبتنا المفضّلة،",
           "sentences": [
-            "أمّا لوننا المفضّل ولعبتنا المفضّلة، فلا بأس بمشاركتها."
+            "أمّا لوننا المفضّل ولعبتنا المفضّلة،"
           ],
           "audio": "L1-U3-3.2-s2-05-noor.mp3",
           "part": 5,
-          "parts": 5
+          "parts": 6
+        },
+        {
+          "speaker": "noor",
+          "text": "فلا بأس بمشاركتها.",
+          "sentences": [
+            "فلا بأس بمشاركتها."
+          ],
+          "audio": "L1-U3-3.2-s2-06-noor.mp3",
+          "part": 6,
+          "parts": 6
         }
       ],
       "panelHeight": 440,
