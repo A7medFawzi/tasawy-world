@@ -93,5 +93,11 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 
 ## Decisions of 5 December 2026
 - **Character heights.** One scale everywhere: Sawi 320, Salma and Adam 350, Grandma Noor 380. The unit-1 street scenes (L11-01, L12-01, L13-01, L14-01..03, MainD, L11-Motion) were drawn larger and are now resized to these heights.
-- **Sawi on answers.** Full body after an answer: `sawi_celebrate` when correct, `sawi_encourage` when wrong. The round plate is only for head-only portraits, such as while the question is asked.
+- **Sawi on answers.** Correct: `sawi_celebrate`, full body. Wrong: `sawi_encourage` in the round plate (it is a head-and-hand portrait), as on `Seq-Quiz`. The plate is also used while the question is asked.
 - **Text vs boards.** Kid-facing text comes only from the scripts doc. Boards supply layout, sizes, positions and pictures.
+- **Long lines.** Voiced lines that do not fit their bubble are split in the scripts doc into consecutive lines of the same speaker, without changing words. No scrolling bubbles.
+- **Screen texts.** On-screen texts from the boards (titles, labels, hints, buttons) are listed in the scripts doc under «نصوص الشاشة».
+- **Wording fixes.** L14-11 summary says «يعالج», not «يفكّر» (the lesson teaches that the computer does not think). L34-05 «اضغط هنا» uses deep text on orange.
+- **Bubble gap.** Measured from the bubble body to the character under it, as on the boards; the replay button may hang into the gap but never over a character.
+- **Sawi's long lines in the column.** He switches to the round plate portrait while the line plays (only Sawi has head portraits).
+- **Off-screen slides.** Steps are read along in the panel; the bubble holds only the reaction line.
