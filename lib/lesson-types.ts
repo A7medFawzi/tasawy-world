@@ -120,7 +120,7 @@ export interface Quiz {
   /** The message or link the question is about, drawn as a card beside the prompt. */
   card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
   /** A short guide under the prompt (boards L11-02, L12-02, L13-02; founder approved), with colour swatches. */
-  hint?: { text: string | null; swatches?: string[] };
+  hint?: { text?: string | null; swatches?: string[] };
   /** A picture before the prompt (boards L12-07, L12-08). */
   promptImage?: { src: string; height: number };
   /** Options side by side in one row (board L12-08). */

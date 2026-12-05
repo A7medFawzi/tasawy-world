@@ -255,7 +255,8 @@
         "plate": false,
         "height": 350,
         "right": 131
-      }
+      },
+      "ideaFirst": true
     },
     {
       "n": 10,

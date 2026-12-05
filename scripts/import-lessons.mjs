@@ -80,8 +80,12 @@ const dice = (a, b) => {
   const y = new Set(plain(b).split(' '));
   return (2 * x.filter((w) => y.has(w)).length) / (x.length + y.size);
 };
+// Board texts the founder approved although the scripts doc words them differently
+// (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
+const FOUNDER_TEXTS = new Set(['اضغط المربع ليتحوّل من 0 إلى 1.']);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
+  if (FOUNDER_TEXTS.has(text)) return text;
   const rows = SCREEN_TEXTS.filter((r) => boards.includes(r.board));
   const exact = rows.find((r) => plain(r.text) === plain(text));
   if (exact) return ((exact.used = true), exact.text);
@@ -386,19 +390,22 @@ for (const file of stagingFiles) {
         prompt: s.prompt ?? null,
         explore: s.explore,
         options: s.options.map((o, i) => {
+          // Founder: a shorter board label for an option (L13-06 «سهم», like the other cards).
+          // Feedback is still looked up by the doc's wording; pictures and grids by the shown label.
+          const shown = st.founder?.optionText?.[plain(o.text)] ?? o.text;
           const fb = s.explore ? null : optionFeedback(s, o, i);
           if (!s.explore && !fb) todos.push(`${lessonId} ${id}: no feedback for option «${o.text}»`);
           const parts = fb ? splitTitle(fb) : null;
           return {
             id: OPTION_IDS[i],
-            text: o.text,
+            text: shown,
             ...(o.correct ? { correct: true } : {}),
             ...(fb
               ? { feedback: line(lessonId, id, `fb-${OPTION_IDS[i]}`, 'sawi', parts.body || fb, parts.title ? { title: parts.title } : {}) }
               : {}),
-            ...((g) => (g ? { grid: g === 'code' ? s.grid : g } : {}))(byText(st.optionGrids, o.text, `${lessonId}|${st.board}|optionGrids`)),
+            ...((g) => (g ? { grid: g === 'code' ? s.grid : g } : {}))(byText(st.optionGrids, shown, `${lessonId}|${st.board}|optionGrids`)),
             // Picture from the board (L12-02, L14-08), by option text.
-            ...((img) => (img ? { image: `/art/props/${img}.webp` } : {}))(byText(st.optionImages, o.text, `${lessonId}|${st.board}|optionImages`)),
+            ...((img) => (img ? { image: `/art/props/${img}.webp` } : {}))(byText(st.optionImages, shown, `${lessonId}|${st.board}|optionImages`)),
             // «طريقة العرض: … فقط، بلا كتابة»: an icon only; the name stays for alt text and feedback.
             ...(s.iconOnly ? { icon: optionIcon(o.text, `${lessonId} ${id}`) } : {}),
           };
@@ -619,6 +626,18 @@ for (const file of stagingFiles) {
         base.offscreen.stepAt = base.offscreen.stepAt.map((k) => k + shift);
         base.offscreen.panelFrom = 1;
       } else base.lines.push(reaction);
+    }
+    // Founder (Unit 1 review): the first sentence («حان وقت المغامرة!») is said in the bubble first,
+    // as on boards L11-09…L14-10; the rest (the steps) is read along in the panel. Same words.
+    if (st.ideaFirst && base.offscreen && base.offscreen.panelFrom === 0) {
+      const [first, ...others] = base.lines;
+      const head = first.sentences[0];
+      if (first.sentences.length < 2 || !first.text.startsWith(head)) throw new Error(`${lessonId} ${id}: ideaFirst needs a first line of 2+ sentences`);
+      const idea = line(lessonId, id, '', first.speaker, head);
+      const rest = line(lessonId, id, '', first.speaker, first.text.slice(head.length).trim());
+      base.lines = [idea, rest, ...others].map((l, k) => ({ ...l, audio: `${lessonId}-${id}-${pad(k + 1)}-${l.speaker}.mp3` }));
+      base.offscreen.panelFrom = 1;
+      base.offscreen.panelLines = base.lines.length - 1;
     }
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };

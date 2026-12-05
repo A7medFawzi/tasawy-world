@@ -32,7 +32,7 @@ test('question hints guide the child (1.1, 1.2, 1.3)', async ({ page }) => {
   await openAt(page, 'L1-U1-1.2', 's2');
   await expect(page.getByText('اختر طريقة', { exact: true })).toBeVisible();
   await openAt(page, 'L1-U1-1.3', 's2');
-  // «لونان فقط» waits for the scripts doc (TODO(content)); the two colour swatches show now.
+  // Founder: the two colour swatches only, no words.
   await expect(page.locator('p:has(> [aria-hidden="true"][style*="background"]) > span')).toHaveCount(2);
 });
 
@@ -51,9 +51,47 @@ test('prompt pictures sit beside the question; speakers options in one row (1.2)
 
 test('bits grid shows the how-to line (1.3)', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's5');
-  await expect(page.getByText('اضغط المربعات لتحوّلها من صفر إلى واحد.', { exact: true })).toBeVisible();
+  await expect(page.getByText('اضغط المربع ليتحوّل من 0 إلى 1.', { exact: true })).toBeVisible();
   await expect(page.getByText('المربع المضيء هو الواحد.', { exact: true })).toBeVisible();
 });
+
+test('picture options: the arrow is labelled «سهم», like the other cards (1.3)', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's6');
+  await expect(page.getByRole('button', { name: /^١?\s*سهم$/ })).toHaveCount(1);
+  await expect(page.getByText('سهم يشير إلى الأعلى')).toHaveCount(0);
+});
+
+for (const [id, slide, idea, step, name] of [
+  ['L1-U1-1.1', 's9', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة'],
+  ['L1-U1-1.2', 's9', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة'],
+  ['L1-U1-1.3', 's9', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة'],
+  ['L1-U1-1.4', 's9', 'حان وقت المشروع!', 'خذ ورقة وارسم', 'مشروع الوحدة'],
+] as const) {
+  test(`off-screen ${id}: «${idea}» in the bubble first, then the steps in the panel`, async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.3;
+    });
+    await page.goto(`/lesson/${id}`);
+    await page.evaluate(
+      ([lesson, s]) =>
+        localStorage.setItem(
+          'tasawy.guest.progress',
+          JSON.stringify({ v: 1, lessons: { [lesson!]: { lessonVersion: 1, status: 'started', lastSlideId: s, doneSlides: [], stars: 0, updatedAt: '' } } }),
+        ),
+      [id, slide],
+    );
+    await page.reload();
+    const start = page.getByRole('button', { name: 'ابدأ' });
+    await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+    await start.click({ force: true });
+    const panel = page.locator(`section[aria-label="${name}"]`);
+    await expect(page.getByText(idea, { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(panel).toHaveAttribute('data-visible', 'false');
+    await expect(panel).toHaveAttribute('data-visible', 'true', { timeout: 30_000 });
+    await expect(panel.getByText(step, { exact: false })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(idea, { exact: true })).toBeVisible();
+  });
+}
 
 test('sort cards carry icon tiles (1.4)', async ({ page }) => {
   await openAt(page, 'L1-U1-1.4', 's6');
