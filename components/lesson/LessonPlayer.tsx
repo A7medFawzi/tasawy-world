@@ -555,8 +555,36 @@ function PlacedBubble({
     const b = board ? { ...COLUMN_BOARD, fontSize: board.fontSize ?? COLUMN_BOARD.fontSize } : COLUMN_BOARD;
     return <>{render(() => {}, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)}</>;
   }
-  if (board) return <>{render(() => {}, { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}</>;
+  if (board) return <BoardBubbleBox board={board} figures={figures} speaker={speaker} render={render} />;
   return <FittedBubble mode={mode} figures={figures} speaker={speaker} render={render} />;
+}
+
+/**
+ * The box a board draws for a line, kept when the doc's text fits it. When the full doc line makes it
+ * too tall for the heads below (or it touches a card), the measured placement takes over.
+ */
+function BoardBubbleBox({
+  board,
+  figures,
+  speaker,
+  render,
+}: {
+  board: BoardBubble;
+  figures: Box[];
+  speaker: Box | null;
+  render: Parameters<typeof FittedBubble>[0]['render'];
+}) {
+  const [failed, setFailed] = useState<BoardBubble | null>(null);
+  const el = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node || failed === board) return;
+    const left = 1280 - board.right - board.width;
+    const box = { left, right: left + board.width, top: board.top, bottom: board.top + node.offsetHeight + BUBBLE_HANG };
+    if (bubbleProblems(box, figures, obstacleBoxes(node)).length) setFailed(board);
+  });
+  if (failed === board) return <FittedBubble mode="scene" figures={figures} speaker={speaker} render={render} />;
+  return <>{render((n) => (el.current = n), { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}</>;
 }
 
 function FittedBubble({
