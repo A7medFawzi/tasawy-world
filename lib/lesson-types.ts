@@ -62,7 +62,7 @@ export interface Panel {
   items?: PanelItem[];
   groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
   footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
-  note?: { text: string; at: number; plain?: boolean; icon?: 'finger' };
+  note?: { text: string; at: number; plain?: boolean; icon?: 'finger' | 'candy' };
   example?: { intro: string; text: string; at: number };
   warning?: string;
   lines?: string[];
@@ -76,6 +76,11 @@ export interface Panel {
   plain?: boolean;
   /** cards: picture beside the words, side by side (board L23-02). */
   wide?: boolean;
+  /**
+   * cards, as drawn on the Unit 3 boards: «steps» = tinted cards with a white icon disk (L34-02);
+   * «tiles» = white cards with a tinted icon tile (L35-02).
+   */
+  look?: 'steps' | 'tiles';
   equals?: boolean;
   big?: boolean;
   /** cards: a large picture before the cards (2.1 mouse). */
@@ -317,6 +322,8 @@ export interface Slide {
   };
   /** Characters shown together in the column for a line, instead of the column character. */
   columnCast?: Record<string, CharacterImage[]>;
+  /** Who celebrates a correct answer in the column, instead of Sawi (board L34-06: Grandma Noor). */
+  okFigure?: CharacterImage;
 }
 
 export interface Lesson {

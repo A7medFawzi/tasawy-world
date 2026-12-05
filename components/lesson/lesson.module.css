@@ -546,10 +546,16 @@
 /* board L14-05: the picture takes the start half */
 .featureImage { flex: 1; box-sizing: border-box; height: 238px; border-radius: 28px; padding: 16px; background: var(--tone-sky-bg); border: 3px solid var(--tone-sky); display: grid; place-items: center; }
 .featureImage img { height: 200px; max-width: 100%; object-fit: contain; }
-.boxes { display: flex; gap: 16px; }
-.box { flex: 1; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--tone-bg); border: 3px solid var(--tone-line); border-radius: 24px; padding: 14px 16px; }
-.boxText b { font: 800 19px var(--font-ar); color: var(--tasawi-deep); }
-.boxText ul { margin: 6px 0 0; padding: 0; list-style: none; font: 700 15px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+/* board L32-02: chest first, then the list with a lock or a tick on each line */
+.boxes { display: flex; gap: 12px; }
+.box { flex: 1; display: flex; gap: 10px; align-items: center; background: var(--tone-bg); border: 3px solid var(--tone-line); border-radius: 24px; padding: 12px 14px; }
+.box[data-tone='gold'] { --tone-bg: #FFF3CF; --tone-line: var(--tasawi-gold); }
+.box[data-tone='mint'] { --tone-bg: var(--feedback-correct-bg); --tone-line: var(--feedback-correct); }
+.boxImage { width: 120px; flex: none; }
+.boxText b { display: block; margin-bottom: 6px; font: 800 21px var(--font-kids-heading); color: var(--tasawi-deep); }
+.boxText ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.boxText li { display: flex; align-items: center; gap: 8px; font: 800 17px/1.5 var(--font-ar); color: var(--tasawi-deep); }
+.boxText li svg { flex: none; }
 .statement { height: 100%; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
 .statement p { margin: 0; display: flex; flex-direction: column; font: 800 40px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }
 .statementIcon { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font: 800 48px var(--font-latin); background: var(--tone-gold-bg); color: var(--gold-shadow); }
@@ -560,23 +566,24 @@
 .example { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--tasawi-cream); border-radius: 22px; padding: 16px; font: 700 17px var(--font-ar); color: var(--tasawi-muted); }
 .example b { font: 800 28px var(--font-kids-heading); color: var(--tasawi-deep); }
 .warning { border: 2px solid var(--feedback-retry); color: var(--feedback-retry-text); background: var(--feedback-retry-bg); border-radius: var(--radius-pill); padding: 2px 14px; font: 800 15px var(--font-ar); }
-.rules { border: 4px solid var(--tasawi-gold); background: var(--tone-gold-bg); border-radius: 24px; padding: 16px 24px; }
-.rulesTitle { display: block; text-align: center; font: 800 22px var(--font-kids-heading); color: var(--tasawi-deep); }
-.rules ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 700 20px var(--font-ar); color: var(--tasawi-deep); }
+/* board L35-05: a gold-edged card, slightly turned, each rule with its picture on a peach tile */
+.rules { background: #FFFBF2; border: 3px solid var(--tasawi-gold); border-radius: 22px; padding: 18px 24px; box-shadow: 0 6px 0 var(--tasawi-gold); transform: rotate(-0.6deg); }
+.rulesTitle { margin: 0; text-align: center; font: 800 28px var(--font-kids-heading); color: var(--tasawi-deep); }
+.rules ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.rules li { display: flex; align-items: center; gap: 14px; font: 800 21px/1.5 var(--font-ar); color: var(--tasawi-deep); }
+.ruleIcon { width: 50px; height: 50px; flex: none; border-radius: 16px; background: var(--tasawi-soft-orange); display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .rules { transform: none; } }
 .donutWrap { display: flex; align-items: center; justify-content: center; gap: 40px; }
 .donutLegend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font: 800 19px var(--font-ar); color: var(--tasawi-deep); }
 .donutLegend li { display: flex; align-items: center; gap: 10px; }
 .donutLegend span { width: 22px; height: 22px; border-radius: 7px; flex: none; }
 .donutNote { margin: 0; font: 700 19px/1.6 var(--font-ar); color: var(--tasawi-deep); text-align: center; }
-.network { width: 100%; height: 270px; }
-.network line { stroke: var(--tasawi-border); stroke-width: 3; transition: stroke 0.6s; }
-.network[data-glow] line { stroke: var(--tasawi-gold); }
-.netHub { fill: var(--tasawi-purple); }
-.netGlobe { fill: none; stroke: #fff; stroke-width: 2.4; }
-.netDevice { fill: var(--tasawi-white); stroke: var(--tasawi-gold); stroke-width: 3; }
-.netEnvelope { fill: var(--tone-gold-bg); stroke: var(--tasawi-gold); stroke-width: 2.4; }
-.netEnvelopeFlap { fill: none; stroke: var(--gold-shadow); stroke-width: 2; }
-.netLabel { font: 700 16px var(--font-ar); fill: var(--tasawi-deep); }
+/* 3.1 drawings (boards L31-02, L31-03), in the board's 764-wide coordinates */
+.network { width: 100%; height: auto; overflow: visible; }
+.netLines line { stroke-width: 5; stroke-linecap: round; opacity: 0.3; transition: opacity 0.6s; }
+.network[data-glow] .netLines line { opacity: 0.75; }
+.netPaths path { fill: none; stroke: var(--tasawi-border); stroke-width: 4; stroke-dasharray: 3 10; stroke-linecap: round; }
+.netLabel { font: 800 15px var(--font-ar); fill: var(--tasawi-deep); }
 
 /* ---------- off-screen ---------- */
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; font: 700 21px/1.6 var(--font-ar); color: var(--tasawi-deep); }
@@ -1106,3 +1113,24 @@
 .bitsHint b[data-bit='1'] { color: #8A5F00; }
 .quizHead:has(> img) { align-items: center; gap: 18px; }
 .quizHead:has(> img) .panelTitle { font-size: 30px; }
+
+/* Unit 3 cards (founder, Unit 3 review): board L34-02 «steps» and board L35-02 «tiles» */
+.cards[data-look] { gap: 12px; }
+.cards[data-look] .card { padding: 16px 10px; gap: 10px; justify-content: flex-start; }
+.cards[data-look='steps'] .card { border-radius: 26px; box-shadow: 0 5px 0 var(--step-line); background: var(--step-bg); border-color: var(--step-line); }
+.cards[data-look='steps'] .card[data-tone='gold'] { --step-bg: #FFF3CF; --step-line: var(--gold-shadow); }
+.cards[data-look='steps'] .card[data-tone='rose'] { --step-bg: var(--feedback-retry-bg); --step-line: var(--feedback-retry); }
+.cards[data-look='steps'] .card[data-tone='mint'] { --step-bg: var(--feedback-correct-bg); --step-line: var(--feedback-correct); }
+.cards[data-look='steps'] .cardNumber { width: 30px; height: 30px; background: var(--step-line); font-size: 16px; }
+.cards[data-look='steps'] .lookIcon { width: 92px; height: 92px; border-radius: 50%; background: var(--tasawi-white); color: var(--step-line); }
+.cards[data-look='steps'] .cardLabel { font: 800 22px/1.5 var(--font-kids-heading); }
+.cards[data-look='tiles'] .card { background: var(--tasawi-white); border-color: var(--tasawi-border); border-radius: 24px; box-shadow: 0 5px 0 var(--tasawi-border); }
+.cards[data-look='tiles'] .lookIcon { width: 70px; height: 70px; border-radius: 22px; background: var(--tile-bg); color: var(--tasawi-deep); }
+.cards[data-look='tiles'] .card[data-tone='sky'] { --tile-bg: #DDF0FB; }
+.cards[data-look='tiles'] .card[data-tone='gold'] { --tile-bg: #FFF3CF; }
+.cards[data-look='tiles'] .card[data-tone='mint'] { --tile-bg: var(--feedback-correct-bg); }
+.cards[data-look='tiles'] .cardLabel { font: 800 19px/1.5 var(--font-ar); }
+.lookIcon { display: grid; place-items: center; flex: none; }
+.noteCandy { background: var(--tasawi-soft-orange); gap: 14px; padding: 14px 18px; }
+/* board L34-02: the example under the three steps is a plain muted line, centred */
+.cards[data-look='steps'] ~ .notePlain { background: none; padding: 0; justify-content: center; text-align: center; color: var(--tasawi-muted); font: 700 18px/1.6 var(--font-ar); }

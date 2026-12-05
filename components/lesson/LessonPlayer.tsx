@@ -869,7 +869,7 @@ function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
     if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);
-    if (result?.tone === 'ok') return EXPRESSIONS.ok();
+    if (result?.tone === 'ok') return slide.okFigure ?? EXPRESSIONS.ok();
     if (result?.tone === 'retry') return EXPRESSIONS.retry();
     if (slide.template === 'question') return EXPRESSIONS.rest();
   }

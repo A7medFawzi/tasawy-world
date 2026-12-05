@@ -56,7 +56,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
-          <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined}>
+          <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined} data-look={panel.look}>
             {panel.lead && (
               <span className={styles.leadImage}>
                 <img src={propSrc(panel.lead)} alt="" draggable={false} />
@@ -83,6 +83,11 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                         ))}
                       </span>
                     </>
+                  ) : panel.look && it.image?.startsWith('icon:') ? (
+                    // Boards L34-02 (white disk, icon in the card's colour) and L35-02 (tinted tile).
+                    <span className={styles.lookIcon} aria-hidden="true">
+                      <LineIcon name={it.image.slice(5)} size={panel.look === 'steps' ? 52 : 36} />
+                    </span>
                   ) : (
                     <ItemImage image={it.image} big={panel.big} />
                   )}
@@ -130,8 +135,14 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
             </Appear>
           )}
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={panel.note.icon ? styles.noteHint : panel.note.plain ? styles.notePlain : styles.note}>
-              {panel.note.icon && <LineIcon name={panel.note.icon} size={30} color="var(--tasawi-deep)" width={2.4} />}
+            <Appear
+              on={on(panel.note.at)}
+              className={panel.note.icon ? `${styles.noteHint} ${panel.note.icon === 'candy' ? styles.noteCandy : ''}` : panel.note.plain ? styles.notePlain : styles.note}
+            >
+              {/* Board L35-02: an orange sweet on a peach line («مثل الحلوى…»). */}
+              {panel.note.icon && (
+                <LineIcon name={panel.note.icon} size={30} color={panel.note.icon === 'candy' ? 'var(--tasawi-orange)' : 'var(--tasawi-deep)'} width={panel.note.icon === 'candy' ? 2.2 : 2.4} />
+              )}
               {!panel.note.plain && !panel.note.icon && <CheckIcon size={16} color="var(--feedback-correct-text)" />}
               {panel.note.text}
             </Appear>
@@ -210,14 +221,25 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.boxes}>
             {items.map((it, i) => (
+              // Board L32-02: the chest first, then the list; a lock beside each private thing and a
+              // tick beside each thing we may share.
               <Appear key={i} on={on(it.at)} className={styles.box} tone={it.tone}>
+                {it.image && <img className={styles.boxImage} src={propSrc(it.image)} alt="" draggable={false} />}
                 <span className={styles.boxText}>
                   <b>{it.label}</b>
                   <ul>
-                    {it.list?.map((x) => <li key={x}>{x}</li>)}
+                    {it.list?.map((x) => (
+                      <li key={x}>
+                        {it.tone === 'mint' ? (
+                          <LineIcon name="check" size={18} color="var(--feedback-correct)" width={2.4} />
+                        ) : (
+                          <LineIcon name="lock" size={18} color="var(--gold-shadow)" />
+                        )}
+                        {x}
+                      </li>
+                    ))}
                   </ul>
                 </span>
-                <ItemImage image={it.image} />
               </Appear>
             ))}
           </div>
@@ -262,11 +284,17 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.rules}>
-            {panel.card && <b className={styles.rulesTitle}>{panel.card}</b>}
+            {panel.card && <h3 className={styles.rulesTitle}>{panel.card}</h3>}
             <ul>
               {items.map((it, i) => (
                 <Appear key={i} as="li" on={on(it.at)}>
-                  {it.label}
+                  {/* Board L35-05: each rule with its picture (table, bed, clock) on a peach tile. */}
+                  {it.image?.startsWith('icon:') && (
+                    <span className={styles.ruleIcon} aria-hidden="true">
+                      <LineIcon name={it.image.slice(5)} size={28} color="var(--tasawi-orange)" />
+                    </span>
+                  )}
+                  <span>{it.label}</span>
                 </Appear>
               ))}
             </ul>
@@ -467,12 +495,18 @@ function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem;
 const ICONS: Record<string, string> = {
   lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
   finger: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
-  hand: 'M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7s-5-2-6.5-5L3.5 13a1.5 1.5 0 012.5-1.5L8 14',
+  // Unit 3 icons, as drawn on boards L34-02, L35-02, L35-05 and L32-02.
+  hand: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
   block: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
-  talk: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
-  code: 'M9 8l-4 4 4 4M15 8l4 4-4 4',
-  pencil: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
-  video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  talk: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12',
+  pencil: 'M14 4l6 6-9 9H5v-6z',
+  video: 'M5 6h9a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zM16 10l5-3v10l-5-3z',
+  candy: 'M12 7a5 5 0 100 10 5 5 0 000-10zM7 12L3 9v6zM17 12l4-3v6z',
+  food: 'M4 11h16M6 11v8M18 11v8M8 4v4M12 4v4M16 4v4',
+  bed: 'M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 14h18M7 9V6',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   click1: 'M9 3v4M5 5l2 2M3 9h4M10 9l9 4-4 1-1 4z',
   click2: 'M8 3v3M4 5l2 2M2 9h3M9 9l9 4-4 1-1 4zM16 4l1 1M19 7l1 1',
   drag: 'M8 13V6a1.5 1.5 0 013 0v6M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v7c0 4-2 7-6 7-3 0-4-2-6-5l-2-3a1.5 1.5 0 012.5-1.5L8 13',
@@ -647,58 +681,140 @@ function Donut({ items }: { items: PanelItem[] }) {
   );
 }
 
-/** 3.1: devices joined by glowing lines ("network"), or one message copied to many devices ("spread"). */
-function Network({ mode, origin, glow }: { mode: 'network' | 'spread'; origin?: string; glow: boolean }) {
-  if (mode === 'spread') {
-    const columns = [[150], [90, 210], [50, 110, 170, 230]];
-    return (
-      <svg className={styles.network} data-glow={glow || undefined} viewBox="0 0 760 270" role="img" aria-label="رسالة تخرج من جهاز، ثم تُنسخ وتصل إلى أجهزة كثيرة">
-        {columns.slice(1).map((col, ci) =>
-          col.map((y, k) => {
-            const prev = columns[ci]![Math.floor(k / 2)]!;
-            const x1 = 560 - ci * 200;
-            return <line key={`${ci}-${k}`} x1={x1} y1={prev} x2={x1 - 200} y2={y} />;
-          }),
-        )}
-        <line x1="680" y1="150" x2="560" y2="150" />
-        {columns.map((col, ci) => col.map((y, k) => <Envelope key={`${ci}-${k}`} x={560 - ci * 200} y={y} />))}
-        <g transform="translate(680 150)">
-          <rect x="-20" y="-30" width="40" height="60" rx="8" className={styles.netDevice} />
-          <text y="52" textAnchor="middle" className={styles.netLabel}>
-            {origin}
-          </text>
-        </g>
-      </svg>
-    );
-  }
-  const devices = [
-    [120, 60],
-    [250, 40],
-    [640, 60],
-    [120, 210],
-    [450, 230],
-    [640, 210],
-  ];
+/** Device pictures on the 3.1 boards (24×24 line art). */
+const DEVICE: Record<'phone' | 'laptop' | 'tablet', ReactNode> = {
+  phone: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+      <path d="M11 18.5h2" />
+    </>
+  ),
+  laptop: (
+    <>
+      <rect x="4" y="5" width="16" height="11" rx="1.5" />
+      <path d="M2 19h20" />
+    </>
+  ),
+  tablet: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
+};
+
+/** A white 64px tile with a coloured border and pressed shadow, and a device in it (boards L31-02, L31-03). */
+function DeviceTile({ x, y, color, kind }: { x: number; y: number; color: string; kind: keyof typeof DEVICE }) {
   return (
-    <svg className={styles.network} data-glow={glow || undefined} viewBox="0 0 760 270" role="img" aria-label="أجهزة كثيرة متصلة بالإنترنت بخطوط مضيئة">
-      {devices.map(([x, y], i) => (
-        <line key={i} x1={380} y1={135} x2={x} y2={y} />
-      ))}
-      <circle cx="380" cy="135" r="34" className={styles.netHub} />
-      <path d="M380 113a22 22 0 100 44 22 22 0 000-44zM358 135h44M380 113c-8 8-8 36 0 44M380 113c8 8 8 36 0 44" className={styles.netGlobe} />
-      {devices.map(([x, y], i) => (
-        <rect key={i} x={x! - 18} y={y! - 18} width="36" height="36" rx="9" className={styles.netDevice} />
-      ))}
-    </svg>
+    <g transform={`translate(${x} ${y})`}>
+      <rect x="0" y="5" width="64" height="64" rx="20" fill={color} />
+      <rect x="1.5" y="1.5" width="61" height="61" rx="18.5" fill="#fff" stroke={color} strokeWidth="3" />
+      <svg x="16" y="16" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {DEVICE[kind]}
+      </svg>
+    </g>
   );
 }
 
-function Envelope({ x, y }: { x: number; y: number }) {
+/** A message on a gold tile (board L31-03): size, tile colour, icon size. */
+function Envelope({ x, y, size, fill, icon }: { x: number; y: number; size: number; fill: string; icon: number }) {
+  const at = (size - icon) / 2;
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x="-15" y="-11" width="30" height="22" rx="4" className={styles.netEnvelope} />
-      <path d="M-15 -9l15 10 15-10" className={styles.netEnvelopeFlap} />
+      <rect x="0" y="4" width={size} height={size} rx="12" fill="rgba(36,15,96,.12)" />
+      <rect x="0" y="0" width={size} height={size} rx="12" fill={fill} />
+      <svg x={at} y={at} width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </svg>
     </g>
+  );
+}
+
+/**
+ * 3.1, as drawn on the boards: devices on coloured tiles joined to the globe (L31-02, "network"),
+ * or one message from «جهازي» copied to more and more devices (L31-03, "spread").
+ * Coordinates are the board's (764 wide). The lines light up when the voice reaches the drawing.
+ */
+function Network({ mode, origin, glow }: { mode: 'network' | 'spread'; origin?: string; glow: boolean }) {
+  if (mode === 'spread') {
+    // The board's curves: from the phone to the first copies, then from each copy to two more.
+    const curve = (x1: number, y1: number, c1: number, c2: number, x2: number, y2: number) => `M${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}`;
+    const middle = [40, 145, 250];
+    const ends = [
+      [40, 10],
+      [40, 80],
+      [145, 120],
+      [145, 175],
+      [250, 215],
+      [250, 280],
+    ];
+    return (
+      <svg className={styles.network} data-mode="spread" data-glow={glow || undefined} viewBox="0 0 764 290" role="img" aria-label="رسالة تخرج من جهاز، ثم تُنسخ وتصل إلى أجهزة كثيرة">
+        <g className={styles.netPaths}>
+          {middle.map((y) => (
+            <path key={y} d={curve(640, 145, 520, 420, 300, y)} />
+          ))}
+          {ends.map(([from, to]) => (
+            <path key={`${from}-${to}`} d={curve(260, from!, 200, 160, 110, to!)} />
+          ))}
+        </g>
+        <DeviceTile x={648} y={113} color="#6D2EC1" kind="phone" />
+        <text x="680" y="205" textAnchor="middle" className={styles.netLabel}>
+          {origin}
+        </text>
+        <Envelope x={470} y={122} size={46} fill="#FFBE21" icon={27} />
+        {[17, 122, 227].map((y) => (
+          <Envelope key={y} x={276} y={y} size={40} fill="#FFD36B" icon={24} />
+        ))}
+        {[-6, 64, 104, 160, 200, 264].map((y) => (
+          <Envelope key={y} x={80} y={y} size={34} fill="#FFE6A8" icon={20} />
+        ))}
+      </svg>
+    );
+  }
+  const lines: [number, number, number, number, string][] = [
+    [382, 150, 120, 70, '#FFD36B'],
+    [382, 150, 120, 230, '#9EE0D6'],
+    [382, 150, 640, 70, '#FFD36B'],
+    [382, 150, 640, 230, '#9EE0D6'],
+    [382, 150, 250, 40, '#B9D7FF'],
+    [382, 150, 520, 260, '#B9D7FF'],
+    [120, 70, 250, 40, '#EDE6F9'],
+    [640, 230, 520, 260, '#EDE6F9'],
+  ];
+  const devices: [number, number, string, keyof typeof DEVICE][] = [
+    [88, 38, '#FFD36B', 'phone'],
+    [88, 198, '#9EE0D6', 'laptop'],
+    [608, 38, '#FFD36B', 'tablet'],
+    [608, 198, '#9EE0D6', 'phone'],
+    [218, 8, '#B9D7FF', 'laptop'],
+    [488, 228, '#B9D7FF', 'tablet'],
+  ];
+  return (
+    <svg className={styles.network} data-mode="network" data-glow={glow || undefined} viewBox="0 0 764 300" role="img" aria-label="أجهزة كثيرة متصلة بالإنترنت بخطوط ملوّنة">
+      <defs>
+        <radialGradient id="netGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#F3EDF9" />
+          <stop offset="0.7" stopColor="#fff" />
+        </radialGradient>
+      </defs>
+      <rect width="764" height="300" rx="24" fill="url(#netGlow)" />
+      <g className={styles.netLines}>
+        {lines.map(([x1, y1, x2, y2, c], i) => (
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} />
+        ))}
+      </g>
+      <circle cx="382" cy="150" r="62" fill="rgba(109,46,193,.15)" />
+      <circle cx="382" cy="150" r="50" fill="#6D2EC1" />
+      <svg x="355" y="123" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+      </svg>
+      {devices.map(([x, y, c, k], i) => (
+        <DeviceTile key={i} x={x} y={y} color={c} kind={k} />
+      ))}
+    </svg>
   );
 }
 

@@ -70,7 +70,8 @@
           "text": "رسالة من شخص لا أعرفه، طلب صداقة غريب، رابط يقول «اضغط هنا»، أو شيء أخافني.",
           "at": 0,
           "plain": true
-        }
+        },
+        "look": "steps"
       }
     },
     {
@@ -143,7 +144,8 @@
         "plate": false,
         "height": 380,
         "right": 88
-      }
+      },
+      "okFigure": "noor_celebrate"
     },
     {
       "n": 7,
@@ -191,7 +193,8 @@
         "plate": false,
         "height": 350,
         "right": 131
-      }
+      },
+      "ideaFirst": true
     },
     {
       "n": 9,

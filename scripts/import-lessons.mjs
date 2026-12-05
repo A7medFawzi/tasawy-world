@@ -649,6 +649,8 @@ for (const file of stagingFiles) {
         ...(st.doorCard ? { doorCard: st.doorCard } : {}),
       };
     // Several characters in the column for one line (board L24-10: Adam and Salma celebrate together).
+    // Founder (Unit 3 review): on board L34-06 Grandma Noor celebrates the correct answer, not Sawi.
+    if (st.okFigure) base.okFigure = figure({ asset: st.okFigure });
     if (st.columnCast)
       base.columnCast = Object.fromEntries(Object.entries(st.columnCast).map(([line, figs]) => [remapKey(line), figs.map(figure)]));
     if (st.template === 'question' && s.kind !== 'quiz') todos.push(`${lessonId} ${id}: template question but kind ${s.kind}`);
