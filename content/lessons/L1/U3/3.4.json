@@ -59,6 +59,16 @@
           "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L34-01",
+          "top": 100,
+          "right": 40,
+          "width": 470,
+          "fontSize": 26,
+          "tailRight": 130
+        }
+      },
       "moods": {
         "1": {
           "salma": {
@@ -96,6 +106,18 @@
           "audio": "L1-U3-3.4-s2-01-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L34-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "noor_explain",
         "alt": "الجدة نور تشرح",
@@ -157,6 +179,17 @@
           "audio": "L1-U3-3.4-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L34-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -197,6 +230,7 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 460,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -277,6 +311,7 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 460,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -356,6 +391,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
       "column": {
         "asset": "noor_celebrate",
         "alt": "الجدة نور فخورة",
@@ -468,6 +505,16 @@
           "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L34-07",
+          "top": 100,
+          "right": 40,
+          "width": 470,
+          "fontSize": 26,
+          "tailRight": 130
+        }
+      },
       "sceneCards": [
         {
           "kind": "message",
@@ -503,6 +550,17 @@
           "audio": "L1-U3-3.4-s8-01-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L34-08",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -541,6 +599,16 @@
           "audio": "L1-U3-3.4-s9-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L34-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",

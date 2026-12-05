@@ -75,6 +75,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L22-01",
+          "top": 100,
+          "right": 720,
+          "width": 450,
+          "fontSize": 26,
+          "tailRight": 340
+        }
+      },
       "moods": {
         "1": {
           "adam": {
@@ -134,6 +144,18 @@
           "audio": "L1-U2-2.2-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L22-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -190,15 +212,27 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "اكتب اسم صديقنا: ساوي. اتبع المفتاح المضيء.",
           "sentences": [
             "اكتب اسم صديقنا: ساوي.",
             "اتبع المفتاح المضيء."
           ],
-          "audio": "L1-U2-2.2-s3-01-narrator.mp3"
+          "audio": "L1-U2-2.2-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L22-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -247,15 +281,27 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "الآن اكتب جملة الترحيب كاملة. لا تنس المسافات والنقطة.",
           "sentences": [
             "الآن اكتب جملة الترحيب كاملة.",
             "لا تنس المسافات والنقطة."
           ],
-          "audio": "L1-U2-2.2-s4-01-narrator.mp3"
+          "audio": "L1-U2-2.2-s4-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L22-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -306,6 +352,17 @@
           "audio": "L1-U2-2.2-s5-01-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L22-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
       "column": {
         "asset": "adam_point",
         "alt": "آدم يشير",
@@ -400,6 +457,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L22-06",
+          "top": 100,
+          "right": 40,
+          "width": 680,
+          "fontSize": 23,
+          "tailRight": 120
+        }
+      },
       "moods": {
         "0": {
           "adam": {
@@ -456,6 +523,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -534,6 +603,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -611,6 +682,7 @@
           "audio": "L1-U2-2.2-s9-01-salma.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "salma_board",
         "alt": "سلمى تكتب على السبورة",
@@ -621,8 +693,9 @@
       "offscreen": {
         "title": "رسالة لمن تحب",
         "steps": [
-          "اكتب جملة جميلة على ورقة لأحد أفراد أسرتك، ثم اقرأها له بصوت عالٍ.",
-          "اترك مسافة بين الكلمات، ونقطة في آخر الجملة."
+          "اكتب جملة جميلة على ورقة لأحد أفراد أسرتك.",
+          "اترك مسافة بين الكلمات، ونقطة في آخر الجملة.",
+          "اقرأها له بصوت عالٍ."
         ],
         "parentNote": "لا تستعجلوا السرعة في الكتابة. الطفل يبني الدقة أولاً."
       }
@@ -651,6 +724,16 @@
           "audio": "L1-U2-2.2-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L22-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",

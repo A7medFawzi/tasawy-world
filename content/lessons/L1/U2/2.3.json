@@ -75,6 +75,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L23-01",
+          "top": 100,
+          "right": 580,
+          "width": 420,
+          "fontSize": 26,
+          "tailRight": 330
+        }
+      },
       "moods": {
         "0": {
           "adam": {
@@ -152,6 +162,23 @@
           "audio": "L1-U2-2.3-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L23-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_drawer": {
+          "height": 88
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -209,6 +236,18 @@
           "audio": "L1-U2-2.3-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L23-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -244,14 +283,16 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "اسحب كلّ ملف إلى المجلد المناسب.",
           "sentences": [
             "اسحب كلّ ملف إلى المجلد المناسب."
           ],
-          "audio": "L1-U2-2.3-s4-01-narrator.mp3"
+          "audio": "L1-U2-2.3-s4-01-sawi.mp3"
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -334,15 +375,27 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "اضغط «مجلد جديد»، وسمّه: بطاقة الترحيب. ثم انقل إليه ملف «بطاقة ساوي».",
           "sentences": [
             "اضغط «مجلد جديد»، وسمّه: بطاقة الترحيب.",
             "ثم انقل إليه ملف «بطاقة ساوي»."
           ],
-          "audio": "L1-U2-2.3-s5-01-narrator.mp3"
+          "audio": "L1-U2-2.3-s5-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L23-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 26,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -404,6 +457,18 @@
           "audio": "L1-U2-2.3-s6-02-narrator.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L23-06",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 26,
       "column": {
         "asset": "salma_worried_v2",
         "alt": "سلمى قلقة",
@@ -468,6 +533,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -547,6 +614,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -623,6 +692,7 @@
           "audio": "L1-U2-2.3-s9-01-adam.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -661,6 +731,16 @@
           "audio": "L1-U2-2.3-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L23-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",

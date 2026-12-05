@@ -74,6 +74,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L31-01",
+          "top": 100,
+          "right": 760,
+          "width": 470,
+          "fontSize": 24,
+          "tailRight": 360
+        }
+      },
       "moods": {
         "1": {
           "adam": {
@@ -120,6 +130,18 @@
           "audio": "L1-U3-3.1-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L31-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -156,6 +178,18 @@
           "audio": "L1-U3-3.1-s3-01-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L31-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "noor_explain",
         "alt": "الجدة نور تشرح",
@@ -193,6 +227,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -262,6 +298,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -338,6 +376,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -456,6 +496,17 @@
           "audio": "L1-U3-3.1-s8-01-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L31-08",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -466,10 +517,9 @@
       "offscreen": {
         "title": "لعبة الهمس",
         "steps": [
+          "اجلسوا في دائرة.",
           "يهمس أحدكم جملة في أذن الذي بجانبه، وهكذا حتى آخر واحد.",
-          "ثم قارنوا الجملة الأولى بالأخيرة.",
-          "هل تغيّرت؟",
-          "هكذا تتغيّر الرسائل وهي تنتقل بين الناس!"
+          "قارنوا الجملة الأولى بالأخيرة. هل تغيّرت؟"
         ],
         "parentNote": "تحدثوا مع طفلكم عن مثال حقيقي: صورة أو رسالة انتشرت أكثر مما أراد صاحبها."
       }
@@ -506,6 +556,16 @@
           "audio": "L1-U3-3.1-s9-02-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L31-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "noor_welcome",
         "alt": "الجدة نور ترحّب",

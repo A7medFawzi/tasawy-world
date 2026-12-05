@@ -28,36 +28,44 @@ function stageScale(el: Element): { scale: number; rect: DOMRect } {
 
 /* ======================= click: bubble popping (2.1) ======================= */
 
-const BUBBLE_COLORS = ['#FFBE21', '#F27BA8', '#7CC3EA', '#5DC28E', '#B9A3E3', '#FE9B4B'];
+/**
+ * The five places, sizes and colours of board L21-03 (play area 764×280). They never overlap and
+ * keep ≥ 24 px between bubbles. A popped bubble's place is taken by the next one.
+ */
+const SLOTS = [
+  { left: 60, top: 40, size: 110, color: '#FFD36B' },
+  { left: 230, top: 120, size: 96, color: '#9EE0D6' },
+  { left: 390, top: 30, size: 88, color: '#F7A9C4' },
+  { left: 520, top: 140, size: 104, color: '#B9D7FF' },
+  { left: 640, top: 40, size: 70, color: '#FFC48C' },
+];
+const RING_DOTS = [
+  [-38, 0], [38, 0], [0, -38], [0, 38], [-27, -27], [27, -27], [-27, 27], [27, 27],
+] as const;
 
 /**
- * Bubbles appear a few at a time, large at first and smaller later. One click pops one.
- * No timer, nothing moves away from the cursor, and every bubble has a ≥ 96 px tap area.
+ * Bubbles wait in five fixed places; one click pops one and the next bubble appears in its place.
+ * No timer, nothing moves away from the cursor. The click leaves a short ring (board L21-03).
  */
 export function ClickActivity({ click, open, solved, onResult, onComplete }: ActivityProps & { click: Click }) {
-  // Any visible bubble can be popped, in any order.
-  const [poppedSet, setPoppedSet] = useState<Set<number>>(() => new Set(solved ? Array.from({ length: click.count }, (_, i) => i) : []));
-  const popped = poppedSet.size;
-  const bubbles = useMemo(
-    () =>
-      Array.from({ length: click.count }, (_, i) => ({
-        i,
-        size: Math.round(110 - (i * 50) / Math.max(1, click.count - 1)),
-        // centres kept inside the play area (it is 330 px tall; the largest bubble is 110 px)
-        x: 14 + ((i * 37) % 72),
-        y: 24 + ((i * 53) % 52),
-        color: BUBBLE_COLORS[i % BUBBLE_COLORS.length]!,
-      })),
-    [click.count],
+  const [popped, setPopped] = useState(solved ? click.count : 0);
+  // Which bubble (by number) waits in each place; null = empty.
+  const [slots, setSlots] = useState<(number | null)[]>(() =>
+    SLOTS.map((_, k) => (!solved && k < click.count ? k : null)),
   );
-  const visible = bubbles.filter((b) => !poppedSet.has(b.i)).slice(0, 3);
+  const [ring, setRing] = useState<{ x: number; y: number; color: string; k: number } | null>(null);
 
-  function pop(i: number) {
-    if (!open || poppedSet.has(i)) return;
+  function pop(slot: number) {
+    const id = slots[slot];
+    if (!open || id === null || id === undefined) return;
     playTap();
-    const nextSet = new Set(poppedSet).add(i);
-    setPoppedSet(nextSet);
-    const next = nextSet.size;
+    const place = SLOTS[slot]!;
+    setRing({ x: place.left + place.size / 2, y: place.top + place.size / 2, color: place.color, k: Date.now() });
+    const waiting = Math.max(-1, ...slots.map((x) => x ?? -1));
+    const nextId = waiting + 1 < click.count ? waiting + 1 : null;
+    setSlots((s) => s.map((x, k) => (k === slot ? nextId : x)));
+    const next = popped + 1;
+    setPopped(next);
     if (next === click.count) {
       playChime();
       onResult({ tone: 'ok', title: OK_TITLE, line: click.success });
@@ -70,26 +78,35 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
       <div className={styles.clickHead}>
         {click.prompt && <h2 className={styles.panelTitle}>{click.prompt}</h2>}
         <span className={styles.clickDots} role="progressbar" aria-valuemin={0} aria-valuemax={click.count} aria-valuenow={popped} aria-label="الفقاعات">
-          {bubbles.map((b) => (
-            <span key={b.i} data-on={b.i < popped} />
+          {Array.from({ length: click.count }, (_, i) => (
+            <span key={i} data-on={i < popped} />
           ))}
         </span>
       </div>
-      <div className={styles.clickField}>
-        {visible.map((b, k) => (
-          <button
-            key={b.i}
-            type="button"
-            className={styles.bubbleTarget}
-            data-next={k === 0 || undefined}
-            aria-label={`فقاعة ${toArabicDigits(b.i + 1)}`}
-            aria-disabled={!open || undefined}
-            style={{ left: `${b.x}%`, top: `${b.y}%`, '--size': `${b.size}px`, '--color': b.color } as CSSProperties}
-            onClick={() => pop(b.i)}
-          >
-            <span aria-hidden="true" />
-          </button>
-        ))}
+      <div className={styles.clickField} dir="ltr">
+        {SLOTS.map((place, k) => {
+          const id = slots[k];
+          if (id === null || id === undefined) return null;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={styles.bubbleTarget}
+              aria-label={`فقاعة ${toArabicDigits(id + 1)}`}
+              aria-disabled={!open || undefined}
+              style={{ left: place.left, top: place.top, width: place.size, height: place.size, '--color': place.color } as CSSProperties}
+              onClick={() => pop(k)}
+            />
+          );
+        })}
+        {ring && (
+          <span key={ring.k} className={styles.clickRing} style={{ left: ring.x, top: ring.y, '--color': ring.color } as CSSProperties} aria-hidden="true">
+            <i />
+            {RING_DOTS.map(([dx, dy], j) => (
+              <b key={j} style={{ left: dx, top: dy }} />
+            ))}
+          </span>
+        )}
       </div>
     </div>
   );

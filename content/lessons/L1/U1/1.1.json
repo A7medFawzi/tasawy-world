@@ -93,6 +93,16 @@
           "bottom": 56
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-01",
+          "top": 96,
+          "right": 24,
+          "width": 480,
+          "fontSize": 28,
+          "tailRight": 116
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -193,6 +203,18 @@
           "audio": "L1-U1-1.1-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -255,6 +277,18 @@
           "audio": "L1-U1-1.1-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -331,6 +365,22 @@
           "audio": "L1-U1-1.1-s4-03-salma.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "propSizes": {
+        "prop_washer": {
+          "height": 120
+        }
+      },
       "column": {
         "asset": "adam_point",
         "alt": "آدم يشير",
@@ -419,6 +469,44 @@
           "audio": "L1-U1-1.1-s5-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_phone": {
+          "height": 62
+        },
+        "prop_spoon": {
+          "height": 62
+        },
+        "prop_tv": {
+          "height": 62
+        },
+        "prop_ball": {
+          "height": 62
+        },
+        "prop_watch": {
+          "height": 62
+        },
+        "prop_book": {
+          "height": 62
+        },
+        "prop_washer": {
+          "height": 62
+        },
+        "prop_pillow": {
+          "height": 62
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -533,6 +621,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 480,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -612,6 +702,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 30,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -701,6 +793,16 @@
           "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-08",
+          "top": 110,
+          "right": 60,
+          "width": 430,
+          "fontSize": 26,
+          "tailRight": 200
+        }
+      },
       "reflection": {
         "question": "أيّ جهاز فاجأك أن بداخله كمبيوتر؟",
         "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا."
@@ -731,6 +833,17 @@
           "audio": "L1-U1-1.1-s9-01-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -773,6 +886,16 @@
           "audio": "L1-U1-1.1-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_balloons",
         "alt": "ساوي يحمل بالونات",

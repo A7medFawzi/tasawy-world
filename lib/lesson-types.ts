@@ -213,7 +213,26 @@ export interface SceneCard {
   height?: number;
 }
 
+/** A speech bubble exactly as a design board draws it (box, text size, tail). */
+export interface BoardBubble {
+  board: string;
+  top: number;
+  right: number;
+  width: number;
+  fontSize: number | null;
+  /** Distance from the bubble's right edge to the tail's right edge (tail is 40 px wide). */
+  tailRight: number | null;
+}
+
 export interface Slide {
+  /** Bubble boxes from the boards, by line index. */
+  boardBubbles?: Record<string, BoardBubble>;
+  /** Height of the content panel on the board (px). */
+  panelHeight?: number;
+  /** Panel title size on the board (px). */
+  panelTitleSize?: number;
+  /** Picture sizes on the board, by prop name. */
+  propSizes?: Record<string, { height?: number; width?: number }>;
   id: string;
   number: number;
   name: string;
@@ -242,7 +261,14 @@ export interface Slide {
   reflection?: { question: string | null; label?: string; hint?: string };
   offscreen?: { title: string | null; steps: string[]; parentNote: string | null };
   closing?: { summary: string | null };
-  unitClosing?: { summary: string | null };
+  unitClosing?: {
+    summary: string | null;
+    layout: 'wide' | 'tall';
+    /** Where the child's saved card hangs in the scene (stage px), as on board L24-10. */
+    doorCard?: { left: number; top: number; width: number; height: number; text?: string };
+  };
+  /** Characters shown together in the column for a line, instead of the column character. */
+  columnCast?: Record<string, CharacterImage[]>;
 }
 
 export interface Lesson {

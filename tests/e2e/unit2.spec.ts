@@ -33,7 +33,7 @@ test('click: ten bubbles, one click each, no timer; Next after the last', async 
   await openAt(page, 'L1-U2-2.1', 's3');
   for (let i = 1; i <= 10; i++) {
     await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-    await page.locator('[data-next]').click({ force: true }); // bubbles float gently
+    await page.locator('[aria-label^="فقاعة"]').first().click({ force: true }); // up to five on screen, no timer
   }
   await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', '10');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');

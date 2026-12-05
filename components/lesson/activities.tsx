@@ -6,6 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
 import { CheckIcon, RetryIcon } from './parts';
+import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
 /** What an activity reports to the slide: feedback to read in the character column. */
@@ -306,9 +307,10 @@ export function ShapeIcon({ shape, shadow = false }: { shape: 'circle' | 'square
 }
 
 function SortCard({ text, image, state }: { text: string; image?: string; state: 'idle' | 'selected' | 'placed' }) {
+  const sized = usePropStyle(image);
   return (
     <span className={styles.sortCard} data-state={state} data-image={Boolean(image) || undefined}>
-      {image && <img src={propSrc(image)} alt="" draggable={false} />}
+      {image && <img src={propSrc(image)} alt="" draggable={false} style={sized} />}
       <span>{text}</span>
       {state === 'placed' && (
         <span className={styles.placedTick} aria-hidden="true">

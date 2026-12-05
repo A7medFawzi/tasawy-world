@@ -76,6 +76,24 @@
           "bottom": 48
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L14-01",
+          "top": 96,
+          "right": 470,
+          "width": 420,
+          "fontSize": 24,
+          "tailRight": 180
+        },
+        "2": {
+          "board": "L14-02",
+          "top": 96,
+          "right": 470,
+          "width": 400,
+          "fontSize": 26,
+          "tailRight": 160
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -210,6 +228,16 @@
           "bottom": 48
         }
       ],
+      "boardBubbles": {
+        "3": {
+          "board": "L14-03",
+          "top": 96,
+          "right": 24,
+          "width": 480,
+          "fontSize": 24,
+          "tailRight": 130
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -282,6 +310,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -341,6 +371,23 @@
           "audio": "L1-U1-1.4-s4-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L14-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_process": {
+          "height": 200
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -418,6 +465,26 @@
           "audio": "L1-U1-1.4-s5-04-salma.mp3"
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L14-06",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 21,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_storage": {
+          "height": 190
+        },
+        "prop_photo_album": {
+          "height": 150
+        }
+      },
       "column": {
         "asset": "noor_reading",
         "alt": "الجدة نور تقرأ في ألبوم الصور",
@@ -502,6 +569,16 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 480,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_process": {
+          "height": 42
+        },
+        "prop_storage": {
+          "height": 42
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -596,6 +673,19 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_process": {
+          "height": 110
+        },
+        "prop_monitor": {
+          "height": 110
+        },
+        "prop_mouse": {
+          "height": 110
+        }
+      },
       "column": {
         "asset": "sawi_oops",
         "alt": "ساوي يعترف بخطئه",
@@ -673,6 +763,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -751,6 +843,17 @@
           "audio": "L1-U1-1.4-s9-01-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L14-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -808,6 +911,21 @@
           "audio": "L1-U1-1.4-s10-03-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L14-11",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "propSizes": {
+        "badge_explorer": {
+          "height": 300
+        }
+      },
       "column": {
         "asset": "noor_celebrate",
         "alt": "الجدة نور فخورة",
@@ -842,7 +960,8 @@
         }
       },
       "unitClosing": {
-        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ."
+        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويفكّر، ويُخرج، ويحفظ.",
+        "layout": "wide"
       }
     }
   ],

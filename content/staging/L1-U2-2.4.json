@@ -264,6 +264,31 @@
         "2": {
           "column": "sawi_wave"
         }
+      },
+      "unitLayout": "tall",
+      "doorCard": {
+        "left": 538,
+        "top": 342,
+        "width": 196,
+        "height": 105
+      },
+      "columnCast": {
+        "1": [
+          {
+            "asset": "salma_celebrate",
+            "alt": "سلمى تحتفل",
+            "right": 40,
+            "bottom": 40,
+            "height": 350
+          },
+          {
+            "asset": "adam_celebrate",
+            "alt": "آدم يحتفل",
+            "right": 250,
+            "bottom": 40,
+            "height": 350
+          }
+        ]
       }
     }
   ],

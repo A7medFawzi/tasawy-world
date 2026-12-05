@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CharacterImage, Lesson, Slide } from '@/lib/lesson-types';
+import type { BoardBubble, CharacterImage, Lesson, Slide } from '@/lib/lesson-types';
 import type { Unit } from '@/lib/content-types';
 import { Stage } from '@/components/Stage/Stage';
-import { isMuted, onMutedChange, playMelody, setMuted } from '@/engine/sound';
+import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
 import { audioUrl, stopVoice } from '@/engine/audio';
@@ -15,7 +15,8 @@ import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
 import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
+import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
+import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
 
 interface PlayerProps {
@@ -35,7 +36,6 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   const slideIds = useMemo(() => lesson.slides.map((s) => s.id), [lesson]);
   const [index, setIndex] = useState<number | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
-  const [muted, setMutedState] = useState(false);
   /** Voice may only start after a tap: the first slide shown waits for «ابدأ». */
   const [started, setStarted] = useState(false);
   /** The first two slides' images are ready: «ابدأ» can be tapped. */
@@ -48,12 +48,10 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     const saved = p.lessons[lesson.id];
     setDone(new Set(saved?.status === 'started' ? saved.doneSlides : []));
     setIndex(Math.max(0, slideIds.indexOf(id)));
-    setMutedState(isMuted());
-    const off = onMutedChange(setMutedState);
-    return () => {
-      off();
-      stopVoice();
-    };
+    // The lesson boards have no sound toggle (it was only a test control on L11-Celebrate), so an
+    // earlier mute must not silence the lesson with no way to undo it.
+    setMuted(false);
+    return () => stopVoice();
   }, [lesson.id, slideIds]);
 
   const slide = index === null ? null : lesson.slides[index]!;
@@ -125,8 +123,6 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
             stopVoice();
             router.push(mapHref);
           }}
-          muted={muted}
-          onToggleSound={() => setMuted(!muted)}
         />
         {!started && <StartButton ready={firstReady} onStart={() => setStarted(true)} />}
         {isClosing ? (
@@ -314,7 +310,8 @@ function SlideView({
             mode="scene"
             figures={cast.map(figureBox)}
             speaker={speaker === 'narrator' ? null : speakerBox}
-            render={(ref, style, tail, size) => (
+            board={slide.boardBubbles?.[seg.lineIndex] ?? null}
+            render={(ref, style, tail, size, fontSize) => (
               <Bubble
                 ref={ref}
                 speaker={speaker}
@@ -328,6 +325,7 @@ function SlideView({
                 visible={bubbleVisible}
                 large
                 size={size}
+                fontSize={fontSize}
               />
             )}
           />
@@ -363,7 +361,15 @@ function SlideView({
     );
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
   else if (slide.unitClosing)
-    panel = <UnitClosingCard name={unit.badge.name} summary={slide.unitClosing.summary} image={unit.badge.image} />;
+    panel = (
+      <UnitClosingCard
+        name={unit.badge.name}
+        summary={slide.unitClosing.summary}
+        image={unit.badge.image}
+        layout={slide.unitClosing.layout}
+      />
+    );
+  const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
   const columnBox: Box = column.plate
     ? { left: 1280 - PLATE.right - PLATE.size, right: 1280 - PLATE.right, top: 720 - PLATE.bottom - PLATE.size, bottom: 720 - PLATE.bottom }
@@ -372,15 +378,23 @@ function SlideView({
   return shell(
     <>
       {background}
+      {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={isClosing ? styles.closingPanel : styles.panel}
+        className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
         data-visible={n.phase >= 3 || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         aria-label={slide.name}
+        style={{
+          ...(!isClosing && slide.panelHeight ? { height: slide.panelHeight, maxHeight: 'none' } : {}),
+          ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
+        }}
       >
-        {panel}
+        <PropSizes.Provider value={slide.propSizes ?? {}}>{panel}</PropSizes.Provider>
       </section>
-      {COLUMN_TEMPLATES.has(slide.template) && (
+      {together?.map((c) => (
+        <CharacterFigure key={c.asset} image={c} visible={ready} talking={columnTalking} style={{ right: c.right, bottom: c.bottom }} />
+      ))}
+      {COLUMN_TEMPLATES.has(slide.template) && !together && (
         <CharacterFigure
           key={column.asset}
           image={column}
@@ -403,7 +417,6 @@ function SlideView({
                 title={result.title}
                 words={result.line ? splitWords(result.line.text) : []}
                 word={result.line ? fb.word : 0}
-                onReplay={() => setResultKey((k) => k + 1)}
                 size={size}
               />
             </div>
@@ -416,7 +429,8 @@ function SlideView({
             mode="column"
             figures={[columnBox]}
             speaker={null}
-            render={(ref, style, _tail, size) => (
+            board={slide.boardBubbles?.[seg.lineIndex] ?? null}
+            render={(ref, style, tail, size, fontSize) => (
               <Bubble
                 ref={ref}
                 speaker={speaker}
@@ -426,9 +440,10 @@ function SlideView({
                 total={n.segments.length}
                 onReplay={n.replay}
                 style={style}
-                tail={178}
+                tail={tail}
                 visible={bubbleVisible}
                 size={size}
+                fontSize={fontSize}
               />
             )}
           />
@@ -462,7 +477,47 @@ const COLUMN_OPTIONS = [
   { width: 356, size: 1 },
 ];
 
+/** Every column bubble on the boards: top 110, right 24, width 356, text 22 px, tail at right 160. */
+const COLUMN_BOARD: BoardBubble = { board: '', top: 110, right: 24, width: 356, fontSize: 22, tailRight: 160 };
+
+/** Tip of the boards' tail (40 px wide, tip 14 px from its left), from the bubble's left edge. */
+const tailTip = (b: BoardBubble) => (b.tailRight === null ? null : b.width - b.tailRight - 26);
+
 function PlacedBubble({
+  mode,
+  figures,
+  speaker,
+  board = null,
+  render,
+}: {
+  mode: 'scene' | 'column';
+  figures: Box[];
+  speaker: Box | null;
+  /** The box the design board draws for this line: used exactly as drawn. */
+  board?: BoardBubble | null;
+  render: (
+    ref: (el: HTMLDivElement | null) => void,
+    style: CSSProperties,
+    tail: number | null,
+    size: number,
+    fontSize: number | null,
+  ) => ReactNode;
+}) {
+  if (mode === 'column') {
+    const b = board ? { ...COLUMN_BOARD, fontSize: board.fontSize ?? COLUMN_BOARD.fontSize } : COLUMN_BOARD;
+    return <>{render(() => {}, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)}</>;
+  }
+  // data-board-box: the layout test checks these against the board, not against the placement rules.
+  if (board)
+    return (
+      <div data-board-box={board.board} style={{ display: 'contents' }}>
+        {render(() => {}, { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}
+      </div>
+    );
+  return <FittedBubble mode={mode} figures={figures} speaker={speaker} render={render} />;
+}
+
+function FittedBubble({
   mode,
   figures,
   speaker,
@@ -471,7 +526,13 @@ function PlacedBubble({
   mode: 'scene' | 'column';
   figures: Box[];
   speaker: Box | null;
-  render: (ref: (el: HTMLDivElement | null) => void, style: CSSProperties, tail: number | null, size: number) => ReactNode;
+  render: (
+    ref: (el: HTMLDivElement | null) => void,
+    style: CSSProperties,
+    tail: number | null,
+    size: number,
+    fontSize: number | null,
+  ) => ReactNode;
 }) {
   const options = mode === 'scene' ? SCENE_OPTIONS : COLUMN_OPTIONS;
   const [attempt, setAttempt] = useState(0);
@@ -511,7 +572,7 @@ function PlacedBubble({
     mode === 'column'
       ? { top, right: 24, width: opt.width }
       : { top, left: placed?.left ?? 1280 - 24 - opt.width, width: opt.width, visibility: placed ? undefined : 'hidden' };
-  return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size)}</>;
+  return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size, null)}</>;
 }
 
 /** Other blocks in the scene (scene cards, reflection card) in stage px. */

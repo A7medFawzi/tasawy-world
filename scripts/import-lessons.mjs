@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseLessonScripts, splitSentences } from './lib/parse-scripts.mjs';
+import { boardBubble, boardPanel, boardPanelTitleSize, boardProps, boardSteps } from './lib/boards.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SCRIPTS = path.join(root, 'docs/handoff/lesson-scripts-L1.md');
@@ -42,6 +43,13 @@ function vocalize(text) {
 // Keys are compared without tashkeel: staging is written from the plain scripts, while the text
 // has light tashkeel by the time it is looked up (founder feedback, 4 Dec 2026).
 const stripTashkeel = (t) => String(t).replace(/[\u064B-\u0652]/g, '');
+/** Share of the board text's words found in a line (tashkeel and punctuation ignored). */
+function contains(line, boardText) {
+  const w = (t) => stripTashkeel(t).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  const B = w(boardText);
+  const L = new Set(w(line));
+  return B.length ? B.filter((x) => L.has(x)).length / B.length : 0;
+}
 const usedKeys = new Map(); // "lesson|board|table" -> Set of keys used
 function byText(table, text, where) {
   if (!table) return undefined;
@@ -159,6 +167,33 @@ for (const file of stagingFiles) {
       lines: s.lines.map((l, i) => line(lessonId, id, pad(i + 1), l.speaker, l.text, l.direction ? { direction: l.direction } : {})),
     };
     if (st.cast) base.cast = st.cast.map(figure);
+    // Instruction lines: the scripts give them to «الراوي», the boards to Sawi. On an activity slide
+    // whose board bubble is Sawi's, his column voice reads them (founder review, 5 Dec 2026).
+    const boardSpeaker = base.board.map(boardBubble).filter(Boolean)[0]?.speaker;
+    if (st.template === 'activity' && boardSpeaker === 'sawi')
+      for (const l of base.lines) if (l.speaker === 'narrator') {
+        l.speaker = 'sawi';
+        l.audio = l.audio.replace(/-narrator\.mp3$/, '-sawi.mp3');
+      }
+    // The bubble each board draws (box, text size, tail), attached to the line it shows.
+    const bubbles = {};
+    for (const b of base.board) {
+      const bb = boardBubble(b);
+      if (!bb) continue;
+      const scored = base.lines.map((l, i) => ({ i, v: contains(l.text, bb.text) })).sort((x, y) => y.v - x.v);
+      if (!scored.length || scored[0].v < 0.8) continue;
+      const { text: _t, speaker: _s, ...box } = bb;
+      bubbles[scored[0].i] = { board: b, ...box };
+    }
+    if (Object.keys(bubbles).length) base.boardBubbles = bubbles;
+    // The panel's height as drawn on the board (top 110, x 40–876; never below y 590).
+    const panelBox = base.board.map(boardPanel).filter(Boolean).at(-1);
+    if (panelBox) base.panelHeight = panelBox.height;
+    const titleSize = base.board.map(boardPanelTitleSize).filter(Boolean).at(-1);
+    if (titleSize) base.panelTitleSize = titleSize;
+    // Picture sizes as drawn on the board(s), by prop name.
+    const props = Object.assign({}, ...base.board.map(boardProps));
+    if (Object.keys(props).length) base.propSizes = props;
     if (st.column) base.column = figure(st.column);
     if (st.moods) {
       // Expression per moment: from line[.sentence] onwards, a character (or the column) changes pose.
@@ -337,17 +372,42 @@ for (const file of stagingFiles) {
         steps: [...(sentences.length > 1 ? sentences.slice(1) : sentences), ...(s.screenStep ? [vocalize(s.screenStep)] : [])],
         parentNote: s.parentNote ?? null,
       };
+      // The board may split the same words into other steps (3.3: one sentence drawn as 3 steps).
+      // Its split is used only when every word of every step is in the script's line.
+      const drawn = base.board.flatMap(boardSteps);
+      const said = [voice, s.screenStep ?? ''].join(' ');
+      const has = (t) => {
+        const w = (x) => stripTashkeel(x).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+        const L = new Set(w(said));
+        return w(t).every((x) => L.has(x) || L.has('و' + x));
+      };
+      if (drawn.length && drawn.length !== base.offscreen.steps.length) {
+        if (drawn.every(has)) base.offscreen.steps = drawn.map((t) => vocalize(t));
+        else console.log("NOTE " + `${lessonId} ${id}: board steps (${drawn.length}) differ from the script (${base.offscreen.steps.length}); script kept`);
+      }
       if (!s.prompt && !st.offscreenTitle) todos.push(`${lessonId} ${id}: off-screen activity has no title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);
     }
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
-    if (st.template === 'unit-closing') base.unitClosing = { summary: st.summary ?? null };
+    if (st.template === 'unit-closing')
+      base.unitClosing = {
+        summary: st.summary ?? null,
+        // Board L24-10: tall badge card on the left (x 40–470) and the child's card on the door.
+        layout: st.unitLayout ?? 'wide',
+        ...(st.doorCard ? { doorCard: st.doorCard } : {}),
+      };
+    // Several characters in the column for one line (board L24-10: Adam and Salma celebrate together).
+    if (st.columnCast)
+      base.columnCast = Object.fromEntries(Object.entries(st.columnCast).map(([line, figs]) => [line, figs.map(figure)]));
     if (st.template === 'question' && s.kind !== 'quiz') todos.push(`${lessonId} ${id}: template question but kind ${s.kind}`);
 
     return base;
   });
 
+  // The card on the door shows the card's printed line (from the card activity of the same lesson).
+  const cardLine = slides.find((s) => s.canvas?.task === 'card')?.canvas.cardText;
+  for (const s of slides) if (s.unitClosing?.doorCard && cardLine) s.unitClosing.doorCard.text = cardLine;
   const offscreenSlide = slides.find((s) => s.offscreen);
   const lesson = {
     id: lessonId,
@@ -355,7 +415,8 @@ for (const file of stagingFiles) {
     level: 1,
     unit,
     number,
-    title: script.title,
+    // The boards' title wins where it differs from the scripts (reported to the founder, 5 Dec 2026).
+    title: staging.title ?? script.title,
     goal: script.goal,
     slides,
     offScreen: offscreenSlide

@@ -4,7 +4,7 @@
   "level": 1,
   "unit": 2,
   "number": "2.1",
-  "title": "لوحة المفاتيح والماوس",
+  "title": "الماوس ولوحة المفاتيح",
   "goal": "يستخدم الطفل الماوس (نقر، ونقر مزدوج، وسحب)، ويعرف وظائف المفاتيح الأساسية.",
   "slides": [
     {
@@ -73,6 +73,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L21-01",
+          "top": 100,
+          "right": 700,
+          "width": 470,
+          "fontSize": 26,
+          "tailRight": 360
+        }
+      },
       "moods": {
         "0": {
           "adam": {
@@ -132,6 +142,23 @@
           "audio": "L1-U2-2.1-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L21-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_mouse": {
+          "width": 140
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -188,15 +215,26 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "اصطد الفقاعات بنقرة واحدة! لا تستعجل، المهم أن تصيب.",
           "sentences": [
             "اصطد الفقاعات بنقرة واحدة!",
             "لا تستعجل، المهم أن تصيب."
           ],
-          "audio": "L1-U2-2.1-s3-01-narrator.mp3"
+          "audio": "L1-U2-2.1-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L21-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -233,15 +271,27 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "اضغط على الشكل واسحبه إلى ظله. على الهاتف: اضغط الشكل ثم اضغط الظل.",
           "sentences": [
             "اضغط على الشكل واسحبه إلى ظله.",
             "على الهاتف: اضغط الشكل ثم اضغط الظل."
           ],
-          "audio": "L1-U2-2.1-s4-01-narrator.mp3"
+          "audio": "L1-U2-2.1-s4-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L21-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -328,6 +378,17 @@
           "audio": "L1-U2-2.1-s5-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L21-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -382,6 +443,8 @@
         "blurPx": 7
       },
       "lines": [],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "adam_point",
         "alt": "آدم يشير",
@@ -480,6 +543,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -556,6 +621,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -635,6 +702,7 @@
           "audio": "L1-U2-2.1-s9-01-salma.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "salma_idea",
         "alt": "سلمى لديها فكرة",
@@ -674,6 +742,16 @@
           "audio": "L1-U2-2.1-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L21-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",

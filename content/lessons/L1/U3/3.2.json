@@ -75,6 +75,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L32-01",
+          "top": 100,
+          "right": 790,
+          "width": 420,
+          "fontSize": 26,
+          "tailRight": 340
+        }
+      },
       "moods": {
         "1": {
           "adam": {
@@ -122,6 +132,16 @@
           "audio": "L1-U3-3.2-s2-01-noor.mp3"
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_chest_locked": {
+          "width": 120
+        },
+        "prop_box_open": {
+          "width": 120
+        }
+      },
       "column": {
         "asset": "noor_explain",
         "alt": "الجدة نور تشرح",
@@ -186,6 +206,17 @@
           "audio": "L1-U3-3.2-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L32-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -225,6 +256,16 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_box_open": {
+          "height": 52
+        },
+        "prop_chest_locked": {
+          "height": 52
+        }
+      },
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -329,6 +370,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -407,6 +450,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -526,6 +571,7 @@
           "audio": "L1-U3-3.2-s8-01-adam.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -573,6 +619,16 @@
           "audio": "L1-U3-3.2-s9-02-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L32-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "noor_welcome",
         "alt": "الجدة نور ترحّب",

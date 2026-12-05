@@ -83,6 +83,16 @@
           "bottom": 44
         }
       ],
+      "boardBubbles": {
+        "3": {
+          "board": "L24-01",
+          "top": 100,
+          "right": 700,
+          "width": 440,
+          "fontSize": 26,
+          "tailRight": 340
+        }
+      },
       "moods": {
         "0": {
           "salma": {
@@ -153,6 +163,18 @@
           "audio": "L1-U2-2.4-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L24-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -230,6 +252,8 @@
           "audio": "L1-U2-2.4-s3-01-narrator.mp3"
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "salma_worried_v2",
         "alt": "سلمى قلقة",
@@ -268,6 +292,8 @@
         "blurPx": 7
       },
       "lines": [],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -339,6 +365,7 @@
           "audio": "L1-U2-2.4-s5-01-sawi.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -379,6 +406,8 @@
           "audio": "L1-U2-2.4-s6-01-narrator.mp3"
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 26,
       "column": {
         "asset": "salma_celebrate",
         "alt": "سلمى فرحانة",
@@ -432,6 +461,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -508,6 +539,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -583,6 +616,7 @@
           "audio": "L1-U2-2.4-s9-01-salma.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "salma_celebrate",
         "alt": "سلمى فرحانة",
@@ -638,6 +672,21 @@
           "audio": "L1-U2-2.4-s10-03-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L24-10",
+          "top": 100,
+          "right": 24,
+          "width": 400,
+          "fontSize": 24,
+          "tailRight": 170
+        }
+      },
+      "propSizes": {
+        "badge_skilled_user": {
+          "height": 190
+        }
+      },
       "column": {
         "asset": "adam_celebrate",
         "alt": "آدم يحتفل",
@@ -672,7 +721,35 @@
         }
       },
       "unitClosing": {
-        "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ."
+        "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ.",
+        "layout": "tall",
+        "doorCard": {
+          "left": 538,
+          "top": 342,
+          "width": 196,
+          "height": 105,
+          "text": "أهلًا بك يا ساوي في حيّ المستكشفين!"
+        }
+      },
+      "columnCast": {
+        "1": [
+          {
+            "asset": "salma_celebrate",
+            "alt": "سلمى فرحانة",
+            "height": 350,
+            "aspect": 0.5784,
+            "right": 40,
+            "bottom": 40
+          },
+          {
+            "asset": "adam_celebrate",
+            "alt": "آدم يحتفل",
+            "height": 350,
+            "aspect": 0.4813,
+            "right": 250,
+            "bottom": 40
+          }
+        ]
       }
     }
   ],

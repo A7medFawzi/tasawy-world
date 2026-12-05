@@ -15,16 +15,12 @@ export function TopBar({
   index,
   total,
   onExit,
-  muted,
-  onToggleSound,
 }: {
   number: string;
   title: string;
   index: number;
   total: number;
   onExit: () => void;
-  muted: boolean;
-  onToggleSound: () => void;
 }) {
   return (
     <header className={styles.topBar}>
@@ -37,15 +33,6 @@ export function TopBar({
         <span className={styles.lessonChip}>{`الدرس ${lessonNumber(number)}`}</span>
         <h1 className={styles.lessonTitle}>{title}</h1>
       </div>
-      <button
-        type="button"
-        className={styles.roundButton}
-        aria-pressed={!muted}
-        aria-label="الصوت"
-        onClick={onToggleSound}
-      >
-        <SpeakerIcon muted={muted} />
-      </button>
       <div
         className={styles.dots}
         role="progressbar"
@@ -60,15 +47,6 @@ export function TopBar({
         ))}
       </div>
     </header>
-  );
-}
-
-function SpeakerIcon({ muted }: { muted: boolean }) {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-deep)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-lilac)" />
-      {muted ? <path d="M17 9l4 6M21 9l-4 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
-    </svg>
   );
 }
 
@@ -118,6 +96,7 @@ export function Bubble({
   visible,
   large,
   size = 0,
+  fontSize,
   ref,
 }: {
   speaker: Line['speaker'];
@@ -133,8 +112,11 @@ export function Bubble({
   large?: boolean;
   /** 0 = normal text; 1, 2 = smaller text, used when a long sentence would come too close to a head. */
   size?: number;
+  /** Text size from the board (overrides `size`). */
+  fontSize?: number | null;
   ref?: Ref<HTMLDivElement>;
 }) {
+  const textStyle = fontSize ? { fontSize, lineHeight: 1.85 } : bubbleTextStyle(size, Boolean(large));
   return (
     <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>
@@ -142,17 +124,30 @@ export function Bubble({
         <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
         {total > 1 && <span className={styles.counter}>{`${toArabicDigits(count)} من ${toArabicDigits(total)}`}</span>}
       </div>
-      <p className={styles.bubbleText} aria-live="polite" style={bubbleTextStyle(size, Boolean(large))}>
+      <p className={styles.bubbleText} aria-live="polite" style={textStyle}>
         <ReadAlong words={words} current={word} />
       </p>
-      {tail !== null && <span className={styles.bubbleTail} style={{ left: tail }} aria-hidden="true" />}
-      <button type="button" className={styles.replay} onClick={onReplay}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
+      {tail !== null && (
+        // The boards' tail: one triangle, 40×24, its tip 14 px from its left edge.
+        <svg className={styles.bubbleTail} width="40" height="24" viewBox="0 0 40 24" style={{ left: tail - 14 }} aria-hidden="true" focusable="false">
+          <path d="M0 0H40L14 24Z" fill="#fff" />
         </svg>
+      )}
+      <button type="button" className={styles.replay} onClick={onReplay}>
+        <ReplayIcon />
         اسمع مرة أخرى
       </button>
     </div>
+  );
+}
+
+/** Speaker with one sound wave, as on every board's «اسمع مرة أخرى». */
+export function ReplayIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#240F60" stroke="none" />
+      <path d="M16 8.5a5 5 0 010 7" />
+    </svg>
   );
 }
 
@@ -203,7 +198,6 @@ export function FeedbackCard({
   title,
   words,
   word,
-  onReplay,
   size = 0,
   ref,
 }: {
@@ -211,7 +205,6 @@ export function FeedbackCard({
   title: string | null;
   words: string[];
   word: number;
-  onReplay: () => void;
   size?: number;
   ref?: Ref<HTMLDivElement>;
 }) {
@@ -228,12 +221,6 @@ export function FeedbackCard({
       <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]}>
         <ReadAlong words={words} current={word} />
       </p>
-      <button type="button" className={styles.replay} onClick={onReplay}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
-        </svg>
-        اسمع مرة أخرى
-      </button>
     </div>
   );
 }

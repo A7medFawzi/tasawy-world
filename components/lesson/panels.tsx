@@ -1,11 +1,13 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Panel, PanelItem, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon } from './parts';
 import { PixelGrid } from './activities';
+import { savedCard } from './activities2';
+import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
@@ -72,7 +74,15 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                   <ItemImage image={it.image} big={panel.big} />
                   <b className={styles.cardLabel}>{it.label}</b>
                   {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
-                  {it.button && <span className={styles.saveChip}>{it.button}</span>}
+                  {it.button && (
+                    <span className={styles.saveChip}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 3h11l3 3v15H5z" />
+                        <path d="M8 3v6h8V3M8 21v-7h8v7" />
+                      </svg>
+                      {it.button}
+                    </span>
+                  )}
                 </Appear>
               </Frag>
             ))}
@@ -396,6 +406,7 @@ const ICONS: Record<string, string> = {
 };
 
 function ItemImage({ image, big }: { image?: string; big?: boolean }) {
+  const sized = usePropStyle(image);
   if (!image) return null;
   if (image.startsWith('icon:')) {
     const d = ICONS[image.slice(5)];
@@ -422,8 +433,8 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
     return <PixelGrid grid={[[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]} size={14} />;
   }
   return (
-    <span className={styles.itemImage} data-big={big || undefined}>
-      <img src={propSrc(image)} alt="" />
+    <span className={styles.itemImage} data-big={big || undefined} style={sized ? { height: 'auto' } : undefined}>
+      <img src={propSrc(image)} alt="" style={sized} />
     </span>
   );
 }
@@ -533,9 +544,10 @@ function SunScribble() {
 export function OffscreenPanel({ title, steps, note, reached, all }: { title: string | null; steps: string[]; note: string | null; reached: number; all: boolean }) {
   return (
     <div className={styles.offscreen}>
-      <h2 className={styles.panelTitle}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-orange)" strokeWidth="2.6" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 11l8-7 8 7v9H4z" />
+      <h2 className={styles.panelTitle} data-offscreen="">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FE7101" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 11l8-7 8 7" />
+          <path d="M6 10v10h12V10" />
         </svg>
         {title}
       </h2>
@@ -584,9 +596,21 @@ export function ClosingCard({ summary, number }: { summary: string | null; numbe
   );
 }
 
-export function UnitClosingCard({ name, summary, image }: { name: string; summary: string | null; image: { src: string; alt: string } }) {
+export function UnitClosingCard({
+  name,
+  summary,
+  image,
+  layout = 'wide',
+}: {
+  name: string;
+  summary: string | null;
+  image: { src: string; alt: string };
+  layout?: 'wide' | 'tall';
+}) {
+  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10: one column, centred.
   return (
-    <div className={styles.unitCard}>
+    <div className={styles.unitCard} data-layout={layout}>
+      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
         <span>حصلت على شارة</span>
         <h2>{name}</h2>
@@ -598,7 +622,31 @@ export function UnitClosingCard({ name, summary, image }: { name: string; summar
           اطبع شارتك
         </button>
       </div>
-      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
+    </div>
+  );
+}
+
+/**
+ * The child's welcome card hung on the library door (board L24-10): the card saved in lesson 2.4
+ * on this device, or its printed line with an empty signature in guest mode without a saved card.
+ */
+export function DoorCard({ box, text }: { box: { left: number; top: number; width: number; height: number }; text: string | null }) {
+  const [image, setImage] = useState<string | null>(null);
+  useEffect(() => setImage(savedCard()?.image ?? null), []);
+  return (
+    <div className={styles.doorCard} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
+      {image ? (
+        <img src={image} alt="" />
+      ) : (
+        <>
+          {text && <span className={styles.doorCardText}>{text}</span>}
+          <span className={styles.doorCardFrom}>من:</span>
+        </>
+      )}
+      <i data-pin="tl" />
+      <i data-pin="tr" />
+      <i data-pin="bl" />
+      <i data-pin="br" />
     </div>
   );
 }

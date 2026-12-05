@@ -72,7 +72,17 @@
           "right": 1000,
           "bottom": 44
         }
-      ]
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L35-01",
+          "top": 100,
+          "right": 700,
+          "width": 440,
+          "fontSize": 26,
+          "tailRight": 340
+        }
+      }
     },
     {
       "id": "s2",
@@ -98,6 +108,18 @@
           "audio": "L1-U3-3.5-s2-01-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L35-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "noor_explain",
         "alt": "الجدة نور تشرح",
@@ -157,6 +179,18 @@
           "audio": "L1-U3-3.5-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L35-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -229,6 +263,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -322,6 +358,18 @@
           "audio": "L1-U3-3.5-s5-01-noor.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L35-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
       "column": {
         "asset": "noor_explain",
         "alt": "الجدة نور تشرح",
@@ -375,6 +423,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -454,6 +504,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -535,6 +587,7 @@
           "audio": "L1-U3-3.5-s8-01-salma.mp3"
         }
       ],
+      "panelHeight": 480,
       "column": {
         "asset": "salma_board",
         "alt": "سلمى تكتب على السبورة",
@@ -589,6 +642,21 @@
           "audio": "L1-U3-3.5-s9-03-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L35-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "propSizes": {
+        "badge_guardian": {
+          "height": 290
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -623,7 +691,8 @@
         }
       },
       "unitClosing": {
-        "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك."
+        "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك.",
+        "layout": "wide"
       }
     }
   ],

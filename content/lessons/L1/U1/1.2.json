@@ -101,6 +101,16 @@
           "bottom": 56
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L12-01",
+          "top": 96,
+          "right": 480,
+          "width": 400,
+          "fontSize": 26,
+          "tailRight": 140
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -211,6 +221,19 @@
           "audio": "L1-U1-1.2-s2-01-sawi.mp3"
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_keyboard": {
+          "height": 110
+        },
+        "prop_mic": {
+          "height": 110
+        },
+        "prop_tablet_touch": {
+          "height": 110
+        }
+      },
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -275,6 +298,18 @@
           "audio": "L1-U1-1.2-s3-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 330,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -344,6 +379,18 @@
           "audio": "L1-U1-1.2-s4-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -409,6 +456,18 @@
           "audio": "L1-U1-1.2-s5-02-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L12-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_happy",
         "alt": "ساوي سعيد",
@@ -492,14 +551,36 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "ضع كلّ جزء في صندوقه.",
           "sentences": [
             "ضع كلّ جزء في صندوقه."
           ],
-          "audio": "L1-U1-1.2-s6-01-narrator.mp3"
+          "audio": "L1-U1-1.2-s6-01-sawi.mp3"
         }
       ],
+      "panelHeight": 480,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_keyboard": {
+          "height": 62
+        },
+        "prop_monitor": {
+          "height": 62
+        },
+        "prop_mouse": {
+          "height": 62
+        },
+        "prop_speakers": {
+          "height": 62
+        },
+        "prop_mic": {
+          "height": 62
+        },
+        "prop_printer": {
+          "height": 62
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -601,6 +682,12 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 480,
+      "propSizes": {
+        "prop_phone": {
+          "height": 110
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -681,6 +768,12 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 300,
+      "propSizes": {
+        "prop_speakers": {
+          "height": 120
+        }
+      },
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -750,6 +843,17 @@
           "audio": "L1-U1-1.2-s9-01-salma.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "salma_idea",
         "alt": "سلمى لديها فكرة",
@@ -760,11 +864,10 @@
       "offscreen": {
         "title": "لعبة: أنا الكمبيوتر",
         "steps": [
-          "هو يقول أمرًا، مثل: ارسم شمسًا.",
-          "هذا هو المُدخَل.",
-          "أنت تفكّر، وهذه هي المُعالَجة.",
-          "ثم ترسم، وهذا هو المُخرَج.",
-          "ثم تبادلا الأدوار!"
+          "يقول أحد والديك أمرًا، مثل: ارسم شمسًا. هذا هو المُدخَل.",
+          "أنت تفكّر. وهذه هي المُعالَجة.",
+          "ثم ترسم. وهذا هو المُخرَج.",
+          "تبادلا الأدوار!"
         ],
         "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم."
       }
@@ -793,6 +896,16 @@
           "audio": "L1-U1-1.2-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
