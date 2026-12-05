@@ -101,3 +101,4 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - **Bubble gap.** Measured from the bubble body to the character under it, as on the boards; the replay button may hang into the gap but never over a character.
 - **Sawi's long lines in the column.** He switches to the round plate portrait while the line plays (only Sawi has head portraits).
 - **Off-screen slides.** Steps are read along in the panel; the bubble holds only the reaction line.
+- **Split marker.** In the scripts doc, «‖» inside a voiced line starts a new bubble for the same speaker, with its own audio file. Used for the 25 lines that did not fit their bubble (5 Dec).
