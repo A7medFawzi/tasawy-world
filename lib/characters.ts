@@ -67,6 +67,8 @@ export function slideImages(slide: Slide): string[] {
   for (const c of slide.sort?.cards ?? []) if (c.image) out.add(propSrc(c.image));
   for (const o of slide.quiz?.options ?? []) if (o.image) out.add(o.image);
   if (slide.activity) ['sawi_curious', 'sawi_celebrate', 'sawi_encourage'].forEach((a) => out.add(characterSrc(a)));
+  // Sawi may talk from his plate portrait on a long column line (CLAUDE.md §8).
+  if (slide.template !== 'scene' && slide.template !== 'reflection' && slide.lines.some((l) => l.speaker === 'sawi')) out.add(characterSrc('sawi_happy'));
   return [...out];
 }
 

@@ -548,6 +548,9 @@ for (const file of stagingFiles) {
         // Sentence index (in the slide) at which each step appears.
         stepAt,
         parentNote: s.parentNote ?? null,
+        // Lines read along in the panel (the instruction with the steps); later lines («بعد الخطوات»)
+        // are the reaction, in the bubble (CLAUDE.md §8).
+        panelLines: base.lines.length,
       };
       if (!offTitle) todos.push(`${lessonId} ${id}: off-screen activity has no «الشاشة» title`);
       if (!s.parentNote) todos.push(`${lessonId} ${id}: off-screen activity has no parent note`);

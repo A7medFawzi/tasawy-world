@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Panel, PanelItem, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
-import { CheckIcon } from './parts';
+import { CheckIcon, ReplayIcon } from './parts';
 import { PixelGrid } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
@@ -541,6 +541,37 @@ function SunScribble() {
 
 /* ================= other templates ================= */
 
+/** Where the voice is in the panel: sentence of the slide, and the word in that sentence. */
+export interface PanelRead {
+  sentence: number;
+  word: number;
+  length: number;
+}
+
+/** Words of a text with the read-along states: all upcoming, the k-th now, or all read. */
+function PanelWords({ text, current }: { text: string; current: number | 'next' | 'read' }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((w, k) => (
+        <span
+          key={k}
+          className={styles.word}
+          data-state={current === 'read' ? 'read' : current === 'next' ? 'next' : k === current ? 'now' : k < current ? 'read' : 'next'}
+        >
+          {w}
+          {k < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Off-screen activity (CLAUDE.md §8): the spoken steps are read along in the panel; the gold
+ * highlight runs on the step text. A sentence said for two steps (2.2) is shared between them by
+ * word count; a sentence that is no step (the opening call, e.g. «حان وقت المغامرة!») lights the title.
+ */
 export function OffscreenPanel({
   title,
   steps,
@@ -548,6 +579,8 @@ export function OffscreenPanel({
   note,
   reached,
   all,
+  read,
+  onReplay,
 }: {
   title: string | null;
   steps: string[];
@@ -556,7 +589,31 @@ export function OffscreenPanel({
   note: string | null;
   reached: number;
   all: boolean;
+  /** The voice in the panel, or null when no panel line is being read. */
+  read: PanelRead | null;
+  onReplay: () => void;
 }) {
+  const count = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  // highlight position for each step (and the title) for the sentence being read
+  const stepState = (i: number): number | 'next' | 'read' => {
+    if (!read) return 'read';
+    if (stepAt[i]! < read.sentence) return 'read';
+    if (stepAt[i]! > read.sentence) return 'next';
+    const group = steps.map((_, k) => k).filter((k) => stepAt[k] === read.sentence);
+    const total = group.reduce((a, k) => a + count(steps[k]!), 0);
+    const pos = read.word < 0 ? -1 : Math.floor((Math.min(read.word, read.length) / Math.max(1, read.length)) * total);
+    let from = 0;
+    for (const k of group) {
+      const n = count(steps[k]!);
+      if (k === i) return pos < from ? 'next' : pos >= from + n ? 'read' : pos - from;
+      from += n;
+    }
+    return 'read';
+  };
+  const titleState: number | 'read' =
+    read && title && !stepAt.includes(read.sentence) && read.word >= 0 && read.word < read.length
+      ? Math.floor((read.word / Math.max(1, read.length)) * count(title))
+      : 'read';
   return (
     <div className={styles.offscreen}>
       <h2 className={styles.panelTitle} data-offscreen="" data-missing={title ? undefined : 'TODO(content)'}>
@@ -564,15 +621,24 @@ export function OffscreenPanel({
           <path d="M4 11l8-7 8 7" />
           <path d="M6 10v10h12V10" />
         </svg>
-        {title}
+        {title && <PanelWords text={title} current={titleState} />}
+        {/* the steps have no bubble, so «اسمع مرة أخرى» sits in the panel */}
+        {all && (
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        )}
       </h2>
-      <ol className={styles.steps}>
+      <ol className={styles.steps} aria-live="polite">
         {steps.map((s, i) => (
           <Appear key={i} as="li" on={all || reached >= (stepAt[i] ?? i + 1)}>
             <span className={styles.stepNumber} aria-hidden="true">
               {toArabicDigits(i + 1)}
             </span>
-            {s}
+            <span>
+              <PanelWords text={s} current={stepState(i)} />
+            </span>
           </Appear>
         ))}
       </ol>

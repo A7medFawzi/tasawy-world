@@ -13,7 +13,8 @@ async function tapStart(page: Page) {
 /**
  * Founder's quality bar (decisions log): nothing touches or overlaps anything else.
  * For every slide of every lesson and every sentence in its bubble:
- * - a bubble that passes over a character stays ≥ 30 px above that character's head;
+ * - a bubble that passes over a character keeps its body ≥ 30 px above the top of that character;
+ * - its hanging «اسمع مرة أخرى» button may sit in that gap but stays ≥ 8 px clear of every character's box;
  * - it keeps ≥ 24 px from other blocks (scene cards, reflection card);
  * - it stays inside the stage.
  */
@@ -78,15 +79,23 @@ for (const lesson of LESSONS) {
             }
             return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
           };
+          // CLAUDE.md §8 (5 Dec 2026): the gap is measured from the bubble body; the hanging replay
+          // button may sit in it but keeps 8 px from every character's box.
           const b = layout(bubble);
+          const replayEl = [...bubble.querySelectorAll<HTMLElement>('button')].find((x) => x.textContent?.includes('اسمع مرة أخرى'));
+          const replay = replayEl ? layout(replayEl) : null;
+          // other blocks: 24 px from the bubble including its button (unchanged)
           const box = { left: b.left, right: b.right, top: b.top, bottom: b.bottom + hang };
           const out: string[] = [];
           if (box.left < 23.5 || box.right > 1256.5) out.push('bubble leaves the stage');
           for (const f of document.querySelectorAll<HTMLElement>('[data-testid="figure"]')) {
             if (f.dataset.visible === 'false') continue;
             const r = layout(f);
-            const overX = box.left < r.right && box.right > r.left;
-            if (overX && box.bottom + 30 > r.top + 0.5) out.push(`bubble is ${Math.round(r.top - box.bottom)}px above «${f.querySelector('img')?.alt}»`);
+            const name = f.querySelector('img')?.alt;
+            const overX = b.left < r.right && b.right > r.left;
+            if (overX && b.bottom + 30 > r.top + 0.5) out.push(`bubble is ${Math.round(r.top - b.bottom)}px above «${name}»`);
+            if (replay && replay.left < r.right + 7.5 && replay.right > r.left - 7.5 && replay.top < r.bottom + 7.5 && replay.bottom > r.top - 7.5)
+              out.push(`replay button is ${Math.round(r.top - replay.bottom)}px from «${name}»`);
           }
           for (const o of document.querySelectorAll<HTMLElement>('[data-obstacle]')) {
             const r = layout(o);

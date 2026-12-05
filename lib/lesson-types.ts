@@ -282,7 +282,14 @@ export interface Slide {
   panel?: Panel;
   reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number };
   /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
-  offscreen?: { title: string | null; steps: string[]; stepAt: number[]; parentNote: string | null };
+  offscreen?: {
+    title: string | null;
+    steps: string[];
+    stepAt: number[];
+    parentNote: string | null;
+    /** The first `panelLines` lines are read along in the panel, without a bubble. */
+    panelLines: number;
+  };
   progressLine?: ProgressLine;
   closing?: { summary: string | null };
   unitClosing?: {

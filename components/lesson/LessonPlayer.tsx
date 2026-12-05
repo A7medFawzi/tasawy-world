@@ -9,13 +9,13 @@ import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
 import { audioUrl, stopVoice } from '@/engine/audio';
-import { bubbleProblems, placeBubble, type Box } from '@/engine/bubble-layout';
+import { bubbleProblems, HEAD_CLEARANCE, placeBubble, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
+import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -235,6 +235,7 @@ function SlideView({
   const [progressSaid, setProgressSaid] = useState(false);
   const [progressOn, setProgressOn] = useState(false);
   const [progressKey, setProgressKey] = useState(0);
+  const [plateSeg, setPlateSeg] = useState<number | null>(null);
   const pl = slide.progressLine ?? null;
   const pr = useReadAlong(progressOn && pl ? pl.text : null, progressKey, progressOn && pl ? audioUrl(lesson.id, pl.audio) : null);
   const onProgress = (p: ActivityProgress) => {
@@ -359,8 +360,29 @@ function SlideView({
   }
 
   /* ---------- panel + character column ---------- */
-  const column = columnCharacter(slide, pose.column, result);
+  const baseColumn = columnCharacter(slide, pose.column, result);
+  // Sawi's long line in the column (CLAUDE.md §8): when the bubble body would come within 30 px of
+  // his full-body head, he talks from his round plate portrait while that line's bubble is shown.
+  const sawiPlate =
+    plateSeg === n.seg && !result && !progressOn && seg?.speaker === 'sawi' && baseColumn.asset.startsWith('sawi_') && !baseColumn.plate;
+  const column = sawiPlate ? figure('sawi_happy') : baseColumn;
+  const fullTop = baseColumn.plate ? null : figureBox({ ...baseColumn, ...columnPlacement(baseColumn) }).top;
+  const onColumnHeight = (h: number) => {
+    const long = seg?.speaker === 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop;
+    setPlateSeg((p) => (long ? n.seg : p === n.seg ? null : p));
+  };
   const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
+
+  // Off-screen slides: the instruction is read along in the panel, without a bubble (CLAUDE.md §8).
+  const inPanel = Boolean(slide.offscreen && seg && seg.lineIndex < slide.offscreen.panelLines);
+  const panelRead: PanelRead | null =
+    inPanel && seg && n.word < seg.words.length
+      ? {
+          sentence: seg.base + n.sentence,
+          word: n.word < 0 ? -1 : n.word - seg.starts[n.sentence]!,
+          length: (seg.starts[n.sentence + 1] ?? seg.words.length) - seg.starts[n.sentence]!,
+        }
+      : null;
 
   let panel: ReactNode = null;
   const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete, onProgress };
@@ -382,6 +404,8 @@ function SlideView({
         note={slide.offscreen.parentNote}
         reached={n.reached}
         all={n.lineDone}
+        read={panelRead}
+        onReplay={n.replay}
       />
     );
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
@@ -471,13 +495,15 @@ function SlideView({
           )}
         />
       ) : (
-        seg && (
+        seg &&
+        !inPanel && (
           <PlacedBubble
             key={n.seg}
             mode="column"
             figures={[columnBox]}
             speaker={null}
             board={slide.boardBubbles?.[seg.lineIndex] ?? null}
+            onHeight={onColumnHeight}
             render={(ref, style, tail, size, fontSize) => (
               <Bubble
                 ref={ref}
@@ -507,8 +533,6 @@ function SlideView({
 
 const SCENE_TOP = 96;
 const COLUMN_TOP = 110;
-/** «اسمع مرة أخرى» hangs 18 px below the bubble; the tail 12 px. */
-const BUBBLE_HANG = 20;
 // Text never goes below the boards' sizes: scene 26 → 24 px, column 24 → 22 px (board L11-03).
 // Narrower bubbles stay clear of a neighbour; wider ones are shorter. Tried in this order.
 const SCENE_OPTIONS = [
@@ -536,6 +560,7 @@ function PlacedBubble({
   figures,
   speaker,
   board = null,
+  onHeight,
   render,
 }: {
   mode: 'scene' | 'column';
@@ -543,6 +568,8 @@ function PlacedBubble({
   speaker: Box | null;
   /** The box the design board draws for this line: used exactly as drawn. */
   board?: BoardBubble | null;
+  /** Column only: the bubble body's height once laid out (Sawi's plate for long lines). */
+  onHeight?: (height: number) => void;
   render: (
     ref: (el: HTMLDivElement | null) => void,
     style: CSSProperties,
@@ -553,10 +580,19 @@ function PlacedBubble({
 }) {
   if (mode === 'column') {
     const b = board ? { ...COLUMN_BOARD, fontSize: board.fontSize ?? COLUMN_BOARD.fontSize } : COLUMN_BOARD;
-    return <>{render(() => {}, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)}</>;
+    return <ColumnBubble onHeight={onHeight} render={(ref) => render(ref, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)} />;
   }
   if (board) return <BoardBubbleBox board={board} figures={figures} speaker={speaker} render={render} />;
   return <FittedBubble mode={mode} figures={figures} speaker={speaker} render={render} />;
+}
+
+/** A column bubble in its fixed place; reports its body height (the text decides it). */
+function ColumnBubble({ onHeight, render }: { onHeight?: (height: number) => void; render: (ref: (el: HTMLDivElement | null) => void) => ReactNode }) {
+  const el = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (el.current && onHeight) onHeight(el.current.offsetHeight);
+  });
+  return <>{render((n) => (el.current = n))}</>;
 }
 
 /**
@@ -580,7 +616,7 @@ function BoardBubbleBox({
     const node = el.current;
     if (!node || failed === board) return;
     const left = 1280 - board.right - board.width;
-    const box = { left, right: left + board.width, top: board.top, bottom: board.top + node.offsetHeight + BUBBLE_HANG };
+    const box = { left, right: left + board.width, top: board.top, bottom: board.top + node.offsetHeight };
     if (bubbleProblems(box, figures, obstacleBoxes(node)).length) setFailed(board);
   });
   if (failed === board) return <FittedBubble mode="scene" figures={figures} speaker={speaker} render={render} />;
@@ -614,7 +650,7 @@ function FittedBubble({
   useLayoutEffect(() => {
     const node = el.current;
     if (!node) return;
-    const height = node.offsetHeight + BUBBLE_HANG;
+    const height = node.offsetHeight; // the body; bubbleProblems accounts for the hanging button
     const obstacles = mode === 'scene' ? obstacleBoxes(node) : [];
     // In the column the bubble has a fixed place (x 900–1256); only its text size can change.
     const columnLeft = 1280 - 24 - opt.width;
