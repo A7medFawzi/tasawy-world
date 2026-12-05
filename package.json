@@ -15,7 +15,8 @@
     "test:e2e": "playwright test --trace off",
     "validate-content": "node scripts/import-lessons.mjs --check && node scripts/validate-content.mjs",
     "check": "npm run validate-content && npm test && npm run build && npm run typecheck",
-    "import-lessons": "node scripts/import-lessons.mjs"
+    "import-lessons": "node scripts/import-lessons.mjs",
+    "compare-boards": "node scripts/compare-boards.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
