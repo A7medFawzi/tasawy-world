@@ -144,7 +144,12 @@ for (const file of lessonFiles) {
     slideIds.add(s.id);
     if (!TEMPLATES.has(s.template)) fail(file, `${at}: unknown template ${s.template}`);
     if (!fs.existsSync(path.join(root, 'public', s.background?.src ?? ''))) fail(file, `${at}: background not found ${s.background?.src}`);
-    for (const c of [...(s.cast ?? []), ...(s.column ? [s.column] : []), ...Object.values(s.castFromLine ?? {}).flat()]) {
+    for (const c of [
+      ...(s.cast ?? []),
+      ...(s.column ? [s.column] : []),
+      ...Object.values(s.moods ?? {}).flatMap((m) => Object.values(m)),
+    ]) {
+      for (const k of ['height', 'aspect']) if (!Number.isFinite(c[k]) || c[k] <= 0) fail(file, `${at}: character ${c.asset} has no valid ${k}`);
       if (!charMap[c.asset]) fail(file, `${at}: character ${c.asset} is not in content/characters/map.json`);
       else if (charMap[c.asset].missing) missingArt.add(c.asset);
       if (!ARABIC.test(c.alt ?? '')) fail(file, `${at}: character ${c.asset} needs Arabic alt text`);

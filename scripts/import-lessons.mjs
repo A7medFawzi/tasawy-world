@@ -63,6 +63,7 @@ function figure(c) {
   const who = c.asset.split('_')[0];
   const plate = Boolean(meta.plate);
   const height = plate ? PLATE_HEIGHT : meta.pose === 'sitting' ? c.height : STANDING_HEIGHT[who];
+  if (!Number.isFinite(height)) throw new Error(`character ${c.asset}: no height (a sitting pose needs the height from its board)`);
   const out = { asset: c.asset, alt: meta.alt, height, aspect: meta.aspect };
   if (plate) out.plate = true;
   if (c.right !== undefined) out.right = c.right;
@@ -167,7 +168,8 @@ for (const file of stagingFiles) {
           Object.fromEntries(
             Object.entries(change).map(([who, asset]) => {
               const prev = (st.cast ?? []).find((c) => c.asset.startsWith(`${who}_`));
-              return [who, figure({ asset, ...(prev ? { right: prev.right, bottom: prev.bottom } : {}) })];
+              // A sitting pose keeps the height it has in the scene (fixed heights are for standing poses).
+              return [who, figure({ asset, ...(prev ? { right: prev.right, bottom: prev.bottom, height: prev.height } : {}) })];
             }),
           ),
         ]),

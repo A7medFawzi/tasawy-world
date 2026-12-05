@@ -51,6 +51,8 @@ for (const lesson of LESSONS) {
       (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.05;
     });
     const problems: string[] = [];
+    // Any page error (e.g. React «Maximum update depth exceeded») fails the test too.
+    page.on('pageerror', (e) => problems.push(`${lesson.id}: page error: ${e.message.slice(0, 160)}`));
     for (const slide of lesson.slides) {
       if (!slide.lines.length) continue;
       await openAt(page, lesson.id, slide.id);

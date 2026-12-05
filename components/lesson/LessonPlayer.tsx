@@ -502,7 +502,9 @@ function PlacedBubble({
       setAttempt((a) => a + 1);
       return;
     }
-    setPlaced((prev) => (prev && prev.left === next.left && prev.tail === next.tail ? prev : next));
+    // Object.is: a NaN position must never count as "changed" on every render (that loops forever).
+    if (!Number.isFinite(next.left)) return;
+    setPlaced((prev) => (prev && Object.is(prev.left, next.left) && Object.is(prev.tail, next.tail) ? prev : next));
   });
 
   const style: CSSProperties =
