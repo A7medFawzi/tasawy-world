@@ -9,7 +9,7 @@ import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
 import { audioUrl, stopVoice } from '@/engine/audio';
-import { bubbleProblems, HEAD_CLEARANCE, placeBubble, type Box } from '@/engine/bubble-layout';
+import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
@@ -642,9 +642,14 @@ function FittedBubble({
 }) {
   const options = mode === 'scene' ? SCENE_OPTIONS : COLUMN_OPTIONS;
   const [attempt, setAttempt] = useState(0);
-  const [placed, setPlaced] = useState<{ left: number; tail: number | null } | null>(null);
+  const [placed, setPlaced] = useState<{ left: number; tail: number | null; leanRight?: boolean; shifts?: number[] } | null>(null);
   const el = useRef<HTMLDivElement | null>(null);
-  const opt = options[Math.min(attempt, options.length - 1)]!;
+  // Scene: three rounds over the widths. 1: above the speaker; 2: aside of a card that takes their
+  // sky; 3: above the speaker while the scene card steps sideways (engine/bubble-layout cardShift).
+  const round = mode === 'scene' ? Math.floor(attempt / options.length) : 0;
+  const aside = round === 1;
+  const opt = options[Math.min(attempt - round * options.length, options.length - 1)]!;
+  const rounds = mode === 'scene' ? 3 * options.length : options.length;
   const top = mode === 'scene' ? SCENE_TOP : COLUMN_TOP;
 
   useLayoutEffect(() => {
@@ -654,15 +659,26 @@ function FittedBubble({
     const obstacles = mode === 'scene' ? obstacleBoxes(node) : [];
     // In the column the bubble has a fixed place (x 900–1256); only its text size can change.
     const columnLeft = 1280 - 24 - opt.width;
+    const cards = mode === 'scene' ? sceneCards(node) : [];
+    const fixed = mode === 'scene' ? obstacleBoxes(node, true) : [];
+    const stepAside = (): BubblePlacement & { shifts?: number[] } | null => {
+      const q = placeBubble({ width: opt.width, height, top, figures, obstacles: fixed, speaker });
+      if (!q) return null;
+      const body = { left: q.left, right: q.left + opt.width, top, bottom: top + height };
+      const shifts = cards.map((c) => cardShift(c.box, body, figures));
+      return shifts.every((x) => x !== null) ? { ...q, shifts: shifts as number[] } : null;
+    };
     const p =
       mode === 'scene'
-        ? placeBubble({ width: opt.width, height, top, figures, obstacles, speaker })
+        ? round === 2
+          ? stepAside()
+          : placeBubble({ width: opt.width, height, top, figures, obstacles, speaker, aside })
         : bubbleProblems({ left: columnLeft, right: columnLeft + opt.width, top, bottom: top + height }, figures, []).length === 0
           ? { left: columnLeft, tail: 178 }
           : null;
     const next =
       p ??
-      (attempt < options.length - 1
+      (attempt < rounds - 1
         ? null
         : (placeBubble({ width: opt.width, height: 0, top, figures: [], obstacles: [], speaker }) ?? { left: 24, tail: null }));
     if (!next) {
@@ -671,27 +687,78 @@ function FittedBubble({
     }
     // Object.is: a NaN position must never count as "changed" on every render (that loops forever).
     if (!Number.isFinite(next.left)) return;
-    setPlaced((prev) => (prev && Object.is(prev.left, next.left) && Object.is(prev.tail, next.tail) ? prev : next));
+    setPlaced((prev) =>
+      prev && Object.is(prev.left, next.left) && Object.is(prev.tail, next.tail) && prev.leanRight === next.leanRight && String(prev.shifts) === String((next as { shifts?: number[] }).shifts)
+        ? prev
+        : next,
+    );
   });
+
+  // Cards that step aside for this line (round 3) move back when the bubble leaves.
+  const shiftKey = String(placed?.shifts ?? '');
+  useLayoutEffect(() => {
+    const node = el.current;
+    const shifts = placed?.shifts;
+    if (!node || !shifts?.some((x) => x)) return;
+    const moved = sceneCards(node).map((c, i) => {
+      // margins move the layout box (left-placed cards use the first, right-placed the second)
+      c.el.style.marginLeft = `${shifts[i] ?? 0}px`;
+      c.el.style.marginRight = `${-(shifts[i] ?? 0)}px`;
+      return c.el;
+    });
+    return () =>
+      moved.forEach((m) => {
+        m.style.marginLeft = '';
+        m.style.marginRight = '';
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shiftKey]);
 
   const style: CSSProperties =
     mode === 'column'
       ? { top, right: 24, width: opt.width }
-      : { top, left: placed?.left ?? 1280 - 24 - opt.width, width: opt.width, visibility: placed ? undefined : 'hidden' };
+      : {
+          top,
+          left: placed?.left ?? 1280 - 24 - opt.width,
+          width: opt.width,
+          visibility: placed ? undefined : 'hidden',
+          // bubble moved aside of a card: the tail leans toward the speaker
+          ...(placed?.leanRight ? ({ '--tail-flip': -1 } as CSSProperties) : {}),
+        };
   return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size, null)}</>;
 }
 
-/** Other blocks in the scene (scene cards, reflection card) in stage px. */
-function obstacleBoxes(node: HTMLElement): Box[] {
+/** Box of a block in stage px, at its own place (a card stepping aside is measured where it belongs). */
+function stageBox(o: Element, stage: Element): Box {
+  const el = o as HTMLElement;
+  if (el.dataset.sceneCard !== undefined) {
+    // Scene cards: from their own placement (stage px), so a step aside or its transition never
+    // feeds back into the layout.
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const left = el.style.left ? parseFloat(el.style.left) : 1280 - parseFloat(el.style.right || '0') - w;
+    const top = el.style.top ? parseFloat(el.style.top) : 720 - parseFloat(el.style.bottom || '0') - h;
+    return { left, right: left + w, top, bottom: top + h };
+  }
+  const s = stage.getBoundingClientRect();
+  const k = s.width / 1280;
+  const r = o.getBoundingClientRect();
+  return { left: (r.left - s.left) / k, right: (r.right - s.left) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
+}
+
+/** Other blocks in the scene (scene cards, reflection card) in stage px; `fixedOnly`: not the scene cards. */
+function obstacleBoxes(node: HTMLElement, fixedOnly = false): Box[] {
   const stage = node.closest('[data-testid="stage"]');
   const slide = node.closest(`.${styles.slide}`);
   if (!stage || !slide) return [];
-  const s = stage.getBoundingClientRect();
-  const k = s.width / 1280;
-  return [...slide.querySelectorAll('[data-obstacle]')].map((o) => {
-    const r = o.getBoundingClientRect();
-    return { left: (r.left - s.left) / k, right: (r.right - s.left) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
-  });
+  return [...slide.querySelectorAll(fixedOnly ? '[data-obstacle]:not([data-scene-card])' : '[data-obstacle]')].map((o) => stageBox(o, stage));
+}
+
+function sceneCards(node: HTMLElement): { el: HTMLElement; box: Box }[] {
+  const stage = node.closest('[data-testid="stage"]');
+  const slide = node.closest(`.${styles.slide}`);
+  if (!stage || !slide) return [];
+  return [...slide.querySelectorAll<HTMLElement>('[data-scene-card]')].map((el) => ({ el, box: stageBox(el, stage) }));
 }
 
 /**

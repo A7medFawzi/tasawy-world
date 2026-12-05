@@ -1,0 +1,203 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * The founder's findings from the first review of Unit 2 (and 3.4), one test each, so they stay fixed.
+ */
+
+test.beforeEach(({}, info) => {
+  test.skip(info.project.name === 'phone', 'upright phones show the rotate hint');
+});
+
+async function openAt(page: Page, id: string, slideId: string, timeScale = 0.02) {
+  // Progress is written before any page script runs, so the lesson can only resume at `slideId`.
+  await page.addInitScript(
+    ([s, lesson, slide]) => {
+      (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = s as number;
+      localStorage.setItem(
+        'tasawy.guest.progress',
+        JSON.stringify({ v: 1, lessons: { [lesson as string]: { lessonVersion: 1, status: 'started', lastSlideId: slide, doneSlides: [], stars: 0, updatedAt: '' } } }),
+      );
+    },
+    [timeScale, id, slideId] as const,
+  );
+  await page.goto(`/lesson/${id}`);
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+}
+
+async function inputOpen(page: Page) {
+  await expect(page.locator('[data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
+}
+
+const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
+const keyboard = (page: Page) => page.getByRole('group', { name: 'لوحة المفاتيح' });
+const key = (page: Page, k: string) => keyboard(page).getByRole('button', { name: k, exact: true });
+
+type Rect = { x: number; y: number; width: number; height: number };
+const overlap = (a: Rect, b: Rect, gap = 0) =>
+  a.x < b.x + b.width + gap && a.x + a.width + gap > b.x && a.y < b.y + b.height + gap && a.y + a.height + gap > b.y;
+
+test('2.1 bubble game: bubbles never overlap, one click pops one, and the progress fills', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.1', 's3');
+  await inputOpen(page);
+  const field = (await page.locator('[class*="clickField"]').boundingBox())!;
+  const bar = page.getByRole('progressbar', { name: 'الفقاعات' });
+  const total = Number(await bar.getAttribute('aria-valuemax'));
+  expect(total).toBe(10);
+  for (let i = 0; i < total; i++) {
+    const bubbles = page.locator('[aria-label^="فقاعة"]');
+    const boxes = await Promise.all((await bubbles.all()).map((b) => b.boundingBox()));
+    for (const b of boxes) {
+      // inside the play area
+      expect(b!.x).toBeGreaterThanOrEqual(field.x - 0.5);
+      expect(b!.x + b!.width).toBeLessThanOrEqual(field.x + field.width + 0.5);
+      expect(b!.y + b!.height).toBeLessThanOrEqual(field.y + field.height + 0.5);
+    }
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(overlap(boxes[a]!, boxes[b]!)).toBe(false);
+    const target = bubbles.first();
+    const name = await target.getAttribute('aria-label');
+    await target.click(); // a real click (no force): nothing covers the bubble
+    // One click pops exactly that bubble and fills exactly one more dot.
+    await expect(page.getByRole('button', { name: name!, exact: true })).toHaveCount(0);
+    await expect(bar).toHaveAttribute('aria-valuenow', String(i + 1));
+    await expect(bar.locator('[data-on="true"]')).toHaveCount(i + 1);
+  }
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('2.2 on-screen keyboard: each key types into the slots', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's3');
+  await inputOpen(page);
+  const done = page.locator('[class*="letterSlot"][data-state="done"]');
+  const typed = 'ساوي';
+  for (let i = 0; i < typed.length; i++) {
+    await key(page, typed[i]!).click();
+    await expect(done).toHaveCount(i + 1);
+  }
+  expect((await done.allTextContents()).join('')).toBe(typed);
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('2.2 s5: the language key switches the keyboard to English and «Hello» can be typed', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's5');
+  await inputOpen(page);
+  await expect(key(page, 'ض')).toBeVisible(); // Arabic first
+  await key(page, 'تبديل اللغة').click();
+  await expect(key(page, 'q')).toBeVisible();
+  await expect(key(page, 'ض')).toHaveCount(0);
+  for (const k of 'hello') await key(page, k).click();
+  const done = page.locator('[class*="letterSlot"][data-state="done"]');
+  expect((await done.allTextContents()).join('')).toBe('Hello');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('2.3 rename: the on-screen keyboard types the new folder name (and ⌫ erases)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.3', 's5');
+  await inputOpen(page);
+  await page.getByRole('button', { name: /مجلد جديد/ }).click();
+  const value = page.locator('[class*="nameBox"] [class*="nameValue"]');
+  for (const k of 'رسومي') await key(page, k).click();
+  await expect(value).toHaveText('رسومي');
+  await key(page, 'المسح').click();
+  await expect(value).toHaveText('رسوم');
+  await page.getByRole('button', { name: 'تمّ' }).click();
+  await expect(page.getByRole('button', { name: 'رسوم', exact: true })).toBeVisible(); // the folder carries the typed name
+  await page.getByRole('button', { name: 'بطاقة ساوي' }).click();
+  await page.getByRole('button', { name: 'رسوم', exact: true }).click();
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('2.4 save: the on-screen keyboard types the file name, and the card is saved under it', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's5');
+  await inputOpen(page);
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 160, box.y + 90, { steps: 8 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'انتهيت' }).click();
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+  await next(page).click({ force: true });
+  await expect(page.locator('section[aria-label="حفظ العمل"][data-input-open="true"]')).toHaveCount(1, { timeout: 20_000 });
+  await page.getByRole('button', { name: /^اسم الملف:/ }).click();
+  for (const k of 'بطاقتي') await key(page, k).click();
+  await expect(page.locator('[class*="nameBox"] [class*="nameValue"]')).toHaveText('بطاقتي');
+  await page.getByRole('button', { name: 'تمّ' }).click();
+  await expect(page.getByRole('button', { name: 'اسم الملف: بطاقتي' })).toBeVisible();
+  await page.getByRole('button', { name: 'احفظ', exact: true }).click();
+  await expect(page.getByText('تمّ الحفظ')).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tasawy.guest.card') ?? 'null'));
+  expect(saved?.name).toBe('بطاقتي');
+  expect(saved?.image).toMatch(/^data:image\/png/);
+});
+
+test('L24-10: the welcome card hangs on the neighbourhood door at the end of Unit 2', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's10');
+  const card = page.getByRole('img', { name: /بطاقة الترحيب على باب/ });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
+  // Where board L24-10 puts it: on the door (x 538–734, y 342–447 of the 1280×720 stage).
+  const stage = (await page.getByTestId('stage').boundingBox())!;
+  const s = stage.width / 1280;
+  const b = (await card.boundingBox())!;
+  expect(Math.abs((b.x - stage.x) / s - 538)).toBeLessThan(3);
+  expect(Math.abs((b.y - stage.y) / s - 342)).toBeLessThan(3);
+  expect(Math.abs(b.width / s - 196)).toBeLessThan(3);
+  // Not hidden behind the closing panel or anything else.
+  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="img"]')?.getAttribute('aria-label') ?? null, [b.x + b.width / 2, b.y + b.height / 2]);
+  expect(hit).toMatch(/بطاقة الترحيب على باب/);
+});
+
+test('L24-10: the card the child saved hangs on the door', async ({ page }) => {
+  await page.addInitScript(() => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png }));
+  });
+  await openAt(page, 'L1-U2-2.4', 's10');
+  await expect(page.getByRole('img', { name: /بطاقة الترحيب على باب/ }).locator('img')).toHaveAttribute('src', /^data:image\/png/);
+});
+
+for (const slideId of ['s4', 's5', 's7']) {
+  test(`3.4 ${slideId}: no bubble covers the message or link card`, async ({ page }) => {
+    await openAt(page, 'L1-U3-3.4', slideId, 0.05);
+    const card = page.locator('[class*="promptCard"], [data-scene-card]');
+    await expect(card.first()).toBeVisible({ timeout: 20_000 });
+    for (let t = 0; t < 200; t++) {
+      const bubbles = page.locator('[data-testid="bubble"][data-visible="true"]');
+      for (const bubble of await bubbles.all()) {
+        const b = await bubble.boundingBox();
+        if (!b) continue;
+        for (const c of await card.all()) {
+          const r = await c.boundingBox();
+          if (r) expect(overlap(b, r), `bubble «${(await bubble.textContent())?.slice(0, 30)}» covers the card`).toBe(false);
+        }
+      }
+      if (await page.locator('[data-line-done="true"]').count()) break;
+      await page.waitForTimeout(60);
+    }
+  });
+}
+
+for (const [lesson, slideId, names] of [
+  ['L1-U2-2.1', 's7', ['المسح', 'الإدخال', 'المسافة']],
+  ['L1-U2-2.4', 's7', ['التراجع', 'الممحاة', 'دلو التلوين']],
+] as const) {
+  test(`${lesson} ${slideId}: the options are icons only (names are for screen readers)`, async ({ page }) => {
+    await openAt(page, lesson, slideId);
+    await inputOpen(page);
+    for (const name of names) {
+      const option = page.getByRole('button', { name, exact: true });
+      await expect(option).toBeVisible();
+      // no visible words in the option (the A/B/C badge aside), only a picture: a key cap or a tool icon
+      const words = await option.evaluate((el) => {
+        const c = el.cloneNode(true) as HTMLElement;
+        c.querySelectorAll('[class*="optionBadge"]').forEach((b) => b.remove());
+        return (c.textContent ?? '').replace(/[^\p{L}]/gu, '');
+      });
+      expect(words, `option «${name}» shows text`).toBe('');
+      expect(await option.locator('svg, [class*="optionKey"]').count()).toBeGreaterThan(0);
+    }
+  });
+}

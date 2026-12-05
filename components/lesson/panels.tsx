@@ -751,7 +751,7 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
         const pos: CSSProperties = { width: c.width, height: c.height, left: c.left, top: c.top, right: c.right, bottom: c.bottom };
         if (c.kind === 'window')
           return (
-            <div key={i} className={styles.sceneWindow} style={pos}>
+            <div key={i} className={styles.sceneWindow} style={pos} data-obstacle="" data-scene-card={c.kind}>
               <div className={styles.windowBar} aria-hidden="true">
                 <span />
                 <span />
@@ -776,26 +776,26 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
           );
         if (c.kind === 'sign')
           return (
-            <div key={i} className={styles.placeSign} style={pos}>
+            <div key={i} className={styles.placeSign} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
             </div>
           );
         if (c.kind === 'board')
           return (
-            <div key={i} className={styles.sceneBoard} style={pos}>
+            <div key={i} className={styles.sceneBoard} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
             </div>
           );
         if (c.kind === 'password')
           return (
-            <div key={i} className={styles.sceneCard} style={pos}>
+            <div key={i} className={styles.sceneCard} style={pos} data-obstacle="" data-scene-card={c.kind}>
               <span className={styles.sceneCardHead}>{c.title}</span>
               <span className={styles.passwordField}>{c.text}</span>
             </div>
           );
         if (c.kind === 'notice')
           return (
-            <div key={i} className={styles.sceneNotice} style={pos}>
+            <div key={i} className={styles.sceneNotice} style={pos} data-obstacle="" data-scene-card={c.kind}>
               <span className={styles.avatarDot} aria-hidden="true" />
               <span>
                 <b>{c.title}</b>
@@ -804,7 +804,7 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
             </div>
           );
         return (
-          <div key={i} className={styles.sceneMessage} style={pos}>
+          <div key={i} className={styles.sceneMessage} style={pos} data-obstacle="" data-scene-card={c.kind}>
             <div className={styles.sceneMessageHead}>
               <span className={styles.avatarDot} aria-hidden="true" />
               <b>{c.title}</b>

@@ -30,13 +30,20 @@ export interface BubbleQuery {
   obstacles: Box[];
   /** Speaker's figure; null for the narrator (no tail; bubble prefers the top right). */
   speaker: Box | null;
+  /** Second round, after every width failed above the speaker: may move aside of a card. */
+  aside?: boolean;
 }
 
 export interface BubblePlacement {
   left: number;
   /** Tail x in px from the bubble's left edge; null = no tail. */
   tail: number | null;
+  /** The speaker stands to the right of the tail (bubble moved aside): the tail leans right. */
+  leanRight?: boolean;
 }
+
+/** How far (bubble edge to speaker's centre) a bubble may move aside when a card takes the speaker's sky. */
+export const ASIDE_REACH = 360;
 
 const overlapsX = (a: Box, b: Box, gap = 0) => a.left < b.right + gap && a.right > b.left - gap;
 const overlapsY = (a: Box, b: Box, gap = 0) => a.top < b.bottom + gap && a.bottom > b.top - gap;
@@ -82,6 +89,44 @@ export function placeBubble(q: BubbleQuery): BubblePlacement | null {
     if (bubbleProblems(box, q.figures, q.obstacles).length === 0) {
       return { left, tail: centre === null ? null : Math.round(centre - left) };
     }
+  }
+  // A scene card takes the speaker's sky (e.g. the stranger's message over Salma): the bubble moves
+  // to the nearest free sky beside it, never over the card; its tail sits at the edge nearest the
+  // speaker and leans toward them. Every other rule above still holds.
+  if (!q.aside || centre === null || !q.obstacles.length) return null;
+  const sp = q.speaker!;
+  let best: BubblePlacement | null = null;
+  let bestGap = Infinity;
+  for (let left = minLeft; left <= maxLeft; left += 4) {
+    const tail = Math.min(Math.max(centre - left, TAIL_INSET), q.width - TAIL_INSET);
+    const gap = Math.abs(centre - (left + tail));
+    if (gap > ASIDE_REACH || gap >= bestGap) continue;
+    // nobody may stand between the tail and the speaker (the tail would seem to point at them)
+    const [a, b] = [Math.min(centre, left + tail), Math.max(centre, left + tail)];
+    if (q.figures.some((f) => (f.left < sp.left - 1 || f.right > sp.right + 1) && (f.left + f.right) / 2 > a && (f.left + f.right) / 2 < b)) continue;
+    const box = { left, top: q.top, right: left + q.width, bottom: q.top + q.height };
+    if (bubbleProblems(box, q.figures, q.obstacles).length) continue;
+    best = { left, tail: Math.round(tail), ...(centre > left + tail ? { leanRight: true } : {}) };
+    bestGap = gap;
+  }
+  return best;
+}
+
+/**
+ * Last resort, when no bubble fits above or beside the speaker without touching a scene card
+ * (the card sits in a far-side speaker's sky, e.g. 3.3 s1): the card steps sideways while that
+ * line plays, by the least amount that keeps it 24 px from the bubble and its button, inside the
+ * stage, and off every character. Returns the x shift (0 = no conflict) or null if it cannot move.
+ */
+export function cardShift(card: Box, bubble: Box, figures: Box[]): number | null {
+  const whole = { ...bubble, bottom: bubble.bottom + REPLAY.hang };
+  if (!(overlapsX(whole, card, BLOCK_GAP) && overlapsY(whole, card, BLOCK_GAP))) return 0;
+  const moves = [whole.left - BLOCK_GAP - card.right, whole.right + BLOCK_GAP - card.left].sort((a, b) => Math.abs(a) - Math.abs(b));
+  for (const dx of moves) {
+    const moved = { ...card, left: card.left + dx, right: card.right + dx };
+    if (moved.left < STAGE_MARGIN - 0.5 || moved.right > 1280 - STAGE_MARGIN + 0.5) continue;
+    if (figures.some((f) => overlapsX(moved, f) && overlapsY(moved, f))) continue;
+    return dx;
   }
   return null;
 }
