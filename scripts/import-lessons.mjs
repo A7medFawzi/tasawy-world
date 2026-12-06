@@ -269,6 +269,46 @@ function bucketId(i) {
   return `b${i + 1}`;
 }
 
+/**
+ * A parent note's text, split for display when it lists devices («على أجهزتكم: ويندوز … ماك … الهاتف
+ * والتابلت: …»): the intro, one row per device and the closing sentence. The words are the doc's, unchanged.
+ */
+function noteParts(text) {
+  const lead = 'على أجهزتكم:';
+  const at = text.indexOf(lead);
+  if (at < 0) return null;
+  const intro = text.slice(0, at).trim();
+  const rest = text.slice(at + lead.length).trim();
+  const sentences = rest.split(/(?<=\.)\s+/);
+  const rows = [];
+  const outro = [];
+  for (const sentence of sentences) {
+    // a device row starts with its name, then «:» or the RLM before a Latin shortcut
+    const m = sentence.match(/^([^:\u200f]{2,20}?)(?::\s*|\s*\u200f)(.+)$/);
+    if (m && !outro.length) rows.push({ device: m[1].trim(), text: m[2].trim() });
+    else outro.push(sentence);
+  }
+  if (rows.length < 2) return null;
+  return { intro, lead, rows, outro: outro.join(' ') || null };
+}
+
+/** Further parent notes of an off-screen slide, plus notes the staging borrows from another lesson. */
+function moreNotesFor(s, staging) {
+  const own = (s.parentNotes ?? []).slice(1);
+  // e.g. 2.1 borrows 2.2's «لغة الكتابة» (founder, Dec 2026: show it in the lesson before too)
+  const borrowed = (staging.borrowNotes ?? []).map(({ lesson, topic }) => {
+    const from = lessons.find((l) => l.number === lesson);
+    const note = from?.slides.flatMap((x) => x.parentNotes ?? []).find((n) => n.topic === topic);
+    if (!note) throw new Error(`${staging.lesson}: no parent note «${topic}» in lesson ${lesson}`);
+    return { ...note, from: lesson };
+  });
+  const all = [...own, ...borrowed].map((n) => {
+    const parts = noteParts(n.text);
+    return parts ? { ...n, parts } : n;
+  });
+  return all.length ? all : null;
+}
+
 const written = [];
 const replacedTitles = [];
 for (const file of stagingFiles) {
@@ -580,6 +620,9 @@ for (const file of stagingFiles) {
         retry: s.feedback.wrong ? line(lessonId, id, 'retry', 'sawi', s.feedback.wrong) : null,
       };
       if (!target) todos.push(`${lessonId} ${id}: typing has no target text`);
+      // Founder (Dec 2026): the keyboard sat on the panel's bottom edge. Typing panels take the full
+      // content height (top 110, bottom 590) so the keyboard is wholly inside.
+      base.panelHeight = 480;
     }
     if (s.kind === 'files') {
       base.activity = 'files';
@@ -661,7 +704,7 @@ for (const file of stagingFiles) {
         stepAt,
         parentNote: s.parentNote ?? null,
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
-        ...(s.parentNotes?.length > 1 ? { moreNotes: s.parentNotes.slice(1) } : {}),
+        ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
         // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
         // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
         panelFrom: 0,

@@ -261,21 +261,58 @@ test('2.1 s6: each key looks like the real one, with its printed label over its 
   expect(symbolFirst).toEqual([true, true]);
 });
 
-test('2.2 s9: the second parent note (keyboard language) is folded under the first and opens without moving the stage', async ({ page }) => {
-  await openAt(page, 'L1-U2-2.2', 's9');
-  const more = page.getByText('ملاحظة للأهل: لغة الكتابة', { exact: true });
-  await expect(more).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('لا تستعجلوا السرعة في الكتابة.', { exact: false })).toBeVisible();
-  const shortcuts = page.getByText('Alt + Shift', { exact: false });
-  await expect(shortcuts).toBeHidden();
-  await more.click();
-  await expect(shortcuts).toBeVisible();
-  await expect(page.getByText('زر «ع / E»', { exact: false })).toBeVisible();
-  // the whole lesson stage stays where it is
-  expect(await page.getByTestId('stage').evaluate((s) => s.scrollTop)).toBe(0);
-  const box = (await page.getByText('Alt + Shift', { exact: false }).boundingBox())!;
-  const stage = (await page.getByTestId('stage').boundingBox())!;
-  expect(box.y).toBeGreaterThan(stage.y);
-  await more.click();
-  await expect(shortcuts).toBeHidden();
+for (const id of ['L1-U2-2.1', 'L1-U2-2.2']) {
+  test(`${id} s9: the keyboard-language parent note is a button; it opens in rows per device and any tap closes it`, async ({ page }) => {
+    await openAt(page, id, 's9');
+    const more = page.getByRole('button', { name: 'ملاحظة للأهل: لغة الكتابة' });
+    await expect(more).toBeVisible({ timeout: 30_000 });
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    const card = page.getByRole('note');
+    await expect(card).toHaveCount(0);
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    // one row per device, the shortcut keys drawn as keys
+    for (const device of ['ويندوز', 'ماك', 'الهاتف والتابلت']) await expect(card.locator('b', { hasText: new RegExp(`^${device}$`) })).toHaveCount(1);
+    await expect(card.locator('kbd')).toHaveText(['Alt', 'Shift', 'Control']);
+    await expect(card).toContainText('زر «ع / E»');
+    // the whole lesson stage stays where it is, the card stays on the stage
+    expect(await page.getByTestId('stage').evaluate((s) => s.scrollTop)).toBe(0);
+    const box = (await card.boundingBox())!;
+    const stage = (await page.getByTestId('stage').boundingBox())!;
+    expect(box.y).toBeGreaterThan(stage.y);
+    // a tap anywhere closes it, even on the card itself
+    await card.click();
+    await expect(card).toHaveCount(0);
+    await more.click();
+    await page.mouse.click(stage.x + stage.width * 0.85, stage.y + stage.height * 0.85);
+    await expect(card).toHaveCount(0);
+    // and the button toggles it too, and Escape closes it
+    await more.click();
+    await more.click();
+    await expect(card).toHaveCount(0);
+    await more.click();
+    await page.keyboard.press('Escape');
+    await expect(card).toHaveCount(0);
+  });
+}
+
+test('2.2 typing: the keyboard sits wholly inside the panel on every typing slide (founder, Dec 2026)', async ({ page }) => {
+  for (const slide of ['s3', 's4', 's5']) {
+    await openAt(page, 'L1-U2-2.2', slide);
+    await inputOpen(page);
+    const kb = (await keyboard(page).boundingBox())!;
+    const panel = (await keyboard(page).locator('xpath=ancestor::*[contains(@class, "_panel")][1]').boundingBox())!;
+    expect(kb.y + kb.height).toBeLessThanOrEqual(panel.y + panel.height - 8);
+  }
+});
+
+test('2.2 s2: «مسافة بعد كل كلمة» and «نقطة في نهاية الجملة» are two separate tips', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's2');
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 40_000 });
+  const tips = page.locator('[class*="sentenceTips"] > small');
+  await expect(tips).toHaveText(['مسافة بعد كل كلمة', '. نقطة في نهاية الجملة']);
+  const [a, b] = [(await tips.nth(0).boundingBox())!, (await tips.nth(1).boundingBox())!];
+  // apart from each other, not one run of text (in stage px: phones draw the stage smaller)
+  const scale = (await page.getByTestId('stage').boundingBox())!.width / 1280;
+  expect((Math.max(a.x, b.x) - Math.min(a.x + a.width, b.x + b.width)) / scale).toBeGreaterThan(8);
 });

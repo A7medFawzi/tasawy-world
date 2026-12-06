@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
@@ -40,9 +40,15 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                     ))}
                   </b>
                   {panel.footer.legend && (
-                    <small>
-                      <mark className={styles.spaceMark} /> {panel.footer.legend[0]}　<mark className={styles.stopMark}>.</mark> {panel.footer.legend[1]}
-                    </small>
+                    // founder: two separate tips, each with its own mark, never read as one sentence
+                    <span className={styles.sentenceTips}>
+                      <small>
+                        <mark className={styles.spaceMark} aria-hidden="true" /> {panel.footer.legend[0]}
+                      </small>
+                      <small>
+                        <mark className={styles.stopMark} aria-hidden="true">.</mark> {panel.footer.legend[1]}
+                      </small>
+                    </span>
                   )}
                 </span>
               ) : (
@@ -969,17 +975,93 @@ export function OffscreenPanel({
         // The parent note comes last, after the last step has been read.
         <Appear on={all} className={styles.parentNote}>
           <b>ملاحظة للأهل:</b> {note}
-          {moreNotes?.map((m, i) => (
-            <details key={i} className={styles.moreNote}>
-              <summary>
-                <b>ملاحظة للأهل{m.topic ? `: ${m.topic}` : ''}</b>
-              </summary>
-              <p>{m.text}</p>
-            </details>
-          ))}
+          {moreNotes?.map((m, i) => <MoreNote key={i} note={m} />)}
         </Appear>
       )}
     </div>
+  );
+}
+
+/** Latin key names (Alt, Shift, Control) drawn as small keys, read left to right inside the Arabic line. */
+function withKeys(text: string) {
+  // two letters or more: «ع / E» stays as written
+  return text.split(/([A-Za-z]{2,}(?:\s*\+\s*[A-Za-z]{2,})*)/).map((part, i) =>
+    /^[A-Za-z]{2}/.test(part) ? (
+      <bdi key={i} dir="ltr" className={styles.noteKeys}>
+        {part.split(/\s*\+\s*/).map((k, j) => (
+          <span key={j}>
+            {j > 0 && ' + '}
+            <kbd>{k}</kbd>
+          </span>
+        ))}
+      </bdi>
+    ) : (
+      part.replace(/\u200f/g, '')
+    ),
+  );
+}
+
+/**
+ * A further parent note (2.2 «لغة الكتابة», also shown in 2.1): a button under the main note; it opens
+ * a card over the steps, and any tap anywhere closes it again (founder, Dec 2026).
+ */
+function MoreNote({ note }: { note: ParentNote }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (button.current?.contains(e.target as Node)) return; // the button toggles by itself
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', close, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', close, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  const p = note.parts;
+  return (
+    <span className={styles.moreNote}>
+      <button ref={button} type="button" className={styles.moreNoteButton} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.01" />
+        </svg>
+        <b>ملاحظة للأهل{note.topic ? `: ${note.topic}` : ''}</b>
+        <svg className={styles.moreNoteChevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <span className={styles.moreNoteCard} role="note">
+          {p ? (
+            <>
+              <span className={styles.moreNoteIntro}>{withKeys(p.intro)}</span>
+              <span className={styles.moreNoteLead}>{p.lead}</span>
+              <span className={styles.moreNoteRows}>
+                {p.rows.map((r) => (
+                  <span key={r.device} className={styles.moreNoteRow}>
+                    <b>{r.device}</b>
+                    <span>{withKeys(r.text)}</span>
+                  </span>
+                ))}
+              </span>
+              {p.outro && <span className={styles.moreNoteOutro}>{p.outro}</span>}
+            </>
+          ) : (
+            withKeys(note.text)
+          )}
+        </span>
+      )}
+    </span>
   );
 }
 

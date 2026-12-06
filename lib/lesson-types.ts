@@ -365,4 +365,8 @@ export interface Lesson {
 export interface ParentNote {
   topic: string | null;
   text: string;
+  /** Lesson the note is borrowed from (2.1 shows 2.2's «لغة الكتابة»). */
+  from?: string;
+  /** The same words split for display: intro, one row per device, closing sentence. */
+  parts?: { intro: string; lead: string; rows: { device: string; text: string }[]; outro: string | null };
 }

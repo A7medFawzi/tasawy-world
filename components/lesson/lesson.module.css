@@ -593,14 +593,25 @@
 .stepNumber { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--tasawi-gold); color: var(--tasawi-deep); display: grid; place-items: center; font: 800 21px var(--font-ar); }
 .parentNote { margin: 0; margin-block-start: auto; background: var(--tasawi-soft-orange); border-radius: 20px; padding: 14px 18px; font: 500 17px/1.8 var(--font-ar); color: var(--tasawi-deep); }
 .parentNote b { font-weight: 800; }
-/* A further parent note (2.2 «لغة الكتابة»): folded under the main one; opened, it floats above it, over the steps. */
+/* A further parent note (2.2 «لغة الكتابة», also in 2.1): a button that looks tappable; opened, a card
+   floats above the main note, over the steps, and any tap anywhere closes it (founder, Dec 2026). */
 .parentNote { position: relative; }
-.moreNote summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--tasawi-deep); text-decoration: underline; text-underline-offset: 4px; }
-.moreNote summary::-webkit-details-marker { display: none; }
-.moreNote summary::after { content: ''; width: 8px; height: 8px; border: solid var(--tasawi-deep); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translateY(-2px); transition: transform 0.2s; }
-.moreNote[open] summary::after { transform: rotate(135deg) translate(-2px, 0); }
-.moreNote summary:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 3px; border-radius: 6px; }
-.moreNote p { position: absolute; z-index: 4; inset-inline: 0; bottom: calc(100% + 10px); margin: 0; padding: 16px 20px; background: var(--tasawi-white); border: 3px solid var(--tasawi-soft-orange); border-radius: 20px; box-shadow: 0 10px 24px rgba(36, 15, 96, 0.16); font: 500 17px/1.8 var(--font-ar); color: var(--tasawi-deep); }
+.moreNote { display: block; margin-block-start: 8px; }
+.moreNoteButton { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--tasawi-deep); background: var(--tasawi-white); box-shadow: 0 3px 0 var(--tasawi-deep); font: inherit; color: var(--tasawi-deep); cursor: pointer; }
+.moreNoteButton b { font-weight: 800; }
+.moreNoteButton:hover { background: var(--tasawi-lilac); }
+.moreNoteButton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tasawi-deep); }
+.moreNoteButton:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 3px; }
+.moreNoteChevron { transition: transform 0.2s; }
+.moreNoteButton[aria-expanded='true'] .moreNoteChevron { transform: rotate(180deg); }
+.moreNoteCard { position: absolute; z-index: 4; inset-inline: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: var(--tasawi-white); border: 3px solid var(--tasawi-border); border-radius: 20px; box-shadow: 0 12px 28px rgba(36, 15, 96, 0.18); font: 500 16px/1.7 var(--font-ar); color: var(--tasawi-deep); animation: pop 0.25s ease both; }
+.moreNoteLead { font-weight: 800; }
+.moreNoteRows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; padding: 10px 14px; border-radius: 14px; background: var(--tasawi-cream); }
+.moreNoteRow { display: contents; }
+.moreNoteRow b { font-weight: 800; }
+.moreNoteOutro { color: var(--tasawi-muted); font-size: 15px; }
+.noteKeys kbd { display: inline-block; padding: 0 7px; border-radius: 6px; border: 2px solid var(--tasawi-border); border-block-end-width: 3px; background: var(--tasawi-white); font: 700 14px/1.5 var(--font-latin); color: var(--tasawi-deep); }
+@media (prefers-reduced-motion: reduce) { .moreNoteCard { animation: none; } }
 /* Boards L11-09…L35-08: 34 px title with a 40 px house. */
 .panelTitle[data-offscreen] { gap: 12px; font-size: 34px; }
 
@@ -862,7 +873,12 @@
 .key:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tasawi-border); }
 
 /* typing */
-.typing { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.typing { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+/* a slightly tighter keyboard so the whole activity fits inside the panel (founder, Dec 2026) */
+.typing .keyboard { gap: 3px; padding: 8px; }
+.typing .key { height: 40px; }
+.typing .typingTarget { padding-block: 6px; }
+.typing .typingField { min-height: 64px; padding-block: 8px; }
 .typing .panelTitle { align-self: stretch; }
 /* board L22-04: the sentence to copy (soft row) and the field it is typed into */
 .typingTarget { margin: 0; align-self: stretch; background: var(--tasawi-cream); border-radius: 20px; padding: 10px 18px; font: 800 24px var(--font-kids-heading); color: var(--tasawi-deep); }
@@ -996,7 +1012,10 @@
 .badName { background: var(--feedback-retry-bg); color: var(--feedback-retry-text); border: 2px solid var(--feedback-retry); }
 .spacedSentence { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .spacedSentence b { font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
-.spacedSentence small { font: 700 14px var(--font-ar); color: var(--tasawi-muted); }
+.spacedSentence small { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; border-radius: 999px; background: var(--tasawi-cream); border: 2px solid var(--tasawi-border); font: 700 15px var(--font-ar); color: var(--tasawi-deep); }
+.sentenceTips { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.sentenceTips .spaceMark { margin: 0; }
+.sentenceTips .stopMark { font-size: 24px; line-height: 0.6; padding-block-end: 8px; }
 .spaceMark { display: inline-block; width: 22px; height: 8px; margin: 0 4px; border-radius: 4px; background: var(--tasawi-gold); vertical-align: middle; }
 .stopMark { background: none; color: var(--tasawi-orange); font-weight: 800; }
 .miniKeyboard { direction: ltr; align-self: center; display: flex; flex-direction: column; gap: 7px; background: #F3EDF9; border-radius: 22px; padding: 12px; }

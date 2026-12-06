@@ -1,5 +1,12 @@
 {
   "lesson": "L1-U2-2.1",
+  "borrowNotes": [
+    {
+      "lesson": "2.2",
+      "topic": "لغة الكتابة",
+      "_why": "Founder (Dec 2026): show the keyboard-language note in 2.1 too, the same way as in 2.2."
+    }
+  ],
   "slides": [
     {
       "n": 1,
