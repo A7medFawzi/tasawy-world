@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Line } from '@/lib/lesson-types';
-import { segmentsOf, splitWords, type Segment } from '@/engine/speech';
+import { segmentsOf, sentenceAt, splitWords, type Segment } from '@/engine/speech';
 import { scaled, TIMING } from '@/engine/timing';
 import { playVoice, stopVoice } from '@/engine/audio';
 
@@ -30,6 +30,8 @@ export interface Narration {
   reached: number;
   lineDone: boolean;
   items: number;
+  /** Sentence of the current line being read (poses can change mid-line). */
+  sentence: number;
   talking: boolean;
   replay: () => void;
 }
@@ -45,8 +47,6 @@ interface Options {
   start: boolean;
   /** Audio URL for a line, or null (text only). */
   audioFor: (lineIndex: number) => string | null;
-  /** Longest bubble for a line, in words (longer sentences split at their pauses). */
-  maxWords?: (lineIndex: number) => number;
 }
 
 export function useReducedMotion(): boolean {
@@ -64,12 +64,13 @@ export function useReducedMotion(): boolean {
 const wait = (ms: number, token: { cancelled: boolean }) =>
   new Promise<boolean>((resolve) => window.setTimeout(() => resolve(!token.cancelled), scaled(ms)));
 
-export function useNarration({ lines, panelMode, itemCount, instant, reducedMotion, start, audioFor, maxWords }: Options): Narration {
-  const segments = useRef<Segment[]>(segmentsOf(lines, maxWords)).current;
+export function useNarration({ lines, panelMode, itemCount, instant, reducedMotion, start, audioFor }: Options): Narration {
+  const segments = useRef<Segment[]>(segmentsOf(lines)).current;
+  const lastSentence = (g: Segment | undefined) => (g ? g.base + g.starts.length - 1 : 0);
   const last = Math.max(0, segments.length - 1);
   const [s, setS] = useState(() =>
     instant
-      ? { phase: 4 as Narration['phase'], seg: last, word: segments[last]?.words.length ?? 0, reached: segments[last]?.base ?? 0, lineDone: true, items: itemCount }
+      ? { phase: 4 as Narration['phase'], seg: last, word: segments[last]?.words.length ?? 0, reached: lastSentence(segments[last]), lineDone: true, items: itemCount }
       : { phase: 0 as Narration['phase'], seg: 0, word: -1, reached: 0, lineDone: false, items: 0 },
   );
   const token = useRef({ cancelled: false });
@@ -96,7 +97,9 @@ export function useNarration({ lines, panelMode, itemCount, instant, reducedMoti
       }
       for (let w = 1; w <= seg.words.length; w++) {
         if (!(await wait(perWord, t))) return false;
-        setS((p) => ({ ...p, word: w }));
+        // Panel parts follow the sentence being read inside the bubble.
+        const reached = seg.base + sentenceAt(seg, Math.min(w, seg.words.length - 1));
+        setS((p) => ({ ...p, word: w, reached: Math.max(p.reached, reached) }));
       }
       if (k < segments.length - 1 && !(await wait(TIMING.betweenSentences, t))) return false;
     }
@@ -161,20 +164,37 @@ export function useNarration({ lines, panelMode, itemCount, instant, reducedMoti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [read, revealPanel]);
 
+  // Board comparison hook (scripts/compare-boards.mjs): once the slide is in its final state,
+  // show the sentence a design board shows. Never set in the product.
+  const held = useRef(false);
+  useEffect(() => {
+    if (held.current || s.phase < 4 || !s.lineDone) return;
+    const pick = (window as unknown as { __TASAWY_PICK_SEGMENT__?: (segs: Segment[]) => number }).__TASAWY_PICK_SEGMENT__;
+    if (typeof pick !== 'function') return;
+    held.current = true;
+    const k = pick(segments);
+    if (k >= 0 && k < segments.length) setS((p) => ({ ...p, seg: k, word: segments[k]!.words.length, reached: Math.max(p.reached, lastSentence(segments.at(-1))) }));
+  }, [s.phase, s.lineDone, segments]);
+
   const current = segments[s.seg];
+  const sentence = current ? sentenceAt(current, Math.max(0, Math.min(s.word, current.words.length - 1))) : 0;
   const talking = s.phase >= 2 && !!current && s.word >= 0 && s.word < current.words.length;
-  return { ...s, segments, talking, replay };
+  return { ...s, segments, sentence, talking, replay };
 }
 
 /** Read-along for a single text (feedback cards), at the feedback speed; plays its audio if any. */
-export function useReadAlong(text: string | null, key: string | number | null, url: string | null = null) {
+export function useReadAlong(text: string | null, key: string | number | null, url: string | null = null, delayMs = 0) {
   const words = text ? splitWords(text) : [];
   const [word, setWord] = useState(-1);
   useEffect(() => {
     if (!text) return;
     const t = { cancelled: false };
-    setWord(0);
+    setWord(delayMs ? -1 : 0);
     void (async () => {
+      if (delayMs) {
+        if (!(await wait(scaled(delayMs), t))) return;
+        setWord(0);
+      }
       let per: number = TIMING.msPerFeedbackWord;
       if (url) {
         const ms = await playVoice(url);

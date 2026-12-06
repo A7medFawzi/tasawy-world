@@ -108,8 +108,8 @@ test('the map opens the current lesson; a lesson whose content is not ready stay
   await page.goto('/map/1');
   await page.getByRole('button', { name: /الدرس .*١-١.*الدرس الحالي/ }).click();
   await expect(page).toHaveURL(/\/lesson\/L1-U1-1\.1$/);
-  await page.goto('/map/1?demo=board'); // lesson 2.1 is current, unit 2 arrives in step 3
-  await expect(page.getByRole('button', { name: /٢-١/ })).toHaveAttribute('aria-disabled', 'true');
+  await page.goto('/map/1?demo=L1-U4-4.1'); // unit 4 arrives in the next part of step 3
+  await expect(page.getByRole('button', { name: /٤-١/ })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('exit returns to the map', async ({ page }) => {
@@ -141,14 +141,18 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
 });
 
-test('bits: draw the plus sign; Next enables on success', async ({ page }) => {
+// Scripts rev 107: the drawing in 1.3 s5 is a smile for Sawi (ten lit cells).
+const SMILE_CELLS = [1, 3, 5, 7, 9, 15, 19, 21, 22, 23];
+
+test('bits: draw the smile; Next enables on success', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's5');
   await finishSlide(page);
-  await expect(page.getByRole('heading', { name: 'ارسم علامة زائد!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ارسم ابتسامة لساوي!' })).toBeVisible();
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-  for (const i of [2, 7, 10, 11, 12, 13, 14, 17, 22]) await cells.nth(i).click();
-  await expect(page.getByRole('status')).toContainText('رسمت علامة زائد');
+  for (const i of SMILE_CELLS) await cells.nth(i).click();
+  // the whole line is announced once, though it shows one bubble page at a time
+  await expect(page.getByRole('status')).toContainText('شكرًا! هذه ابتسامتي بلغتي. هكذا أرسم كلّ الصور!');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
@@ -156,14 +160,14 @@ test('bits: two wrong drawings show the faint shape; three enable Next', async (
   await openAt(page, 'L1-U1-1.3', 's5');
   await finishSlide(page);
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
-  const wrongNine = [0, 1, 2, 3, 4, 5, 6, 8, 9]; // nine lit cells that are not the plus sign
+  const wrongTen = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; // ten lit cells that are not the smile
   for (let attempt = 1; attempt <= 3; attempt++) {
-    for (const i of wrongNine) await cells.nth(i).click(); // light nine → an attempt
+    for (const i of wrongTen) await cells.nth(i).click(); // light ten → an attempt
     await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
     if (attempt === 2) await expect(page.locator('[data-hint]')).not.toHaveCount(0);
     if (attempt < 3) {
       await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-      for (const i of wrongNine) await cells.nth(i).click(); // clear
+      for (const i of wrongTen) await cells.nth(i).click(); // clear
     }
   }
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');

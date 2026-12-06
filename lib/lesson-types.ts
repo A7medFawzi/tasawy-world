@@ -10,7 +10,7 @@ export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflecti
 export interface Line {
   speaker: Speaker;
   text: string;
-  /** The text split into sentences; the bubble shows one sentence at a time («١ من ٣»). */
+  /** The text split into sentences. The bubble shows the whole line; panel parts follow its sentences. */
   sentences: string[];
   /** Pre-generated TTS file name (CLAUDE.md §9). Missing files fall back to text only. */
   audio: string;
@@ -19,6 +19,11 @@ export interface Line {
   /** The line reads the question prompt (no separate voice line in the scripts). */
   readsPrompt?: boolean;
   direction?: string;
+  /** Part of a scripts line split with «‖»: its own bubble and audio file (1-based, of `parts`). */
+  part?: number;
+  parts?: number;
+  /** A result line (success, retry, feedback) split with «‖»: the word index each later bubble page starts at. */
+  pages?: number[];
 }
 
 export interface CharacterImage {
@@ -33,6 +38,12 @@ export interface CharacterImage {
   plate?: boolean;
   /** width / height of the (tightly cropped) image, to keep bubbles clear of heads. */
   aspect: number;
+  /**
+   * A word written on something the character holds (1.3 s1: «قطّة» on Salma's whiteboard). It is
+   * part of the figure, so it enters and moves with the character; `box` is x, y, width, height as
+   * fractions of the picture.
+   */
+  writing?: { text: string; box: [number, number, number, number] };
 }
 
 export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac';
@@ -48,15 +59,21 @@ export interface PanelItem {
   list?: string[];
   button?: string;
   value?: number;
+  /** keyboard panel: the key's own label (Space, Enter…). */
+  key?: string;
+  big?: boolean;
+  /** faces panel (1.3 s4): the 5×5 lamp pattern, from the scripts doc. */
+  face?: string;
+  grid?: number[][];
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
-  footer?: { text: string; image?: string; at: number };
-  note?: { text: string; at: number; plain?: boolean };
+  footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
+  note?: { text: string; at: number; plain?: boolean; icon?: 'finger' | 'candy' };
   example?: { intro: string; text: string; at: number };
   warning?: string;
   lines?: string[];
@@ -66,8 +83,26 @@ export interface Panel {
   origin?: string;
   card?: string;
   numbered?: boolean;
+  /** cards / flow: white cards with gold number badges and grey arrows (boards L21-02, L22-02). */
+  plain?: boolean;
+  /** cards: picture beside the words, side by side (board L23-02). */
+  wide?: boolean;
+  /**
+   * cards, as drawn on the Unit 3 boards: «steps» = tinted cards with a white icon disk (L34-02);
+   * «tiles» = white cards with a tinted icon tile (L35-02).
+   */
+  look?: 'steps' | 'tiles';
   equals?: boolean;
   big?: boolean;
+  /** cards: a large picture before the cards (2.1 mouse). */
+  lead?: string;
+  /** cards: «اسم واضح» example under the cards (2.3). */
+  names?: { intro: string; good: string; bad: string; at: number };
+  /** bin: a file going to the recycle bin and back (2.3). */
+  file?: string;
+  deleteLabel?: string;
+  restoreLabel?: string;
+  binLabel?: string;
 }
 
 export interface QuizOption {
@@ -77,6 +112,17 @@ export interface QuizOption {
   feedback?: Line;
   /** Picture option drawn as a 5×5 pixel grid (lesson 1.3). */
   grid?: number[][];
+  /** Picture from the board (prop image path). */
+  image?: string;
+  /** Icon-only option (scripts «طريقة العرض»): the text is the alt text only. */
+  icon?: OptionIcon;
+}
+
+export type OptionIcon = 'key-backspace' | 'key-enter' | 'key-space' | 'tool-undo' | 'tool-eraser' | 'tool-bucket';
+
+/** A line said mid-activity (scripts doc), e.g. after two of three tasks. */
+export interface ProgressLine extends Line {
+  when: { done?: number; remaining?: number; pending?: string };
 }
 
 export interface Quiz {
@@ -86,12 +132,33 @@ export interface Quiz {
   options: QuizOption[];
   ack?: Line;
   grid?: number[][];
+  iconOnly?: boolean;
+  /** The message or link the question is about, drawn as a card beside the prompt. */
+  card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
+  /** A short guide under the prompt (boards L11-02, L12-02, L13-02; founder approved), with colour swatches. */
+  hint?: { text?: string | null; swatches?: string[] };
+  /** A picture before the prompt (boards L12-07, L12-08). */
+  promptImage?: { src: string; height: number };
+  /** Options side by side in one row (board L12-08). */
+  optionsRow?: boolean;
+  /** 1.3 s6: a button beside each grid row lights its 1s; the options appear once every row is lit. */
+  rowReveal?: boolean;
 }
 
 export interface Sort {
   prompt: string | null;
-  buckets: { id: string; title: string }[];
-  cards: { id: string; text: string; bucket: string; image?: string }[];
+  /** "shapes": drag shapes to their shadows (2.1); "pairs": a function in front of each key (2.1). */
+  layout?: 'shapes' | 'pairs';
+  buckets: {
+    id: string;
+    title: string;
+    shape?: Shape;
+    keycap?: string | null;
+    /** Dashed border colour and icon, as drawn on the board. */
+    border?: string;
+    icon?: { prop: string; height: number } | { tile: { size: number; radius: number; bg: string; icon: number; stroke: string; svg: string } };
+  }[];
+  cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
   success: Line | null;
   retry: Line | null;
 }
@@ -105,18 +172,98 @@ export interface Order {
 
 export interface Bits {
   prompt: string | null;
+  /** «lamp» (1.3 s3): one big lamp the child switches on and off; Next enables after the first tap. */
+  mode?: 'lamp';
+  offLabel?: string;
+  onLabel?: string;
+  /** The zoom on Sawi's eye beside the lamp (board L13-03): his eye is an arc of small lamps. */
+  zoom?: { alt: string; eye: number[][] };
+  /** On success, Sawi's own face screen shows the grid the child drew (1.3 s5). */
+  faceOnSuccess?: boolean;
+  /** How to play, under the title (board L13-05; founder approved): «0» and «1» are drawn as digits. */
+  hint?: (string | null)[];
   size: number;
   solution: number[][] | null;
-  hintAfterAttempts: number;
+  hintAfterAttempts: number | null;
   /** Next also enables after this many attempts, so a child is never stuck. */
   nextAfterAttempts: number | null;
+  /** Lit cells that make an attempt (scripts: «المحاولة = 9 مربعات»). */
+  attemptCells: number | null;
   success: Line | null;
   retry: Line | null;
 }
 
+export type Shape = 'circle' | 'square' | 'triangle';
+
+export interface Click {
+  prompt: string | null;
+  count: number;
+  success: Line | null;
+}
+
+export interface Typing {
+  prompt: string | null;
+  /** What the child types (no tashkeel). */
+  target: string;
+  /** The target as written in the scripts (light tashkeel). */
+  display: string;
+  layout: 'ar' | 'en';
+  /** Press the language key first (2.2 s5). */
+  switchFirst: boolean;
+  showTarget: boolean;
+  success: Line | null;
+  retry: Line | null;
+}
+
+export interface FileItem {
+  name: string;
+  type: 'drawing' | 'photo' | 'story';
+  folder?: string;
+  target?: boolean;
+}
+
+export interface Files {
+  task: 'organize' | 'newFolder' | 'restore' | 'save';
+  prompt?: string;
+  folders?: string[];
+  files?: FileItem[];
+  file?: FileItem;
+  bin?: FileItem[];
+  steps?: string[];
+  newFolderLabel?: string;
+  suggestion?: string;
+  suggestionLabel?: string;
+  binLabel?: string;
+  restoreLabel?: string;
+  windowTitle?: string;
+  nameLabel?: string;
+  folderLabel?: string;
+  folder?: string;
+  saveLabel?: string;
+  savedLabel?: string;
+  note?: string;
+  success: Line | null;
+  retry: Line | null;
+}
+
+export interface Canvas {
+  task: 'undo' | 'tools' | 'card';
+  prompt?: string;
+  preset?: 'sunScribble';
+  cardText?: string;
+  fromLabel?: string;
+  doneLabel?: string;
+  tasks: Line[];
+  success: Line | null;
+}
+
 export interface SceneCard {
   /** sign: the place name overlaid on the blank signpost of the background (no text in images). */
-  kind: 'board' | 'notice' | 'message' | 'password' | 'sign';
+  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window';
+  /** window: a small app window (title bar) showing text, a cluttered desktop or a drawing. */
+  wavy?: boolean;
+  desktop?: string[];
+  drawing?: 'sunScribble';
   title?: string;
   text: string;
   status?: string;
@@ -129,7 +276,26 @@ export interface SceneCard {
   height?: number;
 }
 
+/** A speech bubble exactly as a design board draws it (box, text size, tail). */
+export interface BoardBubble {
+  board: string;
+  top: number;
+  right: number;
+  width: number;
+  fontSize: number | null;
+  /** Distance from the bubble's right edge to the tail's right edge (tail is 40 px wide). */
+  tailRight: number | null;
+}
+
 export interface Slide {
+  /** Bubble boxes from the boards, by line index. */
+  boardBubbles?: Record<string, BoardBubble>;
+  /** Height of the content panel on the board (px). */
+  panelHeight?: number;
+  /** Panel title size on the board (px). */
+  panelTitleSize?: number;
+  /** Picture sizes on the board, by prop name. */
+  propSizes?: Record<string, { height?: number; width?: number }>;
   id: string;
   number: number;
   name: string;
@@ -145,16 +311,42 @@ export interface Slide {
    */
   moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
   bits?: Bits;
+  click?: Click;
+  typing?: Typing;
+  files?: Files;
+  canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string };
-  offscreen?: { title: string | null; steps: string[]; parentNote: string | null };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares' };
+  /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
+  offscreen?: {
+    title: string | null;
+    steps: string[];
+    stepAt: number[];
+    parentNote: string | null;
+    /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
+    moreNotes?: ParentNote[];
+    /** Lines `panelFrom` … `panelFrom + panelLines - 1` are read along in the panel, without a bubble;
+     *  the lines before them (the character's idea) are said first, in the bubble. */
+    panelFrom: number;
+    panelLines: number;
+  };
+  progressLine?: ProgressLine;
   closing?: { summary: string | null };
-  unitClosing?: { summary: string | null };
+  unitClosing?: {
+    summary: string | null;
+    layout: 'wide' | 'tall';
+    /** Where the child's saved card hangs in the scene (stage px), as on board L24-10. */
+    doorCard?: { left: number; top: number; width: number; height: number; text?: string };
+  };
+  /** Characters shown together in the column for a line, instead of the column character. */
+  columnCast?: Record<string, CharacterImage[]>;
+  /** Who celebrates a correct answer in the column, instead of Sawi (board L34-06: Grandma Noor). */
+  okFigure?: CharacterImage;
 }
 
 export interface Lesson {
@@ -166,5 +358,15 @@ export interface Lesson {
   title: string;
   goal: string | null;
   slides: Slide[];
-  offScreen: { slide: string; title: string | null; parentNote: string | null } | null;
+  offScreen: { slide: string; title: string | null; parentNote: string | null; moreNotes?: ParentNote[] } | null;
+}
+
+/** A parent note with its topic from the scripts doc («ملاحظة للأهل (topic)»). */
+export interface ParentNote {
+  topic: string | null;
+  text: string;
+  /** Lesson the note is borrowed from (2.1 shows 2.2's «لغة الكتابة»). */
+  from?: string;
+  /** The same words split for display: intro, one row per device, closing sentence. */
+  parts?: { intro: string; lead: string; rows: { device: string; text: string }[]; outro: string | null };
 }

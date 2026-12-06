@@ -1,11 +1,13 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
-import type { Panel, PanelItem, SceneCard, Tone } from '@/lib/lesson-types';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
-import { CheckIcon } from './parts';
+import { CheckIcon, LampGrid, ReplayIcon } from './parts';
 import { PixelGrid } from './activities';
+import { savedCard } from './activities2';
+import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
@@ -17,15 +19,41 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
-          <div className={styles.flow}>
+          <div className={styles.flow} data-plain={panel.plain || undefined}>
             {items.map((it, i) => (
-              <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} />
+              <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} plain={panel.plain} />
             ))}
           </div>
           {panel.footer && (
-            <Appear on={on(panel.footer.at)} className={styles.flowFooter}>
+            <Appear on={on(panel.footer.at)} className={styles.flowFooter} >
               {panel.footer.image && <img src={propSrc(panel.footer.image)} alt="" />}
-              <b>{panel.footer.text}</b>
+              {panel.footer.spaces ? (
+                // 2.2: the spaces between words and the full stop are marked
+                <span className={styles.spacedSentence}>
+                  <b>
+                    {panel.footer.text.split(' ').map((w, k, all) => (
+                      <span key={k}>
+                        {w.replace(/\.$/, '')}
+                        {w.endsWith('.') && <mark className={styles.stopMark}>.</mark>}
+                        {k < all.length - 1 && <mark className={styles.spaceMark} />}
+                      </span>
+                    ))}
+                  </b>
+                  {panel.footer.legend && (
+                    // founder: two separate tips, each with its own mark, never read as one sentence
+                    <span className={styles.sentenceTips}>
+                      <small>
+                        <mark className={styles.spaceMark} aria-hidden="true" /> {panel.footer.legend[0]}
+                      </small>
+                      <small>
+                        <mark className={styles.stopMark} aria-hidden="true">.</mark> {panel.footer.legend[1]}
+                      </small>
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <b>{panel.footer.text}</b>
+              )}
             </Appear>
           )}
         </div>
@@ -34,7 +62,12 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       return (
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
-          <div className={styles.cards} data-big={panel.big || undefined}>
+          <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined} data-look={panel.look}>
+            {panel.lead && (
+              <span className={styles.leadImage}>
+                <img src={propSrc(panel.lead)} alt="" draggable={false} />
+              </span>
+            )}
             {items.map((it, i) => (
               <Frag key={i}>
                 {panel.equals && i > 0 && (
@@ -44,17 +77,79 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                 )}
                 <Appear on={on(it.at)} className={styles.card} tone={it.tone}>
                   {panel.numbered && <span className={styles.cardNumber}>{toArabicDigits(i + 1)}</span>}
-                  <ItemImage image={it.image} big={panel.big} />
-                  <b className={styles.cardLabel}>{it.label}</b>
-                  {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
-                  {it.button && <span className={styles.saveChip}>{it.button}</span>}
+                  {it.image === 'icon:lock' ? (
+                    // Board L33-02: a lock on a white tile over six password dots.
+                    <>
+                      <span className={styles.lockTile}>
+                        <LineIcon name="lock" size={54} color="var(--tasawi-purple)" />
+                      </span>
+                      <span className={styles.passDots} aria-hidden="true">
+                        {[0, 1, 2, 3, 4, 5].map((d) => (
+                          <span key={d} />
+                        ))}
+                      </span>
+                    </>
+                  ) : panel.look && it.image?.startsWith('icon:') ? (
+                    // Boards L34-02 (white disk, icon in the card's colour) and L35-02 (tinted tile).
+                    <span className={styles.lookIcon} aria-hidden="true">
+                      <LineIcon name={it.image.slice(5)} size={panel.look === 'steps' ? 52 : 36} />
+                    </span>
+                  ) : (
+                    <ItemImage image={it.image} big={panel.big} />
+                  )}
+                  {panel.wide ? (
+                    <span className={styles.cardWords}>
+                      <b className={styles.cardLabel}>{it.label}</b>
+                      {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
+                    </span>
+                  ) : (
+                    <>
+                      <b className={styles.cardLabel}>{it.label}</b>
+                      {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
+                    </>
+                  )}
+                  {it.button && (
+                    <span className={styles.saveChip}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 3h11l3 3v15H5z" />
+                        <path d="M8 3v6h8V3M8 21v-7h8v7" />
+                      </svg>
+                      {it.button}
+                    </span>
+                  )}
                 </Appear>
               </Frag>
             ))}
           </div>
+          {panel.names && (
+            <Appear on={on(panel.names.at)} className={styles.namesExample}>
+              <span>{panel.names.intro}</span>
+              <span className={styles.goodName}>
+                <span className={styles.nameIcon} aria-hidden="true">
+                  <CheckIcon size={16} color="#fff" />
+                </span>
+                {panel.names.good}
+              </span>
+              <span className={styles.badName}>
+                <span className={styles.nameIcon} aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </span>
+                {panel.names.bad}
+              </span>
+            </Appear>
+          )}
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={panel.note.plain ? styles.notePlain : styles.note}>
-              {!panel.note.plain && <CheckIcon size={16} color="var(--feedback-correct-text)" />}
+            <Appear
+              on={on(panel.note.at)}
+              className={panel.note.icon ? `${styles.noteHint} ${panel.note.icon === 'candy' ? styles.noteCandy : ''}` : panel.note.plain ? styles.notePlain : styles.note}
+            >
+              {/* Board L35-02: an orange sweet on a peach line («مثل الحلوى…»). */}
+              {panel.note.icon && (
+                <LineIcon name={panel.note.icon} size={30} color={panel.note.icon === 'candy' ? 'var(--tasawi-orange)' : 'var(--tasawi-deep)'} width={panel.note.icon === 'candy' ? 2.2 : 2.4} />
+              )}
+              {!panel.note.plain && !panel.note.icon && <CheckIcon size={16} color="var(--feedback-correct-text)" />}
               {panel.note.text}
             </Appear>
           )}
@@ -106,18 +201,23 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.feature}>
-            <ul className={styles.featureList}>
-              {items.map((it, i) => (
-                <Appear key={i} as="li" on={on(it.at)}>
-                  {it.label}
-                </Appear>
-              ))}
-            </ul>
             {panel.image && (
               <span className={styles.featureImage}>
                 <img src={propSrc(panel.image)} alt="" />
               </span>
             )}
+            <ul className={styles.featureList}>
+              {items.map((it, i) => (
+                <Appear key={i} as="li" on={on(it.at)} className={it.image?.startsWith('icon:') ? styles.featureItem : undefined}>
+                  {it.image?.startsWith('icon:') && (
+                    <span className={styles.featureIcon}>
+                      <LineIcon name={it.image.slice(5)} color="var(--tasawi-deep)" />
+                    </span>
+                  )}
+                  {it.label}
+                </Appear>
+              ))}
+            </ul>
           </div>
         </div>
       );
@@ -127,14 +227,25 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.boxes}>
             {items.map((it, i) => (
+              // Board L32-02: the chest first, then the list; a lock beside each private thing and a
+              // tick beside each thing we may share.
               <Appear key={i} on={on(it.at)} className={styles.box} tone={it.tone}>
+                {it.image && <img className={styles.boxImage} src={propSrc(it.image)} alt="" draggable={false} />}
                 <span className={styles.boxText}>
                   <b>{it.label}</b>
                   <ul>
-                    {it.list?.map((x) => <li key={x}>{x}</li>)}
+                    {it.list?.map((x) => (
+                      <li key={x}>
+                        {it.tone === 'mint' ? (
+                          <LineIcon name="check" size={18} color="var(--feedback-correct)" width={2.4} />
+                        ) : (
+                          <LineIcon name="lock" size={18} color="var(--gold-shadow)" />
+                        )}
+                        {x}
+                      </li>
+                    ))}
                   </ul>
                 </span>
-                <ItemImage image={it.image} />
               </Appear>
             ))}
           </div>
@@ -179,11 +290,17 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         <div className={styles.explain}>
           {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
           <div className={styles.rules}>
-            {panel.card && <b className={styles.rulesTitle}>{panel.card}</b>}
+            {panel.card && <h3 className={styles.rulesTitle}>{panel.card}</h3>}
             <ul>
               {items.map((it, i) => (
                 <Appear key={i} as="li" on={on(it.at)}>
-                  {it.label}
+                  {/* Board L35-05: each rule with its picture (table, bed, clock) on a peach tile. */}
+                  {it.image?.startsWith('icon:') && (
+                    <span className={styles.ruleIcon} aria-hidden="true">
+                      <LineIcon name={it.image.slice(5)} size={28} color="var(--tasawi-orange)" />
+                    </span>
+                  )}
+                  <span>{it.label}</span>
                 </Appear>
               ))}
             </ul>
@@ -199,14 +316,14 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
             <ul className={styles.donutLegend}>
               {items.map((it) => (
                 <li key={it.label}>
-                  <span data-tone={it.tone} aria-hidden="true" />
+                  <span style={{ background: DONUT_COLORS[it.tone ?? 'lilac'] }} aria-hidden="true" />
                   {it.label}
                 </li>
               ))}
             </ul>
           </div>
           {panel.note && (
-            <Appear on={on(panel.note.at)} className={styles.notePlain}>
+            <Appear on={on(panel.note.at)} className={styles.donutNote}>
               {panel.note.text}
             </Appear>
           )}
@@ -219,9 +336,136 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           <Network mode={panel.mode ?? 'network'} origin={panel.origin} glow={all || reached >= 1} />
         </div>
       );
+    case 'keyboard': {
+      // 2.1 s5 (board L21-05): each key lights up as it is named (one per sentence); its card is
+      // the highlighted one, the others keep their colour dot.
+      const current = [...items].reverse().find((it) => on(it.at)) ?? null;
+      const now = all ? null : current;
+      return (
+        <div className={styles.explain}>
+          <MiniKeyboard lit={now?.key ?? null} />
+          <div className={styles.keyLegend}>
+            {items.map((it) => (
+              <Appear key={it.label} on={on(it.at)} className={styles.keyCard}>
+                <span className={styles.keyCardInner} data-now={now === it || undefined}>
+                  <span className={styles.keyDot} style={{ background: KEY_DOT[it.key!] ?? 'var(--tasawi-border)' }} aria-hidden="true" />
+                  <span>
+                    <b className={styles.keyName}>{it.label}</b>
+                    {/* the key's own name as a small keycap, on its own line in every card (never split) */}
+                    <bdi className={styles.keyCap}>{it.key}</bdi>
+                    <span className={styles.keySub}>{it.sub}</span>
+                  </span>
+                </span>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case 'faces':
+      // 1.3 s4 (board L13-04): Sawi's faces as lamp grids, each with its name, one per narrated part
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.faces}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.faceCard}>
+                {it.grid && <LampGrid grid={it.grid} dot={22} gap={8} pad={14} radius={22} glow={11} />}
+                <span>{it.label}</span>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    case 'bin':
+      // 2.3 s3: a file goes to the recycle bin, and comes back.
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.binDemo}>
+            <span className={styles.binDemoFile}>
+              <svg width="80" height="80" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke="#F7A9C4" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M38 6v12h12" fill="#F7A9C4" stroke="#F7A9C4" strokeWidth="3" strokeLinejoin="round" />
+                <circle cx="31" cy="38" r="8" fill="#FFBE21" />
+              </svg>
+              <span className={styles.binFileName}>{panel.file}</span>
+            </span>
+            <span className={styles.binArrows} aria-hidden="true">
+              <span className={`${styles.binArrow} ${styles.binDelete}`}>
+                <ArrowIcon color="var(--tasawi-orange)" size={40} />
+                {panel.deleteLabel}
+              </span>
+              <Appear on={on(1)} className={`${styles.binArrow} ${styles.binRestore}`}>
+                <ArrowIcon color="var(--feedback-correct)" size={40} toEnd={false} />
+                {panel.restoreLabel}
+              </Appear>
+            </span>
+            <span className={styles.binDemoFile} data-bin="">
+              <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M16 20h32l-3 34a3 3 0 01-3 3H22a3 3 0 01-3-3z" fill="#DDF0FB" stroke="#240F60" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M12 20h40M26 14h12" stroke="#240F60" strokeWidth="3" strokeLinecap="round" />
+                <path d="M27 28v22M37 28v22" stroke="#7CC3EA" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+              <b>{panel.binLabel}</b>
+            </span>
+          </div>
+          {panel.note && (
+            <Appear on={on(panel.note.at)} className={styles.binNote}>
+              <LineIcon name="restore" color="var(--tasawi-deep)" width={2.4} />
+              {panel.note.text}
+            </Appear>
+          )}
+        </div>
+      );
     default:
       return null;
   }
+}
+
+/** Board L21-05: a physical keyboard (left to right, as on a real one), key widths in px. */
+const MINI_KEYS: [string, number][][] = [
+  [...'١٢٣٤٥٦٧٨٩٠'].map((k): [string, number] => [k, 50]).concat([['Backspace', 130]]),
+  [...'ضصثقفغعهخحج'].map((k): [string, number] => [k, 50]).concat([['', 74]]),
+  [...'شسيبلاتنمكط'].map((k): [string, number] => [k, 50]).concat([['Enter', 74]]),
+  [['⇧', 106] as [string, number]].concat([...'ءؤرىةوزظ'].map((k): [string, number] => [k, 50]), [['⇧', 130]]),
+  [['ع / E', 106], ['Space', 400], ['', 130]],
+];
+/** The special keys keep their colour (board L21-05); the one being named glows gold. */
+const KEY_DOT: Record<string, string> = { Space: '#FFBE21', Enter: '#7CC3EA', Backspace: '#FF8A65', 'ع / E': '#9EE0D6' };
+const KEY_TONE: Record<string, string> = { Space: '#E09A00', Enter: '#7CC3EA', Backspace: '#FF8A65', 'ع / E': '#9EE0D6' };
+
+function MiniKeyboard({ lit }: { lit: string | null }) {
+  return (
+    <div className={styles.miniKeyboard} aria-hidden="true">
+      {MINI_KEYS.map((row, r) => (
+        <div key={r}>
+          {row.map(([k, w], i) => (
+            <span
+              key={i}
+              style={{ width: w, ...(KEY_TONE[k] ? ({ '--key-tone': KEY_TONE[k] } as CSSProperties) : {}) }}
+              data-special={KEY_TONE[k] ? '' : undefined}
+              data-lit={lit === k || undefined}
+            >
+              {k === 'Backspace' ? (
+                <>
+                  ⌫ <small>Backspace</small>
+                </>
+              ) : k === 'Enter' ? (
+                <>
+                  ↵ <small>Enter</small>
+                </>
+              ) : k === 'Space' ? (
+                <small>Space</small>
+              ) : (
+                k
+              )}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function Frag({ children }: { children: ReactNode }) {
@@ -249,20 +493,20 @@ function Appear({
   );
 }
 
-function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index: number; last: boolean; on: boolean; numbered?: boolean }) {
+function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem; index: number; last: boolean; on: boolean; numbered?: boolean; plain?: boolean }) {
   return (
     <>
       <Appear on={on} className={styles.flowItem} tone={item.tone}>
         {numbered && <span className={styles.cardNumber}>{toArabicDigits(index + 1)}</span>}
         <ItemImage image={item.image} />
-        <b className={styles.flowLabel} data-small={numbered || undefined}>
+        <b className={styles.flowLabel} data-small={(numbered && !item.big) || undefined}>
           {item.label}
         </b>
         {item.sub && <span className={styles.cardSub}>{item.sub}</span>}
       </Appear>
       {!last && (
         <span className={styles.flowArrow} aria-hidden="true">
-          ←
+          <ArrowIcon color={plain ? '#B9AFCB' : 'var(--tasawi-purple)'} size={plain ? 30 : undefined} />
         </span>
       )}
     </>
@@ -270,16 +514,125 @@ function FlowItem({ item, index, last, on, numbered }: { item: PanelItem; index:
 }
 
 const ICONS: Record<string, string> = {
-  lock: 'M6 11h12v10H6zM9 11V8a3 3 0 016 0v3',
-  hand: 'M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7s-5-2-6.5-5L3.5 13a1.5 1.5 0 012.5-1.5L8 14',
+  lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
+  finger: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
+  // Unit 3 icons, as drawn on boards L34-02, L35-02, L35-05 and L32-02.
+  hand: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
   block: 'M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8',
-  talk: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
-  code: 'M9 8l-4 4 4 4M15 8l4 4-4 4',
-  pencil: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
-  video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  talk: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12',
+  pencil: 'M14 4l6 6-9 9H5v-6z',
+  video: 'M5 6h9a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zM16 10l5-3v10l-5-3z',
+  candy: 'M12 7a5 5 0 100 10 5 5 0 000-10zM7 12L3 9v6zM17 12l4-3v6z',
+  food: 'M4 11h16M6 11v8M18 11v8M8 4v4M12 4v4M16 4v4',
+  bed: 'M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 14h18M7 9V6',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  click1: 'M9 3v4M5 5l2 2M3 9h4M10 9l9 4-4 1-1 4z',
+  click2: 'M8 3v3M4 5l2 2M2 9h3M9 9l9 4-4 1-1 4zM16 4l1 1M19 7l1 1',
+  drag: 'M8 13V6a1.5 1.5 0 013 0v6M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v7c0 4-2 7-6 7-3 0-4-2-6-5l-2-3a1.5 1.5 0 012.5-1.5L8 13',
+  file: 'M7 3h7l5 5v13H7zM14 3v5h5',
+  folder: 'M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+  bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  brush: 'M4 20c2 0 4-1 4-3a2 2 0 10-4 0M8 17L19 6a2 2 0 00-3-3L5 14',
+  eraser: 'M7 20h10M5 15l8-8 5 5-6 6H8z',
+  bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
+  shapes: 'M4 13h7v7H4zM17 4a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM17 14l4 6h-8z',
+  undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z',
+  next: 'M9 6l6 6-6 6',
+  calc: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2',
+  restore: 'M20 12a8 8 0 11-2.3-5.6M20 4v5h-5',
 };
 
+/** Board icons drawn as line art at 24×24 (L14-05 item tiles, L23-03 note). */
+function LineIcon({ name, size = 26, color = 'currentColor', width = 2.2 }: { name: string; size?: number; color?: string; width?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/** A long arrow pointing to the inline end (left in RTL), as on boards L11-03 and L23-03. */
+function ArrowIcon({ color, size = 38, toEnd = true }: { color: string; size?: number; toEnd?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={toEnd ? 'M19 12H5M11 6l-6 6 6 6' : 'M5 12h14M13 6l6 6-6 6'} />
+    </svg>
+  );
+}
+
+/** Board L21-02: the mouse with its click arcs (one, two) or a drag arrow. */
+function MouseIcon({ kind }: { kind: string }) {
+  const body = (wheel: string) => (
+    <>
+      <rect x="20" y="10" width="24" height="40" rx="12" fill="#fff" stroke="#240F60" strokeWidth="3" />
+      <path d="M32 10v14M20 24h24" stroke="#240F60" strokeWidth="3" />
+      <rect x="29.5" y="15" width="5" height="7" rx="2.5" fill={wheel} />
+    </>
+  );
+  return (
+    <svg className={styles.mouseIcon} width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      {kind === 'drag' ? (
+        <>
+          <g transform="translate(-6 4)">{body('#2BB3A3')}</g>
+          <path d="M42 40h14M50 34l6 6-6 6" fill="none" stroke="#FE7101" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <>
+          {body('#FFBE21')}
+          <path d="M14 16 a8 8 0 0 1 8 -8" fill="none" stroke="#FE7101" strokeWidth="3" strokeLinecap="round" />
+          {kind === 'click2' && <path d="M9 16 a13 13 0 0 1 13 -13" fill="none" stroke="#FE7101" strokeWidth="3" strokeLinecap="round" />}
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Board L23-01: the cluttered desktop's files, each a different colour and kind, in board order. */
+const MESSY: [string, 'lines' | 'plain' | 'dot' | 'photo'][] = [
+  ['#B9AFCB', 'lines'],
+  ['#FF8A65', 'plain'],
+  ['#7CC3EA', 'dot'],
+  ['#B9AFCB', 'plain'],
+  ['#9EE0D6', 'lines'],
+  ['#FFBE21', 'plain'],
+  ['#F7A9C4', 'photo'],
+  ['#B9AFCB', 'lines'],
+];
+function MessyFile({ k }: { k: number }) {
+  const [color, kind] = MESSY[k % MESSY.length]!;
+  return (
+    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M38 6v12h12" fill={color} stroke={color} strokeWidth="3" strokeLinejoin="round" />
+      {kind === 'lines' && <path d="M20 30h22M20 37h22M20 44h16" stroke="#B9AFCB" strokeWidth="3" strokeLinecap="round" />}
+      {kind === 'dot' && <circle cx="31" cy="38" r="8" fill="#FFBE21" />}
+      {kind === 'photo' && (
+        <>
+          <rect x="19" y="28" width="24" height="22" rx="3" fill="#B9D7FF" />
+          <circle cx="31" cy="40" r="6" fill="#8C84A3" />
+          <path d="M26 35l2-4 2 4M32 35l2-4 2 4" fill="#8C84A3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Board L23-02: a sheet of paper with a folded corner and a gold dot. */
+function FileSheet() {
+  return (
+    <svg width="110" height="110" viewBox="0 0 64 64" aria-hidden="true" style={{ flex: 'none' }}>
+      <path d="M14 6h24l12 12v38a2 2 0 01-2 2H14a2 2 0 01-2-2V8a2 2 0 012-2z" fill="#fff" stroke="#7CC3EA" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M38 6v12h12" fill="#7CC3EA" stroke="#7CC3EA" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="31" cy="38" r="8" fill="#FFBE21" />
+    </svg>
+  );
+}
+
 function ItemImage({ image, big }: { image?: string; big?: boolean }) {
+  const sized = usePropStyle(image);
   if (!image) return null;
   if (image.startsWith('icon:')) {
     const d = ICONS[image.slice(5)];
@@ -291,6 +644,8 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
       </span>
     );
   }
+  if (image.startsWith('mouse:')) return <MouseIcon kind={image.slice(6)} />;
+  if (image === 'sheet') return <FileSheet />;
   if (image.startsWith('bulbs:')) {
     const n = Number(image.slice(6));
     const pattern = n === 1 ? [1] : [1, 0, 1, 1, 0];
@@ -306,35 +661,38 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
     return <PixelGrid grid={[[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]} size={14} />;
   }
   return (
-    <span className={styles.itemImage} data-big={big || undefined}>
-      <img src={propSrc(image)} alt="" />
+    <span className={styles.itemImage} data-big={big || undefined} style={sized ? { height: 'auto' } : undefined}>
+      <img src={propSrc(image)} alt="" style={sized} />
     </span>
   );
 }
 
 const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3' };
 
+/** Board L35-03: pastel slices, drawn clockwise from the top. */
+const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC' };
+
 function Donut({ items }: { items: PanelItem[] }) {
   const total = items.reduce((a, b) => a + (b.value ?? 1), 0);
-  const r = 70;
+  const r = 100;
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <svg className={styles.donut} width="190" height="190" viewBox="0 0 190 190" role="img" aria-label={items.map((i) => i.label).join('، ')}>
+    <svg className={styles.donut} width="240" height="240" viewBox="-28 -28 276 276" role="img" aria-label={items.map((i) => i.label).join('، ')}>
       {items.map((it) => {
         const len = ((it.value ?? 1) / total) * c;
         const el = (
           <circle
             key={it.label}
-            cx="95"
-            cy="95"
+            cx="110"
+            cy="110"
             r={r}
             fill="none"
-            stroke={TONE_COLORS[it.tone ?? 'lilac']}
-            strokeWidth="34"
-            strokeDasharray={`${len - 3} ${c - len + 3}`}
+            stroke={DONUT_COLORS[it.tone ?? 'lilac']}
+            strokeWidth="44"
+            strokeDasharray={`${len} ${c - len}`}
             strokeDashoffset={-offset}
-            transform="rotate(-90 95 95)"
+            transform="rotate(-90 110 110)"
           />
         );
         offset += len;
@@ -344,79 +702,272 @@ function Donut({ items }: { items: PanelItem[] }) {
   );
 }
 
-/** 3.1: devices joined by glowing lines ("network"), or one message copied to many devices ("spread"). */
+/** The unknown sender's picture on the message cards (boards L31-01, L32-01, L34-07): a grey person. */
+function Avatar({ size, icon }: { size: number; icon: number }) {
+  return (
+    <span className={styles.avatarDot} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="9" r="4" />
+        <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+      </svg>
+    </span>
+  );
+}
+
+/** Device pictures on the 3.1 boards (24×24 line art). */
+const DEVICE: Record<'phone' | 'laptop' | 'tablet', ReactNode> = {
+  phone: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+      <path d="M11 18.5h2" />
+    </>
+  ),
+  laptop: (
+    <>
+      <rect x="4" y="5" width="16" height="11" rx="1.5" />
+      <path d="M2 19h20" />
+    </>
+  ),
+  tablet: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
+};
+
+/** A white 64px tile with a coloured border and pressed shadow, and a device in it (boards L31-02, L31-03). */
+function DeviceTile({ x, y, color, kind }: { x: number; y: number; color: string; kind: keyof typeof DEVICE }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x="0" y="5" width="64" height="64" rx="20" fill={color} />
+      <rect x="1.5" y="1.5" width="61" height="61" rx="18.5" fill="#fff" stroke={color} strokeWidth="3" />
+      <svg x="16" y="16" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        {DEVICE[kind]}
+      </svg>
+    </g>
+  );
+}
+
+/** A message on a gold tile (board L31-03): size, tile colour, icon size. */
+function Envelope({ x, y, size, fill, icon }: { x: number; y: number; size: number; fill: string; icon: number }) {
+  const at = (size - icon) / 2;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x="0" y="4" width={size} height={size} rx="12" fill="rgba(36,15,96,.12)" />
+      <rect x="0" y="0" width={size} height={size} rx="12" fill={fill} />
+      <svg x={at} y={at} width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </svg>
+    </g>
+  );
+}
+
+/**
+ * 3.1, as drawn on the boards: devices on coloured tiles joined to the globe (L31-02, "network"),
+ * or one message from «جهازي» copied to more and more devices (L31-03, "spread").
+ * Coordinates are the board's (764 wide). The lines light up when the voice reaches the drawing.
+ */
 function Network({ mode, origin, glow }: { mode: 'network' | 'spread'; origin?: string; glow: boolean }) {
   if (mode === 'spread') {
-    const columns = [[150], [90, 210], [50, 110, 170, 230]];
+    // The board's curves: from the phone to the first copies, then from each copy to two more.
+    const curve = (x1: number, y1: number, c1: number, c2: number, x2: number, y2: number) => `M${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}`;
+    const middle = [40, 145, 250];
+    const ends = [
+      [40, 10],
+      [40, 80],
+      [145, 120],
+      [145, 175],
+      [250, 215],
+      [250, 280],
+    ];
     return (
-      <svg className={styles.network} data-glow={glow || undefined} viewBox="0 0 760 270" role="img" aria-label="رسالة تخرج من جهاز، ثم تُنسخ وتصل إلى أجهزة كثيرة">
-        {columns.slice(1).map((col, ci) =>
-          col.map((y, k) => {
-            const prev = columns[ci]![Math.floor(k / 2)]!;
-            const x1 = 560 - ci * 200;
-            return <line key={`${ci}-${k}`} x1={x1} y1={prev} x2={x1 - 200} y2={y} />;
-          }),
-        )}
-        <line x1="680" y1="150" x2="560" y2="150" />
-        {columns.map((col, ci) => col.map((y, k) => <Envelope key={`${ci}-${k}`} x={560 - ci * 200} y={y} />))}
-        <g transform="translate(680 150)">
-          <rect x="-20" y="-30" width="40" height="60" rx="8" className={styles.netDevice} />
-          <text y="52" textAnchor="middle" className={styles.netLabel}>
-            {origin}
-          </text>
+      <svg className={styles.network} data-mode="spread" data-glow={glow || undefined} viewBox="0 0 764 290" role="img" aria-label="رسالة تخرج من جهاز، ثم تُنسخ وتصل إلى أجهزة كثيرة">
+        <g className={styles.netPaths}>
+          {middle.map((y) => (
+            <path key={y} d={curve(640, 145, 520, 420, 300, y)} />
+          ))}
+          {ends.map(([from, to]) => (
+            <path key={`${from}-${to}`} d={curve(260, from!, 200, 160, 110, to!)} />
+          ))}
         </g>
+        <DeviceTile x={648} y={113} color="#6D2EC1" kind="phone" />
+        <text x="680" y="205" textAnchor="middle" className={styles.netLabel}>
+          {origin}
+        </text>
+        <Envelope x={470} y={122} size={46} fill="#FFBE21" icon={27} />
+        {[17, 122, 227].map((y) => (
+          <Envelope key={y} x={276} y={y} size={40} fill="#FFD36B" icon={24} />
+        ))}
+        {[-6, 64, 104, 160, 200, 264].map((y) => (
+          <Envelope key={y} x={80} y={y} size={34} fill="#FFE6A8" icon={20} />
+        ))}
       </svg>
     );
   }
-  const devices = [
-    [120, 60],
-    [250, 40],
-    [640, 60],
-    [120, 210],
-    [450, 230],
-    [640, 210],
+  const lines: [number, number, number, number, string][] = [
+    [382, 150, 120, 70, '#FFD36B'],
+    [382, 150, 120, 230, '#9EE0D6'],
+    [382, 150, 640, 70, '#FFD36B'],
+    [382, 150, 640, 230, '#9EE0D6'],
+    [382, 150, 250, 40, '#B9D7FF'],
+    [382, 150, 520, 260, '#B9D7FF'],
+    [120, 70, 250, 40, '#EDE6F9'],
+    [640, 230, 520, 260, '#EDE6F9'],
+  ];
+  const devices: [number, number, string, keyof typeof DEVICE][] = [
+    [88, 38, '#FFD36B', 'phone'],
+    [88, 198, '#9EE0D6', 'laptop'],
+    [608, 38, '#FFD36B', 'tablet'],
+    [608, 198, '#9EE0D6', 'phone'],
+    [218, 8, '#B9D7FF', 'laptop'],
+    [488, 228, '#B9D7FF', 'tablet'],
   ];
   return (
-    <svg className={styles.network} data-glow={glow || undefined} viewBox="0 0 760 270" role="img" aria-label="أجهزة كثيرة متصلة بالإنترنت بخطوط مضيئة">
-      {devices.map(([x, y], i) => (
-        <line key={i} x1={380} y1={135} x2={x} y2={y} />
-      ))}
-      <circle cx="380" cy="135" r="34" className={styles.netHub} />
-      <path d="M380 113a22 22 0 100 44 22 22 0 000-44zM358 135h44M380 113c-8 8-8 36 0 44M380 113c8 8 8 36 0 44" className={styles.netGlobe} />
-      {devices.map(([x, y], i) => (
-        <rect key={i} x={x! - 18} y={y! - 18} width="36" height="36" rx="9" className={styles.netDevice} />
+    <svg className={styles.network} data-mode="network" data-glow={glow || undefined} viewBox="0 0 764 300" role="img" aria-label="أجهزة كثيرة متصلة بالإنترنت بخطوط ملوّنة">
+      <defs>
+        <radialGradient id="netGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#F3EDF9" />
+          <stop offset="0.7" stopColor="#fff" />
+        </radialGradient>
+      </defs>
+      <rect width="764" height="300" rx="24" fill="url(#netGlow)" />
+      <g className={styles.netLines}>
+        {lines.map(([x1, y1, x2, y2, c], i) => (
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} />
+        ))}
+      </g>
+      <circle cx="382" cy="150" r="62" fill="rgba(109,46,193,.15)" />
+      <circle cx="382" cy="150" r="50" fill="#6D2EC1" />
+      <svg x="355" y="123" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+      </svg>
+      {devices.map(([x, y, c, k], i) => (
+        <DeviceTile key={i} x={x} y={y} color={c} kind={k} />
       ))}
     </svg>
   );
 }
 
-function Envelope({ x, y }: { x: number; y: number }) {
+/** Salma's drawing in 2.4: a sun with a black line across it. */
+function SunScribble() {
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x="-15" y="-11" width="30" height="22" rx="4" className={styles.netEnvelope} />
-      <path d="M-15 -9l15 10 15-10" className={styles.netEnvelopeFlap} />
-    </g>
+    <svg width="260" height="190" viewBox="0 0 320 250" role="img" aria-label="شمس، وفوقها خط أسود">
+      <circle cx="150" cy="110" r="46" fill="#FFBE21" />
+      {Array.from({ length: 8 }, (_, k) => (
+        <rect key={k} x="147" y="30" width="6" height="22" rx="3" fill="#FFBE21" transform={`rotate(${k * 45} 150 110)`} />
+      ))}
+      <path d="M40 150c40-60 80 30 120-10s80-60 120-20" fill="none" stroke="#262039" strokeWidth="12" strokeLinecap="round" />
+    </svg>
   );
 }
 
 /* ================= other templates ================= */
 
-export function OffscreenPanel({ title, steps, note, reached, all }: { title: string | null; steps: string[]; note: string | null; reached: number; all: boolean }) {
+/** Where the voice is in the panel: sentence of the slide, and the word in that sentence. */
+export interface PanelRead {
+  sentence: number;
+  word: number;
+  length: number;
+}
+
+/** Words of a text with the read-along states: all upcoming, the k-th now, or all read. */
+function PanelWords({ text, current }: { text: string; current: number | 'next' | 'read' }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((w, k) => (
+        <span
+          key={k}
+          className={styles.word}
+          data-state={current === 'read' ? 'read' : current === 'next' ? 'next' : k === current ? 'now' : k < current ? 'read' : 'next'}
+        >
+          {w}
+          {k < words.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Off-screen activity (CLAUDE.md §8): the spoken steps are read along in the panel; the gold
+ * highlight runs on the step text. A sentence said for two steps (2.2) is shared between them by
+ * word count; a sentence that is no step (the opening call, e.g. «حان وقت المغامرة!») lights the title.
+ */
+export function OffscreenPanel({
+  title,
+  steps,
+  stepAt,
+  note,
+  moreNotes,
+  reached,
+  all,
+  read,
+  onReplay,
+}: {
+  title: string | null;
+  steps: string[];
+  /** Sentence of the slide at which each step appears (the step is shown as its sentence is read). */
+  stepAt: number[];
+  note: string | null;
+  /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
+  moreNotes?: ParentNote[];
+  reached: number;
+  all: boolean;
+  /** The voice in the panel, or null when no panel line is being read. */
+  read: PanelRead | null;
+  /** «اسمع مرة أخرى» in the panel, when no bubble carries it. */
+  onReplay?: () => void;
+}) {
+  const count = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  // highlight position for each step (and the title) for the sentence being read
+  const stepState = (i: number): number | 'next' | 'read' => {
+    if (!read) return 'read';
+    if (stepAt[i]! < read.sentence) return 'read';
+    if (stepAt[i]! > read.sentence) return 'next';
+    const group = steps.map((_, k) => k).filter((k) => stepAt[k] === read.sentence);
+    const total = group.reduce((a, k) => a + count(steps[k]!), 0);
+    const pos = read.word < 0 ? -1 : Math.floor((Math.min(read.word, read.length) / Math.max(1, read.length)) * total);
+    let from = 0;
+    for (const k of group) {
+      const n = count(steps[k]!);
+      if (k === i) return pos < from ? 'next' : pos >= from + n ? 'read' : pos - from;
+      from += n;
+    }
+    return 'read';
+  };
+  const titleState: number | 'read' =
+    read && title && !stepAt.includes(read.sentence) && read.word >= 0 && read.word < read.length
+      ? Math.floor((read.word / Math.max(1, read.length)) * count(title))
+      : 'read';
   return (
     <div className={styles.offscreen}>
-      <h2 className={styles.panelTitle}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-orange)" strokeWidth="2.6" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 11l8-7 8 7v9H4z" />
+      <h2 className={styles.panelTitle} data-offscreen="" data-missing={title ? undefined : 'TODO(content)'}>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FE7101" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 11l8-7 8 7" />
+          <path d="M6 10v10h12V10" />
         </svg>
-        {title}
+        {title && <PanelWords text={title} current={titleState} />}
+        {/* the steps have no bubble, so «اسمع مرة أخرى» sits in the panel */}
+        {all && onReplay && (
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        )}
       </h2>
-      <ol className={styles.steps}>
+      <ol className={styles.steps} aria-live="polite">
         {steps.map((s, i) => (
-          <Appear key={i} as="li" on={all || reached >= i + 1}>
+          <Appear key={i} as="li" on={all || reached >= (stepAt[i] ?? i + 1)}>
             <span className={styles.stepNumber} aria-hidden="true">
               {toArabicDigits(i + 1)}
             </span>
-            {s}
+            <span>
+              <PanelWords text={s} current={stepState(i)} />
+            </span>
           </Appear>
         ))}
       </ol>
@@ -424,18 +975,137 @@ export function OffscreenPanel({ title, steps, note, reached, all }: { title: st
         // The parent note comes last, after the last step has been read.
         <Appear on={all} className={styles.parentNote}>
           <b>ملاحظة للأهل:</b> {note}
+          {moreNotes?.map((m, i) => <MoreNote key={i} note={m} />)}
         </Appear>
       )}
     </div>
   );
 }
 
-export function ReflectionCard({ label, question, hint }: { label?: string; question: string | null; hint?: string }) {
+/** Latin key names (Alt, Shift, Control) drawn as small keys, read left to right inside the Arabic line. */
+function withKeys(text: string) {
+  // two letters or more: «ع / E» stays as written
+  return text.split(/([A-Za-z]{2,}(?:\s*\+\s*[A-Za-z]{2,})*)/).map((part, i) =>
+    /^[A-Za-z]{2}/.test(part) ? (
+      <bdi key={i} dir="ltr" className={styles.noteKeys}>
+        {part.split(/\s*\+\s*/).map((k, j) => (
+          <span key={j}>
+            {j > 0 && ' + '}
+            <kbd>{k}</kbd>
+          </span>
+        ))}
+      </bdi>
+    ) : (
+      part.replace(/\u200f/g, '')
+    ),
+  );
+}
+
+/**
+ * A further parent note (2.2 «لغة الكتابة», also shown in 2.1): a button under the main note; it opens
+ * a card over the steps, and any tap anywhere closes it again (founder, Dec 2026).
+ */
+function MoreNote({ note }: { note: ParentNote }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (button.current?.contains(e.target as Node)) return; // the button toggles by itself
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', close, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', close, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  const p = note.parts;
   return (
-    <div className={styles.reflection}>
+    <span className={styles.moreNote}>
+      <button ref={button} type="button" className={styles.moreNoteButton} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.01" />
+        </svg>
+        <b>ملاحظة للأهل{note.topic ? `: ${note.topic}` : ''}</b>
+        <svg className={styles.moreNoteChevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <span className={styles.moreNoteCard} role="note">
+          {p ? (
+            <>
+              <span className={styles.moreNoteIntro}>{withKeys(p.intro)}</span>
+              <span className={styles.moreNoteLead}>{p.lead}</span>
+              <span className={styles.moreNoteRows}>
+                {p.rows.map((r) => (
+                  <span key={r.device} className={styles.moreNoteRow}>
+                    <b>{r.device}</b>
+                    <span>{withKeys(r.text)}</span>
+                  </span>
+                ))}
+              </span>
+              {p.outro && <span className={styles.moreNoteOutro}>{p.outro}</span>}
+            </>
+          ) : (
+            withKeys(note.text)
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' | 'squares' }) {
+  return (
+    <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
-      <h2>{question}</h2>
-      {hint && <p>{hint}</p>}
+      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>{question}</h2>
+      {hint &&
+        (label ? (
+          // «لا تكتب»: a quiet row with a thinking face (board L31-07)
+          <div className={styles.reflectionHint}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-purple)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" />
+              <path d="M9 10h.01M15 10h.01M8.5 14.5c2 2 5 2 7 0" />
+            </svg>
+            <p>{hint}</p>
+          </div>
+        ) : icon === 'squares' ? (
+          // board L13-08: floor tiles and a squared notebook page with a smile, beside the hint
+          <div className={styles.reflectionRow}>
+            <span className={styles.squarePics} aria-hidden="true">
+              <span className={styles.floorTiles}>
+                {Array.from({ length: 16 }, (_, i) => (
+                  <span key={i} data-dark={(Math.floor(i / 4) + i) % 2 === 1 || undefined} />
+                ))}
+              </span>
+              <span className={styles.notebook}>
+                {[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0].map((v, i) => (
+                  <span key={i} data-on={v === 1 || undefined} />
+                ))}
+              </span>
+            </span>
+            <p>{hint}</p>
+          </div>
+        ) : icon === 'pixels' ? (
+          // board L13-08: a small dot picture beside the hint
+          <div className={styles.reflectionRow}>
+            <PixelGrid grid={[[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]} size={14} />
+            <p>{hint}</p>
+          </div>
+        ) : (
+          <p>{hint}</p>
+        ))}
     </div>
   );
 }
@@ -455,9 +1125,21 @@ export function ClosingCard({ summary, number }: { summary: string | null; numbe
   );
 }
 
-export function UnitClosingCard({ name, summary, image }: { name: string; summary: string | null; image: { src: string; alt: string } }) {
+export function UnitClosingCard({
+  name,
+  summary,
+  image,
+  layout = 'wide',
+}: {
+  name: string;
+  summary: string | null;
+  image: { src: string; alt: string };
+  layout?: 'wide' | 'tall';
+}) {
+  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10: one column, centred.
   return (
-    <div className={styles.unitCard}>
+    <div className={styles.unitCard} data-layout={layout}>
+      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
         <span>حصلت على شارة</span>
         <h2>{name}</h2>
@@ -469,7 +1151,31 @@ export function UnitClosingCard({ name, summary, image }: { name: string; summar
           اطبع شارتك
         </button>
       </div>
-      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
+    </div>
+  );
+}
+
+/**
+ * The child's welcome card hung on the library door (board L24-10): the card saved in lesson 2.4
+ * on this device, or its printed line with an empty signature in guest mode without a saved card.
+ */
+export function DoorCard({ box, text }: { box: { left: number; top: number; width: number; height: number }; text: string | null }) {
+  const [image, setImage] = useState<string | null>(null);
+  useEffect(() => setImage(savedCard()?.image ?? null), []);
+  return (
+    <div className={styles.doorCard} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
+      {image ? (
+        <img src={image} alt="" />
+      ) : (
+        <>
+          {text && <span className={styles.doorCardText}>{text}</span>}
+          <span className={styles.doorCardFrom}>من:</span>
+        </>
+      )}
+      <i data-pin="tl" />
+      <i data-pin="tr" />
+      <i data-pin="bl" />
+      <i data-pin="br" />
     </div>
   );
 }
@@ -479,29 +1185,54 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
     <>
       {cards.map((c, i) => {
         const pos: CSSProperties = { width: c.width, height: c.height, left: c.left, top: c.top, right: c.right, bottom: c.bottom };
+        if (c.kind === 'window')
+          return (
+            <div key={i} className={styles.sceneWindow} style={pos} data-obstacle="" data-scene-card={c.kind}>
+              <div className={styles.windowBar} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <b>{c.title}</b>
+              </div>
+              <div className={styles.sceneWindowBody}>
+                {c.text && <p className={c.wavy ? styles.wavyText : undefined}>{c.text}</p>}
+                {c.desktop && (
+                  <div className={styles.messyDesktop}>
+                    {c.desktop.map((n, k) => (
+                      <span key={n}>
+                        <MessyFile k={k} />
+                        {n}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {c.drawing === 'sunScribble' && <SunScribble />}
+              </div>
+            </div>
+          );
         if (c.kind === 'sign')
           return (
-            <div key={i} className={styles.placeSign} style={pos}>
+            <div key={i} className={styles.placeSign} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
             </div>
           );
         if (c.kind === 'board')
           return (
-            <div key={i} className={styles.sceneBoard} style={pos}>
+            <div key={i} className={styles.sceneBoard} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
             </div>
           );
         if (c.kind === 'password')
           return (
-            <div key={i} className={styles.sceneCard} style={pos}>
+            <div key={i} className={styles.sceneCard} style={pos} data-obstacle="" data-scene-card={c.kind}>
               <span className={styles.sceneCardHead}>{c.title}</span>
               <span className={styles.passwordField}>{c.text}</span>
             </div>
           );
         if (c.kind === 'notice')
           return (
-            <div key={i} className={styles.sceneNotice} style={pos}>
-              <span className={styles.avatarDot} aria-hidden="true" />
+            <div key={i} className={styles.sceneNotice} style={pos} data-obstacle="" data-scene-card={c.kind}>
+              <Avatar size={46} icon={26} />
               <span>
                 <b>{c.title}</b>
                 <span>{c.text}</span>
@@ -509,9 +1240,9 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
             </div>
           );
         return (
-          <div key={i} className={styles.sceneMessage} style={pos}>
+          <div key={i} className={styles.sceneMessage} style={pos} data-obstacle="" data-scene-card={c.kind}>
             <div className={styles.sceneMessageHead}>
-              <span className={styles.avatarDot} aria-hidden="true" />
+              <Avatar size={38} icon={22} />
               <b>{c.title}</b>
             </div>
             <div className={styles.sceneMessageBody}>

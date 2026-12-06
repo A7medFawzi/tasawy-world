@@ -72,6 +72,14 @@
         "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
+      },
+      "optionImages": {
+        "نكتب له": "prop_keyboard",
+        "نتكلّم معه": "prop_mic",
+        "نلمس الشاشة": "prop_tablet_touch"
+      },
+      "quizHint": {
+        "text": "اختر طريقة"
       }
     },
     {
@@ -122,12 +130,6 @@
             "at": 5
           }
         ]
-      },
-      "founder": {
-        "source": "founder decision, 4 Dec 2026 (to be added to the lesson scripts)",
-        "appendToLine": {
-          "0": "وشاشة اللمس نلمسها بأصابعنا."
-        }
       }
     },
     {
@@ -264,6 +266,10 @@
         "plate": false,
         "height": 320,
         "right": 81
+      },
+      "promptImage": {
+        "prop": "prop_phone",
+        "height": 110
       }
     },
     {
@@ -277,7 +283,12 @@
         "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
-      }
+      },
+      "promptImage": {
+        "prop": "prop_speakers",
+        "height": 120
+      },
+      "optionsRow": true
     },
     {
       "n": 9,
@@ -291,7 +302,8 @@
         "plate": false,
         "height": 350,
         "right": 124
-      }
+      },
+      "ideaFirst": true
     },
     {
       "n": 10,

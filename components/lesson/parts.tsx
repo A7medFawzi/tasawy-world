@@ -15,16 +15,12 @@ export function TopBar({
   index,
   total,
   onExit,
-  muted,
-  onToggleSound,
 }: {
   number: string;
   title: string;
   index: number;
   total: number;
   onExit: () => void;
-  muted: boolean;
-  onToggleSound: () => void;
 }) {
   return (
     <header className={styles.topBar}>
@@ -37,15 +33,6 @@ export function TopBar({
         <span className={styles.lessonChip}>{`الدرس ${lessonNumber(number)}`}</span>
         <h1 className={styles.lessonTitle}>{title}</h1>
       </div>
-      <button
-        type="button"
-        className={styles.roundButton}
-        aria-pressed={!muted}
-        aria-label="الصوت"
-        onClick={onToggleSound}
-      >
-        <SpeakerIcon muted={muted} />
-      </button>
       <div
         className={styles.dots}
         role="progressbar"
@@ -60,15 +47,6 @@ export function TopBar({
         ))}
       </div>
     </header>
-  );
-}
-
-function SpeakerIcon({ muted }: { muted: boolean }) {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--tasawi-deep)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-lilac)" />
-      {muted ? <path d="M17 9l4 6M21 9l-4 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
-    </svg>
   );
 }
 
@@ -118,6 +96,7 @@ export function Bubble({
   visible,
   large,
   size = 0,
+  fontSize,
   ref,
 }: {
   speaker: Line['speaker'];
@@ -133,8 +112,11 @@ export function Bubble({
   large?: boolean;
   /** 0 = normal text; 1, 2 = smaller text, used when a long sentence would come too close to a head. */
   size?: number;
+  /** Text size from the board (overrides `size`). */
+  fontSize?: number | null;
   ref?: Ref<HTMLDivElement>;
 }) {
+  const textStyle = fontSize ? { fontSize, lineHeight: 1.85 } : bubbleTextStyle(size, Boolean(large));
   return (
     <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>
@@ -142,32 +124,75 @@ export function Bubble({
         <b className={styles.speakerName}>{SPEAKER_NAMES[speaker]}</b>
         {total > 1 && <span className={styles.counter}>{`${toArabicDigits(count)} من ${toArabicDigits(total)}`}</span>}
       </div>
-      <p className={styles.bubbleText} aria-live="polite" style={bubbleTextStyle(size, Boolean(large))}>
+      <p className={styles.bubbleText} aria-live="polite" style={textStyle}>
         <ReadAlong words={words} current={word} />
       </p>
-      {tail !== null && <span className={styles.bubbleTail} style={{ left: tail }} aria-hidden="true" />}
-      <button type="button" className={styles.replay} onClick={onReplay}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
+      {tail !== null && (
+        // The boards' tail: one triangle, 40×24, its tip 14 px from its left edge.
+        <svg className={styles.bubbleTail} width="40" height="24" viewBox="0 0 40 24" style={{ left: tail - 14 }} aria-hidden="true" focusable="false">
+          <path d="M0 0H40L14 24Z" fill="#fff" />
         </svg>
+      )}
+      <button type="button" className={styles.replay} onClick={onReplay}>
+        <ReplayIcon />
         اسمع مرة أخرى
       </button>
     </div>
   );
 }
 
+/** Speaker with one sound wave, as on every board's «اسمع مرة أخرى». */
+export function ReplayIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#240F60" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#240F60" stroke="none" />
+      <path d="M16 8.5a5 5 0 010 7" />
+    </svg>
+  );
+}
+
 /* ---------- Characters ---------- */
+
+/**
+ * Sawi's face screen: small round lamps on a dark tile (boards L13-03, L13-04, L13-06). A picture
+ * only (aria-hidden): the slide says in words what it shows.
+ */
+export function LampGrid({ grid, dot, gap, pad, radius, glow }: { grid: number[][]; dot: number; gap: number; pad: number; radius: number; glow: number }) {
+  return (
+    <span
+      className={styles.lampGrid}
+      style={{ gridTemplateColumns: `repeat(${grid[0]!.length}, ${dot}px)`, gap, padding: pad, borderRadius: radius, '--lamp-glow': `${glow}px` } as CSSProperties}
+      aria-hidden="true"
+    >
+      {grid.flat().map((v, i) => (
+        <span key={i} data-on={v === 1 || undefined} style={{ width: dot, height: dot }} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Where Sawi's face screen sits in a pose's picture (image px, measured on the art files), so a
+ * lamp grid can be drawn on it (1.3 s5: his face shows the smile the child drew).
+ */
+const FACE_SCREENS: Record<string, { w: number; h: number; box: [number, number, number, number] }> = {
+  sawi_celebrate: { w: 373, h: 495, box: [128, 78, 144, 90] },
+  sawi_point: { w: 362, h: 496, box: [124, 100, 144, 90] },
+};
 
 export function CharacterFigure({
   image,
   talking,
   visible,
   style,
+  face,
 }: {
   image: CharacterImage;
   talking: boolean;
   visible: boolean;
   style: CSSProperties;
+  /** A 5×5 grid shown on Sawi's face screen. */
+  face?: number[][];
 }) {
   const src = characterSrc(image.asset);
   // A character appears only once its picture has loaded (never a half-drawn or missing figure).
@@ -181,6 +206,9 @@ export function CharacterFigure({
     };
   }, [src]);
   const shown = visible && ready;
+  const screen = face && !image.plate ? FACE_SCREENS[image.asset] : undefined;
+  const writing = image.plate ? undefined : image.writing;
+  const k = screen ? image.height / screen.h : 1;
   if (image.plate) {
     return (
       <div className={styles.plate} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
@@ -191,7 +219,45 @@ export function CharacterFigure({
   return (
     <div className={styles.figure} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
-      <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+      {screen || writing ? (
+        // drawn on the picture, so it enters and moves with the body (idle and talking motion are on this wrapper)
+        <span className={styles.faceHost}>
+          <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+          {screen && (
+            <span
+              className={styles.faceScreen}
+              data-testid="face-screen"
+              style={{
+                left: `${(screen.box[0] / screen.w) * 100}%`,
+                top: `${(screen.box[1] / screen.h) * 100}%`,
+                width: `${(screen.box[2] / screen.w) * 100}%`,
+                height: `${(screen.box[3] / screen.h) * 100}%`,
+                borderRadius: 26 * k,
+              }}
+            >
+              <LampGrid grid={face!} dot={13 * k} gap={4 * k} pad={0} radius={0} glow={6 * k} />
+            </span>
+          )}
+          {writing && (
+            <span
+              className={styles.writing}
+              data-testid="writing"
+              aria-hidden="true"
+              style={{
+                left: `${writing.box[0] * 100}%`,
+                top: `${writing.box[1] * 100}%`,
+                width: `${writing.box[2] * 100}%`,
+                height: `${writing.box[3] * 100}%`,
+                fontSize: writing.box[3] * image.height * 0.95,
+              }}
+            >
+              {writing.text}
+            </span>
+          )}
+        </span>
+      ) : (
+        <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+      )}
     </div>
   );
 }
@@ -203,16 +269,17 @@ export function FeedbackCard({
   title,
   words,
   word,
-  onReplay,
   size = 0,
   ref,
+  announce,
 }: {
   tone: 'ok' | 'retry' | 'ack';
   title: string | null;
   words: string[];
   word: number;
-  onReplay: () => void;
   size?: number;
+  /** The whole line, for screen readers, when the card shows it one bubble page at a time. */
+  announce?: string;
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
@@ -225,15 +292,10 @@ export function FeedbackCard({
           <b>{title}</b>
         </div>
       )}
-      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]}>
+      {announce && <span className={styles.srOnly}>{announce}</span>}
+      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]} aria-hidden={announce ? true : undefined}>
         <ReadAlong words={words} current={word} />
       </p>
-      <button type="button" className={styles.replay} onClick={onReplay}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--tasawi-deep)" />
-        </svg>
-        اسمع مرة أخرى
-      </button>
     </div>
   );
 }
@@ -363,5 +425,16 @@ export function LoadingIndicator() {
       <span className={styles.spinner} aria-hidden="true" />
       <span className="visually-hidden">جارٍ التحميل</span>
     </div>
+  );
+}
+
+/** A pointing hand that taps on the next thing to press: guidance without words. */
+export function TapCue({ drag }: { drag?: boolean } = {}) {
+  return (
+    <span className={styles.tapCue} data-testid="tap-cue" data-drag={drag || undefined} aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="var(--tasawi-deep)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14z" />
+      </svg>
+    </span>
   );
 }

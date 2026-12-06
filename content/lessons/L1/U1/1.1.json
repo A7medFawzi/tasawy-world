@@ -73,26 +73,36 @@
           "alt": "ساوي يلوّح",
           "height": 320,
           "aspect": 0.6687,
-          "right": 44,
-          "bottom": 62
+          "right": 51,
+          "bottom": 44
         },
         {
           "asset": "salma_welcome",
           "alt": "سلمى ترحّب",
           "height": 350,
           "aspect": 0.7018,
-          "right": 459,
-          "bottom": 56
+          "right": 477,
+          "bottom": 40
         },
         {
           "asset": "adam_wave",
           "alt": "آدم يلوّح",
           "height": 350,
           "aspect": 0.4861,
-          "right": 751,
-          "bottom": 56
+          "right": 766,
+          "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-01",
+          "top": 96,
+          "right": 24,
+          "width": 480,
+          "fontSize": 28,
+          "tailRight": 116
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -100,24 +110,24 @@
             "alt": "ساوي يلوّح",
             "height": 320,
             "aspect": 0.6687,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_welcome",
             "alt": "سلمى ترحّب",
             "height": 350,
             "aspect": 0.7018,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           },
           "adam": {
             "asset": "adam_wave",
             "alt": "آدم يلوّح",
             "height": 350,
             "aspect": 0.4861,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         },
         "2": {
@@ -126,8 +136,8 @@
             "alt": "ساوي يشرح",
             "height": 320,
             "aspect": 0.7298,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           }
         },
         "3": {
@@ -136,8 +146,8 @@
             "alt": "آدم يسأل",
             "height": 350,
             "aspect": 0.4422,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         },
         "4": {
@@ -146,16 +156,16 @@
             "alt": "ساوي يحتفل",
             "height": 320,
             "aspect": 0.7535,
-            "right": 44,
-            "bottom": 62
+            "right": 51,
+            "bottom": 44
           },
           "adam": {
             "asset": "adam_wave",
             "alt": "آدم يلوّح",
             "height": 350,
             "aspect": 0.4861,
-            "right": 751,
-            "bottom": 56
+            "right": 766,
+            "bottom": 40
           }
         }
       },
@@ -193,6 +203,18 @@
           "audio": "L1-U1-1.1-s2-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -226,6 +248,9 @@
             "في نهاية الدرس ستعرف الجواب بنفسك."
           ],
           "audio": "L1-U1-1.1-s2-ack-sawi.mp3"
+        },
+        "hint": {
+          "text": "اختر ما تظنّه"
         }
       }
     },
@@ -245,16 +270,48 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "الكمبيوتر آلة تعمل في ثلاث خطوات. أولًا: يستقبل معلومات، وهذه اسمها مُدخَلات. ثانيًا: يفكّر فيها، وهذه اسمها مُعالَجة. ثالثًا: يعطينا النتيجة، وهذه اسمها مُخرَجات.",
+          "text": "الكمبيوتر آلة تعمل في ثلاث خطوات. أولًا: يستقبل معلومات، وهذه اسمها مُدخَلات.",
           "sentences": [
             "الكمبيوتر آلة تعمل في ثلاث خطوات.",
-            "أولًا: يستقبل معلومات، وهذه اسمها مُدخَلات.",
-            "ثانيًا: يفكّر فيها، وهذه اسمها مُعالَجة.",
+            "أولًا: يستقبل معلومات، وهذه اسمها مُدخَلات."
+          ],
+          "audio": "L1-U1-1.1-s3-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "ثانيًا: يفكّر فيها، وهذه اسمها مُعالَجة.",
+          "sentences": [
+            "ثانيًا: يفكّر فيها، وهذه اسمها مُعالَجة."
+          ],
+          "audio": "L1-U1-1.1-s3-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "ثالثًا: يعطينا النتيجة، وهذه اسمها مُخرَجات.",
+          "sentences": [
             "ثالثًا: يعطينا النتيجة، وهذه اسمها مُخرَجات."
           ],
-          "audio": "L1-U1-1.1-s3-01-sawi.mp3"
+          "audio": "L1-U1-1.1-s3-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -331,6 +388,22 @@
           "audio": "L1-U1-1.1-s4-03-salma.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "propSizes": {
+        "prop_washer": {
+          "height": 120
+        }
+      },
       "column": {
         "asset": "adam_point",
         "alt": "آدم يشير",
@@ -419,6 +492,44 @@
           "audio": "L1-U1-1.1-s5-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_phone": {
+          "height": 62
+        },
+        "prop_spoon": {
+          "height": 62
+        },
+        "prop_tv": {
+          "height": 62
+        },
+        "prop_ball": {
+          "height": 62
+        },
+        "prop_watch": {
+          "height": 62
+        },
+        "prop_book": {
+          "height": 62
+        },
+        "prop_washer": {
+          "height": 62
+        },
+        "prop_pillow": {
+          "height": 62
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -533,6 +644,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 480,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -612,6 +725,8 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 30,
       "column": {
         "asset": "sawi_encourage",
         "alt": "ساوي يشجّع",
@@ -701,9 +816,21 @@
           "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-08",
+          "top": 110,
+          "right": 60,
+          "width": 430,
+          "fontSize": 26,
+          "tailRight": 200
+        }
+      },
       "reflection": {
         "question": "أيّ جهاز فاجأك أن بداخله كمبيوتر؟",
-        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا."
+        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا.",
+        "width": 470,
+        "titleSize": 28
       }
     },
     {
@@ -721,16 +848,34 @@
       "lines": [
         {
           "speaker": "adam",
-          "text": "حان وقت المغامرة! تجوّل في بيتك مع أحد والديك. ارسم خمسة أجهزة تظنّ أن بداخلها كمبيوتر. ثم ضع علامة صحّ على كلّ جهاز يستقبل أوامر منك.",
+          "text": "حان وقت المغامرة!",
           "sentences": [
-            "حان وقت المغامرة!",
+            "حان وقت المغامرة!"
+          ],
+          "audio": "L1-U1-1.1-s9-01-adam.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "تجوّل في بيتك مع أحد والديك. ارسم خمسة أجهزة تظنّ أن بداخلها كمبيوتر. ثم ضع علامة صحّ على كلّ جهاز يستقبل أوامر منك.",
+          "sentences": [
             "تجوّل في بيتك مع أحد والديك.",
             "ارسم خمسة أجهزة تظنّ أن بداخلها كمبيوتر.",
             "ثم ضع علامة صحّ على كلّ جهاز يستقبل أوامر منك."
           ],
-          "audio": "L1-U1-1.1-s9-01-adam.mp3"
+          "audio": "L1-U1-1.1-s9-02-adam.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -745,7 +890,14 @@
           "ارسم خمسة أجهزة تظنّ أن بداخلها كمبيوتر.",
           "ثم ضع علامة صحّ على كلّ جهاز يستقبل أوامر منك."
         ],
-        "parentNote": "اسألوا طفلكم أثناء استخدام أي جهاز: ما المدخل هنا؟ وما المخرج؟"
+        "stepAt": [
+          1,
+          2,
+          3
+        ],
+        "parentNote": "اسألوا طفلكم أثناء استخدام أي جهاز: ما المدخل هنا؟ وما المخرج؟",
+        "panelFrom": 1,
+        "panelLines": 1
       }
     },
     {
@@ -773,6 +925,16 @@
           "audio": "L1-U1-1.1-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L11-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_balloons",
         "alt": "ساوي يحمل بالونات",

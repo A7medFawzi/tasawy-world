@@ -81,26 +81,36 @@
           "alt": "ساوي لا يسمع، والميكروفون مطفأ",
           "height": 320,
           "aspect": 0.5178,
-          "right": 50,
-          "bottom": 62
+          "right": 53,
+          "bottom": 44
         },
         {
           "asset": "salma_welcome",
           "alt": "سلمى ترحّب",
           "height": 350,
           "aspect": 0.7018,
-          "right": 459,
-          "bottom": 56
+          "right": 477,
+          "bottom": 40
         },
         {
           "asset": "adam_point",
           "alt": "آدم يشير",
           "height": 350,
           "aspect": 0.4626,
-          "right": 751,
-          "bottom": 56
+          "right": 765,
+          "bottom": 40
         }
       ],
+      "boardBubbles": {
+        "2": {
+          "board": "L12-01",
+          "top": 96,
+          "right": 480,
+          "width": 400,
+          "fontSize": 26,
+          "tailRight": 140
+        }
+      },
       "moods": {
         "0": {
           "sawi": {
@@ -108,24 +118,24 @@
             "alt": "ساوي لا يسمع، والميكروفون مطفأ",
             "height": 320,
             "aspect": 0.5178,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_welcome",
             "alt": "سلمى ترحّب",
             "height": 350,
             "aspect": 0.7018,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           },
           "adam": {
             "asset": "adam_idle",
             "alt": "آدم",
             "height": 350,
             "aspect": 0.3733,
-            "right": 751,
-            "bottom": 56
+            "right": 765,
+            "bottom": 40
           }
         },
         "2": {
@@ -134,8 +144,8 @@
             "alt": "سلمى قلقة",
             "height": 350,
             "aspect": 0.3802,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           }
         },
         "3": {
@@ -144,8 +154,8 @@
             "alt": "آدم يشير",
             "height": 350,
             "aspect": 0.4626,
-            "right": 751,
-            "bottom": 56
+            "right": 765,
+            "bottom": 40
           }
         },
         "4": {
@@ -154,8 +164,8 @@
             "alt": "ساوي",
             "height": 320,
             "aspect": 0.5434,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           }
         },
         "5": {
@@ -164,16 +174,16 @@
             "alt": "ساوي يلوّح",
             "height": 320,
             "aspect": 0.6687,
-            "right": 50,
-            "bottom": 62
+            "right": 53,
+            "bottom": 44
           },
           "salma": {
             "asset": "salma_celebrate",
             "alt": "سلمى فرحانة",
             "height": 350,
             "aspect": 0.5784,
-            "right": 459,
-            "bottom": 56
+            "right": 477,
+            "bottom": 40
           }
         }
       },
@@ -211,6 +221,19 @@
           "audio": "L1-U1-1.2-s2-01-sawi.mp3"
         }
       ],
+      "panelHeight": 420,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_keyboard": {
+          "height": 110
+        },
+        "prop_mic": {
+          "height": 110
+        },
+        "prop_tablet_touch": {
+          "height": 110
+        }
+      },
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -225,15 +248,18 @@
         "options": [
           {
             "id": "a",
-            "text": "نكتب له"
+            "text": "نكتب له",
+            "image": "/art/props/prop_keyboard.webp"
           },
           {
             "id": "b",
-            "text": "نتكلّم معه"
+            "text": "نتكلّم معه",
+            "image": "/art/props/prop_mic.webp"
           },
           {
             "id": "c",
-            "text": "نلمس الشاشة"
+            "text": "نلمس الشاشة",
+            "image": "/art/props/prop_tablet_touch.webp"
           }
         ],
         "ack": {
@@ -245,6 +271,9 @@
             "هيّا نتعرف عليها."
           ],
           "audio": "L1-U1-1.2-s2-ack-sawi.mp3"
+        },
+        "hint": {
+          "text": "اختر طريقة"
         }
       }
     },
@@ -263,18 +292,41 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "المُدخَلات أجزاء تُدخل المعلومات إلى الكمبيوتر. لوحة المفاتيح نكتب بها. الماوس نختار به. الميكروفون يسمع صوتنا. والكاميرا ترى الصور. وشاشة اللمس نلمسها بأصابعنا.",
+          "text": "المُدخَلات أجزاء تُدخل المعلومات إلى الكمبيوتر. لوحة المفاتيح نكتب بها. الماوس نختار به.",
           "sentences": [
             "المُدخَلات أجزاء تُدخل المعلومات إلى الكمبيوتر.",
             "لوحة المفاتيح نكتب بها.",
-            "الماوس نختار به.",
+            "الماوس نختار به."
+          ],
+          "audio": "L1-U1-1.2-s3-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "الميكروفون يسمع صوتنا. والكاميرا ترى الصور. وشاشة اللمس نلمسها بأصابعنا.",
+          "sentences": [
             "الميكروفون يسمع صوتنا.",
             "والكاميرا ترى الصور.",
             "وشاشة اللمس نلمسها بأصابعنا."
           ],
-          "audio": "L1-U1-1.2-s3-01-sawi.mp3"
+          "audio": "L1-U1-1.2-s3-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 330,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -344,6 +396,18 @@
           "audio": "L1-U1-1.2-s4-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-04",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 400,
+      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -400,15 +464,38 @@
         },
         {
           "speaker": "sawi",
-          "text": "فكرة ذكية يا آدم! العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون. والفم واليدان تُخرجان الكلام والأفعال، مثل السمّاعة والطابعة.",
+          "text": "فكرة ذكية يا آدم! العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون.",
           "sentences": [
             "فكرة ذكية يا آدم!",
-            "العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون.",
+            "العين والأذن تُدخلان المعلومات، مثل الكاميرا والميكروفون."
+          ],
+          "audio": "L1-U1-1.2-s5-02-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "والفم واليدان تُخرجان الكلام والأفعال، مثل السمّاعة والطابعة.",
+          "sentences": [
             "والفم واليدان تُخرجان الكلام والأفعال، مثل السمّاعة والطابعة."
           ],
-          "audio": "L1-U1-1.2-s5-02-sawi.mp3"
+          "audio": "L1-U1-1.2-s5-03-sawi.mp3",
+          "part": 2,
+          "parts": 2
         }
       ],
+      "boardBubbles": {
+        "1": {
+          "board": "L12-05",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "panelTitleSize": 28,
       "column": {
         "asset": "sawi_happy",
         "alt": "ساوي سعيد",
@@ -492,14 +579,36 @@
       },
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "sawi",
           "text": "ضع كلّ جزء في صندوقه.",
           "sentences": [
             "ضع كلّ جزء في صندوقه."
           ],
-          "audio": "L1-U1-1.2-s6-01-narrator.mp3"
+          "audio": "L1-U1-1.2-s6-01-sawi.mp3"
         }
       ],
+      "panelHeight": 480,
+      "panelTitleSize": 28,
+      "propSizes": {
+        "prop_keyboard": {
+          "height": 62
+        },
+        "prop_monitor": {
+          "height": 62
+        },
+        "prop_mouse": {
+          "height": 62
+        },
+        "prop_speakers": {
+          "height": 62
+        },
+        "prop_mic": {
+          "height": 62
+        },
+        "prop_printer": {
+          "height": 62
+        }
+      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -601,6 +710,12 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 480,
+      "propSizes": {
+        "prop_phone": {
+          "height": 110
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -654,7 +769,11 @@
               "title": "رائع!"
             }
           }
-        ]
+        ],
+        "promptImage": {
+          "src": "/art/props/prop_phone.webp",
+          "height": 110
+        }
       }
     },
     {
@@ -681,6 +800,12 @@
           "readsPrompt": true
         }
       ],
+      "panelHeight": 300,
+      "propSizes": {
+        "prop_speakers": {
+          "height": 120
+        }
+      },
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -720,7 +845,12 @@
               "title": "أحسنت!"
             }
           }
-        ]
+        ],
+        "promptImage": {
+          "src": "/art/props/prop_speakers.webp",
+          "height": 120
+        },
+        "optionsRow": true
       }
     },
     {
@@ -738,18 +868,36 @@
       "lines": [
         {
           "speaker": "salma",
-          "text": "العب مع أحد والديك! هو يقول أمرًا، مثل: ارسم شمسًا. هذا هو المُدخَل. أنت تفكّر، وهذه هي المُعالَجة. ثم ترسم، وهذا هو المُخرَج. ثم تبادلا الأدوار!",
+          "text": "العب مع أحد والديك!",
           "sentences": [
-            "العب مع أحد والديك!",
+            "العب مع أحد والديك!"
+          ],
+          "audio": "L1-U1-1.2-s9-01-salma.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "هو يقول أمرًا، مثل: ارسم شمسًا. هذا هو المُدخَل. أنت تفكّر، وهذه هي المُعالَجة. ثم ترسم، وهذا هو المُخرَج. ثم تبادلا الأدوار!",
+          "sentences": [
             "هو يقول أمرًا، مثل: ارسم شمسًا.",
             "هذا هو المُدخَل.",
             "أنت تفكّر، وهذه هي المُعالَجة.",
             "ثم ترسم، وهذا هو المُخرَج.",
             "ثم تبادلا الأدوار!"
           ],
-          "audio": "L1-U1-1.2-s9-01-salma.mp3"
+          "audio": "L1-U1-1.2-s9-02-salma.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
       "column": {
         "asset": "salma_idea",
         "alt": "سلمى لديها فكرة",
@@ -766,7 +914,16 @@
           "ثم ترسم، وهذا هو المُخرَج.",
           "ثم تبادلا الأدوار!"
         ],
-        "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم."
+        "stepAt": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "parentNote": "دعوا طفلكم يسمّي أجزاء الأجهزة في بيتكم.",
+        "panelFrom": 1,
+        "panelLines": 1
       }
     },
     {
@@ -793,6 +950,16 @@
           "audio": "L1-U1-1.2-s10-01-sawi.mp3"
         }
       ],
+      "boardBubbles": {
+        "0": {
+          "board": "L12-10",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",

@@ -36,6 +36,7 @@ function checkPoint(file, where, p) {
 function checkText(file, where, text) {
   if (typeof text !== 'string' || !text.trim()) return fail(file, `${where}: missing text`);
   if (RETIRED.test(text)) fail(file, `${where}: uses a retired name («روبي»)`);
+  if (text.includes("‖")) fail(file, `${where}: «‖» (bubble split) must be removed by the importer`);
 }
 
 // Units
@@ -144,7 +145,12 @@ for (const file of lessonFiles) {
     slideIds.add(s.id);
     if (!TEMPLATES.has(s.template)) fail(file, `${at}: unknown template ${s.template}`);
     if (!fs.existsSync(path.join(root, 'public', s.background?.src ?? ''))) fail(file, `${at}: background not found ${s.background?.src}`);
-    for (const c of [...(s.cast ?? []), ...(s.column ? [s.column] : []), ...Object.values(s.castFromLine ?? {}).flat()]) {
+    for (const c of [
+      ...(s.cast ?? []),
+      ...(s.column ? [s.column] : []),
+      ...Object.values(s.moods ?? {}).flatMap((m) => Object.values(m)),
+    ]) {
+      for (const k of ['height', 'aspect']) if (!Number.isFinite(c[k]) || c[k] <= 0) fail(file, `${at}: character ${c.asset} has no valid ${k}`);
       if (!charMap[c.asset]) fail(file, `${at}: character ${c.asset} is not in content/characters/map.json`);
       else if (charMap[c.asset].missing) missingArt.add(c.asset);
       if (!ARABIC.test(c.alt ?? '')) fail(file, `${at}: character ${c.asset} needs Arabic alt text`);
@@ -175,8 +181,10 @@ for (const file of lessonFiles) {
     }
     if (s.order && (s.order.steps?.length ?? 0) < 2) fail(file, `${at}: order needs at least two steps`);
     if (s.bits?.solution && s.bits.solution.flat().length !== s.bits.size ** 2) fail(file, `${at}: bits solution size`);
+    if (s.bits?.solution && s.bits.attemptCells && s.bits.solution.flat().filter(Boolean).length !== s.bits.attemptCells)
+      fail(file, `${at}: the solution has ${s.bits.solution.flat().filter(Boolean).length} lit cells but the scripts say an attempt is ${s.bits.attemptCells}`);
     for (const it of [...(s.panel?.items ?? []), ...(s.panel?.groups ?? [])]) {
-      if (it.image && !it.image.includes(':') && it.image !== 'pixels' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
+      if (it.image && !it.image.includes(':') && it.image !== 'pixels' && it.image !== 'sheet' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
         fail(file, `${at}: panel image not found ${it.image}`);
     }
   }

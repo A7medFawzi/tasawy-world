@@ -2,19 +2,22 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CharacterImage, Lesson, Slide } from '@/lib/lesson-types';
+import type { BoardBubble, CharacterImage, Lesson, Line, Slide } from '@/lib/lesson-types';
 import type { Unit } from '@/lib/content-types';
 import { Stage } from '@/components/Stage/Stage';
-import { isMuted, onMutedChange, playMelody, setMuted } from '@/engine/sound';
+import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
+import { TIMING } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
-import { bubbleProblems, placeBubble, type Box } from '@/engine/bubble-layout';
+import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
-import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityResult } from './activities';
-import { ClosingCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard } from './panels';
+import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
+import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
+import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard, type PanelRead } from './panels';
+import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
 
 interface PlayerProps {
@@ -34,7 +37,6 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   const slideIds = useMemo(() => lesson.slides.map((s) => s.id), [lesson]);
   const [index, setIndex] = useState<number | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
-  const [muted, setMutedState] = useState(false);
   /** Voice may only start after a tap: the first slide shown waits for «ابدأ». */
   const [started, setStarted] = useState(false);
   /** The first two slides' images are ready: «ابدأ» can be tapped. */
@@ -47,12 +49,10 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     const saved = p.lessons[lesson.id];
     setDone(new Set(saved?.status === 'started' ? saved.doneSlides : []));
     setIndex(Math.max(0, slideIds.indexOf(id)));
-    setMutedState(isMuted());
-    const off = onMutedChange(setMutedState);
-    return () => {
-      off();
-      stopVoice();
-    };
+    // The lesson boards have no sound toggle (it was only a test control on L11-Celebrate), so an
+    // earlier mute must not silence the lesson with no way to undo it.
+    setMuted(false);
+    return () => stopVoice();
   }, [lesson.id, slideIds]);
 
   const slide = index === null ? null : lesson.slides[index]!;
@@ -101,6 +101,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
   const isClosing = slide.template === 'closing' || slide.template === 'unit-closing';
   const slideDone = done.has(slide.id) || isClosing;
+  const closingReady = isClosing && started && done.has(slide.id) && !leaving;
 
   return (
     <main className={`tasawi-kids ${styles.lessonRoot}`}>
@@ -124,22 +125,22 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
             stopVoice();
             router.push(mapHref);
           }}
-          muted={muted}
-          onToggleSound={() => setMuted(!muted)}
         />
         {!started && <StartButton ready={firstReady} onStart={() => setStarted(true)} />}
         {isClosing ? (
+          // Founder (Dec 2026): the end buttons wait, like Next, until the closing line has been said
+          // and the «أحسنت» card is up (the slide completes when its line ends).
           <div className={styles.closingButtons}>
-            <button type="button" className={styles.secondaryButton} onClick={() => router.push(mapHref)}>
+            <button type="button" className={styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
             </button>
             {slide.template === 'closing' && nextLessonHref && (
-              <button type="button" className={styles.primaryButton} onClick={() => router.push(nextLessonHref)}>
+              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextLessonHref)}>
                 الدرس التالي
               </button>
             )}
             {slide.template === 'unit-closing' && nextUnitHref && (
-              <button type="button" className={styles.primaryButton} onClick={() => router.push(nextUnitHref)}>
+              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextUnitHref)}>
                 الوحدة التالية
               </button>
             )}
@@ -167,16 +168,22 @@ function panelModeOf(slide: Slide): PanelMode {
 }
 
 function itemCountOf(slide: Slide): number {
+  // 1.3 s6: the grid rows come in one by one; the options appear later, once every row is lit
+  if (slide.quiz?.rowReveal && slide.quiz.grid) return slide.quiz.grid.length;
   if (slide.quiz) return slide.quiz.options.length;
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
   return 1;
 }
 
-/** Feedback poses (CLAUDE.md §8): exploring → curious, correct → happy, try again → encourage. */
+/**
+ * Sawi on answers (decisions log, 5 Dec 2026): while the question is asked, a head-only portrait in
+ * the plate; correct → `sawi_celebrate`, full body. Wrong → `sawi_encourage`: the only file is a
+ * head-and-thumb portrait, so it stays in the plate until a full-body pose is drawn (art request).
+ */
 const EXPRESSIONS = {
   rest: () => figure('sawi_curious'),
-  ok: () => figure('sawi_happy'),
+  ok: () => figure('sawi_celebrate'),
   retry: () => figure('sawi_encourage'),
 };
 
@@ -225,12 +232,39 @@ function SlideView({
     reducedMotion,
     start: ready && started,
     audioFor: (i) => audioUrl(lesson.id, slide.lines[i]!.audio),
-    maxWords: (i) => bubbleWordLimit(slide, i),
   });
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
-  const fb = useReadAlong(result?.line?.text ?? null, resultKey, result?.line ? audioUrl(lesson.id, result.line.audio) : null);
+  // 1.3 s5: Sawi first shows the child's smile on his face, then says his line.
+  const fb = useReadAlong(
+    result?.line?.text ?? null,
+    resultKey,
+    result?.line ? audioUrl(lesson.id, result.line.audio) : null,
+    result?.face && !instant ? TIMING.faceBeforeLine : 0,
+  );
+  const page = linePage(result?.line ?? null, fb.word);
+  // Mid-activity line (scripts doc, e.g. «بقيت مهمة واحدة…»): said once, in the column bubble.
+  const [progressSaid, setProgressSaid] = useState(false);
+  const [progressOn, setProgressOn] = useState(false);
+  const [progressKey, setProgressKey] = useState(0);
+  const [plateSeg, setPlateSeg] = useState<number | null>(null);
+  const pl = slide.progressLine ?? null;
+  const pr = useReadAlong(progressOn && pl ? pl.text : null, progressKey, progressOn && pl ? audioUrl(lesson.id, pl.audio) : null);
+  const onProgress = (p: ActivityProgress) => {
+    if (!pl || progressSaid || p.remaining <= 0) return;
+    const w = pl.when;
+    const bare = (t: string) => t.replace(/[\u064B-\u0652]/g, '');
+    const hit =
+      (w.done === undefined || p.done >= w.done) &&
+      (w.remaining === undefined || p.remaining === w.remaining) &&
+      (!w.pending || p.pending.some((t) => bare(t) === bare(w.pending!)));
+    if (!hit) return;
+    setProgressSaid(true);
+    setResult(null);
+    setProgressOn(true);
+    setProgressKey((k) => k + 1);
+  };
 
   const hasActivity = Boolean(slide.activity);
   useEffect(() => {
@@ -251,6 +285,7 @@ function SlideView({
   }, [isClosing, n.lineDone, instant, reducedMotion]);
 
   const onResult = (r: ActivityResult) => {
+    setProgressOn(false);
     setResult(r);
     setResultKey((k) => k + 1);
     if (r.burst && !reducedMotion) setBurst({ ...r.burst, k: Date.now() });
@@ -259,7 +294,7 @@ function SlideView({
   const seg = n.segments[n.seg];
   const speaker = seg?.speaker ?? slide.lines[0]?.speaker ?? 'sawi';
   const bubbleVisible = n.phase >= 2 && slide.lines.length > 0;
-  const pose = poseAt(slide, seg);
+  const pose = poseAt(slide, seg?.lineIndex ?? 0, n.sentence);
 
   const background = (
     <>
@@ -303,7 +338,7 @@ function SlideView({
         ))}
         {slide.sceneCards && <SceneCards cards={slide.sceneCards} />}
         {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="">
+          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
             <ReflectionCard {...slide.reflection} />
           </div>
         )}
@@ -313,7 +348,8 @@ function SlideView({
             mode="scene"
             figures={cast.map(figureBox)}
             speaker={speaker === 'narrator' ? null : speakerBox}
-            render={(ref, style, tail, size) => (
+            board={slide.boardBubbles?.[seg.lineIndex] ?? null}
+            render={(ref, style, tail, size, fontSize) => (
               <Bubble
                 ref={ref}
                 speaker={speaker}
@@ -327,6 +363,7 @@ function SlideView({
                 visible={bubbleVisible}
                 large
                 size={size}
+                fontSize={fontSize}
               />
             )}
           />
@@ -336,29 +373,74 @@ function SlideView({
   }
 
   /* ---------- panel + character column ---------- */
-  const column = columnCharacter(slide, pose.column, result);
-  const columnTalking = n.talking || (result !== null && !fb.done);
+  const baseColumn = columnCharacter(slide, pose.column, result);
+  // Sawi's long line in the column (CLAUDE.md §8): when the bubble body would come within 30 px of
+  // his full-body head, he talks from his round plate portrait while that line's bubble is shown.
+  const sawiPlate =
+    plateSeg === n.seg && !result && !progressOn && seg?.speaker === 'sawi' && baseColumn.asset.startsWith('sawi_') && !baseColumn.plate;
+  const column = sawiPlate ? figure('sawi_happy') : baseColumn;
+  const fullTop = baseColumn.plate ? null : figureBox({ ...baseColumn, ...columnPlacement(baseColumn) }).top;
+  const onColumnHeight = (h: number) => {
+    const long = seg?.speaker === 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop;
+    setPlateSeg((p) => (long ? n.seg : p === n.seg ? null : p));
+  };
+  const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
+
+  // Off-screen slides: the instruction is read along in the panel, without a bubble (CLAUDE.md §8).
+  const off = slide.offscreen;
+  const inPanel = Boolean(off && seg && seg.lineIndex >= off.panelFrom && seg.lineIndex < off.panelFrom + off.panelLines);
+  // The idea said first stays in the bubble while the steps are read in the panel (board L22-09).
+  const ideaSeg = off && off.panelFrom > 0 && inPanel ? n.segments[off.panelFrom - 1] : undefined;
+  // The bubble's «١ من ٢» counts only what is said in the bubble, never the lines read in the panel
+  // (founder, Unit 3 review: a single bubble page said «١ من ٢»).
+  const bubbleSegs = off ? n.segments.filter((g) => g.lineIndex < off.panelFrom || g.lineIndex >= off.panelFrom + off.panelLines) : n.segments;
+  // …and the panel comes in only once the idea has been said.
+  const panelWaits = Boolean(off && off.panelFrom > 0 && !n.lineDone && n.seg < off.panelFrom);
+  const panelRead: PanelRead | null =
+    inPanel && seg && n.word < seg.words.length
+      ? {
+          sentence: seg.base + n.sentence,
+          word: n.word < 0 ? -1 : n.word - seg.starts[n.sentence]!,
+          length: (seg.starts[n.sentence + 1] ?? seg.words.length) - seg.starts[n.sentence]!,
+        }
+      : null;
 
   let panel: ReactNode = null;
-  const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete };
+  const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete, onProgress };
   if (slide.quiz) panel = <QuizActivity quiz={slide.quiz} {...activityProps} />;
   else if (slide.sort) panel = <SortActivity sort={slide.sort} {...activityProps} />;
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
   else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
+  else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
+  else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
+  else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
+  else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
   else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} />;
   else if (slide.offscreen)
     panel = (
       <OffscreenPanel
         title={slide.offscreen.title}
         steps={slide.offscreen.steps}
+        stepAt={slide.offscreen.stepAt}
         note={slide.offscreen.parentNote}
+        moreNotes={slide.offscreen.moreNotes}
         reached={n.reached}
         all={n.lineDone}
+        read={panelRead}
+        onReplay={off && off.panelFrom > 0 ? undefined : n.replay}
       />
     );
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
   else if (slide.unitClosing)
-    panel = <UnitClosingCard name={unit.badge.name} summary={slide.unitClosing.summary} image={unit.badge.image} />;
+    panel = (
+      <UnitClosingCard
+        name={unit.badge.name}
+        summary={slide.unitClosing.summary}
+        image={unit.badge.image}
+        layout={slide.unitClosing.layout}
+      />
+    );
+  const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
   const columnBox: Box = column.plate
     ? { left: 1280 - PLATE.right - PLATE.size, right: 1280 - PLATE.right, top: 720 - PLATE.bottom - PLATE.size, bottom: 720 - PLATE.bottom }
@@ -367,24 +449,62 @@ function SlideView({
   return shell(
     <>
       {background}
+      {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={isClosing ? styles.closingPanel : styles.panel}
-        data-visible={n.phase >= 3 || (isClosing && n.lineDone)}
+        className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
+        data-visible={(n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         aria-label={slide.name}
+        style={{
+          ...(!isClosing && slide.panelHeight ? { height: slide.panelHeight, maxHeight: 'none' } : {}),
+          ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
+        }}
       >
-        {panel}
+        <PropSizes.Provider value={slide.propSizes ?? {}}>{panel}</PropSizes.Provider>
       </section>
-      {COLUMN_TEMPLATES.has(slide.template) && (
+      {together?.map((c) => (
+        <CharacterFigure key={c.asset} image={c} visible={ready} talking={columnTalking} style={{ right: c.right, bottom: c.bottom }} />
+      ))}
+      {COLUMN_TEMPLATES.has(slide.template) && !together && (
         <CharacterFigure
           key={column.asset}
           image={column}
           visible={ready && (n.phase >= 1 || instant)}
           talking={columnTalking}
           style={columnPlacement(column)}
+          face={result?.tone === 'ok' ? result.face : undefined}
         />
       )}
-      {result ? (
+      {result && ownSuccess(slide, result) ? (
+        <PlacedBubble
+          key={`fb-${resultKey}`}
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          render={(ref, style, tail, size, fontSize) => (
+            <>
+              <Bubble
+                ref={ref}
+                speaker={result.line!.speaker}
+                words={page.words}
+                word={page.word}
+                count={page.index + 1}
+                total={page.total}
+                onReplay={() => setResultKey((k) => k + 1)}
+                style={style}
+                tail={tail}
+                visible
+                size={size}
+                fontSize={fontSize}
+              />
+              {/* the result is still announced, as with the feedback card */}
+              <p className={styles.srOnly} role="status">
+                {result.line!.text}
+              </p>
+            </>
+          )}
+        />
+      ) : result ? (
         <PlacedBubble
           key={`fb-${resultKey}`}
           mode="column"
@@ -396,34 +516,86 @@ function SlideView({
                 ref={ref}
                 tone={result.tone}
                 title={result.title}
-                words={result.line ? splitWords(result.line.text) : []}
-                word={result.line ? fb.word : 0}
-                onReplay={() => setResultKey((k) => k + 1)}
+                words={page.words}
+                word={result.line ? page.word : 0}
+                announce={page.total > 1 ? result.line!.text : undefined}
                 size={size}
               />
             </div>
           )}
         />
+      ) : progressOn && pl ? (
+        <PlacedBubble
+          key="progress"
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          render={(ref, style, tail, size, fontSize) => (
+            <Bubble
+              ref={ref}
+              speaker={pl.speaker}
+              words={splitWords(pl.text)}
+              word={pr.word}
+              count={1}
+              total={1}
+              onReplay={() => setProgressKey((k) => k + 1)}
+              style={style}
+              tail={tail}
+              visible
+              size={size}
+              fontSize={fontSize}
+            />
+          )}
+        />
+      ) : ideaSeg ? (
+        <PlacedBubble
+          key="idea"
+          mode="column"
+          figures={[columnBox]}
+          speaker={null}
+          board={slide.boardBubbles?.[ideaSeg.lineIndex] ?? null}
+          onHeight={onColumnHeight}
+          render={(ref, style, tail, size, fontSize) => (
+            <Bubble
+              ref={ref}
+              speaker={ideaSeg.speaker}
+              words={ideaSeg.words}
+              word={ideaSeg.words.length}
+              count={bubbleSegs.indexOf(ideaSeg) + 1}
+              total={bubbleSegs.length}
+              onReplay={n.replay}
+              style={style}
+              tail={tail}
+              visible={bubbleVisible}
+              size={size}
+              fontSize={fontSize}
+            />
+          )}
+        />
       ) : (
-        seg && (
+        seg &&
+        !inPanel && (
           <PlacedBubble
             key={n.seg}
             mode="column"
             figures={[columnBox]}
             speaker={null}
-            render={(ref, style, _tail, size) => (
+            board={slide.boardBubbles?.[seg.lineIndex] ?? null}
+            onHeight={onColumnHeight}
+            render={(ref, style, tail, size, fontSize) => (
               <Bubble
                 ref={ref}
                 speaker={speaker}
                 words={seg.words}
                 word={n.word}
-                count={n.seg + 1}
-                total={n.segments.length}
+                count={bubbleSegs.indexOf(seg) + 1}
+                total={bubbleSegs.length}
                 onReplay={n.replay}
                 style={style}
-                tail={178}
+                tail={tail}
                 visible={bubbleVisible}
                 size={size}
+                fontSize={fontSize}
               />
             )}
           />
@@ -439,8 +611,6 @@ function SlideView({
 
 const SCENE_TOP = 96;
 const COLUMN_TOP = 110;
-/** «اسمع مرة أخرى» hangs 18 px below the bubble; the tail 12 px. */
-const BUBBLE_HANG = 20;
 // Text never goes below the boards' sizes: scene 26 → 24 px, column 24 → 22 px (board L11-03).
 // Narrower bubbles stay clear of a neighbour; wider ones are shorter. Tried in this order.
 const SCENE_OPTIONS = [
@@ -457,7 +627,81 @@ const COLUMN_OPTIONS = [
   { width: 356, size: 1 },
 ];
 
+/** Every column bubble on the boards: top 110, right 24, width 356, text 22 px, tail at right 160. */
+const COLUMN_BOARD: BoardBubble = { board: '', top: 110, right: 24, width: 356, fontSize: 22, tailRight: 160 };
+
+/** Tip of the boards' tail (40 px wide, tip 14 px from its left), from the bubble's left edge. */
+const tailTip = (b: BoardBubble) => (b.tailRight === null ? null : b.width - b.tailRight - 26);
+
 function PlacedBubble({
+  mode,
+  figures,
+  speaker,
+  board = null,
+  onHeight,
+  render,
+}: {
+  mode: 'scene' | 'column';
+  figures: Box[];
+  speaker: Box | null;
+  /** The box the design board draws for this line: used exactly as drawn. */
+  board?: BoardBubble | null;
+  /** Column only: the bubble body's height once laid out (Sawi's plate for long lines). */
+  onHeight?: (height: number) => void;
+  render: (
+    ref: (el: HTMLDivElement | null) => void,
+    style: CSSProperties,
+    tail: number | null,
+    size: number,
+    fontSize: number | null,
+  ) => ReactNode;
+}) {
+  if (mode === 'column') {
+    const b = board ? { ...COLUMN_BOARD, fontSize: board.fontSize ?? COLUMN_BOARD.fontSize } : COLUMN_BOARD;
+    return <ColumnBubble onHeight={onHeight} render={(ref) => render(ref, { top: b.top, right: b.right, width: b.width }, tailTip(b), 0, b.fontSize)} />;
+  }
+  if (board) return <BoardBubbleBox board={board} figures={figures} speaker={speaker} render={render} />;
+  return <FittedBubble mode={mode} figures={figures} speaker={speaker} render={render} />;
+}
+
+/** A column bubble in its fixed place; reports its body height (the text decides it). */
+function ColumnBubble({ onHeight, render }: { onHeight?: (height: number) => void; render: (ref: (el: HTMLDivElement | null) => void) => ReactNode }) {
+  const el = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (el.current && onHeight) onHeight(el.current.offsetHeight);
+  });
+  return <>{render((n) => (el.current = n))}</>;
+}
+
+/**
+ * The box a board draws for a line, kept when the doc's text fits it. When the full doc line makes it
+ * too tall for the heads below (or it touches a card), the measured placement takes over.
+ */
+function BoardBubbleBox({
+  board,
+  figures,
+  speaker,
+  render,
+}: {
+  board: BoardBubble;
+  figures: Box[];
+  speaker: Box | null;
+  render: Parameters<typeof FittedBubble>[0]['render'];
+}) {
+  const [failed, setFailed] = useState<BoardBubble | null>(null);
+  const el = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node || failed === board) return;
+    const left = 1280 - board.right - board.width;
+    const box = { left, right: left + board.width, top: board.top, bottom: board.top + node.offsetHeight };
+    if (bubbleProblems(box, figures, obstacleBoxes(node)).length) setFailed(board);
+  });
+  if (failed === board) return <FittedBubble mode="scene" figures={figures} speaker={speaker} render={render} />;
+  return <>{render((n) => (el.current = n), { top: board.top, right: board.right, width: board.width }, tailTip(board), 0, board.fontSize)}</>;
+}
+
+function FittedBubble({
   mode,
   figures,
   speaker,
@@ -466,58 +710,133 @@ function PlacedBubble({
   mode: 'scene' | 'column';
   figures: Box[];
   speaker: Box | null;
-  render: (ref: (el: HTMLDivElement | null) => void, style: CSSProperties, tail: number | null, size: number) => ReactNode;
+  render: (
+    ref: (el: HTMLDivElement | null) => void,
+    style: CSSProperties,
+    tail: number | null,
+    size: number,
+    fontSize: number | null,
+  ) => ReactNode;
 }) {
   const options = mode === 'scene' ? SCENE_OPTIONS : COLUMN_OPTIONS;
   const [attempt, setAttempt] = useState(0);
-  const [placed, setPlaced] = useState<{ left: number; tail: number | null } | null>(null);
+  const [placed, setPlaced] = useState<{ left: number; tail: number | null; leanRight?: boolean; shifts?: number[] } | null>(null);
   const el = useRef<HTMLDivElement | null>(null);
-  const opt = options[Math.min(attempt, options.length - 1)]!;
+  // Scene: three rounds over the widths. 1: above the speaker; 2: aside of a card that takes their
+  // sky; 3: above the speaker while the scene card steps sideways (engine/bubble-layout cardShift).
+  const round = mode === 'scene' ? Math.floor(attempt / options.length) : 0;
+  const aside = round === 1;
+  const opt = options[Math.min(attempt - round * options.length, options.length - 1)]!;
+  const rounds = mode === 'scene' ? 3 * options.length : options.length;
   const top = mode === 'scene' ? SCENE_TOP : COLUMN_TOP;
 
   useLayoutEffect(() => {
     const node = el.current;
     if (!node) return;
-    const height = node.offsetHeight + BUBBLE_HANG;
+    const height = node.offsetHeight; // the body; bubbleProblems accounts for the hanging button
     const obstacles = mode === 'scene' ? obstacleBoxes(node) : [];
     // In the column the bubble has a fixed place (x 900–1256); only its text size can change.
     const columnLeft = 1280 - 24 - opt.width;
+    const cards = mode === 'scene' ? sceneCards(node) : [];
+    const fixed = mode === 'scene' ? obstacleBoxes(node, true) : [];
+    const stepAside = (): BubblePlacement & { shifts?: number[] } | null => {
+      const q = placeBubble({ width: opt.width, height, top, figures, obstacles: fixed, speaker });
+      if (!q) return null;
+      const body = { left: q.left, right: q.left + opt.width, top, bottom: top + height };
+      const shifts = cards.map((c) => cardShift(c.box, body, figures));
+      return shifts.every((x) => x !== null) ? { ...q, shifts: shifts as number[] } : null;
+    };
     const p =
       mode === 'scene'
-        ? placeBubble({ width: opt.width, height, top, figures, obstacles, speaker })
+        ? round === 2
+          ? stepAside()
+          : placeBubble({ width: opt.width, height, top, figures, obstacles, speaker, aside })
         : bubbleProblems({ left: columnLeft, right: columnLeft + opt.width, top, bottom: top + height }, figures, []).length === 0
           ? { left: columnLeft, tail: 178 }
           : null;
     const next =
       p ??
-      (attempt < options.length - 1
+      (attempt < rounds - 1
         ? null
         : (placeBubble({ width: opt.width, height: 0, top, figures: [], obstacles: [], speaker }) ?? { left: 24, tail: null }));
     if (!next) {
       setAttempt((a) => a + 1);
       return;
     }
-    setPlaced((prev) => (prev && prev.left === next.left && prev.tail === next.tail ? prev : next));
+    // Object.is: a NaN position must never count as "changed" on every render (that loops forever).
+    if (!Number.isFinite(next.left)) return;
+    setPlaced((prev) =>
+      prev && Object.is(prev.left, next.left) && Object.is(prev.tail, next.tail) && prev.leanRight === next.leanRight && String(prev.shifts) === String((next as { shifts?: number[] }).shifts)
+        ? prev
+        : next,
+    );
   });
+
+  // Cards that step aside for this line (round 3) move back when the bubble leaves.
+  const shiftKey = String(placed?.shifts ?? '');
+  useLayoutEffect(() => {
+    const node = el.current;
+    const shifts = placed?.shifts;
+    if (!node || !shifts?.some((x) => x)) return;
+    const moved = sceneCards(node).map((c, i) => {
+      // margins move the layout box (left-placed cards use the first, right-placed the second)
+      c.el.style.marginLeft = `${shifts[i] ?? 0}px`;
+      c.el.style.marginRight = `${-(shifts[i] ?? 0)}px`;
+      return c.el;
+    });
+    return () =>
+      moved.forEach((m) => {
+        m.style.marginLeft = '';
+        m.style.marginRight = '';
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shiftKey]);
 
   const style: CSSProperties =
     mode === 'column'
       ? { top, right: 24, width: opt.width }
-      : { top, left: placed?.left ?? 1280 - 24 - opt.width, width: opt.width, visibility: placed ? undefined : 'hidden' };
-  return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size)}</>;
+      : {
+          top,
+          left: placed?.left ?? 1280 - 24 - opt.width,
+          width: opt.width,
+          visibility: placed ? undefined : 'hidden',
+          // bubble moved aside of a card: the tail leans toward the speaker
+          ...(placed?.leanRight ? ({ '--tail-flip': -1 } as CSSProperties) : {}),
+        };
+  return <>{render((n) => (el.current = n), style, mode === 'scene' ? (placed?.tail ?? null) : 178, opt.size, null)}</>;
 }
 
-/** Other blocks in the scene (scene cards, reflection card) in stage px. */
-function obstacleBoxes(node: HTMLElement): Box[] {
+/** Box of a block in stage px, at its own place (a card stepping aside is measured where it belongs). */
+function stageBox(o: Element, stage: Element): Box {
+  const el = o as HTMLElement;
+  if (el.dataset.sceneCard !== undefined) {
+    // Scene cards: from their own placement (stage px), so a step aside or its transition never
+    // feeds back into the layout.
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const left = el.style.left ? parseFloat(el.style.left) : 1280 - parseFloat(el.style.right || '0') - w;
+    const top = el.style.top ? parseFloat(el.style.top) : 720 - parseFloat(el.style.bottom || '0') - h;
+    return { left, right: left + w, top, bottom: top + h };
+  }
+  const s = stage.getBoundingClientRect();
+  const k = s.width / 1280;
+  const r = o.getBoundingClientRect();
+  return { left: (r.left - s.left) / k, right: (r.right - s.left) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
+}
+
+/** Other blocks in the scene (scene cards, reflection card) in stage px; `fixedOnly`: not the scene cards. */
+function obstacleBoxes(node: HTMLElement, fixedOnly = false): Box[] {
   const stage = node.closest('[data-testid="stage"]');
   const slide = node.closest(`.${styles.slide}`);
   if (!stage || !slide) return [];
-  const s = stage.getBoundingClientRect();
-  const k = s.width / 1280;
-  return [...slide.querySelectorAll('[data-obstacle]')].map((o) => {
-    const r = o.getBoundingClientRect();
-    return { left: (r.left - s.left) / k, right: (r.right - s.left) / k, top: (r.top - s.top) / k, bottom: (r.bottom - s.top) / k };
-  });
+  return [...slide.querySelectorAll(fixedOnly ? '[data-obstacle]:not([data-scene-card])' : '[data-obstacle]')].map((o) => stageBox(o, stage));
+}
+
+function sceneCards(node: HTMLElement): { el: HTMLElement; box: Box }[] {
+  const stage = node.closest('[data-testid="stage"]');
+  const slide = node.closest(`.${styles.slide}`);
+  if (!stage || !slide) return [];
+  return [...slide.querySelectorAll<HTMLElement>('[data-scene-card]')].map((el) => ({ el, box: stageBox(el, stage) }));
 }
 
 /**
@@ -525,14 +844,6 @@ function obstacleBoxes(node: HTMLElement): Box[] {
  * sizes: a full-body child or Noor in the column leaves room for two lines, Sawi (shorter) for
  * three, a plate portrait for four; scene bubbles are wider. tests/e2e/layout.spec.ts checks it.
  */
-function bubbleWordLimit(slide: Slide, lineIndex: number): number {
-  if (slide.template === 'scene' || slide.template === 'reflection') return 7;
-  const seg = { lineIndex, sentence: 0 } as Segment;
-  const c = columnCharacter(slide, poseAt(slide, seg).column, null);
-  if (c.plate) return 18;
-  return who(c.asset) === 'sawi' ? 11 : 7;
-}
-
 /* ---------- poses ---------- */
 
 function who(asset: string): string {
@@ -549,11 +860,9 @@ function unionBox(boxes: Box[]): Box {
 }
 
 /** Cast and column pose at the current sentence: base poses plus every mood change up to here. */
-function poseAt(slide: Slide, seg: Segment | undefined): { cast: CharacterImage[]; column: CharacterImage | null } {
+function poseAt(slide: Slide, line: number, sentence: number): { cast: CharacterImage[]; column: CharacterImage | null } {
   const cast = new Map((slide.cast ?? []).map((c) => [who(c.asset), c]));
   let column: CharacterImage | null = null;
-  const line = seg?.lineIndex ?? 0;
-  const sentence = seg?.sentence ?? 0;
   const keys = Object.keys(slide.moods ?? {})
     .map((k) => ({ k, l: Number(k.split('.')[0]), s: Number(k.split('.')[1] ?? 0) }))
     .sort((a, b) => a.l - b.l || a.s - b.s);
@@ -567,9 +876,38 @@ function poseAt(slide: Slide, seg: Segment | undefined): { cast: CharacterImage[
   return { cast: [...cast.values()], column };
 }
 
+/**
+ * Board L24-06: when an activity's success line is said by the character standing in the column
+ * (not Sawi), that character celebrates and says it in a speech bubble instead of Sawi's card.
+ */
+/**
+ * The bubble page of a result line that holds word `word` (a «‖» in the scripts starts a new page):
+ * the page's words, the word inside the page, and «n من m».
+ */
+function linePage(line: Line | null, word: number): { words: string[]; word: number; index: number; total: number } {
+  const all = line ? splitWords(line.text) : [];
+  const starts = [0, ...(line?.pages ?? [])];
+  let index = 0;
+  starts.forEach((s, i) => {
+    if (word >= s) index = i;
+  });
+  const from = starts[index]!;
+  const to = starts[index + 1] ?? all.length;
+  return { words: all.slice(from, to), word: word < 0 ? word : word - from, index, total: starts.length };
+}
+
+function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
+  if (result?.tone === 'ok' && result.talk && result.line) return true;
+  const who = result?.tone === 'ok' ? result.line?.speaker : undefined;
+  return Boolean(slide.activity && slide.template !== 'question' && who && who !== 'sawi' && slide.column?.asset.startsWith(`${who}_`));
+}
+
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
-    if (result?.tone === 'ok') return EXPRESSIONS.ok();
+    // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
+    if (result?.tone === 'ok' && result.talk) return slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest();
+    if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);
+    if (result?.tone === 'ok') return slide.okFigure ?? EXPRESSIONS.ok();
     if (result?.tone === 'retry') return EXPRESSIONS.retry();
     if (slide.template === 'question') return EXPRESSIONS.rest();
   }

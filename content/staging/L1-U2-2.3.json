@@ -1,0 +1,314 @@
+{
+  "lesson": "L1-U2-2.3",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L23-01",
+      "template": "scene",
+      "background": "bg_salma_home_nodesk",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "adam_confused",
+          "alt": "آدم محتار",
+          "right": 110,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 570,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "right": 1000,
+          "bottom": 44,
+          "height": 320
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "window",
+          "title": "سطح المكتب",
+          "desktop": [
+            "123",
+            "ججج",
+            "جديد ٥",
+            "ملف",
+            "ااا",
+            "جديد ٢",
+            "٧٧٧",
+            "بلا اسم"
+          ],
+          "left": 730,
+          "top": 100,
+          "width": 380,
+          "text": ""
+        }
+      ],
+      "moods": {
+        "0": {
+          "adam": "adam_confused"
+        },
+        "1": {
+          "salma": "salma_thinking"
+        },
+        "2": {
+          "sawi": "sawi_point"
+        }
+      },
+      "founder": {
+        "replaceInLines": {
+          "نحتاج أن نرتّب أشياءنا مثل غرفتكم.": "نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم."
+        },
+        "_why": "Founder (Dec 2026): the doc wording was unclear; until the scripts doc is updated."
+      }
+    },
+    {
+      "n": 2,
+      "board": "L23-02",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "الملف مثل الورقة، والمجلد مثل الدرج",
+        "items": [
+          {
+            "label": "ملف",
+            "sub": "رسمة أو صورة أو كتابة",
+            "image": "sheet",
+            "tone": "sky",
+            "at": 0
+          },
+          {
+            "label": "مجلد",
+            "sub": "للملفات المتشابهة",
+            "image": "prop_drawer",
+            "tone": "gold",
+            "at": 1
+          }
+        ],
+        "names": {
+          "intro": "أعطِ كل ملف اسمًا واضحًا:",
+          "good": "«بطاقة ساوي»",
+          "bad": "«123»",
+          "at": 2
+        },
+        "wide": true
+      }
+    },
+    {
+      "n": 3,
+      "board": "L23-03",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "bin",
+        "title": "المحذوف يذهب أولًا إلى سلة المحذوفات",
+        "file": "رسمة الوردة",
+        "deleteLabel": "حذف",
+        "restoreLabel": "استرجاع",
+        "binLabel": "سلة المحذوفات",
+        "note": {
+          "text": "نستطيع استرجاعه، ما دمنا لم نفرّغ السلة.",
+          "at": 1,
+          "plain": true
+        }
+      }
+    },
+    {
+      "n": 4,
+      "board": "L23-04",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activityData": {
+        "kind": "files",
+        "task": "organize",
+        "prompt": "اسحب كل ملف إلى المجلد المناسب.",
+        "folders": [
+          "رسوماتي",
+          "صوري",
+          "قصصي"
+        ],
+        "files": [
+          {
+            "name": "رسمة شمس",
+            "type": "drawing",
+            "folder": "رسوماتي"
+          },
+          {
+            "name": "رسمة بيت",
+            "type": "drawing",
+            "folder": "رسوماتي"
+          },
+          {
+            "name": "صورة قطة",
+            "type": "photo",
+            "folder": "صوري"
+          },
+          {
+            "name": "صورة حديقة",
+            "type": "photo",
+            "folder": "صوري"
+          },
+          {
+            "name": "قصة الأرنب",
+            "type": "story",
+            "folder": "قصصي"
+          },
+          {
+            "name": "قصة البحر",
+            "type": "story",
+            "folder": "قصصي"
+          }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "board": "L23-05",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
+      "activityData": {
+        "kind": "files",
+        "task": "newFolder",
+        "prompt": "أنشئ مجلدًا جديدًا، وسمِّه: بطاقة الترحيب",
+        "newFolderLabel": "مجلد جديد",
+        "suggestion": "بطاقة الترحيب",
+        "suggestionLabel": "اقتراح للاسم:",
+        "file": {
+          "name": "بطاقة ساوي",
+          "type": "drawing"
+        }
+      }
+    },
+    {
+      "n": 6,
+      "board": "L23-06",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "salma_worried_v2",
+        "alt": "سلمى قلقة",
+        "plate": false,
+        "height": 350,
+        "right": 135
+      },
+      "activityData": {
+        "kind": "files",
+        "task": "restore",
+        "prompt": "افتح السلة، واختر الرسمة، واضغط «استرجاع».",
+        "binLabel": "سلة المحذوفات",
+        "restoreLabel": "استرجاع",
+        "bin": [
+          {
+            "name": "رسمة الوردة",
+            "type": "drawing",
+            "target": true
+          },
+          {
+            "name": "ملف قديم",
+            "type": "story"
+          }
+        ],
+        "steps": [
+          "افتح السلة",
+          "اختر الرسمة",
+          "اضغط استرجاع"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "board": "L23-07",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      }
+    },
+    {
+      "n": 8,
+      "board": "L23-08",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 9,
+      "board": "L23-09",
+      "template": "offscreen",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 10,
+      "board": "L23-10",
+      "template": "closing",
+      "background": "bg_salma_home_nodesk",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "الآن أشياؤنا مرتّبة!"
+    }
+  ],
+  "_source": "Board copy (approved boards) and activity data drafted from the boards; voiced text comes from the scripts."
+}

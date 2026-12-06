@@ -51,7 +51,7 @@
           {
             "label": "نتعلّم البرمجة",
             "image": "icon:code",
-            "tone": "lilac",
+            "tone": "sky",
             "at": 1
           },
           {
@@ -69,8 +69,10 @@
         ],
         "note": {
           "text": "مثل الحلوى: القليل منها جميل، والكثير يتعبنا.",
-          "at": 2
-        }
+          "at": 2,
+          "icon": "candy"
+        },
+        "look": "tiles"
       }
     },
     {
@@ -139,13 +141,6 @@
         "alt": "ساوي يتابع",
         "plate": true,
         "height": 238
-      },
-      "founder": {
-        "source": "founder decision, 4 Dec 2026 (to be added to the lesson scripts)",
-        "retry": {
-          "speaker": "sawi",
-          "text": "فكّر مرة أخرى: متى نفعل هذا النشاط عادة؟"
-        }
       }
     },
     {

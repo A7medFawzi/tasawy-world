@@ -25,7 +25,7 @@ npm run dev          # http://localhost:3000
 | `/map/1` | Level 1 map for a new visitor (lesson 1.1 current) |
 | `/map/1?demo=board` | The state drawn on board `Map-L1` (unit 1 done, lesson 2.1 current) |
 | `/map/1?demo=L1-U3-3.1` | The map with any lesson current (reads and stores nothing) |
-| `/lesson/L1-U1-1.1` … | A lesson (units 1 and 3 so far). Guest progress stays on this device |
+| `/lesson/L1-U1-1.1` … | A lesson (units 1, 2 and 3 so far). Guest progress stays on this device |
 
 ## Lesson content
 

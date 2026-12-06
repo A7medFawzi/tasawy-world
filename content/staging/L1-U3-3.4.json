@@ -70,7 +70,8 @@
           "text": "رسالة من شخص لا أعرفه، طلب صداقة غريب، رابط يقول «اضغط هنا»، أو شيء أخافني.",
           "at": 0,
           "plain": true
-        }
+        },
+        "look": "steps"
       }
     },
     {
@@ -107,6 +108,10 @@
         "plate": false,
         "height": 320,
         "right": 81
+      },
+      "promptCard": {
+        "kind": "message",
+        "from": "شخص لا تعرفه"
       }
     },
     {
@@ -120,6 +125,11 @@
         "alt": "ساوي يشجّع",
         "plate": true,
         "height": 238
+      },
+      "promptCard": {
+        "kind": "link",
+        "text": "اضغط هنا لتربح هدية مجانية!",
+        "button": "اضغط هنا"
       }
     },
     {
@@ -134,7 +144,8 @@
         "plate": false,
         "height": 380,
         "right": 88
-      }
+      },
+      "okFigure": "noor_celebrate"
     },
     {
       "n": 7,
@@ -183,7 +194,7 @@
         "height": 350,
         "right": 131
       },
-      "offscreenTitle": "تمرّن على الخطوات الثلاث"
+      "ideaFirst": true
     },
     {
       "n": 9,

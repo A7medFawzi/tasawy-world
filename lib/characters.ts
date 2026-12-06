@@ -12,7 +12,7 @@ interface Entry {
 const assets = map.assets as Record<string, Entry>;
 
 /** Fixed heights so scale never changes (CLAUDE.md §8); same rule as scripts/import-lessons.mjs. */
-export const STANDING_HEIGHT: Record<string, number> = { sawi: 320, salma: 350, adam: 350, noor: 360 };
+export const STANDING_HEIGHT: Record<string, number> = { sawi: 320, salma: 350, adam: 350, noor: 380 };
 export const PLATE = { size: 260, image: 238, right: 72, bottom: 30 } as const;
 /** Character column x 900–1256; feet on y 690 (bottom 30). */
 export const COLUMN = { left: 900, right: 1256, feet: 690 } as const;
@@ -65,7 +65,10 @@ export function slideImages(slide: Slide): string[] {
   for (const it of slide.panel?.items ?? []) if (it.image?.startsWith('prop_')) out.add(propSrc(it.image));
   if (slide.panel?.image) out.add(slide.panel.image.startsWith('prop_') ? propSrc(slide.panel.image) : characterSrc(slide.panel.image));
   for (const c of slide.sort?.cards ?? []) if (c.image) out.add(propSrc(c.image));
-  if (slide.activity) ['sawi_curious', 'sawi_happy', 'sawi_encourage'].forEach((a) => out.add(characterSrc(a)));
+  for (const o of slide.quiz?.options ?? []) if (o.image) out.add(o.image);
+  if (slide.activity) ['sawi_curious', 'sawi_celebrate', 'sawi_encourage'].forEach((a) => out.add(characterSrc(a)));
+  // Sawi may talk from his plate portrait on a long column line (CLAUDE.md §8).
+  if (slide.template !== 'scene' && slide.template !== 'reflection' && slide.lines.some((l) => l.speaker === 'sawi')) out.add(characterSrc('sawi_happy'));
   return [...out];
 }
 

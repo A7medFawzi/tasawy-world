@@ -1,0 +1,842 @@
+{
+  "id": "L1-U2-2.4",
+  "version": 1,
+  "level": 1,
+  "unit": 2,
+  "number": "2.4",
+  "title": "أرسم بالكمبيوتر",
+  "goal": "يستخدم الطفل أدوات الرسم الأساسية وزر التراجع، ويحفظ عمله باسم واضح.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L24-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 1.5,
+        "alt": "لوحة رسم فارغة على الشاشة، وسلمى تمسك الماوس بحماس."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "حان وقت تزيين البطاقة!",
+          "sentences": [
+            "حان وقت تزيين البطاقة!"
+          ],
+          "audio": "L1-U2-2.4-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "رسمت سلمى شمسًا، ثم... أوه! خط أسود كبير فوقها بالخطأ.",
+          "sentences": [
+            "رسمت سلمى شمسًا، ثم... أوه!",
+            "خط أسود كبير فوقها بالخطأ."
+          ],
+          "audio": "L1-U2-2.4-s1-02-narrator.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "لا! أفسدتُ الرسمة!",
+          "sentences": [
+            "لا!",
+            "أفسدتُ الرسمة!"
+          ],
+          "audio": "L1-U2-2.4-s1-03-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "لا تحزني. عندي زرّ سحري اسمه التراجع!",
+          "sentences": [
+            "لا تحزني.",
+            "عندي زرّ سحري اسمه التراجع!"
+          ],
+          "audio": "L1-U2-2.4-s1-04-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "height": 350,
+          "aspect": 0.3733,
+          "right": 120,
+          "bottom": 40
+        },
+        {
+          "asset": "salma_worried_v2",
+          "alt": "سلمى قلقة",
+          "height": 350,
+          "aspect": 0.3802,
+          "right": 480,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "3": {
+          "board": "L24-01",
+          "top": 100,
+          "right": 700,
+          "width": 440,
+          "fontSize": 26,
+          "tailRight": 340
+        }
+      },
+      "moods": {
+        "0": {
+          "salma": {
+            "asset": "salma_celebrate",
+            "alt": "سلمى فرحانة",
+            "height": 350,
+            "aspect": 0.5784,
+            "right": 480,
+            "bottom": 40
+          }
+        },
+        "2": {
+          "salma": {
+            "asset": "salma_worried_v2",
+            "alt": "سلمى قلقة",
+            "height": 350,
+            "aspect": 0.3802,
+            "right": 480,
+            "bottom": 40
+          }
+        },
+        "3": {
+          "sawi": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298,
+            "right": 1000,
+            "bottom": 44
+          }
+        }
+      },
+      "sceneCards": [
+        {
+          "kind": "window",
+          "title": "لوحة الرسم",
+          "drawing": "sunScribble",
+          "left": 640,
+          "top": 104,
+          "width": 300,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح، أدوات الرسم",
+      "board": [
+        "L24-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الفرشاة نرسم بها. الممحاة نمسح بها جزءًا صغيرًا.",
+          "sentences": [
+            "الفرشاة نرسم بها.",
+            "الممحاة نمسح بها جزءًا صغيرًا."
+          ],
+          "audio": "L1-U2-2.4-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "دلو التلوين يملأ مساحة كاملة بلون. والأشكال ترسم دائرة أو مربعًا بسهولة.",
+          "sentences": [
+            "دلو التلوين يملأ مساحة كاملة بلون.",
+            "والأشكال ترسم دائرة أو مربعًا بسهولة."
+          ],
+          "audio": "L1-U2-2.4-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "أمّا زرّ التراجع فيلغي آخر خطوة فعلناها.",
+          "sentences": [
+            "أمّا زرّ التراجع فيلغي آخر خطوة فعلناها."
+          ],
+          "audio": "L1-U2-2.4-s2-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L24-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "cards",
+        "title": "أدوات الرسم",
+        "items": [
+          {
+            "label": "الفرشاة",
+            "sub": "نرسم بها",
+            "image": "icon:brush",
+            "tone": "lilac",
+            "at": 1
+          },
+          {
+            "label": "الممحاة",
+            "sub": "تمسح جزءًا صغيرًا",
+            "image": "icon:eraser",
+            "tone": "lilac",
+            "at": 2
+          },
+          {
+            "label": "دلو التلوين",
+            "sub": "يملأ مساحة بلون",
+            "image": "icon:bucket",
+            "tone": "lilac",
+            "at": 3
+          },
+          {
+            "label": "الأشكال",
+            "sub": "دائرة أو مربع بسهولة",
+            "image": "icon:shapes",
+            "tone": "lilac",
+            "at": 4
+          },
+          {
+            "label": "التراجع",
+            "sub": "يلغي آخر خطوة",
+            "image": "icon:undo",
+            "tone": "gold",
+            "at": 5
+          }
+        ],
+        "note": {
+          "text": "زرّ التراجع يلغي آخر خطوة فعلناها، مهما كانت.",
+          "at": 5,
+          "plain": true
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "تجربة التراجع",
+      "board": [
+        "L24-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "أرجوك، أعد لي شمسي!",
+          "sentences": [
+            "أرجوك، أعد لي شمسي!"
+          ],
+          "audio": "L1-U2-2.4-s3-01-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "ساعد سلمى! اضغط زرّ التراجع.",
+          "sentences": [
+            "ساعد سلمى!",
+            "اضغط زرّ التراجع."
+          ],
+          "audio": "L1-U2-2.4-s3-02-sawi.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L24-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "salma_worried_v2",
+        "alt": "سلمى قلقة",
+        "height": 350,
+        "aspect": 0.3802,
+        "right": 135
+      },
+      "activity": "canvas",
+      "canvas": {
+        "task": "undo",
+        "prompt": "ساعد سلمى! اضغط زرّ التراجع.",
+        "preset": "sunScribble",
+        "tasks": [],
+        "success": {
+          "speaker": "salma",
+          "text": "اختفى الخط! وعادت شمسي. شكرًا!",
+          "sentences": [
+            "اختفى الخط!",
+            "وعادت شمسي.",
+            "شكرًا!"
+          ],
+          "audio": "L1-U2-2.4-s3-ok-salma.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "تمرين الأدوات",
+      "board": [
+        "L24-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [],
+      "panelHeight": 440,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "canvas",
+      "canvas": {
+        "task": "tools",
+        "prompt": "ثلاث مهام صغيرة",
+        "tasks": [
+          {
+            "speaker": "sawi",
+            "text": "ارسم دائرة بأداة الأشكال.",
+            "sentences": [
+              "ارسم دائرة بأداة الأشكال."
+            ],
+            "audio": "L1-U2-2.4-s4-task-1-sawi.mp3"
+          },
+          {
+            "speaker": "sawi",
+            "text": "لوّنها بدلو التلوين.",
+            "sentences": [
+              "لوّنها بدلو التلوين."
+            ],
+            "audio": "L1-U2-2.4-s4-task-2-sawi.mp3"
+          },
+          {
+            "speaker": "sawi",
+            "text": "ارسم خطًا بالفرشاة، ثم امسحه بالممحاة.",
+            "sentences": [
+              "ارسم خطًا بالفرشاة، ثم امسحه بالممحاة."
+            ],
+            "audio": "L1-U2-2.4-s4-task-3-sawi.mp3"
+          }
+        ],
+        "success": {
+          "speaker": "adam",
+          "text": "أنت تعرف كلّ الأدوات الآن!",
+          "sentences": [
+            "أنت تعرف كلّ الأدوات الآن!"
+          ],
+          "audio": "L1-U2-2.4-s4-ok-adam.mp3"
+        }
+      },
+      "progressLine": {
+        "speaker": "sawi",
+        "text": "بقيت مهمة واحدة: امسح الخط بالممحاة.",
+        "sentences": [
+          "بقيت مهمة واحدة: امسح الخط بالممحاة."
+        ],
+        "audio": "L1-U2-2.4-s4-progress-sawi.mp3",
+        "when": {
+          "done": 2
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "مشروع الوحدة، بطاقة الترحيب",
+      "board": [
+        "L24-05"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن دورك! ارسم أيّ شيء تحبّه لتزيين بطاقة الترحيب: شمسًا، أو بيتًا، أو حيوانًا. ووقّع باسمك المستعار.",
+          "sentences": [
+            "الآن دورك!",
+            "ارسم أيّ شيء تحبّه لتزيين بطاقة الترحيب: شمسًا، أو بيتًا، أو حيوانًا.",
+            "ووقّع باسمك المستعار."
+          ],
+          "audio": "L1-U2-2.4-s5-01-sawi.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "activity": "canvas",
+      "canvas": {
+        "task": "card",
+        "cardText": "أهلًا بك يا ساوي في حيّ المستكشفين!",
+        "fromLabel": "من:",
+        "doneLabel": "انتهيت",
+        "tasks": [],
+        "success": null
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "حفظ العمل",
+      "board": [
+        "L24-06"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اضغط «احفظ». سمِّ بطاقتك اسمًا واضحًا،",
+          "sentences": [
+            "اضغط «احفظ».",
+            "سمِّ بطاقتك اسمًا واضحًا،"
+          ],
+          "audio": "L1-U2-2.4-s6-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "وضعها في مجلد «بطاقة الترحيب».",
+          "sentences": [
+            "وضعها في مجلد «بطاقة الترحيب»."
+          ],
+          "audio": "L1-U2-2.4-s6-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "panelHeight": 440,
+      "panelTitleSize": 26,
+      "column": {
+        "asset": "salma_celebrate",
+        "alt": "سلمى فرحانة",
+        "height": 350,
+        "aspect": 0.5784,
+        "right": 100
+      },
+      "activity": "files",
+      "files": {
+        "task": "save",
+        "prompt": "سمِّ بطاقتك اسمًا واضحًا، وضعها في مجلدها.",
+        "windowTitle": "احفظ بطاقتك",
+        "nameLabel": "اسم الملف",
+        "folderLabel": "المجلد",
+        "folder": "بطاقة الترحيب",
+        "saveLabel": "احفظ",
+        "savedLabel": "تمّ الحفظ",
+        "suggestion": "بطاقة ترحيب بساوي",
+        "success": {
+          "speaker": "salma",
+          "text": "حفظتها! لن تضيع مثل وردتي.",
+          "sentences": [
+            "حفظتها!",
+            "لن تضيع مثل وردتي."
+          ],
+          "audio": "L1-U2-2.4-s6-ok-salma.mp3"
+        },
+        "retry": null
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "اختبار سريع",
+      "board": [
+        "L24-07"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ زرّ يلغي آخر خطوة فعلتها؟",
+          "sentences": [
+            "أيّ زرّ يلغي آخر خطوة فعلتها؟"
+          ],
+          "audio": "L1-U2-2.4-s7-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_encourage",
+        "alt": "ساوي يشجّع",
+        "height": 238,
+        "aspect": 0.8449,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ زرّ يلغي آخر خطوة فعلتها؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "التراجع",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "التراجع ينقذنا عندما نخطئ.",
+              "sentences": [
+                "التراجع ينقذنا عندما نخطئ."
+              ],
+              "audio": "L1-U2-2.4-s7-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            },
+            "icon": "tool-undo"
+          },
+          {
+            "id": "b",
+            "text": "الممحاة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الممحاة تمسح جزءًا بيدك، لكن التراجع يلغي الخطوة كلّها بضغطة.",
+              "sentences": [
+                "الممحاة تمسح جزءًا بيدك، لكن التراجع يلغي الخطوة كلّها بضغطة."
+              ],
+              "audio": "L1-U2-2.4-s7-fb-b-sawi.mp3"
+            },
+            "icon": "tool-eraser"
+          },
+          {
+            "id": "c",
+            "text": "دلو التلوين",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الدلو يلوّن مساحة، ولا يلغي شيئًا.",
+              "sentences": [
+                "الدلو يلوّن مساحة، ولا يلغي شيئًا."
+              ],
+              "audio": "L1-U2-2.4-s7-fb-c-sawi.mp3"
+            },
+            "icon": "tool-bucket"
+          }
+        ],
+        "iconOnly": true
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "اختبار سريع",
+      "board": [
+        "L24-08"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لماذا نحفظ رسمتنا؟",
+          "sentences": [
+            "لماذا نحفظ رسمتنا؟"
+          ],
+          "audio": "L1-U2-2.4-s8-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "لماذا نحفظ رسمتنا؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "حتى لا تضيع إذا أغلقنا البرنامج",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الحفظ يرسلها إلى التخزين.",
+              "sentences": [
+                "الحفظ يرسلها إلى التخزين."
+              ],
+              "audio": "L1-U2-2.4-s8-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "حتى تصبح ألوانها أجمل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر ما تعلمناه في الوحدة الأولى عن التخزين.",
+              "sentences": [
+                "تذكّر ما تعلمناه في الوحدة الأولى عن التخزين."
+              ],
+              "audio": "L1-U2-2.4-s8-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "لا داعي للحفظ",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر ما تعلمناه في الوحدة الأولى عن التخزين.",
+              "sentences": [
+                "تذكّر ما تعلمناه في الوحدة الأولى عن التخزين."
+              ],
+              "audio": "L1-U2-2.4-s8-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L24-09"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_salma_home_nodesk.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "سأعلّق بطاقتي على باب غرفتي!",
+          "sentences": [
+            "سأعلّق بطاقتي على باب غرفتي!"
+          ],
+          "audio": "L1-U2-2.4-s9-01-salma.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "اطبع بطاقتك مع أحد والديك، أو ارسم نسخة منها على ورقة. ثم علّقها في مكان يراه الجميع!",
+          "sentences": [
+            "اطبع بطاقتك مع أحد والديك، أو ارسم نسخة منها على ورقة.",
+            "ثم علّقها في مكان يراه الجميع!"
+          ],
+          "audio": "L1-U2-2.4-s9-02-salma.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "salma_celebrate",
+        "alt": "سلمى فرحانة",
+        "height": 350,
+        "aspect": 0.5784,
+        "right": 100
+      },
+      "offscreen": {
+        "title": "علّق بطاقتك في البيت",
+        "steps": [
+          "اطبع بطاقتك مع أحد والديك، أو ارسم نسخة منها على ورقة.",
+          "علّقها في مكان يراه الجميع."
+        ],
+        "stepAt": [
+          1,
+          2
+        ],
+        "parentNote": "اطلبوا من طفلكم أن يحكي لكم ماذا رسم، وكيف حفظه.",
+        "panelFrom": 1,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "ختام الوحدة والشارة",
+      "board": [
+        "L24-10"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_library.webp",
+        "blurPx": 1
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "بطاقتك معلقة على باب مكتبة الحيّ! شكرًا على هذا الترحيب الجميل.",
+          "sentences": [
+            "بطاقتك معلقة على باب مكتبة الحيّ!",
+            "شكرًا على هذا الترحيب الجميل."
+          ],
+          "audio": "L1-U2-2.4-s10-01-sawi.mp3"
+        },
+        {
+          "speaker": "adam-salma",
+          "text": "مبروك يا مستخدم ماهر!",
+          "sentences": [
+            "مبروك يا مستخدم ماهر!"
+          ],
+          "audio": "L1-U2-2.4-s10-02-adam-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "الآن استرح قليلًا. في الوحدة القادمة نتعلّم كيف نحمي أنفسنا على الإنترنت.",
+          "sentences": [
+            "الآن استرح قليلًا.",
+            "في الوحدة القادمة نتعلّم كيف نحمي أنفسنا على الإنترنت."
+          ],
+          "audio": "L1-U2-2.4-s10-03-sawi.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L24-10",
+          "top": 100,
+          "right": 24,
+          "width": 400,
+          "fontSize": 24,
+          "tailRight": 170
+        }
+      },
+      "propSizes": {
+        "badge_skilled_user": {
+          "height": 190
+        }
+      },
+      "column": {
+        "asset": "adam_celebrate",
+        "alt": "آدم يحتفل",
+        "height": 350,
+        "aspect": 0.4813,
+        "right": 250
+      },
+      "moods": {
+        "0": {
+          "column": {
+            "asset": "sawi_celebrate",
+            "alt": "ساوي يحتفل",
+            "height": 320,
+            "aspect": 0.7535
+          }
+        },
+        "1": {
+          "column": {
+            "asset": "salma_celebrate",
+            "alt": "سلمى فرحانة",
+            "height": 350,
+            "aspect": 0.5784
+          }
+        },
+        "2": {
+          "column": {
+            "asset": "sawi_wave",
+            "alt": "ساوي يلوّح",
+            "height": 320,
+            "aspect": 0.6687
+          }
+        }
+      },
+      "unitClosing": {
+        "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ.",
+        "layout": "tall",
+        "doorCard": {
+          "left": 538,
+          "top": 342,
+          "width": 196,
+          "height": 105,
+          "text": "أهلًا بك يا ساوي في حيّ المستكشفين!"
+        }
+      },
+      "columnCast": {
+        "1": [
+          {
+            "asset": "salma_celebrate",
+            "alt": "سلمى فرحانة",
+            "height": 350,
+            "aspect": 0.5784,
+            "right": 40,
+            "bottom": 40
+          },
+          {
+            "asset": "adam_celebrate",
+            "alt": "آدم يحتفل",
+            "height": 350,
+            "aspect": 0.4813,
+            "right": 250,
+            "bottom": 40
+          }
+        ]
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s9",
+    "title": "علّق بطاقتك في البيت",
+    "parentNote": "اطلبوا من طفلكم أن يحكي لكم ماذا رسم، وكيف حفظه."
+  }
+}

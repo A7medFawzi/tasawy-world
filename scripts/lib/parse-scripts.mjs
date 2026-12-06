@@ -140,8 +140,10 @@ export function parseLessonScripts(markdown) {
       slide = {
         number: Number(m[1]),
         name: m[2].trim(),
-        kind: kindRaw.split(' ')[0],
+        // «(bits، مصباح واحد)»: the kind is the first word, before a space or an Arabic comma.
+        kind: kindRaw.split(/[\s،]/)[0],
         explore,
+        ...(kindRaw.includes('مصباح واحد') ? { single: true } : {}),
         lines: [],
         options: [],
         feedback: { byIndex: {}, byText: {}, correct: null, wrong: null },
@@ -164,6 +166,10 @@ export function parseLessonScripts(markdown) {
       } else if (block === 'cards') {
         const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
         if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+      } else if (block === 'faces') {
+        // «سعيد: 0 1 0 1 0 / 1 0 1 0 1 / …»: a named 5×5 lamp face (1.3 s4).
+        const fm = item.match(/^(.+?):\s*([01](?:[\s/]+[01])+)\s*$/);
+        if (fm) slide.faces.push({ name: fm[1].trim(), grid: fm[2].split('/').map((r) => r.trim().split(/\s+/).map(Number)) });
       } else if (block === 'grid') {
         slide.grid.push(item);
       } else if (block === 'solution') {
@@ -174,6 +180,10 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'tasks') {
+      slide.tasks.items.push(quoted(m[2]) ?? m[2].trim());
+      continue;
+    }
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'options') {
       const text = m[2].replace('✅', '').replace(/\.$/, '.').trim();
       slide.options.push({ text: text.replace(/\s+$/, ''), correct: m[2].includes('✅') });
@@ -197,6 +207,9 @@ export function parseLessonScripts(markdown) {
       if (rest.includes('وشبكة مكتوبة بالأرقام')) {
         slide.grid = [];
         block = 'grid';
+      } else if (/شبكة 5 × 5/.test(rest)) {
+        slide.faces = [];
+        block = 'faces';
       }
       continue;
     }
@@ -260,6 +273,70 @@ export function parseLessonScripts(markdown) {
       slide.feedback.byText[m[1]] = quoted(rest);
       continue;
     }
+    // «بعد أول ضغطة (ساوي)» (1.3 s3, one lamp): said once the lamp is first lit.
+    if ((m = key.match(/^بعد أول ضغطة \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    if (key.startsWith('يتفعّل «التالي»')) {
+      if (/بعد أول ضغطة/.test(rest)) slide.nextAfterFirstTap = true;
+      continue;
+    }
+    // «في النهاية (ساوي)» (click, canvas) and «بعد الضغط (سلمى)» (undo) are success lines too.
+    if ((m = key.match(/^(?:في النهاية|بعد الضغط) \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    // «التعليمات (الراوي)»: one more voiced line on the slide.
+    if ((m = key.match(/^التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // «المهام (الراوي)» followed by a numbered list: tasks read one at a time (canvas 2.4).
+    if ((m = key.match(/^المهام \((.+)\)$/))) {
+      slide.tasks = { speaker: speakerId(m[1]), items: [] };
+      block = 'tasks';
+      continue;
+    }
+    // «الأزواج»: «مفتاح ← وظيفة / …» — a sort with one card per box (2.1 s6).
+    if (key === 'الأزواج') {
+      const pairs = rest.replace(/\.$/, '').split(' / ').map((p) => p.split('←').map((x) => x.trim()));
+      slide.buckets = pairs.map((p) => p[1]);
+      slide.cards = pairs.map((p) => ({ bucket: p[1], items: [p[0]] }));
+      continue;
+    }
+    // «خطوات على الشاشة: (1) «…» (2) «…»»: numbered steps in the panel, each shown with its spoken sentence.
+    if (key === 'خطوات على الشاشة') {
+      slide.screenSteps = allQuoted(rest);
+      continue;
+    }
+    // «بعد الخطوات (سلمى)»: one more voiced line once the steps are read.
+    if ((m = key.match(/^بعد الخطوات \((.+)\)$/))) {
+      slide.afterSteps = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    // «قبل التعليمات (سلمى)»: a voiced line before the instruction (kept in document order).
+    if ((m = key.match(/^قبل التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // Mid-activity lines: «عند بقاء مفتاحين، ومنهما الإدخال (آدم)», «بعد إتمام مهمتين (ساوي)»,
+    // «بعد ترتيب أول بطاقتين (ساوي)», «بعد وضع ثلاث بطاقات (ساوي)».
+    if ((m = key.match(/^((?:عند بقاء|بعد إتمام|بعد ترتيب|بعد وضع) .+?) \(([^()]+)\)$/))) {
+      slide.progressLine = { when: m[1].trim(), speaker: speakerId(m[2]), text: quoted(rest) };
+      continue;
+    }
+    // «طريقة العرض: الخيارات صور … فقط، بلا كتابة»: icon-only options (names in alt text and feedback).
+    if (key === 'طريقة العرض') {
+      if (/فقط،? بلا كتابة/.test(rest)) slide.iconOnly = true;
+      // 1.3 s6: a button beside each row lights its 1s; the options appear once every row is lit.
+      if (/بجانب كل صف زر/.test(rest) && /بعد إضاءة الصفوف كلها/.test(rest)) slide.rowReveal = true;
+      continue;
+    }
+    if (key === 'خطوة على الشاشة') {
+      slide.screenStep = quoted(rest);
+      continue;
+    }
     if ((m = key.match(/^عند النجاح \((.+)\)$/))) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
@@ -269,7 +346,10 @@ export function parseLessonScripts(markdown) {
       continue;
     }
     if (key.startsWith('ملاحظة للأهل')) {
-      slide.parentNote = rest;
+      // «ملاحظة للأهل» and further ones with a topic, e.g. «ملاحظة للأهل (لغة الكتابة)» (2.2, PR #13)
+      const topic = key.match(/\((.+)\)/)?.[1] ?? null;
+      (slide.parentNotes ??= []).push({ topic, text: rest });
+      slide.parentNote ??= rest;
       continue;
     }
     if (key === 'ملاحظة للكاتب') {
