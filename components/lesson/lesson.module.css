@@ -464,6 +464,8 @@
 }
 .bitCell[data-hint] { background: #FFF3CF; border-style: dashed; border-color: #F0C75A; }
 .bitCell[data-on='true'] { background: var(--tasawi-gold); border-color: var(--gold-shadow); color: var(--tasawi-deep); }
+/* hint after two tries: the faded smile shows where the 1s go, and a lit square that should be 0 gets a retry outline */
+.bitCell[data-wrong] { border: 3px dashed var(--feedback-retry); box-shadow: inset 0 0 0 3px var(--feedback-retry-bg); }
 
 /* ---------- explain layouts ---------- */
 .flow { display: flex; align-items: stretch; gap: 10px; }
@@ -1218,7 +1220,21 @@
 .notebook span { width: 14px; height: 14px; box-sizing: content-box; border: 1px solid #BFD6EE; background: var(--tasawi-white); }
 .notebook span[data-on] { background: var(--tasawi-purple); }
 
+/* guidance without words: a hand taps on the next thing to press, which pulses (s3 lamp, s6 rows) */
+.tapCue { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(36, 15, 96, 0.25)); animation: tapCue 1.2s ease-in-out infinite; }
+.tapCue svg { display: block; }
+@keyframes tapCue { 0%, 100% { transform: translate(0, 0) rotate(var(--cue-rot, 0deg)); } 45% { transform: translate(var(--cue-dx, -6px), var(--cue-dy, -8px)) rotate(var(--cue-rot, 0deg)) scale(0.94); } }
+@keyframes cuePulse { 0%, 100% { box-shadow: 0 4px 0 var(--tasawi-deep), 0 0 0 0 rgba(255, 190, 33, 0.9); } 60% { box-shadow: 0 4px 0 var(--tasawi-deep), 0 0 0 10px rgba(255, 190, 33, 0); } }
+.rowButton { position: relative; }
+.rowButton[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
+.rowButton .tapCue { inset-inline-start: -22px; top: 24px; --cue-rot: -30deg; --cue-dx: 4px; --cue-dy: -6px; }
+.rowButton .tapCue svg { width: 36px; height: 36px; }
+.lampCard[data-cue] { border-color: var(--tasawi-gold); animation: lampPulse 1.4s ease-out infinite; }
+@keyframes lampPulse { 0%, 100% { box-shadow: 0 6px 0 var(--tasawi-border), 0 0 0 0 rgba(255, 190, 33, 0.8); } 60% { box-shadow: 0 6px 0 var(--tasawi-border), 0 0 0 14px rgba(255, 190, 33, 0); } }
+.lampCard .tapCue { left: calc(50% + 14px); top: 112px; }
+
 @media (prefers-reduced-motion: reduce) {
+  .tapCue, .rowButton[data-cue], .lampCard[data-cue] { animation: none !important; }
   .faceHost, .faceScreen { animation: none !important; }
   .lampRow, .rowButton, .numberGrid[data-rows] span, .lampCard { transition: none; }
 }

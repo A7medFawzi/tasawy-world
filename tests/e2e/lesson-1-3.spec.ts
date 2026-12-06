@@ -128,3 +128,41 @@ test('s8: the reflection card asks the new question with the tiles and notebook 
   await expect(page.getByRole('heading', { name: 'فكّر: أين ترى في بيتك صورة مصنوعة من مربعات صغيرة؟' })).toBeVisible();
   await expect(page.getByText('فكّر، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا.')).toBeVisible();
 });
+
+test('guidance without words: a hand taps on the lamp (s3) and on the next row to light (s6) until done', async ({ page }) => {
+  await openAt(page, 's3');
+  const lamp = page.getByRole('button', { name: /مصباح/ });
+  await expect(lamp.getByTestId('tap-cue')).toHaveCount(1);
+  await lamp.click();
+  await expect(page.getByTestId('tap-cue')).toHaveCount(0);
+
+  await openAt(page, 's6');
+  const rows = ['١', '٢', '٣', '٤', '٥'].map((d) => page.getByRole('button', { name: `أضئ الصف ${d}` }));
+  for (const [i, row] of rows.entries()) {
+    // only the next row to light carries the hand
+    await expect(page.getByTestId('tap-cue')).toHaveCount(1);
+    await expect(row.getByTestId('tap-cue')).toHaveCount(1);
+    await expect(row).toHaveAttribute('data-cue', 'true');
+    await row.click();
+    if (i < rows.length - 1) await expect(rows[i + 1]!.getByTestId('tap-cue')).toHaveCount(1);
+  }
+  await expect(page.getByTestId('tap-cue')).toHaveCount(0);
+});
+
+test('s5: after two wrong tries the faded smile shows where the 1s go and marks the lit squares that should be 0', async ({ page }) => {
+  await openAt(page, 's5');
+  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
+  const first10 = [...Array(10).keys()];
+  const smile = SMILE.flat();
+  // try 1: light the top two rows, then clear them; try 2: light them again
+  for (const i of first10) await cells.nth(i).click();
+  await expect(page.locator('[data-hint], [data-wrong]')).toHaveCount(0);
+  for (const i of first10) await cells.nth(i).click();
+  for (const i of first10) await cells.nth(i).click();
+  // missing 1s of the smile are faded, lit squares that should be 0 are marked
+  const missing = smile.flatMap((v, i) => (v && !first10.includes(i) ? [i] : []));
+  const wrongLit = first10.filter((i) => !smile[i]);
+  for (const i of missing) await expect(cells.nth(i)).toHaveAttribute('data-hint', 'true');
+  for (const i of wrongLit) await expect(cells.nth(i)).toHaveAttribute('data-wrong', 'true');
+  await expect(page.locator('[data-wrong]')).toHaveCount(wrongLit.length);
+});

@@ -218,7 +218,20 @@ export function NumberGrid({ grid }: { grid: number[][] }) {
 }
 
 /** 1.3 s6 (board L13-06): the code grid with a round button beside each row; a tap lights the row's 1s. */
+/** A pointing hand that taps on the next thing to press: guidance without words. */
+function TapCue() {
+  return (
+    <span className={styles.tapCue} data-testid="tap-cue" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="var(--tasawi-deep)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14z" />
+      </svg>
+    </span>
+  );
+}
+
 function RowLights({ grid, lit, shown, open, onLight }: { grid: number[][]; lit: boolean[]; shown: number; open: boolean; onLight: (r: number) => void }) {
+  // the next row to light pulses, with a hand tapping on it
+  const cue = open ? lit.findIndex((v) => !v) : -1;
   return (
     <div className={styles.rowLights}>
       <div className={styles.rowButtons}>
@@ -229,6 +242,7 @@ function RowLights({ grid, lit, shown, open, onLight }: { grid: number[][]; lit:
             className={styles.rowButton}
             data-shown={r < shown}
             data-lit={lit[r] || undefined}
+            data-cue={r === cue || undefined}
             aria-pressed={lit[r]}
             aria-label={`أضئ الصف ${toArabicDigits(r + 1)}`}
             aria-disabled={!open || lit[r] || undefined}
@@ -244,6 +258,7 @@ function RowLights({ grid, lit, shown, open, onLight }: { grid: number[][]; lit:
                 <path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" />
               </svg>
             )}
+            {r === cue && <TapCue />}
           </button>
         ))}
       </div>
@@ -757,11 +772,12 @@ function LampActivity({ bits, shown, open, solved, onResult, onComplete }: Activ
     <div className={styles.lamp}>
       {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
       <div className={styles.lampRow} data-shown={shown > 0}>
-        <button type="button" className={styles.lampCard} data-on={on} aria-pressed={on} aria-disabled={!open || undefined} onClick={toggle}>
+        <button type="button" className={styles.lampCard} data-on={on} data-cue={(open && !tapped) || undefined} aria-pressed={on} aria-disabled={!open || undefined} onClick={toggle}>
           <img src={propSrc(on ? 'prop_bulb_on' : 'prop_bulb_off')} alt="مصباح" draggable={false} />
           <b>{on ? 1 : 0}</b>
           {label && <span>{label}</span>}
           {on && <span className={styles.lampRing} aria-hidden="true" />}
+          {open && !tapped && <TapCue />}
         </button>
         {bits.zoom && (
           <div className={styles.lampZoom} role="img" aria-label={bits.zoom.alt}>
@@ -851,6 +867,7 @@ function GridBits({ bits, open, solved, onResult, onComplete }: ActivityProps & 
               className={styles.bitCell}
               data-on={v === 1}
               data-hint={(showHint && target![i] === 1 && v === 0) || undefined}
+              data-wrong={(showHint && target![i] === 0 && v === 1) || undefined}
               aria-pressed={v === 1}
               aria-label={`الصف ${toArabicDigits(Math.floor(i / n) + 1)}، العمود ${toArabicDigits((i % n) + 1)}: ${toArabicDigits(v)}`}
               aria-disabled={!open || success || undefined}
