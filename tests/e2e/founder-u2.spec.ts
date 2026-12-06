@@ -159,10 +159,14 @@ test('L24-10: the welcome card hangs on the neighbourhood door at the end of Uni
 test('L24-10: the card the child saved hangs on the door', async ({ page }) => {
   await page.addInitScript(() => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png }));
+    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png, from: 'نجمة تجربة' }));
   });
   await openAt(page, 'L1-U2-2.4', 's10');
-  await expect(page.getByRole('img', { name: /بطاقة الترحيب على باب/ }).locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  const card = page.getByRole('img', { name: /بطاقة الترحيب على باب/ });
+  await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  // as on board L24-10: the drawing, the card's line, and «من:» with the child's nickname
+  await expect(card).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
+  await expect(card).toContainText('من: نجمة تجربة');
 });
 
 for (const slideId of ['s4', 's5', 's7']) {
@@ -374,4 +378,78 @@ test('2.3: the off-screen panel shows the whole instruction; Sawi says the found
   await expect(page.getByText('هكذا يعمل المجلد!', { exact: true })).toBeVisible();
   await openAt(page, 'L1-U2-2.3', 's1');
   await expect(page.getByTestId('bubble')).toContainText('نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.', { timeout: 40_000 });
+});
+
+test('2.4 s5: once something is drawn, the empty signing line shows a pencil and then a hand', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's5');
+  const sign = page.locator('label').filter({ has: page.getByRole('textbox', { name: 'من:' }) });
+  // the pencil marks the empty line from the start; no hand before anything is drawn
+  await expect(sign.locator('svg').first()).toBeVisible();
+  await expect(sign.getByTestId('tap-cue')).toHaveCount(0);
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  // the slide may still be fading in: draw once the drawing area is the topmost thing there
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + 60, box.y + 60])).toBe('CANVAS');
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 160, box.y + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect(sign.getByTestId('tap-cue')).toBeVisible();
+  await expect(sign).toHaveAttribute('data-cue', 'true');
+  await page.getByRole('textbox', { name: 'من:' }).fill('نجمة تجربة');
+  await expect(sign.getByTestId('tap-cue')).toHaveCount(0);
+  await expect(sign.locator('svg')).toHaveCount(0);
+});
+
+test('2.4 s9: «اطبع بطاقتك» prints only the child\'s card, with the nickname', async ({ page }) => {
+  await page.addInitScript(() => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png, from: 'نجمة تجربة' }));
+    (window as unknown as { __printed: string[] }).__printed = [];
+    window.print = () => (window as unknown as { __printed: string[] }).__printed.push(document.body.dataset.print ?? '');
+  });
+  await openAt(page, 'L1-U2-2.4', 's9');
+  const button = page.getByRole('button', { name: 'اطبع بطاقتك' });
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  await button.click();
+  expect(await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed)).toEqual(['card']);
+  const sheet = page.getByTestId('print-card');
+  await expect(sheet).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
+  await expect(sheet).toContainText('من: نجمة تجربة');
+  // board Print-Card: the logo, the pride title, «الرسّام», the footer line
+  await expect(sheet.locator('img').first()).toHaveAttribute('src', '/art/brand/logo_h.webp');
+  await expect(sheet).toContainText('رسمتُ هذه البطاقة بنفسي على الكمبيوتر!');
+  await expect(sheet).toContainText('الرسّام');
+  await expect(sheet).toContainText('من درس «أرسم بالكمبيوتر» في عالم تساوي');
+  // the sheet only shows in print
+  await expect(sheet).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByTestId('stage')).toBeHidden();
+});
+
+test('2.4 s9: the print button is disabled when there is no saved card on this device', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's9');
+  await expect(page.getByRole('button', { name: 'اطبع بطاقتك' })).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
+  await expect(page.getByTestId('print-card')).toHaveCount(0);
+});
+
+test('2.4 s5: the card has a triangle and a star too, and the bucket fills them', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's5');
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])).toBe('CANVAS');
+  const pixel = (x: number, y: number) =>
+    area.evaluate((c, [px, py]) => Array.from((c as HTMLCanvasElement).getContext('2d')!.getImageData(px!, py!, 1, 1).data), [x, y]);
+  for (const [name, fx] of [['مثلث', 0.3], ['نجمة', 0.7]] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await area.click({ position: { x: box.width * fx, y: box.height * 0.5 } });
+  }
+  await page.getByRole('button', { name: 'دلو التلوين' }).click();
+  await page.getByRole('radio').first().click();
+  for (const fx of [0.3, 0.7]) await area.click({ position: { x: box.width * fx, y: box.height * 0.5 } });
+  // the centre of each shape is now filled (520×300 drawing coordinates)
+  for (const fx of [0.3, 0.7]) expect((await pixel(Math.round(520 * fx), 150))[3]).toBeGreaterThan(0);
+  // and the space outside them is not
+  expect((await pixel(10, 10))[3]).toBe(0);
 });

@@ -8,7 +8,7 @@ import { Stage } from '@/components/Stage/Stage';
 import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
-import { TIMING } from '@/engine/timing';
+import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
@@ -81,15 +81,17 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     [lesson.id, lesson.version],
   );
 
-  const goNext = () => {
-    if (index === null || leaving) return;
+  // Open slide `to` with the same fade as «التالي». A finished slide opens in its final state.
+  const goTo = (to: number) => {
+    if (index === null || leaving || to === index) return;
     stopVoice();
     setLeaving(true);
     window.setTimeout(() => {
-      setIndex(Math.min(index + 1, lesson.slides.length - 1));
+      setIndex(Math.max(0, Math.min(to, lesson.slides.length - 1)));
       setLeaving(false);
     }, SLIDE_FADE_MS);
   };
+  const goNext = () => index !== null && goTo(index + 1);
 
   if (!slide || index === null) {
     return (
@@ -121,6 +123,8 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           title={lesson.title}
           index={index}
           total={lesson.slides.length}
+          done={slideIds.map((id) => done.has(id))}
+          onGo={goTo}
           onExit={() => {
             stopVoice();
             router.push(mapHref);
@@ -160,6 +164,12 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 /* ====================================================================== */
 
 const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing']);
+
+/** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
+function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
+  const c = lesson.slides.find((x) => x.canvas?.task === 'card')?.canvas;
+  return c?.cardText && c.fromLabel ? { texts, cardText: c.cardText, fromLabel: c.fromLabel } : undefined;
+}
 
 function panelModeOf(slide: Slide): PanelMode {
   if (slide.template === 'scene') return 'none';
@@ -233,6 +243,18 @@ function SlideView({
     start: ready && started,
     audioFor: (i) => audioUrl(lesson.id, slide.lines[i]!.audio),
   });
+  // Guidance waits: the activity's cues show only after the child has been idle for a while
+  // (TIMING.cueAfterIdle). Any tap or key inside the panel hides them and restarts the wait.
+  const inputOpen = n.phase >= 4;
+  const [stuck, setStuck] = useState(false);
+  const [poke, setPoke] = useState(0);
+  useEffect(() => {
+    setStuck(false);
+    if (!inputOpen) return;
+    const t = window.setTimeout(() => setStuck(true), scaled(TIMING.cueAfterIdle));
+    return () => window.clearTimeout(t);
+  }, [inputOpen, poke, slide.id]);
+  const nudge = () => setPoke((k) => k + 1);
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
@@ -424,6 +446,7 @@ function SlideView({
         stepAt={slide.offscreen.stepAt}
         note={slide.offscreen.parentNote}
         moreNotes={slide.offscreen.moreNotes}
+        printCard={slide.offscreen.printCard ? printCardOf(lesson, slide.offscreen.printCard) : undefined}
         reached={n.reached}
         all={n.lineDone}
         read={panelRead}
@@ -454,6 +477,9 @@ function SlideView({
         className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
         data-visible={(n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
+        data-stuck={stuck || undefined}
+        onPointerDown={nudge}
+        onKeyDown={nudge}
         aria-label={slide.name}
         style={{
           ...(!isClosing && slide.panelHeight ? { height: slide.panelHeight, maxHeight: 'none' } : {}),

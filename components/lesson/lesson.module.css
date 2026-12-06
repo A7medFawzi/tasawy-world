@@ -91,16 +91,27 @@
   font: 800 26px/1.2 var(--font-kids-heading);
   color: var(--tasawi-deep);
 }
+.dotsBox { position: relative; margin-inline-start: auto; }
 .dots {
-  margin-inline-start: auto;
   display: flex;
+  align-items: center;
   gap: 7px;
+  border: 0;
+  cursor: pointer;
   background: var(--tasawi-white);
   padding: 12px 16px;
   border-radius: var(--radius-pill);
   box-shadow: 0 4px 0 var(--tasawi-border);
 }
-.dot { width: 14px; height: 14px; border-radius: var(--radius-pill); background: var(--tasawi-border); transition: width 0.3s; }
+.dots:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 3px; }
+/* the slide picker: 48 px circles, at least 24 px on a phone where the stage is half size (WCAG 2.5.8) */
+.slidePicker { position: absolute; top: calc(100% + 14px); inset-inline-end: 0; z-index: 20; display: flex; gap: 8px; padding: 12px; background: var(--tasawi-white); border-radius: 30px; box-shadow: 0 6px 0 var(--tasawi-border), 0 18px 40px rgba(36, 15, 96, 0.16); }
+.slidePick { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; font: 800 20px var(--font-ar); cursor: pointer; background: var(--tasawi-purple); color: #fff; box-shadow: 0 3px 0 var(--tasawi-deep); }
+.slidePick[data-state='current'] { background: var(--tasawi-white); color: var(--tasawi-purple); box-shadow: inset 0 0 0 3px var(--tasawi-purple); }
+.slidePick[data-state='todo'] { background: var(--tasawi-lilac); color: var(--tasawi-muted); box-shadow: none; }
+.slidePick[aria-disabled='true'] { cursor: default; }
+.slidePick:focus-visible { outline: 3px solid var(--tasawi-gold); outline-offset: 2px; }
+.dot { display: block; width: 14px; height: 14px; border-radius: var(--radius-pill); background: var(--tasawi-border); transition: width 0.3s, transform 0.15s; }
 .dot[data-state='done'] { background: var(--tasawi-purple); }
 .dot[data-state='current'] { width: 34px; background: var(--tasawi-purple); }
 
@@ -689,7 +700,7 @@
   background: #FFFBF2;
   border: 2px solid var(--tasawi-gold);
   border-radius: 6px;
-  padding: 5px 18px;
+  padding: 6px 16px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -697,9 +708,13 @@
   box-shadow: 0 2px 6px rgba(36, 15, 96, 0.18);
   z-index: 1;
 }
-.doorCard > img { inline-size: 100%; block-size: 100%; object-fit: contain; }
-.doorCardText { margin-block-start: auto; font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
-.doorCardFrom { align-self: flex-end; font: 700 9px/1.2 var(--font-ar); color: var(--tasawi-muted); }
+/* the drawing in a small frame with the drawing area's own 520 × 300 ratio: the whole drawing, no empty bands */
+.doorCard > img { flex: none; block-size: 54px; inline-size: auto; aspect-ratio: 520 / 300; object-fit: fill; background: #fff; border: 1px dashed #CFC4E3; border-radius: 4px; box-sizing: border-box; }
+.doorCard:not([data-drawn]) .doorCardText { margin-block-start: auto; }
+.doorCardText { font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
+/* «من:» and the nickname on their own line at the card's end corner, a little apart from the text */
+.doorCardFrom { align-self: flex-end; display: flex; align-items: baseline; gap: 3px; max-inline-size: 100%; font: 700 8.5px/1.3 var(--font-ar); color: var(--tasawi-muted); }
+.doorCardFrom b { color: var(--tasawi-purple); font: 800 10px/1.3 var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .doorCard > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE8A3, #E09A00); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 .doorCard > i[data-pin='tl'] { top: 4px; left: 4px; }
 .doorCard > i[data-pin='tr'] { top: 4px; right: 4px; }
@@ -791,6 +806,43 @@
 @media print {
   .topBar, .next, .closingButtons, .columnTop, .figure, .plate, .background, .veil { display: none !important; }
 }
+/* «اطبع بطاقتك» (2.4): board Print-Card, 905 × 1280 design px = A4 portrait; --u is one design px */
+.printSheet { display: none; }
+@media print {
+  /* A4 portrait, no margins: no browser header or footer (title, date, link); one page */
+  @page { size: A4 portrait; margin: 0; }
+  :global(body[data-print='card']) { background: #fff !important; }
+  :global(body[data-print='card']) > *:not(.printSheet) { display: none !important; }
+  :global(body[data-print='card']) > .printSheet { display: block; }
+}
+.printSheet {
+  --u: calc(210mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 210mm; block-size: 296mm; overflow: hidden;
+  background: #fff; font-family: var(--font-ar); color: var(--tasawi-ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.printTop { position: absolute; top: calc(56 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
+.printTop img { block-size: calc(52 * var(--u)); inline-size: auto; }
+.printTop span { font: 500 calc(18 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+.printTitle { position: absolute; top: calc(150 * var(--u)); inset-inline: calc(60 * var(--u)); margin: 0; display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--u)); font: 800 calc(38 * var(--u))/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printTitle svg { inline-size: calc(30 * var(--u)); block-size: calc(30 * var(--u)); flex: none; }
+.printCardFace { position: absolute; top: calc(262 * var(--u)); inset-inline: calc(60 * var(--u)); box-sizing: border-box; background: #FFFBF2; border: calc(6 * var(--u)) solid var(--tasawi-gold); border-radius: calc(38 * var(--u)); padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(30 * var(--u)); }
+/* the whole drawing area as the child saw it: the drawing's own 520 × 300 ratio, so no empty bands */
+.printDrawing { aspect-ratio: 520 / 300; box-sizing: border-box; background: #fff; border: calc(3 * var(--u)) dashed #B9AFCB; border-radius: calc(22 * var(--u)); overflow: hidden; }
+.printDrawing img { display: block; inline-size: 100%; block-size: 100%; }
+.printCardText { margin: calc(26 * var(--u)) 0 0; text-align: center; font: 800 calc(34 * var(--u))/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printCardFrom { margin: calc(10 * var(--u)) calc(6 * var(--u)) 0; font: 700 calc(26 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+.printCardFrom b { color: var(--tasawi-purple); font-weight: 700; }
+.printSign { position: absolute; top: calc(990 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
+.printArtist { display: block; margin-block-end: calc(14 * var(--u)); font: 700 calc(20 * var(--u))/1.4 var(--font-ar); color: var(--tasawi-muted); }
+/* the display name; empty in guest mode, a line to sign by hand */
+.printName { display: inline-block; box-sizing: border-box; min-inline-size: calc(260 * var(--u)); min-block-size: calc(48 * 1.7 * var(--u)); padding: 0 calc(4 * var(--u)) calc(4 * var(--u)); border-bottom: calc(4 * var(--u)) solid var(--tasawi-gold); font: 800 calc(48 * var(--u))/1.7 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printMedal { inline-size: calc(120 * var(--u)); block-size: calc(120 * var(--u)); }
+.printFooter { position: absolute; bottom: calc(48 * var(--u)); inset-inline: calc(60 * var(--u)); margin: 0; text-align: center; font: 500 calc(17 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+
+/* the print button sits beside step 1; disabled (no saved card yet) it is grey */
+.steps li .printChip { margin-inline-start: auto; flex: none; }
+.printChip[aria-disabled='true'] { background: #EEEAF3; border-color: #D9D3E4; color: var(--tasawi-muted); cursor: not-allowed; }
 
 /* =================== unit 2 activities =================== */
 
@@ -969,9 +1021,20 @@
 .drawFrame, .cardTemplate { flex: 1; border-radius: 18px; border: 3px solid var(--tasawi-border); background: var(--tasawi-white); overflow: hidden; }
 .cardTemplate { border: 4px solid var(--tasawi-gold); background: #FFFDF6; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 .drawArea { display: block; width: 100%; height: auto; aspect-ratio: 520 / 300; touch-action: none; cursor: crosshair; background: transparent; }
-.cardTemplate .drawArea { border: 2px dashed var(--tasawi-border); border-radius: 12px; aspect-ratio: 520 / 250; }
+/* same ratio as the drawing (520×300), so a circle stays round */
+.cardTemplate .drawArea { border: 2px dashed var(--tasawi-border); border-radius: 12px; aspect-ratio: 520 / 300; }
 .cardText { margin: 0; text-align: center; font: 800 20px var(--font-kids-heading); color: var(--tasawi-deep); }
-.cardFrom { margin: 0; font: 700 16px var(--font-ar); color: var(--tasawi-muted); border-bottom: 2px dashed var(--tasawi-border); width: 50%; }
+/* «من:» and a dashed line to sign on, together at the card's end corner (board L24-05: text-align left) */
+.cardFrom { margin: 0 6px 4px; align-self: flex-end; width: 46%; display: flex; align-items: baseline; gap: 10px; font: 700 18px/1.6 var(--font-ar); color: var(--tasawi-muted); }
+.cardFrom input { flex: 1; min-inline-size: 0; border: 0; border-bottom: 2px dashed #B9AFCB; border-radius: 0; background: transparent; padding: 0 4px 2px; font: 800 20px/1.4 var(--font-ar); color: var(--tasawi-purple); }
+.cardFrom { position: relative; }
+/* a pencil at the start of the empty line: «write here» */
+.signPencil { position: absolute; inset-inline-start: 46px; bottom: 6px; color: var(--tasawi-purple); opacity: 0.7; pointer-events: none; }
+.signPencil svg { display: block; width: 22px; height: 22px; }
+[data-stuck] .cardFrom[data-cue] input { border-bottom-color: var(--tasawi-gold); background: #FFF4D6; border-radius: 6px 6px 0 0; animation: chipPulse 1.4s ease-out infinite; }
+.cardFrom .tapCue { inset-inline-start: 90px; top: 18px; --cue-rot: -20deg; }
+.cardFrom .tapCue svg { width: 34px; height: 34px; }
+.cardFrom input:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 2px; border-radius: 6px; }
 .toolbar { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .toolButton { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--tasawi-border); background: var(--tasawi-white); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
 .toolButton[aria-pressed='true'] { border-color: var(--tasawi-purple); background: var(--tasawi-lilac); color: var(--tasawi-purple); }
@@ -1259,6 +1322,8 @@
 .notebook span[data-on] { background: var(--tasawi-purple); }
 
 /* guidance without words: a hand taps on the next thing to press, which pulses (s3 lamp, s6 rows) */
+/* Guidance waits until the child has been idle (data-stuck on the panel, TIMING.cueAfterIdle). */
+[data-input-open]:not([data-stuck]) .tapCue, [data-input-open]:not([data-stuck]) .dragHint { visibility: hidden; }
 .tapCue { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(36, 15, 96, 0.25)); animation: tapCue 1.2s ease-in-out infinite; }
 .tapCue svg { display: block; }
 @keyframes tapCue { 0%, 100% { transform: translate(0, 0) rotate(var(--cue-rot, 0deg)); } 45% { transform: translate(var(--cue-dx, -6px), var(--cue-dy, -8px)) rotate(var(--cue-rot, 0deg)) scale(0.94); } }
@@ -1266,12 +1331,12 @@
 .rowButton { position: relative; }
 /* 2.3 s5 create a folder: the hand on the next step; then a faint file glides into the new folder */
 .newFolderButton, .suggestChip, .confirmName { position: relative; }
-.newFolderButton[data-cue], .confirmName[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
-.suggestChip[data-cue] { animation: chipPulse 1.4s ease-out infinite; }
+[data-stuck] .newFolderButton[data-cue], [data-stuck] .confirmName[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
+[data-stuck] .suggestChip[data-cue] { animation: chipPulse 1.4s ease-out infinite; }
 @keyframes chipPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 190, 33, 0.9); } 60% { box-shadow: 0 0 0 10px rgba(255, 190, 33, 0); } }
 .newFolderButton .tapCue, .suggestChip .tapCue, .confirmName .tapCue { inset-inline-start: 55%; top: 60%; --cue-rot: -20deg; }
 .newFolderButton .tapCue svg, .suggestChip .tapCue svg, .confirmName .tapCue svg { width: 36px; height: 36px; }
-.fileIcon[data-cue] { border-color: var(--tasawi-gold); border-style: dashed; background: #FFF8E1; }
+[data-stuck] .fileIcon[data-cue] { border-color: var(--tasawi-gold); border-style: dashed; background: #FFF8E1; }
 .desk2 { position: relative; }
 .dragHint { position: absolute; z-index: 3; pointer-events: none; margin-inline-start: -20px; opacity: 0; animation: dragHint 2.4s ease-in-out 0.6s infinite; }
 .dragHint .tapCue { position: absolute; left: 18px; top: 22px; animation: none; }
@@ -1282,15 +1347,15 @@
   70% { opacity: 0.85; transform: translate(var(--dx), var(--dy)); }
   85%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
 }
-.rowButton[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
+[data-stuck] .rowButton[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
 .rowButton .tapCue { inset-inline-start: -22px; top: 24px; --cue-rot: -30deg; --cue-dx: 4px; --cue-dy: -6px; }
 .rowButton .tapCue svg { width: 36px; height: 36px; }
-.lampCard[data-cue] { border-color: var(--tasawi-gold); animation: lampPulse 1.4s ease-out infinite; }
+[data-stuck] .lampCard[data-cue] { border-color: var(--tasawi-gold); animation: lampPulse 1.4s ease-out infinite; }
 @keyframes lampPulse { 0%, 100% { box-shadow: 0 6px 0 var(--tasawi-border), 0 0 0 0 rgba(255, 190, 33, 0.8); } 60% { box-shadow: 0 6px 0 var(--tasawi-border), 0 0 0 14px rgba(255, 190, 33, 0); } }
 .lampCard .tapCue { left: calc(50% + 14px); top: 112px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tapCue, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
+  .tapCue, .cardFrom[data-cue] input, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
   /* no gliding: the faint file waits half way to the folder */
   .dragHint { animation: none !important; opacity: 0.85; transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2)); }
   .faceHost, .faceScreen { animation: none !important; }

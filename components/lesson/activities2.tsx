@@ -6,7 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { mixed } from '@/lib/mix';
 import { playChime, playTap } from '@/engine/sound';
 import { scaled } from '@/engine/timing';
-import { CheckIcon, TapCue } from './parts';
+import { CheckIcon, PaintIcon, TapCue, type PaintTool } from './parts';
 import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
 
@@ -907,25 +907,28 @@ function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) 
 
 const CARD_KEY = 'tasawy.guest.card';
 let cardImage: string | null = null;
+let cardFrom = '';
 
-export function keepCard(dataUrl: string) {
+/** Kept in memory only until the child saves the card in s6 (CLAUDE.md §3 rule 6). */
+export function keepCard(dataUrl: string, from: string) {
   cardImage = dataUrl;
+  cardFrom = from;
 }
 
 /** Saves the child's card on this device only (guest mode; CLAUDE.md §3 rules 9 and 13). */
 function saveCardOnDevice(name: string, folder: string) {
   if (!cardImage) return;
   try {
-    window.localStorage.setItem(CARD_KEY, JSON.stringify({ name, folder, image: cardImage, savedAt: new Date().toISOString() }));
+    window.localStorage.setItem(CARD_KEY, JSON.stringify({ name, folder, image: cardImage, from: cardFrom, savedAt: new Date().toISOString() }));
   } catch {
     // storage full or blocked: the card still shows; nothing else is affected
   }
 }
 
-export function savedCard(): { name: string; image: string } | null {
+export function savedCard(): { name: string; image: string; from?: string } | null {
   try {
     const raw = window.localStorage.getItem(CARD_KEY);
-    return raw ? (JSON.parse(raw) as { name: string; image: string }) : null;
+    return raw ? (JSON.parse(raw) as { name: string; image: string; from?: string }) : null;
   } catch {
     return null;
   }
@@ -1004,10 +1007,11 @@ function SaveFile({ files, open, solved, onResult, onComplete }: FilesProps) {
 
 /* ======================= canvas (2.4) ======================= */
 
-type Tool = 'brush' | 'eraser' | 'bucket' | 'circle' | 'square';
+type Shape = 'circle' | 'square' | 'triangle' | 'star';
+type Tool = 'brush' | 'eraser' | 'bucket' | Shape;
 type Action =
   | { kind: 'stroke'; tool: 'brush' | 'eraser'; color: string; width: number; points: [number, number][] }
-  | { kind: 'shape'; shape: 'circle' | 'square'; x: number; y: number; r: number; color: string; fill: string | null }
+  | { kind: 'shape'; shape: Shape; x: number; y: number; r: number; color: string; fill: string | null }
   | { kind: 'fill'; target: number | 'background'; color: string };
 
 const COLORS = ['#240F60', '#6D2EC1', '#FE7101', '#FFBE21', '#16A36F', '#7CC3EA', '#F27BA8'];
@@ -1015,7 +1019,8 @@ const COLOR_NAMES = ['كحلي', 'بنفسجي', 'برتقالي', 'أصفر', '
 const W = 520;
 const H = 300;
 
-const TOOL_NAMES: Record<Tool, string> = { brush: 'الفرشاة', eraser: 'الممحاة', bucket: 'دلو التلوين', circle: 'دائرة', square: 'مربع' };
+const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star'];
+const TOOL_NAMES: Record<Tool, string> = { brush: 'الفرشاة', eraser: 'الممحاة', bucket: 'دلو التلوين', circle: 'دائرة', square: 'مربع', triangle: 'مثلث', star: 'نجمة' };
 
 function presetActions(preset?: string): Action[] {
   if (preset !== 'sunScribble') return [];
@@ -1034,6 +1039,26 @@ function presetActions(preset?: string): Action[] {
       points: Array.from({ length: 30 }, (_, i) => [120 + i * 10, 170 - Math.sin(i / 4) * 40] as [number, number]),
     },
   ];
+}
+
+/** The outline of a shape tool, centred on (x, y), r from the centre to the edge. */
+function shapePath(a: { shape: Shape; x: number; y: number; r: number }): Path2D {
+  const p = new Path2D();
+  const { x, y, r } = a;
+  if (a.shape === 'circle') p.arc(x, y, r, 0, Math.PI * 2);
+  else if (a.shape === 'square') p.rect(x - r, y - r, r * 2, r * 2);
+  else {
+    // triangle: 3 points; star: 5 points with inner corners at 0.45 r
+    const n = a.shape === 'triangle' ? 3 : 10;
+    for (let k = 0; k < n; k++) {
+      const t = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+      const rr = a.shape === 'star' && k % 2 ? r * 0.45 : r;
+      if (k) p.lineTo(x + rr * Math.cos(t), y + rr * Math.sin(t));
+      else p.moveTo(x + rr * Math.cos(t), y + rr * Math.sin(t));
+    }
+    p.closePath();
+  }
+  return p;
 }
 
 function draw(ctx: CanvasRenderingContext2D, actions: Action[]) {
@@ -1056,17 +1081,16 @@ function draw(ctx: CanvasRenderingContext2D, actions: Action[]) {
   actions.forEach((a, i) => {
     if (a.kind === 'shape') {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.beginPath();
-      if (a.shape === 'circle') ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      else ctx.rect(a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
+      const path = shapePath(a);
       const fill = fills.get(i) ?? a.fill;
       if (fill) {
         ctx.fillStyle = fill;
-        ctx.fill();
+        ctx.fill(path);
       }
       ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = a.color;
-      ctx.stroke();
+      ctx.stroke(path);
     }
     if (a.kind === 'stroke') {
       ctx.globalCompositeOperation = a.tool === 'eraser' ? 'destination-out' : 'source-over';
@@ -1088,12 +1112,18 @@ function erases(eraser: [number, number][], stroke: [number, number][]): boolean
   return eraser.some(([x, y]) => stroke.some(([u, v]) => Math.hypot(x - u, y - v) < 20));
 }
 
+/** A nickname is short: it must fit the card's signing line and the small card on the door. */
+const SIGNATURE_MAX = 16;
+
 export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onProgress }: ActivityProps & { canvas: CanvasData }) {
   const [actions, setActions] = useState<Action[]>(() => presetActions(canvas.preset));
   const [tool, setTool] = useState<Tool>(canvas.task === 'undo' ? 'brush' : 'brush');
   const [color, setColor] = useState(COLORS[1]!);
   const [tasksDone, setTasksDone] = useState<number>(solved ? 3 : 0);
   const [finished, setFinished] = useState(solved);
+  const [signature, setSignature] = useState('');
+  // once something is drawn, an empty signature line is the next thing to do
+  const signHint = canvas.task === 'card' && open && !finished && !signature && actions.length > presetActions(canvas.preset).length;
   const ref = useRef<HTMLCanvasElement>(null);
   const current = useRef<Action | null>(null);
 
@@ -1105,10 +1135,15 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
   // task tracking (2.4 s4): circle → fill it → brush line then erase it
   useEffect(() => {
     if (canvas.task !== 'tools' || tasksDone >= 3) return;
-    const circleIdx = actions.findIndex((a) => a.kind === 'shape' && a.shape === 'circle');
+    // any circle counts, not only the first one drawn (the eraser does not remove a shape, so a
+    // child who erases a circle and draws a new one must be able to colour the new one)
+    const isCircle = (i: number | 'background') => {
+      const a = typeof i === 'number' ? actions[i] : undefined;
+      return a?.kind === 'shape' && a.shape === 'circle';
+    };
     let done = 0;
-    if (circleIdx >= 0) done = 1;
-    if (done === 1 && actions.some((a) => a.kind === 'fill' && a.target === circleIdx)) done = 2;
+    if (actions.some((_, i) => isCircle(i))) done = 1;
+    if (done === 1 && actions.some((a) => a.kind === 'fill' && isCircle(a.target))) done = 2;
     if (done === 2) {
       const brushes = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'brush');
       const erasers = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'eraser');
@@ -1137,15 +1172,16 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
       let target: number | 'background' = 'background';
       actions.forEach((a, i) => {
         if (a.kind !== 'shape') return;
-        const inside = a.shape === 'circle' ? Math.hypot(p[0] - a.x, p[1] - a.y) <= a.r : Math.abs(p[0] - a.x) <= a.r && Math.abs(p[1] - a.y) <= a.r;
+        const ctx = ref.current?.getContext('2d');
+        const inside = ctx ? ctx.isPointInPath(shapePath(a), p[0], p[1]) : Math.hypot(p[0] - a.x, p[1] - a.y) <= a.r;
         if (inside) target = i;
       });
       setActions((as) => [...as, { kind: 'fill', target, color }]);
       playTap();
       return;
     }
-    if (tool === 'circle' || tool === 'square') {
-      setActions((as) => [...as, { kind: 'shape', shape: tool, x: p[0], y: p[1], r: 50, color, fill: null }]);
+    if (SHAPES.includes(tool as Shape)) {
+      setActions((as) => [...as, { kind: 'shape', shape: tool as Shape, x: p[0], y: p[1], r: 50, color, fill: null }]);
       playTap();
     }
   }
@@ -1197,7 +1233,8 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
     setActions((as) => as.slice(0, -1));
   }
 
-  const tools: Tool[] = ['brush', 'eraser', 'bucket', 'circle', 'square'];
+  // the welcome card (s5) also has a triangle and a star, for more room to create (founder, 6 Dec 2026)
+  const tools: Tool[] = canvas.task === 'card' ? ['brush', 'eraser', 'bucket', 'circle', 'square', 'triangle', 'star'] : ['brush', 'eraser', 'bucket', 'circle', 'square'];
   const area = (
     <canvas
       ref={ref}
@@ -1232,9 +1269,9 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
           <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
             {canvas.task === 'undo' &&
               // Board L24-03: the whole toolbar is there; only «التراجع» is lit, the others wait.
-              UNDO_TOOLBAR.map(([name, d]) => (
+              UNDO_TOOLBAR.map(([name, icon]) => (
                 <button key={name} type="button" className={styles.toolButton} aria-label={name} aria-disabled="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
+                  <PaintIcon tool={icon} size={30} />
                 </button>
               ))}
             {canvas.task !== 'undo' &&
@@ -1255,7 +1292,7 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
                 onClick={() => {
                   if (!open || finished) return;
                   const url = ref.current?.toDataURL('image/png');
-                  if (url) keepCard(url);
+                  if (url) keepCard(url, signature.trim());
                   playChime();
                   setFinished(true);
                   onComplete();
@@ -1270,8 +1307,28 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
             <div className={styles.cardTemplate}>
               {area}
               <p className={styles.cardText}>{canvas.cardText}</p>
-              {/* Guest mode has no display name: the child writes or draws it on the printed card. */}
-              <p className={styles.cardFrom}>{canvas.fromLabel}</p>
+              {/* The child signs with a nickname (the script: «ووقّع باسمك المستعار»). It stays in memory
+                  and is kept only if the child saves the card in s6, on this device only. */}
+              <label className={styles.cardFrom} data-cue={signHint || undefined}>
+                <span>{canvas.fromLabel}</span>
+                {/* a pencil in the empty line shows where to write; the hand comes if the child waits */}
+                {!signature && (
+                  <span className={styles.signPencil} aria-hidden="true">
+                    <ToolIcon tool="brush" />
+                  </span>
+                )}
+                {signHint && <TapCue />}
+                <input
+                  type="text"
+                  value={signature}
+                  maxLength={SIGNATURE_MAX}
+                  autoComplete="off"
+                  spellCheck={false}
+                  dir="auto"
+                  readOnly={!open || finished}
+                  onChange={(e) => setSignature(e.target.value)}
+                />
+              </label>
             </div>
           ) : (
             // the colours sit in a row under the canvas, so the tool column stays as short as the board's
@@ -1296,26 +1353,14 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
   );
 }
 
-/** Board L24-03 toolbar icons (from the design source, never from user input). */
-const UNDO_TOOLBAR: [string, string][] = [
-  ['الفرشاة', '<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>'],
-  ['الممحاة', '<path d="M4 15l9-9 7 7-7 7H8z"/><path d="M9 11l6 6M8 20h12"/>'],
-  ['دلو التلوين', '<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14c1 1.6 1.5 2.6 1.5 3.3a1.5 1.5 0 01-3 0c0-.7.5-1.7 1.5-3.3z"/>'],
-  ['الأشكال', '<circle cx="8" cy="8" r="4"/><rect x="12" y="12" width="8" height="8" rx="1"/>'],
+/** Board L24-03: the whole toolbar is shown on the undo slide; only «التراجع» is lit. */
+const UNDO_TOOLBAR: [string, PaintTool][] = [
+  ['الفرشاة', 'brush'],
+  ['الممحاة', 'eraser'],
+  ['دلو التلوين', 'bucket'],
+  ['الأشكال', 'shapes'],
 ];
 
 function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
-  const d: Record<string, string> = {
-    brush: 'M4 20c2 0 4-1 4-3a2 2 0 10-4 0M8 17L19 6a2 2 0 00-3-3L5 14',
-    eraser: 'M7 20h10M5 15l8-8 5 5-6 6H8z',
-    bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
-    circle: 'M12 4a8 8 0 100 16 8 8 0 000-16z',
-    square: 'M5 5h14v14H5z',
-    undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
-  };
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d[tool]} />
-    </svg>
-  );
+  return <PaintIcon tool={tool} size={30} />;
 }

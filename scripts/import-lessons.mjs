@@ -71,7 +71,7 @@ const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 // «‖» (bubble split) is not part of the words.
 const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
-const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d) \| ([^|]+) \| (.+?) \|$/gm)]
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
 const screenFixes = [];
@@ -84,10 +84,6 @@ const dice = (a, b) => {
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
   'اضغط المربع ليتحوّل من 0 إلى 1.',
-  // 2.2 s2, founder (6 Dec 2026): «هكذا يقرأ الجميع ما نكتب.» was unclear; until the doc is updated.
-  'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
-  // 2.3 s1, founder (Dec 2026): «نرتّب أشياءنا مثل غرفتكم» was unclear; until the doc is updated.
-  'نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
@@ -411,17 +407,16 @@ for (const file of stagingFiles) {
     // The bubble box each board draws (position, width, text size, tail), attached to the line it
     // belongs to. Only the geometry is used: the text is always the full line from the scripts.
     const bubbles = {};
-    const reworded = (i) =>
-      Object.keys(st.founder?.replaceInLines ?? {}).some((from) => raw.lines?.[i]?.text.includes(from));
     for (const b of base.board) {
       const bb = boardBubble(b);
       if (!bb) continue;
-      // the board prints the doc's words: for a line the founder reworded (staging replaceInLines),
-      // match those too, so the bubble keeps its place on the board
+      // the board may print an earlier wording of a line the founder has since reworded in the doc:
+      // in a scene, a line by the bubble's own speaker needs fewer shared words to keep its place
+      const need = (l) => (base.template === 'scene' && l.speaker === bb.speaker ? 0.6 : 0.8);
       const scored = base.lines
-        .map((l, i) => ({ i, v: Math.max(contains(l.text, bb.text), reworded(i) ? contains(raw.lines[i].text, bb.text) : 0) }))
+        .map((l, i) => ({ i, v: contains(l.text, bb.text), need: need(l) }))
         .sort((x, y) => y.v - x.v);
-      if (!scored.length || scored[0].v < 0.8) continue;
+      if (!scored.length || scored[0].v < scored[0].need) continue;
       const { text: _t, speaker: _s, ...box } = bb;
       bubbles[scored[0].i] = { board: b, ...box };
     }
@@ -721,6 +716,18 @@ for (const file of stagingFiles) {
         parentNote: s.parentNote ?? null,
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
+        // a print button for the child's card (staging; 2.4: «اطبع بطاقتك مع أحد والديك»)
+        ...(st.printCard
+          ? {
+              // texts from the doc's «نصوص الشاشة»: the button (L24-09) and the print sheet (board Print-Card)
+              printCard: {
+                button: screenRow(base.board, 'زر'),
+                title: screenRow(['Print-Card'], 'عنوان ورقة الطباعة'),
+                artist: screenRow(['Print-Card'], 'فوق اسم الطفل'),
+                footer: screenRow(['Print-Card'], 'سطر في أسفل الورقة'),
+              },
+            }
+          : {}),
         // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
         // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
         panelFrom: 0,

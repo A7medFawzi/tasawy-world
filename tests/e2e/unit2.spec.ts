@@ -255,6 +255,21 @@ test('canvas: the three tool tasks (keyboard alternative on the drawing area)', 
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
+test('canvas: task 2 counts colouring any circle, not only the first one drawn', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's4');
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  const tasks = page.locator('ol li');
+  await page.getByRole('button', { name: 'دائرة' }).click();
+  await area.click({ position: { x: box.width * 0.25, y: box.height * 0.3 } });
+  await area.click({ position: { x: box.width * 0.7, y: box.height * 0.6 } });
+  await expect(tasks.nth(0)).toHaveAttribute('data-state', 'done');
+  // colour the second circle only
+  await page.getByRole('button', { name: 'دلو التلوين' }).click();
+  await area.click({ position: { x: box.width * 0.7, y: box.height * 0.6 } });
+  await expect(tasks.nth(1)).toHaveAttribute('data-state', 'done');
+});
+
 test('canvas card and save: «انتهيت», then name it and save it on this device only', async ({ page }) => {
   await openAt(page, 'L1-U2-2.4', 's5');
   const area = page.getByRole('img', { name: 'لوحة الرسم' });
@@ -263,7 +278,11 @@ test('canvas card and save: «انتهيت», then name it and save it on this d
   await page.mouse.down();
   await page.mouse.move(box.x + 160, box.y + 90, { steps: 8 });
   await page.mouse.up();
+  // the child signs with a nickname after «من:» (fake test name)
+  const sign = page.getByRole('textbox', { name: 'من:' });
+  await sign.fill('نجمة تجربة');
   await page.getByRole('button', { name: 'انتهيت' }).click();
+  await expect(sign).toHaveAttribute('readonly', '');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
   await next(page).click({ force: true });
   // The save slide's own panel (the card slide's panel is still open for a moment after Next).
@@ -274,4 +293,5 @@ test('canvas card and save: «انتهيت», then name it and save it on this d
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tasawy.guest.card') ?? 'null'));
   expect(saved?.name).toBe('بطاقة ترحيب بساوي');
   expect(saved?.image).toMatch(/^data:image\/png/);
+  expect(saved?.from).toBe('نجمة تجربة');
 });

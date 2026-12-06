@@ -353,6 +353,15 @@ Work in small, reviewable steps. After each step: run tests, run content validat
 - Commit messages in English; UI copy in Arabic.
 - When unsure about pedagogy, safety or legal questions, stop and ask the founder.
 
+**Working mode (founder decision, 6 Dec 2026)**
+- Do exactly the task asked. Don't change, refactor or "improve" anything outside it.
+- The founder tests on the preview himself. Don't build comparison pages, reports or extra review tools unless asked.
+- Tests:
+  - While working, run only the tests related to what you changed.
+  - Run the full e2e suite once, before saying the work is ready to merge. If anything unrelated fails, report it; don't fix it unasked.
+  - Don't write new tests unless the founder asks, or you're fixing a bug he reported (one test for that bug).
+- Report briefly: what changed, what to try on the preview, and anything you couldn't do.
+
 ## 14. Definition of done
 
 A feature is done when it works in RTL on mobile and desktop, passes unit/e2e/a11y tests and content validation, respects every rule in §3, works offline where expected, and the founder has tried it.

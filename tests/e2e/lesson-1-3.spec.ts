@@ -166,3 +166,19 @@ test('s5: after two wrong tries the faded smile shows where the 1s go and marks 
   for (const i of wrongLit) await expect(cells.nth(i)).toHaveAttribute('data-wrong', 'true');
   await expect(page.locator('[data-wrong]')).toHaveCount(wrongLit.length);
 });
+
+test('guidance waits: the hand shows only after the child has been idle, and a tap hides it again', async ({ page }) => {
+  await openAt(page, 's6');
+  const rows = ['١', '٢', '٣', '٤', '٥'].map((d) => page.getByRole('button', { name: `أضئ الصف ${d}` }));
+  // the test clock runs fast (idle wait ≈ 0.1 s): the hand shows
+  await expect(rows[0]!.getByTestId('tap-cue')).toBeVisible();
+  // real speed from here on: after a tap, the next hand waits the full idle time (6 s)
+  await page.evaluate(() => ((window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 1));
+  await rows[0]!.click();
+  const nextCue = rows[1]!.getByTestId('tap-cue');
+  await expect(nextCue).toHaveCount(1);
+  await expect(nextCue).toBeHidden();
+  await page.waitForTimeout(3000);
+  await expect(nextCue).toBeHidden();
+  await expect(nextCue).toBeVisible({ timeout: 6000 });
+});
