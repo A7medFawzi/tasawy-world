@@ -102,3 +102,6 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - **Sawi's long lines in the column.** He switches to the round plate portrait while the line plays (only Sawi has head portraits).
 - **Off-screen slides.** Steps are read along in the panel; the bubble holds only the reaction line.
 - **Split marker.** In the scripts doc, «‖» inside a voiced line starts a new bubble for the same speaker, with its own audio file. Used for the 25 lines that did not fit their bubble (5 Dec).
+
+## Decisions of 6 December 2026
+- **Lesson 1.3 reworked around Sawi's face.** His face screen is made of tiny lamps. The child taps one lamp (0 → 1), sees his faces change (happy, surprised, sad), draws a smile for him (his real face then shows the child's smile) and reads a face from its digits by lighting each row. The «row of lamps says more» step is gone, and the reflection no longer asks the child to look closely at a screen.
