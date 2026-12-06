@@ -13,7 +13,7 @@
         { "asset": "noor_welcome", "alt": "الجدة نور", "right": 840, "bottom": 44, "height": 380 }
       ],
       "sceneCards": [
-        { "kind": "password", "title": "كلمة سرّ لعبتي", "text": "آدم", "openAt": 1, "left": 470, "top": 250, "width": 270 }
+        { "kind": "password", "title": "كلمة السرّ للعبتي", "text": "آدم", "openAt": 1, "left": 470, "top": 250, "width": 270 }
       ],
       "moods": {
         "1": { "salma": "salma_celebrate" },
@@ -29,7 +29,7 @@
       "column": { "asset": "sawi_point", "alt": "ساوي يشرح", "plate": false, "height": 320, "right": 85 },
       "panel": {
         "layout": "cards",
-        "title": "كلمة السرّ مثل المفتاح",
+        "title": "كلمة السرّ مثل مفتاح البيت",
         "tag": { "text": "وتُسمّى أيضًا:", "strong": "كلمة المرور" },
         "equals": true,
         "items": [
@@ -134,6 +134,7 @@
       "background": "bg_noor_day",
       "blur": 2,
       "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 },
+      "summary": "كلمة سرّك طويلة ومخلوطة، ولا يعرفها إلا والداك.",
       "moods": {
         "0": { "column": "sawi_celebrate" },
         "1": { "column": "salma_thinking" },
