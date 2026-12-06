@@ -330,6 +330,8 @@ export interface Slide {
     parentNote: string | null;
     /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
     moreNotes?: ParentNote[];
+    /** Shows «اطبع بطاقتك»: prints the welcome card made in this lesson (2.4). */
+    printCard?: boolean;
     /** Lines `panelFrom` … `panelFrom + panelLines - 1` are read along in the panel, without a bubble;
      *  the lines before them (the character's idea) are said first, in the bubble. */
     panelFrom: number;

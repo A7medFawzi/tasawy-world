@@ -709,6 +709,7 @@
           2
         ],
         "parentNote": "اطلبوا من طفلكم أن يحكي لكم ماذا رسم، وكيف حفظه.",
+        "printCard": true,
         "panelFrom": 1,
         "panelLines": 1
       }

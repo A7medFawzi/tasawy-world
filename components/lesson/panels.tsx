@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, ReplayIcon } from './parts';
 import { PixelGrid } from './activities';
-import { savedCard } from './activities2';
+import { currentCard, savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -903,6 +904,7 @@ export function OffscreenPanel({
   stepAt,
   note,
   moreNotes,
+  printCard,
   reached,
   all,
   read,
@@ -915,6 +917,8 @@ export function OffscreenPanel({
   note: string | null;
   /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
   moreNotes?: ParentNote[];
+  /** «اطبع بطاقتك»: the welcome card's printed line and its «من:» label (2.4). */
+  printCard?: { text: string; fromLabel: string };
   reached: number;
   all: boolean;
   /** The voice in the panel, or null when no panel line is being read. */
@@ -971,6 +975,7 @@ export function OffscreenPanel({
           </Appear>
         ))}
       </ol>
+      {printCard && all && <PrintCard {...printCard} />}
       {note && (
         // The parent note comes last, after the last step has been read.
         <Appear on={all} className={styles.parentNote}>
@@ -1156,15 +1161,109 @@ export function UnitClosingCard({
 }
 
 /**
+ * The child's drawing cut to what was drawn (the empty margins of the drawing area removed), so it
+ * fills the space it is shown in. Runs in the browser only; the saved drawing is not changed.
+ */
+function useTrimmed(src: string | null): string | null {
+  const [out, setOut] = useState<string | null>(null);
+  useEffect(() => {
+    setOut(null);
+    if (!src) return;
+    let alive = true;
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      if (!ctx) return alive && setOut(src);
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (data[(y * w + x) * 4 + 3]! > 8) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+      if (x1 < 0) return alive && setOut(src);
+      const pad = 6;
+      x0 = Math.max(0, x0 - pad);
+      y0 = Math.max(0, y0 - pad);
+      x1 = Math.min(w - 1, x1 + pad);
+      y1 = Math.min(h - 1, y1 + pad);
+      const crop = document.createElement('canvas');
+      crop.width = x1 - x0 + 1;
+      crop.height = y1 - y0 + 1;
+      crop.getContext('2d')?.drawImage(c, x0, y0, crop.width, crop.height, 0, 0, crop.width, crop.height);
+      if (alive) setOut(crop.toDataURL('image/png'));
+    };
+    img.onerror = () => alive && setOut(src);
+    img.src = src;
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  return out;
+}
+
+/**
+ * «اطبع بطاقتك» (2.4, take-home slide): prints the child's welcome card alone on the page, large,
+ * never the slide. Printing stays on this device; nothing is sent anywhere.
+ */
+function PrintCard({ text, fromLabel }: { text: string; fromLabel: string }) {
+  const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
+  useEffect(() => setCard(currentCard()), []);
+  const drawing = useTrimmed(card?.image ?? null);
+  if (!card) return null;
+  const print = () => {
+    document.body.dataset.print = 'card';
+    const done = () => {
+      delete document.body.dataset.print;
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.print();
+  };
+  return (
+    <>
+      <button type="button" className={styles.printChip} onClick={print}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+          <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
+        </svg>
+        اطبع بطاقتك
+      </button>
+      {createPortal(
+        <div className={styles.printSheet} data-testid="print-card" aria-hidden="true">
+          <div className={styles.printCardFace}>
+            {drawing && <img src={drawing} alt="" />}
+            <p className={styles.printCardText}>{text}</p>
+            <p className={styles.printCardFrom}>
+              {fromLabel} {card.from && <b>{card.from}</b>}
+            </p>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+/**
  * The child's welcome card hung on the library door (board L24-10): the card saved in lesson 2.4
  * on this device, or its printed line with an empty signature in guest mode without a saved card.
  */
 export function DoorCard({ box, text }: { box: { left: number; top: number; width: number; height: number }; text: string | null }) {
   const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
   useEffect(() => setCard(savedCard()), []);
+  const drawing = useTrimmed(card?.image ?? null);
   return (
     <div className={styles.doorCard} data-drawn={card ? true : undefined} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
-      {card && <img src={card.image} alt="" />}
+      {card && (drawing ? <img src={drawing} alt="" /> : <span className={styles.doorCardSpace} />)}
       {text && <span className={styles.doorCardText}>{text}</span>}
       <span className={styles.doorCardFrom}>
         من: {card?.from && <b>{card.from}</b>}

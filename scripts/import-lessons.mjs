@@ -716,6 +716,8 @@ for (const file of stagingFiles) {
         parentNote: s.parentNote ?? null,
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
+        // a print button for the child's card (staging; 2.4: «اطبع بطاقتك مع أحد والديك»)
+        ...(st.printCard ? { printCard: true } : {}),
         // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
         // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
         panelFrom: 0,

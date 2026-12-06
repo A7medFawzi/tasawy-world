@@ -379,3 +379,53 @@ test('2.3: the off-screen panel shows the whole instruction; Sawi says the found
   await openAt(page, 'L1-U2-2.3', 's1');
   await expect(page.getByTestId('bubble')).toContainText('نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.', { timeout: 40_000 });
 });
+
+test('2.4 s5: once something is drawn, the empty signing line shows a pencil and then a hand', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's5');
+  const sign = page.locator('label').filter({ has: page.getByRole('textbox', { name: 'من:' }) });
+  // the pencil marks the empty line from the start; no hand before anything is drawn
+  await expect(sign.locator('svg').first()).toBeVisible();
+  await expect(sign.getByTestId('tap-cue')).toHaveCount(0);
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  // the slide may still be fading in: draw once the drawing area is the topmost thing there
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + 60, box.y + 60])).toBe('CANVAS');
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 160, box.y + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect(sign.getByTestId('tap-cue')).toBeVisible();
+  await expect(sign).toHaveAttribute('data-cue', 'true');
+  await page.getByRole('textbox', { name: 'من:' }).fill('نجمة تجربة');
+  await expect(sign.getByTestId('tap-cue')).toHaveCount(0);
+  await expect(sign.locator('svg')).toHaveCount(0);
+});
+
+test('2.4 s9: «اطبع بطاقتك» prints only the child\'s card, with the nickname', async ({ page }) => {
+  await page.addInitScript(() => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png, from: 'نجمة تجربة' }));
+    (window as unknown as { __printed: string[] }).__printed = [];
+    window.print = () => (window as unknown as { __printed: string[] }).__printed.push(document.body.dataset.print ?? '');
+  });
+  await openAt(page, 'L1-U2-2.4', 's9');
+  const button = page.getByRole('button', { name: 'اطبع بطاقتك' });
+  await expect(button).toBeVisible({ timeout: 20_000 });
+  await button.click();
+  expect(await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed)).toEqual(['card']);
+  const sheet = page.getByTestId('print-card');
+  await expect(sheet).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
+  await expect(sheet).toContainText('من: نجمة تجربة');
+  // the sheet only shows in print
+  await expect(sheet).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByTestId('stage')).toBeHidden();
+});
+
+test('2.4 s9: no print button when there is no card on this device', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's9');
+  await expect(page.locator('[data-line-done="true"]').first()).toBeAttached({ timeout: 20_000 });
+  await expect(page.getByText('ملاحظة للأهل:')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اطبع بطاقتك' })).toHaveCount(0);
+});

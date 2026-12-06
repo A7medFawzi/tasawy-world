@@ -925,6 +925,11 @@ function saveCardOnDevice(name: string, folder: string) {
   }
 }
 
+/** The card made in this visit (in memory), else the one saved on this device, or null. */
+export function currentCard(): { image: string; from?: string } | null {
+  return cardImage ? { image: cardImage, from: cardFrom } : savedCard();
+}
+
 export function savedCard(): { name: string; image: string; from?: string } | null {
   try {
     const raw = window.localStorage.getItem(CARD_KEY);
@@ -1101,6 +1106,8 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
   const [tasksDone, setTasksDone] = useState<number>(solved ? 3 : 0);
   const [finished, setFinished] = useState(solved);
   const [signature, setSignature] = useState('');
+  // once something is drawn, an empty signature line is the next thing to do
+  const signHint = canvas.task === 'card' && open && !finished && !signature && actions.length > presetActions(canvas.preset).length;
   const ref = useRef<HTMLCanvasElement>(null);
   const current = useRef<Action | null>(null);
 
@@ -1284,8 +1291,15 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
               <p className={styles.cardText}>{canvas.cardText}</p>
               {/* The child signs with a nickname (the script: «ووقّع باسمك المستعار»). It stays in memory
                   and is kept only if the child saves the card in s6, on this device only. */}
-              <label className={styles.cardFrom}>
+              <label className={styles.cardFrom} data-cue={signHint || undefined}>
                 <span>{canvas.fromLabel}</span>
+                {/* a pencil in the empty line shows where to write; the hand comes if the child waits */}
+                {!signature && (
+                  <span className={styles.signPencil} aria-hidden="true">
+                    <ToolIcon tool="brush" />
+                  </span>
+                )}
+                {signHint && <TapCue />}
                 <input
                   type="text"
                   value={signature}

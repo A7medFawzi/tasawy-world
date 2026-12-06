@@ -697,8 +697,8 @@
   box-shadow: 0 2px 6px rgba(36, 15, 96, 0.18);
   z-index: 1;
 }
-/* the drawing sits in its own small frame, like the dashed drawing area of the card it came from */
-.doorCard > img { flex: none; inline-size: 100%; block-size: 50px; object-fit: contain; background: #fff; border: 1px dashed #CFC4E3; border-radius: 4px; box-sizing: border-box; }
+/* the drawing, cut to what the child drew, fills the space above the card's line */
+.doorCard > img, .doorCardSpace { flex: 1; min-block-size: 0; inline-size: 100%; object-fit: contain; }
 .doorCard:not([data-drawn]) .doorCardText { margin-block-start: auto; }
 .doorCardText { font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
 /* «من:» and the nickname on their own line at the card's end corner, a little apart from the text */
@@ -795,6 +795,17 @@
 @media print {
   .topBar, .next, .closingButtons, .columnTop, .figure, .plate, .background, .veil { display: none !important; }
 }
+/* «اطبع بطاقتك»: only the welcome card, large and centred on the page (2.4) */
+.printSheet { display: none; }
+@media print {
+  :global(body[data-print='card']) > *:not(.printSheet) { display: none !important; }
+  :global(body[data-print='card']) > .printSheet { display: flex; align-items: center; justify-content: center; min-block-size: 90vh; }
+}
+.printCardFace { box-sizing: border-box; inline-size: 92%; aspect-ratio: 196 / 105; display: flex; flex-direction: column; align-items: center; gap: 4%; padding: 4% 6%; background: #FFFBF2; border: 6px solid var(--tasawi-gold); border-radius: 24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.printCardFace img { flex: 1; min-block-size: 0; inline-size: 100%; object-fit: contain; }
+.printCardText { margin: 0; font: 800 34px/1.3 var(--font-kids-heading); color: var(--tasawi-deep); text-align: center; }
+.printCardFrom { margin: 0; align-self: flex-end; font: 700 26px/1.4 var(--font-ar); color: var(--tasawi-muted); }
+.printCardFrom b { color: var(--tasawi-purple); font-weight: 800; }
 
 /* =================== unit 2 activities =================== */
 
@@ -979,6 +990,13 @@
 /* «من:» and a dashed line to sign on, together at the card's end corner (board L24-05: text-align left) */
 .cardFrom { margin: 0 6px 4px; align-self: flex-end; width: 46%; display: flex; align-items: baseline; gap: 10px; font: 700 18px/1.6 var(--font-ar); color: var(--tasawi-muted); }
 .cardFrom input { flex: 1; min-inline-size: 0; border: 0; border-bottom: 2px dashed #B9AFCB; border-radius: 0; background: transparent; padding: 0 4px 2px; font: 800 20px/1.4 var(--font-ar); color: var(--tasawi-purple); }
+.cardFrom { position: relative; }
+/* a pencil at the start of the empty line: «write here» */
+.signPencil { position: absolute; inset-inline-start: 46px; bottom: 6px; color: var(--tasawi-purple); opacity: 0.7; pointer-events: none; }
+.signPencil svg { display: block; width: 22px; height: 22px; }
+[data-stuck] .cardFrom[data-cue] input { border-bottom-color: var(--tasawi-gold); background: #FFF4D6; border-radius: 6px 6px 0 0; animation: chipPulse 1.4s ease-out infinite; }
+.cardFrom .tapCue { inset-inline-start: 90px; top: 18px; --cue-rot: -20deg; }
+.cardFrom .tapCue svg { width: 34px; height: 34px; }
 .cardFrom input:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 2px; border-radius: 6px; }
 .toolbar { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .toolButton { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--tasawi-border); background: var(--tasawi-white); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
@@ -1300,7 +1318,7 @@
 .lampCard .tapCue { left: calc(50% + 14px); top: 112px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tapCue, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
+  .tapCue, .cardFrom[data-cue] input, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
   /* no gliding: the faint file waits half way to the folder */
   .dragHint { animation: none !important; opacity: 0.85; transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2)); }
   .faceHost, .faceScreen { animation: none !important; }
