@@ -1425,6 +1425,7 @@
 
 /* L33-08: where it was written, the message, then the question */
 .quizHead[data-chat] { flex-direction: column; align-items: stretch; gap: 14px; }
+.quizHead[data-chat] .panelTitle { font-size: 30px; }
 .chatIntro { margin: 0; font: 700 20px var(--font-ar); color: var(--tasawi-muted); }
 .chatLine { align-self: flex-start; display: flex; align-items: center; gap: 12px; }
 .chatLine .promptAvatar { flex: none; inline-size: 46px; block-size: 46px; border-radius: 50%; background: #D9D3E4; display: grid; place-items: center; }

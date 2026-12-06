@@ -821,7 +821,7 @@ for (const file of stagingFiles) {
     level: 1,
     unit,
     number,
-    title: script.title,
+    title: vocalize(script.title),
     goal: script.goal,
     slides,
     offScreen: offscreenSlide
