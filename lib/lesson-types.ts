@@ -328,6 +328,8 @@ export interface Slide {
     steps: string[];
     stepAt: number[];
     parentNote: string | null;
+    /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
+    moreNotes?: ParentNote[];
     /** Lines `panelFrom` … `panelFrom + panelLines - 1` are read along in the panel, without a bubble;
      *  the lines before them (the character's idea) are said first, in the bubble. */
     panelFrom: number;
@@ -356,5 +358,11 @@ export interface Lesson {
   title: string;
   goal: string | null;
   slides: Slide[];
-  offScreen: { slide: string; title: string | null; parentNote: string | null } | null;
+  offScreen: { slide: string; title: string | null; parentNote: string | null; moreNotes?: ParentNote[] } | null;
+}
+
+/** A parent note with its topic from the scripts doc («ملاحظة للأهل (topic)»). */
+export interface ParentNote {
+  topic: string | null;
+  text: string;
 }

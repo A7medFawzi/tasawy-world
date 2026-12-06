@@ -389,12 +389,19 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
               </>
             ) : sort.layout === 'pairs' ? (
               <>
-                {/* Board L21-06: each key keeps its colour; the key symbol (⌫ ↵) sits beside the name */}
-                <span className={styles.keycap} style={{ '--key-tone': PAIR_KEY_TONES[i % PAIR_KEY_TONES.length] } as CSSProperties}>
-                  <b>
-                    {b.title}
-                    {b.keycap?.match(/[⌫↵]/)?.[0] && <span aria-hidden="true"> {b.keycap.match(/[⌫↵]/)![0]}</span>}
-                  </b>
+                {/* Founder (Dec 2026): each key looks like the real one, with what is printed on it
+                    (Space, ↵ Enter, ⌫ Backspace, ع / E) and its Arabic name under it; widths follow a
+                    real keyboard. Each key keeps its colour from the keyboard explained on s5. */}
+                <span className={styles.keyColumn}>
+                  <span className={styles.keycap} data-key={b.keycap ?? undefined} style={{ '--key-tone': PAIR_KEY_TONES[i % PAIR_KEY_TONES.length] } as CSSProperties}>
+                    {b.keycap && (
+                      // Latin labels read left to right (↵ before Enter); «ع / E» reads as on the s5 keyboard
+                      <bdi className={styles.keycapPrint} dir={/^[^\u0600-\u06FF]*[A-Za-z]/.test(b.keycap) ? 'ltr' : 'rtl'} aria-hidden="true">
+                        {b.keycap}
+                      </bdi>
+                    )}
+                    <b>{b.title}</b>
+                  </span>
                 </span>
                 <svg className={styles.pairArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M19 12H5" />

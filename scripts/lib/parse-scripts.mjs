@@ -346,7 +346,10 @@ export function parseLessonScripts(markdown) {
       continue;
     }
     if (key.startsWith('ملاحظة للأهل')) {
-      slide.parentNote = rest;
+      // «ملاحظة للأهل» and further ones with a topic, e.g. «ملاحظة للأهل (لغة الكتابة)» (2.2, PR #13)
+      const topic = key.match(/\((.+)\)/)?.[1] ?? null;
+      (slide.parentNotes ??= []).push({ topic, text: rest });
+      slide.parentNote ??= rest;
       continue;
     }
     if (key === 'ملاحظة للكاتب') {

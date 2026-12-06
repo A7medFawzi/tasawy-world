@@ -65,4 +65,12 @@ describe('lesson scripts', () => {
     expect(s4.faces[1].grid[4]).toEqual([0, 1, 1, 1, 0]);
     expect(s6.rowReveal).toBe(true);
   });
+
+  it('keeps every parent note: 2.2 has a second one about the keyboard language (PR #13)', () => {
+    const off = lesson('2.2').slides.find((x: { parentNotes?: unknown[] }) => x.parentNotes);
+    expect(off.parentNotes).toHaveLength(2);
+    expect(off.parentNote).toBe(off.parentNotes[0].text);
+    expect(off.parentNotes[1].topic).toBe('لغة الكتابة');
+    expect(off.parentNotes[1].text).toContain('Alt + Shift');
+  });
 });

@@ -234,3 +234,48 @@ test('2.1 s5 key cards: name, keycap and use each on their own line; «ع / E» 
   );
   for (const lines of names) expect(lines).toBeLessThan(1.5);
 });
+
+test('2.1 s6: each key looks like the real one, with its printed label over its Arabic name (founder, Dec 2026)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.1', 's6');
+  await inputOpen(page);
+  const prints = page.locator('bdi[class*="keycapPrint"]');
+  await expect(prints).toHaveText(['Space', '↵ Enter', '⌫ Backspace', 'ع / E']);
+  for (const name of ['المسافة', 'الإدخال', 'المسح', 'تبديل اللغة']) await expect(page.locator('[class*="keycap"] b', { hasText: name })).toHaveCount(1);
+  // widths as on a real keyboard: Space the widest, the language key the narrowest
+  const widths = await page.locator('[data-key]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+  expect(Math.max(...widths)).toBe(widths[0]);
+  expect(Math.min(...widths)).toBe(widths[3]);
+  // Latin labels read left to right: ↵ before Enter, ⌫ before Backspace
+  const symbolFirst = await prints.evaluateAll((els) =>
+    els.slice(1, 3).map((e) => {
+      const t = e.firstChild!;
+      const r = document.createRange();
+      r.setStart(t, 0);
+      r.setEnd(t, 1);
+      const a = r.getBoundingClientRect().x;
+      r.setStart(t, t.textContent!.length - 1);
+      r.setEnd(t, t.textContent!.length);
+      return a < r.getBoundingClientRect().x;
+    }),
+  );
+  expect(symbolFirst).toEqual([true, true]);
+});
+
+test('2.2 s9: the second parent note (keyboard language) is folded under the first and opens without moving the stage', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's9');
+  const more = page.getByText('ملاحظة للأهل: لغة الكتابة', { exact: true });
+  await expect(more).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('لا تستعجلوا السرعة في الكتابة.', { exact: false })).toBeVisible();
+  const shortcuts = page.getByText('Alt + Shift', { exact: false });
+  await expect(shortcuts).toBeHidden();
+  await more.click();
+  await expect(shortcuts).toBeVisible();
+  await expect(page.getByText('زر «ع / E»', { exact: false })).toBeVisible();
+  // the whole lesson stage stays where it is
+  expect(await page.getByTestId('stage').evaluate((s) => s.scrollTop)).toBe(0);
+  const box = (await page.getByText('Alt + Shift', { exact: false }).boundingBox())!;
+  const stage = (await page.getByTestId('stage').boundingBox())!;
+  expect(box.y).toBeGreaterThan(stage.y);
+  await more.click();
+  await expect(shortcuts).toBeHidden();
+});

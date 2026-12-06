@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import type { Panel, PanelItem, SceneCard, Tone } from '@/lib/lesson-types';
+import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, ReplayIcon } from './parts';
@@ -896,6 +896,7 @@ export function OffscreenPanel({
   steps,
   stepAt,
   note,
+  moreNotes,
   reached,
   all,
   read,
@@ -906,6 +907,8 @@ export function OffscreenPanel({
   /** Sentence of the slide at which each step appears (the step is shown as its sentence is read). */
   stepAt: number[];
   note: string | null;
+  /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
+  moreNotes?: ParentNote[];
   reached: number;
   all: boolean;
   /** The voice in the panel, or null when no panel line is being read. */
@@ -966,6 +969,14 @@ export function OffscreenPanel({
         // The parent note comes last, after the last step has been read.
         <Appear on={all} className={styles.parentNote}>
           <b>ملاحظة للأهل:</b> {note}
+          {moreNotes?.map((m, i) => (
+            <details key={i} className={styles.moreNote}>
+              <summary>
+                <b>ملاحظة للأهل{m.topic ? `: ${m.topic}` : ''}</b>
+              </summary>
+              <p>{m.text}</p>
+            </details>
+          ))}
         </Appear>
       )}
     </div>

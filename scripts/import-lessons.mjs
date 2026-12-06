@@ -660,6 +660,8 @@ for (const file of stagingFiles) {
         // Sentence index (in the slide) at which each step appears.
         stepAt,
         parentNote: s.parentNote ?? null,
+        // further notes with a topic (2.2: keyboard language shortcuts on real devices)
+        ...(s.parentNotes?.length > 1 ? { moreNotes: s.parentNotes.slice(1) } : {}),
         // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
         // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
         panelFrom: 0,
@@ -724,7 +726,12 @@ for (const file of stagingFiles) {
     goal: script.goal,
     slides,
     offScreen: offscreenSlide
-      ? { slide: offscreenSlide.id, title: offscreenSlide.offscreen.title, parentNote: offscreenSlide.offscreen.parentNote }
+      ? {
+          slide: offscreenSlide.id,
+          title: offscreenSlide.offscreen.title,
+          parentNote: offscreenSlide.offscreen.parentNote,
+          ...(offscreenSlide.offscreen.moreNotes ? { moreNotes: offscreenSlide.offscreen.moreNotes } : {}),
+        }
       : null,
   };
   if (!lesson.offScreen) todos.push(`${lessonId}: no off-screen activity slide`);

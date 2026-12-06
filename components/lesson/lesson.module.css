@@ -593,6 +593,14 @@
 .stepNumber { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--tasawi-gold); color: var(--tasawi-deep); display: grid; place-items: center; font: 800 21px var(--font-ar); }
 .parentNote { margin: 0; margin-block-start: auto; background: var(--tasawi-soft-orange); border-radius: 20px; padding: 14px 18px; font: 500 17px/1.8 var(--font-ar); color: var(--tasawi-deep); }
 .parentNote b { font-weight: 800; }
+/* A further parent note (2.2 «لغة الكتابة»): folded under the main one; opened, it floats above it, over the steps. */
+.parentNote { position: relative; }
+.moreNote summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--tasawi-deep); text-decoration: underline; text-underline-offset: 4px; }
+.moreNote summary::-webkit-details-marker { display: none; }
+.moreNote summary::after { content: ''; width: 8px; height: 8px; border: solid var(--tasawi-deep); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translateY(-2px); transition: transform 0.2s; }
+.moreNote[open] summary::after { transform: rotate(135deg) translate(-2px, 0); }
+.moreNote summary:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 3px; border-radius: 6px; }
+.moreNote p { position: absolute; z-index: 4; inset-inline: 0; bottom: calc(100% + 10px); margin: 0; padding: 16px 20px; background: var(--tasawi-white); border: 3px solid var(--tasawi-soft-orange); border-radius: 20px; box-shadow: 0 10px 24px rgba(36, 15, 96, 0.16); font: 500 17px/1.8 var(--font-ar); color: var(--tasawi-deep); }
 /* Boards L11-09…L35-08: 34 px title with a 40 px house. */
 .panelTitle[data-offscreen] { gap: 12px; font-size: 34px; }
 
@@ -788,8 +796,15 @@
 .shapePath { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); pointer-events: none; }
 .sort[data-layout='pairs'] .buckets { flex-direction: column; gap: 18px; }
 .bucket[data-layout='pairs'] { min-height: 0; flex-direction: row; align-items: center; gap: 14px; padding: 0; border: 0; background: none; }
-.keycap { flex: none; box-sizing: border-box; width: 150px; height: 62px; display: grid; place-items: center; background: var(--tasawi-white); border: 3px solid var(--key-tone, var(--tasawi-orange)); border-radius: 14px; box-shadow: 0 5px 0 var(--key-tone, var(--tasawi-orange)); }
-.keycap b { font: 800 18px var(--font-ar); color: var(--tasawi-deep); }
+.keyColumn { flex: none; width: 190px; display: flex; justify-content: center; }
+/* a real key: printed label at the top, as on a keyboard; widths as on a real one */
+.keycap { flex: none; box-sizing: border-box; width: 130px; height: 64px; padding: 4px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; background: var(--tasawi-white); border: 3px solid var(--key-tone, var(--tasawi-orange)); border-radius: 12px; box-shadow: 0 5px 0 var(--key-tone, var(--tasawi-orange)); }
+.keycap[data-key='Space'] { width: 190px; }
+.keycap[data-key='⌫ Backspace'] { width: 160px; }
+.keycap[data-key='↵ Enter'] { width: 140px; }
+.keycap[data-key='ع / E'] { width: 110px; }
+.keycapPrint { font: 700 15px/1.3 var(--font-latin); color: var(--tasawi-deep); white-space: nowrap; }
+.keycap b { font: 800 16px/1.5 var(--font-ar); color: var(--tasawi-muted); white-space: nowrap; }
 .pairSlot { flex: 1; box-sizing: border-box; height: 58px; position: relative; display: flex; align-items: center; border: 3px dashed #B9AFCB; border-radius: 16px; background: var(--tasawi-cream); }
 .bucket[data-layout='pairs'][data-filled] .pairSlot { border: 3px solid var(--feedback-correct); background: var(--feedback-correct-bg); }
 .pairPlaced { display: flex; align-items: center; gap: 10px; padding: 0 14px; font: 800 19px var(--font-ar); color: var(--feedback-correct-text); }

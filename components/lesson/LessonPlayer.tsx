@@ -420,6 +420,7 @@ function SlideView({
         steps={slide.offscreen.steps}
         stepAt={slide.offscreen.stepAt}
         note={slide.offscreen.parentNote}
+        moreNotes={slide.offscreen.moreNotes}
         reached={n.reached}
         all={n.lineDone}
         read={panelRead}
