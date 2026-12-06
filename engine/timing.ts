@@ -4,6 +4,8 @@
  * Under prefers-reduced-motion every step appears at once, in the same order, without movement.
  */
 export const TIMING = {
+  /** order with «شغّل» (4.1 s3): Sawi carries out one card per step. */
+  orderRunStep: 700,
   /** 2. The speaking character enters. */
   characterIn: 300,
   /** 3. The speech bubble pops in and the line starts. */

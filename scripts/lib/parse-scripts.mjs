@@ -79,7 +79,8 @@ function parseOptionsInline(rest) {
   const cleaned = rest.replace(/\.$/, '');
   return cleaned.split(' / ').map((raw) => {
     const correct = raw.includes('✅');
-    const text = raw.replace('✅', '').replace(/^«|»$/g, '').trim();
+    let text = raw.replace('✅', '').trim();
+    if (text.startsWith('«') && text.endsWith('»')) text = text.slice(1, -1).trim();
     return { text, correct };
   });
 }

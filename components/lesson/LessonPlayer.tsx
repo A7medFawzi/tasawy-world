@@ -16,7 +16,7 @@ import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard, type PanelRead } from './panels';
+import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -359,6 +359,7 @@ function SlideView({
             style={{ right: c.right, bottom: c.bottom }}
           />
         ))}
+        {slide.sceneProps && <SceneProps props={slide.sceneProps} />}
         {slide.sceneCards && <SceneCards cards={slide.sceneCards} line={seg?.lineIndex ?? -1} all={n.lineDone} />}
         {slide.reflection && (
           <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>

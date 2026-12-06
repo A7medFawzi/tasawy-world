@@ -123,6 +123,7 @@ function screenRow(boards, where) {
   return r?.text ?? null;
 }
 
+const splitNotes = []; // board splits not yet in the doc (staging `breaks`)
 const usedKeys = new Map(); // "lesson|board|table" -> Set of keys used
 function byText(table, text, where) {
   if (!table) return undefined;
@@ -368,6 +369,20 @@ for (const file of stagingFiles) {
     // «‖» inside a voiced line starts a new bubble for the same speaker (scripts doc): each part is
     // its own line with its own audio file (next line index). Staging keys (moods, columnCast) and
     // panel beats are authored against the whole scripts lines (`whole`); `partOf` maps them.
+    // Staging `breaks` ({ line: [text a part ends with] }): the board splits a line the scripts doc
+    // has not split yet (no «‖»). Same words; reported so the founder can add the «‖» to the doc.
+    if (st.breaks) {
+      s.lines = s.lines.map((l, i) => {
+        let t = l.text;
+        for (const after of st.breaks[i] ?? []) {
+          const k = t.indexOf(after);
+          if (k < 0) throw new Error(`${lessonId} ${id}: break «${after}» is not in line ${i}`);
+          t = `${t.slice(0, k + after.length)} ‖ ${t.slice(k + after.length).trim()}`;
+          splitNotes.push(`${lessonId} ${id} (${st.board}): the board splits the line after «${after}»; add «‖» there in the doc`);
+        }
+        return { ...l, text: t };
+      });
+    }
     const whole = s.lines.map((l) => line(lessonId, id, '00', l.speaker, l.text.replace(/\s*‖\s*/g, ' ')));
     // Per scripts line: each sentence of the split parts with the word it starts at, so a sentence
     // of the whole line (staging keys, panel beats) maps to the part sentence holding its first word.
@@ -453,6 +468,11 @@ for (const file of stagingFiles) {
       );
     }
     if (st.sceneCards) base.sceneCards = st.sceneCards;
+    if (st.sceneProps)
+      base.sceneProps = st.sceneProps.map(({ prop, ...p }) => {
+        if (!fs.existsSync(path.join(root, 'public/art/props', `${prop}.webp`))) throw new Error(`${lessonId} ${id}: prop ${prop} not found`);
+        return { src: `/art/props/${prop}.webp`, ...p };
+      });
 
     // A question or activity with no voiced line: the guide reads the prompt aloud (as in board Seq-Quiz).
     const guideSpeaker = st.column?.asset?.split('_')[0] ?? 'sawi';
@@ -539,6 +559,7 @@ for (const file of stagingFiles) {
       base.order = {
         prompt: s.prompt ?? null,
         steps: s.order.map((text, i) => ({ id: `t${i + 1}`, text })),
+        ...(st.orderRun ? { run: true } : {}),
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -873,3 +894,4 @@ if (screenFixes.length) console.log(`On-screen texts corrected to the «نصوص
 const unusedScreen = SCREEN_TEXTS.filter((r) => !r.used);
 if (unusedScreen.length) console.log(`«نصوص الشاشة» rows not shown anywhere — ${unusedScreen.length}:\n- ${unusedScreen.map((r) => `${r.board} ${r.where}: «${r.text}»`).join('\n- ')}`);
 if (todos.length) console.log(`TODO(content) — ${todos.length}:\n- ${todos.join('\n- ')}`);
+if (splitNotes.length) console.log(`Board splits missing «‖» in the doc — ${splitNotes.length}:\n- ${splitNotes.join("\n- ")}`);

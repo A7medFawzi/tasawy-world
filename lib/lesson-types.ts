@@ -68,7 +68,7 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -174,6 +174,8 @@ export interface Sort {
 export interface Order {
   prompt: string | null;
   steps: { id: string; text: string }[];
+  /** 4.1 s3: cards are checked only when the child presses «شغّل»; Sawi then runs them one by one. */
+  run?: boolean;
   success: Line | null;
   retry: Line | null;
 }
@@ -328,6 +330,8 @@ export interface Slide {
    */
   moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
+  /** Props drawn in a scene (L41-01: the closed bread bag and cheese box), in design px. */
+  sceneProps?: { src: string; alt: string; left: number; top: number; height: number; rotate?: number }[];
   activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder';
   quiz?: Quiz;
   sort?: Sort;

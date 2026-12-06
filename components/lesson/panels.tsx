@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
+import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
@@ -263,6 +263,37 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
               <span key={i}>{l}</span>
             ))}
           </p>
+        </div>
+      );
+    case 'word':
+      // Board L41-02: a new word with its meaning, beside a recipe card that starts the steps.
+      return (
+        <div className={styles.wordPanel}>
+          <div className={styles.wordSide}>
+            {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
+            {panel.title && <h2 className={styles.wordTitle}>{panel.title}</h2>}
+            {panel.lines?.map((l, i) => (
+              <p key={i} className={styles.wordMeaning}>
+                {l}
+              </p>
+            ))}
+          </div>
+          <div className={styles.recipe}>
+            {panel.card && <b className={styles.recipeTitle}>{panel.card}</b>}
+            <ol>
+              {items.map((it, i) => (
+                <Appear key={i} as="li" on={on(it.at)}>
+                  <span className={styles.recipeNumber} aria-hidden="true">
+                    {toArabicDigits(i + 1)}
+                  </span>
+                  {it.label}
+                </Appear>
+              ))}
+            </ol>
+            <span className={styles.recipeMore} aria-hidden="true">
+              …
+            </span>
+          </div>
         </div>
       );
     case 'guess':
@@ -538,7 +569,7 @@ function MiniKeyboard({ lit }: { lit: string | null }) {
 /** The panel title, with a small tag at the far side when the board has one (L33-02, L33-04). */
 function PanelHead({ panel }: { panel: Panel }) {
   if (!panel.title) return null;
-  if (!panel.tag) return <h2 className={styles.panelTitle}>{panel.title}</h2>;
+  if (!panel.tag?.text) return <h2 className={styles.panelTitle}>{panel.title}</h2>;
   return (
     <div className={styles.panelHead}>
       <h2 className={styles.panelTitle}>{panel.title}</h2>
@@ -1362,6 +1393,25 @@ export function DoorCard({ box, text }: { box: { left: number; top: number; widt
       <i data-pin="bl" />
       <i data-pin="br" />
     </div>
+  );
+}
+
+/** Props standing in a scene (L41-01: the closed bread bag and cheese box on the park table). */
+export function SceneProps({ props }: { props: NonNullable<Slide['sceneProps']> }) {
+  return (
+    <>
+      {props.map((p, i) => (
+        <img
+          key={i}
+          src={p.src}
+          alt={p.alt}
+          className={styles.sceneProp}
+          draggable={false}
+          data-obstacle=""
+          style={{ left: p.left, top: p.top, height: p.height, transform: p.rotate ? `rotate(${p.rotate}deg)` : undefined }}
+        />
+      ))}
+    </>
   );
 }
 

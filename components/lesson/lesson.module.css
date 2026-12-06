@@ -1455,3 +1455,31 @@
 @media (prefers-reduced-motion: reduce) {
   .builderCard, .builderSegments i, .passwordField[data-state='open'] { transition: none; }
 }
+
+/* L41-01: props standing in the scene (bread bag, cheese box) */
+.sceneProp { position: absolute; width: auto; z-index: 2; filter: drop-shadow(0 8px 10px rgba(36, 15, 96, 0.18)); pointer-events: none; }
+
+/* L41-02: a new word beside a recipe card */
+.wordPanel { display: flex; gap: 18px; align-items: center; height: 100%; }
+.wordSide { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.wordTag { align-self: flex-start; background: var(--tasawi-lilac); color: var(--tasawi-purple); border-radius: 999px; padding: 4px 14px; font: 800 16px var(--font-ar); }
+.wordTitle { margin: 0; font: 800 48px/1.3 var(--font-kids-heading); color: var(--tasawi-deep); }
+.wordMeaning { margin: 0; font: 700 21px/1.7 var(--font-ar); color: var(--tasawi-deep); }
+.recipe { flex: 1.2; background: #FFFBF2; border: 3px solid var(--tasawi-gold); border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 0 var(--tasawi-gold); transform: rotate(-0.8deg); }
+.recipeTitle { font: 800 22px var(--font-kids-heading); color: var(--tasawi-deep); }
+.recipe ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.recipe li { display: flex; align-items: center; gap: 12px; font: 800 20px var(--font-ar); color: var(--tasawi-deep); }
+.recipeNumber { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--tasawi-gold); display: grid; place-items: center; font: 800 17px var(--font-ar); color: var(--tasawi-deep); }
+.recipeMore { font: 800 20px var(--font-ar); color: var(--tasawi-muted); padding-inline-start: 46px; }
+
+/* L41-03: an order you run («شغّل») */
+.orderHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.runButton { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 0; background: var(--feedback-correct); color: var(--tasawi-white); border-radius: 14px; padding: 10px 20px; font: 800 18px var(--font-ar); box-shadow: 0 4px 0 var(--feedback-correct-text); cursor: pointer; flex: none; }
+.runButton:active:not([aria-disabled='true']) { transform: translateY(3px); box-shadow: 0 1px 0 var(--feedback-correct-text); }
+.runButton[aria-disabled='true'] { background: #D9D3E4; color: var(--tasawi-muted); box-shadow: 0 4px 0 #C4BBD3; cursor: not-allowed; }
+.order[data-run] .slots { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 8px 12px; }
+.order[data-run] .slot { padding: 6px 12px; min-height: 52px; font-size: 18px; border-radius: 16px; }
+.order[data-run] .slot[data-state='empty'] { height: 52px; }
+.order[data-run] .slotNumber { width: 30px; height: 30px; font-size: 15px; }
+.slot[data-running] { outline: 4px solid var(--tasawi-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .slot[data-running] { animation: okpop 0.3s ease both; } }
