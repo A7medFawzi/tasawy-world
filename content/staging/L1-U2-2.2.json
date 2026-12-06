@@ -97,12 +97,6 @@
           ]
         },
         "plain": true
-      },
-      "founder": {
-        "replaceInLines": {
-          "هكذا يقرأ الجميع ما نكتب.": "هكذا يستطيع الجميع أن يقرأ ما نكتب."
-        },
-        "_why": "Founder (Dec 2026): the doc wording was unclear; PR #15 put the old doc wording back, so this stays until the doc is fixed."
       }
     },
     {

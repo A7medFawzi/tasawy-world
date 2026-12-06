@@ -84,12 +84,6 @@ const dice = (a, b) => {
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
   'اضغط المربع ليتحوّل من 0 إلى 1.',
-  // 2.2 s2 and 2.3 s1, founder (6 Dec 2026): PR #15 put the old doc wording back; until the doc is fixed.
-  'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
-  'نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.',
-  // 3.4 s7, founder (6 Dec 2026): Salma told Grandma Noor, as in lesson 3.1; until the doc is updated.
-  'أخبرت سلمى جدتها، فحظرت الجدة المرسل، وأبلغت عنه.',
-  'أحسنتِ يا سلمى. الحارس الحقيقي هو من يطلب المساعدة.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {

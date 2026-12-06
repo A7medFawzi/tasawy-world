@@ -179,14 +179,7 @@
           "top": 320,
           "width": 300
         }
-      ],
-      "founder": {
-        "replaceInLines": {
-          "أخبرت سلمى أمها، فحظرت الأم المرسل، وأبلغت عنه.": "أخبرت سلمى جدتها، فحظرت الجدة المرسل، وأبلغت عنه.",
-          "هذا هو الحارس الحقيقي: من يطلب المساعدة.": "أحسنتِ يا سلمى. الحارس الحقيقي هو من يطلب المساعدة."
-        },
-        "_why": "Founder (6 Dec 2026): Salma told Grandma Noor (as in lesson 3.1), not her mother; until the scripts doc is updated."
-      }
+      ]
     },
     {
       "n": 8,
