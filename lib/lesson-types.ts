@@ -68,7 +68,7 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -107,6 +107,9 @@ export interface Panel {
   deleteLabel?: string;
   restoreLabel?: string;
   binLabel?: string;
+  /** grid (L42-03): how arrows move Sawi, drawn as a still example. */
+  grid?: GridMap;
+  program?: Arrow[];
 }
 
 export interface QuizOption {
@@ -167,6 +170,34 @@ export interface Sort {
     icon?: { prop: string; height: number } | { tile: { size: number; radius: number; bg: string; icon: number; stroke: string; svg: string } };
   }[];
   cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
+  success: Line | null;
+  retry: Line | null;
+}
+
+/** A cell on the 5×5 grid: [column, row], 1-based; column 1 is the left one, row 1 the top one. */
+export type Cell = [number, number];
+export type Arrow = 'up' | 'down' | 'left' | 'right';
+
+export interface GridMap {
+  sawi: Cell;
+  star: Cell;
+  trees?: Cell[];
+  key?: Cell;
+  door?: Cell;
+}
+
+/** One stage of «خريطة ساوي» (4.2 s4, docs/handoff/grid-stages.md). */
+export interface GridStage extends GridMap {
+  /** The stage name from the scripts («خطوتان», «عقبة»…). */
+  name: string;
+  /** First arrow of a shortest answer: shown faded after `hintAfter` failed runs. */
+  hint: Arrow;
+}
+
+export interface Grid {
+  stages: GridStage[];
+  hintAfter: number;
+  /** Said after each stage. */
   success: Line | null;
   retry: Line | null;
 }
@@ -332,13 +363,14 @@ export interface Slide {
   sceneCards?: SceneCard[];
   /** Props drawn in a scene (L41-01: the closed bread bag and cheese box), in design px. */
   sceneProps?: { src: string; alt: string; left: number; top: number; height: number; rotate?: number }[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
   bits?: Bits;
   click?: Click;
   builder?: Builder;
+  grid?: Grid;
   typing?: Typing;
   files?: Files;
   canvas?: Canvas;

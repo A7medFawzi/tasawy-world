@@ -15,6 +15,7 @@ import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, l
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
+import { GridActivity } from './grid';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
@@ -437,6 +438,7 @@ function SlideView({
   else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
   else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
   else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
+  else if (slide.grid) panel = <GridActivity grid={slide.grid} {...activityProps} />;
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;

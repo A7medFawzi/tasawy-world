@@ -1483,3 +1483,62 @@
 .order[data-run] .slotNumber { width: 30px; height: 30px; font-size: 15px; }
 .slot[data-running] { outline: 4px solid var(--tasawi-gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .slot[data-running] { animation: okpop 0.3s ease both; } }
+
+/* grid (boards L42-03, L42-04): 5×5 board drawn left to right, controls beside it */
+.gridLayout { display: flex; gap: 22px; align-items: center; height: 100%; }
+.gridLayout[data-shown='false'] { opacity: 0; }
+.gridBoard { direction: ltr; position: relative; flex: none; display: grid; grid-template-columns: repeat(5, 58px); grid-auto-rows: 58px; gap: 5px; background: #E3F6F2; border-radius: 18px; padding: 8px; }
+.gridCell { width: 58px; height: 58px; border-radius: 10px; background: var(--tasawi-white); display: grid; place-items: center; box-sizing: border-box; }
+.gridCell[data-shade] { background: var(--tasawi-cream); }
+.gridCell[data-path] { background: #FFF3CF; }
+.gridCell[data-bad] { background: var(--feedback-retry-bg); box-shadow: inset 0 0 0 3px var(--feedback-retry); }
+.gridKey { width: 44px; height: auto; }
+.gridSawi { position: absolute; width: 50px; height: 50px; object-fit: contain; margin: 4px; pointer-events: none; transition: left 0.35s ease, top 0.35s ease; }
+.gridSide { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.gridTitle { margin: 0; font: 800 26px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }
+.gridStages { display: flex; gap: 8px; align-items: center; font: 800 15px var(--font-ar); color: var(--tasawi-muted); }
+.gridStages ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.gridStages li { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; font: 800 15px var(--font-ar); background: var(--tasawi-white); color: var(--tasawi-muted); border: 2px solid var(--tasawi-border); }
+.gridStages li[data-state='done'] { background: var(--tasawi-gold); color: var(--tasawi-deep); border: 0; }
+.gridStages li[data-state='current'] { background: var(--tasawi-purple); color: var(--tasawi-white); border: 0; box-shadow: 0 0 0 5px rgba(109, 46, 193, 0.2); }
+.gridProgram { direction: ltr; list-style: none; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--tasawi-cream); border-radius: 16px; padding: 8px 10px; min-height: 50px; box-sizing: border-box; }
+.gridChip { width: 40px; height: 40px; flex: none; box-sizing: border-box; border-radius: 12px; background: var(--tasawi-white); border: 3px solid var(--tasawi-purple); color: var(--tasawi-purple); display: grid; place-items: center; }
+.gridChip[data-ghost] { opacity: 0.4; border-style: dashed; }
+.gridChip[data-running] { background: var(--tasawi-gold); border-color: var(--tasawi-deep); color: var(--tasawi-deep); }
+.gridControls { display: flex; align-items: flex-start; gap: 20px; }
+.gridPad { direction: ltr; display: grid; grid-template-columns: repeat(3, 48px); gap: 6px; }
+.gridPadKey { width: 48px; height: 48px; padding: 0; box-sizing: border-box; border-radius: 12px; background: var(--tasawi-white); border: 3px solid var(--tasawi-purple); color: var(--tasawi-purple); display: grid; place-items: center; box-shadow: 0 3px 0 var(--tasawi-border); cursor: pointer; }
+button.gridPadKey:active:not([aria-disabled='true']) { transform: translateY(2px); box-shadow: none; }
+.gridPadKey[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
+.gridButtons { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.gridRun { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; border: 0; background: var(--feedback-correct); color: var(--tasawi-white); border-radius: 14px; padding: 10px 18px; font: 800 18px var(--font-ar); box-shadow: 0 4px 0 var(--feedback-correct-text); cursor: pointer; }
+button.gridRun:active:not([aria-disabled='true']) { transform: translateY(3px); box-shadow: 0 1px 0 var(--feedback-correct-text); }
+button.gridRun[aria-disabled='true'] { background: #D9D3E4; color: var(--tasawi-muted); box-shadow: 0 4px 0 #C4BBD3; cursor: not-allowed; }
+.gridEdit { display: flex; gap: 8px; }
+.gridSmall { width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 0; background: var(--tasawi-lilac); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
+.gridSmall[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.gridKeySlot { width: 52px; height: 52px; border-radius: 14px; border: 3px dashed var(--tasawi-border); display: grid; place-items: center; box-sizing: border-box; }
+.gridKeySlot[data-full] { border: 3px solid var(--tasawi-gold); background: #FFF3CF; }
+.gridKeySlot img { width: 40px; height: auto; }
+@media (prefers-reduced-motion: reduce) { .gridSawi { transition: none; } }
+
+/* L42-02: the same steps in two orders */
+.seqRow { display: flex; align-items: center; gap: 14px; border-radius: 24px; padding: 10px 16px; }
+.seqRow[data-tone='mint'] { background: var(--feedback-correct-bg); border: 3px solid var(--feedback-correct); }
+.seqRow[data-tone='rose'] { background: var(--feedback-retry-bg); border: 3px solid var(--feedback-retry); }
+.seqSteps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 14px; flex: 1; }
+.seqStep { display: flex; align-items: center; gap: 14px; }
+.seqCard { width: 150px; height: 118px; box-sizing: border-box; background: var(--tasawi-white); border: 3px solid var(--tasawi-border); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.seqCard img { height: 70px; width: auto; }
+.seqNumber { width: 28px; height: 28px; border-radius: 50%; background: var(--tasawi-gold); display: grid; place-items: center; font: 800 15px var(--font-ar); color: var(--tasawi-deep); }
+.seqMark { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+.seqRow[data-tone='mint'] .seqMark { background: var(--feedback-correct); }
+.seqRow[data-tone='rose'] .seqMark { background: var(--feedback-retry); }
+/* L42-05: five steps fit the panel (board slots 52 px high) */
+.order[data-compact] .slots { gap: 8px; }
+.order[data-compact] .slot { padding: 8px 12px; min-height: 0; font-size: 18px; border-radius: 16px; }
+.order[data-compact] .slot[data-state='empty'] { height: 52px; }
+.order[data-compact] .slotNumber { width: 30px; height: 30px; font-size: 15px; }
+.gridSide > .gridRun { align-self: flex-start; }
+.order[data-compact] .tray { gap: 8px; flex-wrap: nowrap; }
+.order[data-compact] .orderCard { padding: 9px 14px; font-size: 17px; white-space: nowrap; }

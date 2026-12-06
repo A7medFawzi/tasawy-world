@@ -1,0 +1,685 @@
+{
+  "id": "L1-U4-4.2",
+  "version": 1,
+  "level": 1,
+  "unit": 4,
+  "number": "4.2",
+  "title": "الترتيب مهمّ",
+  "goal": "يفهم الطفل أن تغيير ترتيب الخطوات يغيّر النتيجة، ويوجّه ساوي بأوامر مرتبة على شبكة.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L42-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1,
+        "alt": "آدم يجلس على كرسي صغير، في إحدى قدميه الحذاء وفي يده الجورب، ويبدو محتاراً في الترتيب. سلمى تضحك."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "آدم! ماذا تفعل؟",
+          "sentences": [
+            "آدم!",
+            "ماذا تفعل؟"
+          ],
+          "audio": "L1-U4-4.2-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "كنت مستعجلًا للنزهة، فلبست الحذاء أولًا!",
+          "sentences": [
+            "كنت مستعجلًا للنزهة، فلبست الحذاء أولًا!"
+          ],
+          "audio": "L1-U4-4.2-s1-02-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "الخطوات صحيحة، لكن الترتيب خطأ. والترتيب مهمّ جدًا!",
+          "sentences": [
+            "الخطوات صحيحة، لكن الترتيب خطأ.",
+            "والترتيب مهمّ جدًا!"
+          ],
+          "audio": "L1-U4-4.2-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى فرحانة",
+          "height": 350,
+          "aspect": 0.5784,
+          "right": 110,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_socks",
+          "alt": "آدم يلبس جواربه",
+          "height": 350,
+          "aspect": 0.5446,
+          "right": 470,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L42-01",
+          "top": 100,
+          "right": 720,
+          "width": 420,
+          "fontSize": 25,
+          "tailRight": 340
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L42-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "نفس الخطوات بترتيب مختلف تعطي نتيجة مختلفة.",
+          "sentences": [
+            "نفس الخطوات بترتيب مختلف تعطي نتيجة مختلفة."
+          ],
+          "audio": "L1-U4-4.2-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "ترتيب الخطوات اسمه التتابع، وهو من أهمّ أسرار البرمجة.",
+          "sentences": [
+            "ترتيب الخطوات اسمه التتابع، وهو من أهمّ أسرار البرمجة."
+          ],
+          "audio": "L1-U4-4.2-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L42-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "propSizes": {
+        "prop_sock": {
+          "height": 70
+        },
+        "prop_shoe": {
+          "height": 70
+        }
+      },
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "sequence",
+        "title": null,
+        "groups": [
+          {
+            "label": "جورب ثم حذاء",
+            "tone": "mint",
+            "at": 0,
+            "items": [
+              {
+                "label": "جورب",
+                "image": "prop_sock",
+                "at": 0
+              },
+              {
+                "label": "حذاء",
+                "image": "prop_shoe",
+                "at": 0
+              }
+            ]
+          },
+          {
+            "label": "حذاء ثم جورب",
+            "tone": "rose",
+            "at": 0,
+            "items": [
+              {
+                "label": "حذاء",
+                "image": "prop_shoe",
+                "at": 0
+              },
+              {
+                "label": "جورب",
+                "image": "prop_sock",
+                "at": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، كيف نوجّه ساوي",
+      "board": [
+        "L42-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ساعد ساوي ليصل إلى النجمة. اضغط الأسهم بالترتيب، ثم اضغط «شغّل»، وسيمشي ساوي خطوة لكل سهم.",
+          "sentences": [
+            "ساعد ساوي ليصل إلى النجمة.",
+            "اضغط الأسهم بالترتيب، ثم اضغط «شغّل»، وسيمشي ساوي خطوة لكل سهم."
+          ],
+          "audio": "L1-U4-4.2-s3-01-sawi.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L42-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "panel": {
+        "layout": "grid",
+        "title": "ساعد ساوي ليصل إلى النجمة",
+        "grid": {
+          "sawi": [
+            1,
+            5
+          ],
+          "star": [
+            3,
+            5
+          ]
+        },
+        "program": [
+          "right",
+          "right"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "خريطة ساوي",
+      "board": [
+        "L42-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "خريطة ساوي",
+          "sentences": [
+            "خريطة ساوي"
+          ],
+          "audio": "L1-U4-4.2-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 440,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "grid",
+      "grid": {
+        "stages": [
+          {
+            "name": "خطوتان",
+            "sawi": [
+              1,
+              3
+            ],
+            "star": [
+              3,
+              3
+            ],
+            "hint": "right"
+          },
+          {
+            "name": "أربع خطوات",
+            "sawi": [
+              1,
+              3
+            ],
+            "star": [
+              5,
+              3
+            ],
+            "hint": "right"
+          },
+          {
+            "name": "منعطف",
+            "sawi": [
+              2,
+              5
+            ],
+            "star": [
+              4,
+              3
+            ],
+            "hint": "up"
+          },
+          {
+            "name": "عقبة",
+            "sawi": [
+              1,
+              3
+            ],
+            "star": [
+              5,
+              3
+            ],
+            "trees": [
+              [
+                3,
+                3
+              ]
+            ],
+            "hint": "up"
+          },
+          {
+            "name": "مفتاح وباب",
+            "sawi": [
+              1,
+              4
+            ],
+            "star": [
+              5,
+              2
+            ],
+            "key": [
+              1,
+              2
+            ],
+            "door": [
+              4,
+              2
+            ],
+            "trees": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            "hint": "up"
+          },
+          {
+            "name": "مرحلة حرة",
+            "sawi": [
+              1,
+              5
+            ],
+            "star": [
+              5,
+              1
+            ],
+            "trees": [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            "hint": "right"
+          }
+        ],
+        "hintAfter": 2,
+        "success": {
+          "speaker": "sawi",
+          "text": "وصلت! خطواتك كانت مرتّبة تمامًا.",
+          "sentences": [
+            "وصلت!",
+            "خطواتك كانت مرتّبة تمامًا."
+          ],
+          "audio": "L1-U4-4.2-s4-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "توقفت هنا. أيّ سهم أوصلني إلى المكان الخطأ؟ جرّب تغييره.",
+          "sentences": [
+            "توقفت هنا.",
+            "أيّ سهم أوصلني إلى المكان الخطأ؟",
+            "جرّب تغييره."
+          ],
+          "audio": "L1-U4-4.2-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L42-05"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "رتّب خطوات غسل اليدين.",
+          "sentences": [
+            "رتّب خطوات غسل اليدين."
+          ],
+          "audio": "L1-U4-4.2-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 460,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "order",
+      "order": {
+        "prompt": "رتّب خطوات غسل اليدين.",
+        "steps": [
+          {
+            "id": "t1",
+            "text": "أفتح الصنبور."
+          },
+          {
+            "id": "t2",
+            "text": "أضع الصابون."
+          },
+          {
+            "id": "t3",
+            "text": "أفرك يديّ."
+          },
+          {
+            "id": "t4",
+            "text": "أشطفهما بالماء."
+          },
+          {
+            "id": "t5",
+            "text": "أجففهما."
+          }
+        ],
+        "success": {
+          "speaker": "salma",
+          "text": "أيدٍ نظيفة بالترتيب الصحيح!",
+          "sentences": [
+            "أيدٍ نظيفة بالترتيب الصحيح!"
+          ],
+          "audio": "L1-U4-4.2-s5-ok-salma.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "هل نجفف أيدينا قبل أن نغسلها؟ فكّر في الترتيب.",
+          "sentences": [
+            "هل نجفف أيدينا قبل أن نغسلها؟",
+            "فكّر في الترتيب."
+          ],
+          "audio": "L1-U4-4.2-s5-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L42-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا يحدث إذا بدّلنا ترتيب خطوتين في الخوارزمية؟",
+          "sentences": [
+            "ماذا يحدث إذا بدّلنا ترتيب خطوتين في الخوارزمية؟"
+          ],
+          "audio": "L1-U4-4.2-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ماذا يحدث إذا بدّلنا ترتيب خطوتين في الخوارزمية؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "قد تتغيّر النتيجة",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر جورب آدم وحذاءه.",
+              "sentences": [
+                "تذكّر جورب آدم وحذاءه."
+              ],
+              "audio": "L1-U4-4.2-s6-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لا يتغيّر شيء أبدًا",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "جرّب أن تتخيل: حذاء ثم جورب. هل النتيجة نفسها؟",
+              "sentences": [
+                "جرّب أن تتخيل: حذاء ثم جورب.",
+                "هل النتيجة نفسها؟"
+              ],
+              "audio": "L1-U4-4.2-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "يتوقّف الكمبيوتر عن العمل",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "جرّب أن تتخيل: حذاء ثم جورب. هل النتيجة نفسها؟",
+              "sentences": [
+                "جرّب أن تتخيل: حذاء ثم جورب.",
+                "هل النتيجة نفسها؟"
+              ],
+              "audio": "L1-U4-4.2-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L42-07"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "ارسموا مربعات على الأرض بالطباشير أو الشريط اللاصق، وضعوا لعبة في مربع منها. يكتب أخوك أو أحد والديك بطاقات أسهم، وأنت تمشي حسبها بالترتيب حتى تصل إلى اللعبة!",
+          "sentences": [
+            "ارسموا مربعات على الأرض بالطباشير أو الشريط اللاصق، وضعوا لعبة في مربع منها.",
+            "يكتب أخوك أو أحد والديك بطاقات أسهم، وأنت تمشي حسبها بالترتيب حتى تصل إلى اللعبة!"
+          ],
+          "audio": "L1-U4-4.2-s7-01-adam.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم واثق",
+        "height": 350,
+        "aspect": 0.4048,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "الأرض الملوّنة",
+        "steps": [
+          "ارسموا مربعات على الأرض بالطباشير أو الشريط اللاصق، وضعوا لعبة في مربع منها.",
+          "يكتب أخوك أو أحد والديك بطاقات أسهم، وأنت تمشي حسبها بالترتيب حتى تصل إلى اللعبة!"
+        ],
+        "stepAt": [
+          0,
+          1
+        ],
+        "parentNote": "تبادلوا الأدوار: مرّة يكتب الطفل الأسهم، ومرّة يمشي.",
+        "panelFrom": 0,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "الختام",
+      "board": [
+        "L42-08"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الترتيب سرّ النجاح!",
+          "sentences": [
+            "الترتيب سرّ النجاح!"
+          ],
+          "audio": "L1-U4-4.2-s8-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "لكن ماذا لو أخطأنا في الخطوات؟ هذا ما نتعلمه في الدرس القادم.",
+          "sentences": [
+            "لكن ماذا لو أخطأنا في الخطوات؟",
+            "هذا ما نتعلمه في الدرس القادم."
+          ],
+          "audio": "L1-U4-4.2-s8-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L42-08",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الترتيب سرّ النجاح!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s7",
+    "title": "الأرض الملوّنة",
+    "parentNote": "تبادلوا الأدوار: مرّة يكتب الطفل الأسهم، ومرّة يمشي."
+  }
+}

@@ -185,6 +185,11 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    // «1. **خطوتان:** النجمة أمام ساوي مباشرة.»: one grid stage (4.2 s4).
+    if ((m = line.match(/^\s+(\d+)\.\s+\*\*(.+?):\*\*\s*(.*)$/)) && block === 'stages') {
+      slide.stages.push({ name: m[2].trim(), text: m[3].trim() });
+      continue;
+    }
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'tasks') {
       slide.tasks.items.push(quoted(m[2]) ?? m[2].trim());
       continue;
@@ -212,7 +217,10 @@ export function parseLessonScripts(markdown) {
       if (rest.includes('وشبكة مكتوبة بالأرقام')) {
         slide.grid = [];
         block = 'grid';
-      } else if (/شبكة 5 × 5/.test(rest)) {
+      } else if (slide.kind === 'grid' && /مراحل/.test(rest)) {
+        slide.stages = [];
+        block = 'stages';
+      } else if (slide.kind !== 'grid' && /شبكة 5 × 5/.test(rest)) {
         slide.faces = [];
         block = 'faces';
       }
@@ -358,7 +366,7 @@ export function parseLessonScripts(markdown) {
       slide.screenStep = quoted(rest);
       continue;
     }
-    if ((m = key.match(/^عند النجاح \((.+)\)$/))) {
+    if ((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }

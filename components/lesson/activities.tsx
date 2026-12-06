@@ -714,7 +714,7 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
   const inOrder = firstOff === -1 ? slots.length : firstOff;
 
   return (
-    <div className={styles.order} data-run={order.run || undefined}>
+    <div className={styles.order} data-run={order.run || undefined} data-compact={(!order.run && order.steps.length >= 5) || undefined}>
       {order.run ? (
         <div className={styles.orderHead}>
           {order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>}

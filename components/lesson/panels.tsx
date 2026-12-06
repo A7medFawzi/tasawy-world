@@ -9,6 +9,7 @@ import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool
 import { PixelGrid } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
+import { GridExample } from './grid';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
@@ -265,6 +266,47 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           </p>
         </div>
       );
+    case 'sequence':
+      // Board L42-02: the same steps in two orders, a picture card per step; one row right, one wrong.
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.groups?.map((g, k) => (
+            <Appear key={k} on={on(g.at)} className={styles.seqRow} tone={g.tone}>
+              <ol className={styles.seqSteps} aria-label={g.label}>
+                {g.items.map((it, i) => (
+                  <li key={i} className={styles.seqStep}>
+                    {i > 0 && (
+                      <svg className={styles.seqArrow} width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                      </svg>
+                    )}
+                    <span className={styles.seqCard}>
+                      <span className={styles.seqNumber} aria-hidden="true">
+                        {toArabicDigits(i + 1)}
+                      </span>
+                      {it.image && <img src={propSrc(it.image)} alt={it.label} draggable={false} />}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <span className={styles.seqMark} aria-hidden="true">
+                {g.tone === 'mint' ? (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                )}
+              </span>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'grid':
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} on={all || reached >= 0} /> : null;
     case 'word':
       // Board L41-02: a new word with its meaning, beside a recipe card that starts the steps.
       return (

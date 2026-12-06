@@ -650,6 +650,18 @@ for (const file of stagingFiles) {
         success: ok,
       };
     }
+    if (s.kind === 'grid') {
+      // 4.2 s4 «خريطة ساوي»: stage names from the scripts; layouts from docs/handoff/grid-stages.md (staging).
+      const layouts = st.gridStages ?? [];
+      if (!s.stages?.length || layouts.length !== s.stages.length) throw new Error(`${lessonId} ${id}: ${s.stages?.length ?? 0} stages in the scripts, ${layouts.length} layouts in staging`);
+      base.activity = 'grid';
+      base.grid = {
+        stages: s.stages.map((x, i) => ({ name: vocalize(x.name), ...layouts[i] })),
+        hintAfter: 2,
+        success: ok,
+        retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
+      };
+    }
     if (s.kind === 'typing') {
       const target = ad?.target ?? s.prompt;
       base.activity = 'typing';
