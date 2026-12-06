@@ -971,7 +971,9 @@
 .drawArea { display: block; width: 100%; height: auto; aspect-ratio: 520 / 300; touch-action: none; cursor: crosshair; background: transparent; }
 .cardTemplate .drawArea { border: 2px dashed var(--tasawi-border); border-radius: 12px; aspect-ratio: 520 / 250; }
 .cardText { margin: 0; text-align: center; font: 800 20px var(--font-kids-heading); color: var(--tasawi-deep); }
-.cardFrom { margin: 0; font: 700 16px var(--font-ar); color: var(--tasawi-muted); border-bottom: 2px dashed var(--tasawi-border); width: 50%; }
+/* «من:» and a dashed line to sign on, together at the card's end corner (board L24-05: text-align left) */
+.cardFrom { margin: 0 6px 4px; align-self: flex-end; width: 46%; display: flex; align-items: baseline; gap: 10px; font: 700 18px/1.6 var(--font-ar); color: var(--tasawi-muted); }
+.cardFrom::after { content: ''; flex: 1; border-bottom: 2px dashed #B9AFCB; transform: translateY(-4px); }
 .toolbar { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .toolButton { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--tasawi-border); background: var(--tasawi-white); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
 .toolButton[aria-pressed='true'] { border-color: var(--tasawi-purple); background: var(--tasawi-lilac); color: var(--tasawi-purple); }
