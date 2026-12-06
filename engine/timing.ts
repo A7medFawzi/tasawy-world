@@ -24,6 +24,9 @@ export const TIMING = {
   firstItem: 350,
   /** 5. Input opens after the last item has appeared. */
   inputAfterLastItem: 200,
+  /** Activity guidance (tap hand, pulsing target) shows only after the child has not touched the
+   *  activity for this long, so they try on their own first; any tap or key restarts the wait. */
+  cueAfterIdle: 6000,
   /** Animation lengths (CSS uses the same values). */
   bubblePop: 450,
   panelSlide: 400,

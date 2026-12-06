@@ -1105,10 +1105,15 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
   // task tracking (2.4 s4): circle → fill it → brush line then erase it
   useEffect(() => {
     if (canvas.task !== 'tools' || tasksDone >= 3) return;
-    const circleIdx = actions.findIndex((a) => a.kind === 'shape' && a.shape === 'circle');
+    // any circle counts, not only the first one drawn (the eraser does not remove a shape, so a
+    // child who erases a circle and draws a new one must be able to colour the new one)
+    const isCircle = (i: number | 'background') => {
+      const a = typeof i === 'number' ? actions[i] : undefined;
+      return a?.kind === 'shape' && a.shape === 'circle';
+    };
     let done = 0;
-    if (circleIdx >= 0) done = 1;
-    if (done === 1 && actions.some((a) => a.kind === 'fill' && a.target === circleIdx)) done = 2;
+    if (actions.some((_, i) => isCircle(i))) done = 1;
+    if (done === 1 && actions.some((a) => a.kind === 'fill' && isCircle(a.target))) done = 2;
     if (done === 2) {
       const brushes = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'brush');
       const erasers = actions.filter((a): a is Extract<Action, { kind: 'stroke' }> => a.kind === 'stroke' && a.tool === 'eraser');

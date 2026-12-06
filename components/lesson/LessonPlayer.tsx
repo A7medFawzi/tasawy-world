@@ -8,7 +8,7 @@ import { Stage } from '@/components/Stage/Stage';
 import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
-import { TIMING } from '@/engine/timing';
+import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
@@ -233,6 +233,18 @@ function SlideView({
     start: ready && started,
     audioFor: (i) => audioUrl(lesson.id, slide.lines[i]!.audio),
   });
+  // Guidance waits: the activity's cues show only after the child has been idle for a while
+  // (TIMING.cueAfterIdle). Any tap or key inside the panel hides them and restarts the wait.
+  const inputOpen = n.phase >= 4;
+  const [stuck, setStuck] = useState(false);
+  const [poke, setPoke] = useState(0);
+  useEffect(() => {
+    setStuck(false);
+    if (!inputOpen) return;
+    const t = window.setTimeout(() => setStuck(true), scaled(TIMING.cueAfterIdle));
+    return () => window.clearTimeout(t);
+  }, [inputOpen, poke, slide.id]);
+  const nudge = () => setPoke((k) => k + 1);
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
@@ -454,6 +466,9 @@ function SlideView({
         className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
         data-visible={(n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
+        data-stuck={stuck || undefined}
+        onPointerDown={nudge}
+        onKeyDown={nudge}
         aria-label={slide.name}
         style={{
           ...(!isClosing && slide.panelHeight ? { height: slide.panelHeight, maxHeight: 'none' } : {}),

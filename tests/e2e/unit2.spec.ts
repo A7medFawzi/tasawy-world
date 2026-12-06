@@ -255,6 +255,21 @@ test('canvas: the three tool tasks (keyboard alternative on the drawing area)', 
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
+test('canvas: task 2 counts colouring any circle, not only the first one drawn', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's4');
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  const tasks = page.locator('ol li');
+  await page.getByRole('button', { name: 'دائرة' }).click();
+  await area.click({ position: { x: box.width * 0.25, y: box.height * 0.3 } });
+  await area.click({ position: { x: box.width * 0.7, y: box.height * 0.6 } });
+  await expect(tasks.nth(0)).toHaveAttribute('data-state', 'done');
+  // colour the second circle only
+  await page.getByRole('button', { name: 'دلو التلوين' }).click();
+  await area.click({ position: { x: box.width * 0.7, y: box.height * 0.6 } });
+  await expect(tasks.nth(1)).toHaveAttribute('data-state', 'done');
+});
+
 test('canvas card and save: «انتهيت», then name it and save it on this device only', async ({ page }) => {
   await openAt(page, 'L1-U2-2.4', 's5');
   const area = page.getByRole('img', { name: 'لوحة الرسم' });
