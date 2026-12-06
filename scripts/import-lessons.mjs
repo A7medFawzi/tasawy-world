@@ -53,6 +53,13 @@ function promptCard(card, prompt, where, message = null) {
     if (!plainPrompt.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
   }
   // The message itself is an on-screen text from «نصوص الشاشة» (L34-04).
+  // L33-08: the doc's prompt holds where it was written, the message and the question.
+  if (card.kind === 'message' && card.intro) {
+    for (const t of [card.intro, card.message, card.question]) {
+      if (!plainPrompt.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
+    }
+    return { kind: 'message', intro: vocalize(card.intro), message: vocalize(card.message), question: vocalize(card.question) };
+  }
   return card.kind === 'message' && message ? { ...card, message } : card;
 }
 /** Share of the board text's words found in a line (tashkeel and punctuation ignored). */
@@ -612,6 +619,16 @@ for (const file of stagingFiles) {
         retry,
       };
     }
+    if (s.kind === 'builder') {
+      // 3.3 s5: one pick per row; no wrong answer; the sentence is never saved or sent.
+      if (!s.rows?.length) todos.push(`${lessonId} ${id}: builder has no «الصفوف»`);
+      base.activity = 'builder';
+      base.builder = {
+        prompt: s.prompt ?? null,
+        rows: (s.rows ?? []).map((r) => ({ label: r.label, items: r.items.map(vocalize) })),
+        success: ok,
+      };
+    }
     if (s.kind === 'typing') {
       const target = ad?.target ?? s.prompt;
       base.activity = 'typing';
@@ -659,6 +676,22 @@ for (const file of stagingFiles) {
       while (l < whole.length && g >= whole[l].sentences.length) g -= whole[l++].sentences.length;
       return l < whole.length ? partOf(l, g).global : globalSentence + g;
     });
+    // `atPart: n`: appears with the n-th bubble part of the slide's line (a «‖» part has no full stop
+    // of its own, so a whole-line sentence cannot point at it: L33-03, L33-04).
+    if (base.panel) {
+      const firstOf = base.lines.map((_, i) => partSentences.flat().find((x) => x.index === i)?.global ?? 0);
+      const fix = (o) => {
+        if (Array.isArray(o)) o.forEach(fix);
+        else if (o && typeof o === 'object') {
+          if (typeof o.atPart === 'number') {
+            o.at = firstOf[o.atPart] ?? 0;
+            delete o.atPart;
+          }
+          Object.values(o).forEach(fix);
+        }
+      };
+      fix(base.panel);
+    }
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
     // 1.3 s4: each face card gets its lamp pattern from the scripts, by its name.
     if (base.panel?.layout === 'faces') for (const it of base.panel.items) it.grid = faceGrid(it.face ?? it.label);

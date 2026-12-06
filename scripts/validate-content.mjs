@@ -179,6 +179,10 @@ for (const file of lessonFiles) {
         for (const c of s.sort.cards.filter((c) => !c.image)) fail(file, `${at}: card «${c.text}» has no picture while the other cards do`);
       for (const c of withImage) if (!fs.existsSync(path.join(root, 'public/art/props', `${c.image}.webp`))) fail(file, `${at}: card picture not found ${c.image}`);
     }
+    if (s.builder) {
+      if (!s.builder.rows?.length || s.builder.rows.some((r) => !r.items?.length)) fail(file, `${at}: builder needs rows of cards`);
+      checkLine(`${at} success`, s.builder.success);
+    }
     if (s.order && (s.order.steps?.length ?? 0) < 2) fail(file, `${at}: order needs at least two steps`);
     if (s.bits?.solution && s.bits.solution.flat().length !== s.bits.size ** 2) fail(file, `${at}: bits solution size`);
     if (s.bits?.solution && s.bits.attemptCells && s.bits.solution.flat().filter(Boolean).length !== s.bits.attemptCells)

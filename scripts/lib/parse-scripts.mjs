@@ -166,6 +166,10 @@ export function parseLessonScripts(markdown) {
       } else if (block === 'cards') {
         const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
         if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+      } else if (block === 'rows') {
+        // «حيوان: «فيل»، «قرد»، …»: one row of word cards for the builder (3.3 s5).
+        const rm = item.match(/^(.+?):\s*(.+?)\.?$/);
+        if (rm) slide.rows.push({ label: rm[1].trim(), items: allQuoted(rm[2]) });
       } else if (block === 'faces') {
         // «سعيد: 0 1 0 1 0 / 1 0 1 0 1 / …»: a named 5×5 lamp face (1.3 s4).
         const fm = item.match(/^(.+?):\s*([01](?:[\s/]+[01])+)\s*$/);
@@ -234,6 +238,22 @@ export function parseLessonScripts(markdown) {
       slide.optionImages = key.includes('صور');
       if (rest) slide.options = parseOptionsInline(rest);
       else block = 'options';
+      continue;
+    }
+    // «الصفوف»: rows of word cards, one pick per row (builder, 3.3 s5).
+    if (key === 'الصفوف') {
+      slide.rows = [];
+      block = 'rows';
+      continue;
+    }
+    // «الصوت قبل النشاط (ساوي)»: the instruction, said before the activity opens.
+    if ((m = key.match(/^الصوت قبل النشاط \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // «عند اكتمال الجملة (ساوي)»: the builder's completion line.
+    if ((m = key.match(/^عند اكتمال الجملة \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
     if (key === 'البطاقات') {

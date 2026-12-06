@@ -8,38 +8,16 @@
       "background": "bg_noor_day",
       "blur": 1.5,
       "cast": [
-        {
-          "asset": "adam_handheld",
-          "alt": "آدم يكتب كلمة السر",
-          "right": 120,
-          "bottom": 40,
-          "height": 350
-        },
-        {
-          "asset": "noor_welcome",
-          "alt": "الجدة نور",
-          "right": 840,
-          "bottom": 44,
-          "height": 380
-        }
+        { "asset": "adam_handheld", "alt": "آدم يمسك جهاز لعبته", "right": 120, "bottom": 40, "height": 350 },
+        { "asset": "salma_idea", "alt": "سلمى", "right": 330, "bottom": 40, "height": 350 },
+        { "asset": "noor_welcome", "alt": "الجدة نور", "right": 840, "bottom": 44, "height": 380 }
       ],
       "sceneCards": [
-        {
-          "kind": "password",
-          "title": "كلمة السرّ للعبتي",
-          "text": "آدم",
-          "left": 720,
-          "top": 160,
-          "width": 300
-        }
+        { "kind": "password", "title": "كلمة سرّ لعبتي", "text": "آدم", "openAt": 1, "left": 470, "top": 250, "width": 270 }
       ],
       "moods": {
-        "1": {
-          "noor": "noor_explain"
-        },
-        "2": {
-          "adam": "adam_confused"
-        }
+        "1": { "salma": "salma_celebrate" },
+        "2": { "adam": "adam_confused" }
       }
     },
     {
@@ -48,35 +26,17 @@
       "template": "explain",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "sawi_point",
-        "alt": "ساوي يشرح",
-        "plate": false,
-        "height": 320,
-        "right": 85
-      },
+      "column": { "asset": "sawi_point", "alt": "ساوي يشرح", "plate": false, "height": 320, "right": 85 },
       "panel": {
         "layout": "cards",
-        "title": "كلمة السرّ مثل مفتاح البيت",
+        "title": "كلمة السرّ مثل المفتاح",
+        "tag": { "text": "وتُسمّى أيضًا:", "strong": "كلمة المرور" },
         "equals": true,
         "items": [
-          {
-            "label": "مفتاح البيت",
-            "image": "prop_key",
-            "tone": "gold",
-            "at": 0
-          },
-          {
-            "label": "كلمة السرّ",
-            "image": "icon:lock",
-            "tone": "sky",
-            "at": 0
-          }
+          { "label": "مفتاح البيت", "image": "prop_key", "tone": "gold", "at": 0 },
+          { "label": "كلمة السرّ", "image": "icon:lock", "tone": "sky", "at": 0 }
         ],
-        "note": {
-          "text": "نعطيه فقط لوالدينا.",
-          "at": 2
-        }
+        "note": { "text": "يعرفه أبي وأمي فقط.", "at": 2 }
       }
     },
     {
@@ -85,115 +45,97 @@
       "template": "explain",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "noor_explain",
-        "alt": "الجدة نور تشرح",
-        "plate": false,
-        "height": 380,
-        "right": 89
-      },
+      "column": { "asset": "noor_explain", "alt": "الجدة نور تشرح", "plate": false, "height": 380, "right": 89 },
       "panel": {
-        "layout": "checks",
-        "title": "كلمة السرّ القوية",
-        "items": [
+        "layout": "guess",
+        "title": "كلمات سرّ يسهل تخمينها",
+        "groups": [
+          { "label": "عنك", "icon": "person", "atPart": 0, "items": [{ "label": "اسمي", "at": 0 }, { "label": "تاريخ ميلادي", "at": 0 }] },
           {
-            "label": "طويلة",
-            "at": 0
-          },
-          {
-            "label": "لا يخمّنها أحد",
-            "at": 0
-          },
-          {
-            "label": "سرّية",
-            "at": 0
+            "label": "متتالية أو مكرّرة",
+            "icon": "trend",
+            "atPart": 1,
+            "items": [{ "label": "123456", "at": 0 }, { "label": "أ ب ت ث", "at": 0 }, { "label": "abcd", "at": 0 }, { "label": "0000", "at": 0 }]
           }
-        ],
-        "example": {
-          "intro": "فكرة جميلة: جملة من كلمات عشوائية مضحكة، مثل:",
-          "text": "قطّة تأكل موزًا تحت المطر",
-          "at": 1
-        }
+        ]
       }
     },
     {
       "n": 4,
       "board": "L33-04",
-      "template": "activity",
+      "template": "explain",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "sawi_curious",
-        "alt": "ساوي يتابع",
-        "plate": true,
-        "height": 238
+      "column": { "asset": "noor_explain", "alt": "الجدة نور تشرح", "plate": false, "height": 380, "right": 89 },
+      "panel": {
+        "layout": "mix",
+        "title": "اخلط لتقوّي القفل",
+        "tag": { "text": "مثال فقط" },
+        "items": [
+          { "label": "حروف", "sub": "أ ب ج", "atPart": 1 },
+          { "label": "أرقام", "sub": "7 3 9", "atPart": 1 },
+          { "label": "رموز", "sub": "! # @", "atPart": 1 }
+        ],
+        "ladder": [
+          { "text": "قمر", "level": 1, "label": "ضعيف", "atPart": 2 },
+          { "text": "قمر7", "level": 2, "atPart": 2 },
+          { "text": "قمر7!", "level": 3, "atPart": 2 },
+          { "text": "قمر7!يطير", "level": 4, "label": "قوي جدًا", "strong": true, "atPart": 2 }
+        ]
       }
     },
     {
       "n": 5,
       "board": "L33-05",
-      "template": "question",
+      "template": "activity",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "plate": false,
-        "height": 320,
-        "right": 81
-      }
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
     },
     {
       "n": 6,
       "board": "L33-06",
-      "template": "question",
+      "template": "activity",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "sawi_encourage",
-        "alt": "ساوي يشجّع",
-        "plate": true,
-        "height": 238
-      }
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
     },
     {
       "n": 7,
       "board": "L33-07",
-      "template": "offscreen",
+      "template": "question",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": {
-        "asset": "salma_idea",
-        "alt": "سلمى عندها فكرة",
-        "plate": false,
-        "height": 350,
-        "right": 124
-      }
+      "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 }
     },
     {
       "n": 8,
       "board": "L33-08",
+      "template": "question",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "promptCard": { "kind": "message", "intro": "في لعبة، كتب لك أحد:", "message": "أعطني كلمة سرك لأعطيك جائزة!", "question": "ماذا تفعل؟" }
+    },
+    {
+      "n": 9,
+      "board": "L33-09",
+      "template": "offscreen",
+      "background": "bg_noor_day",
+      "blur": 7,
+      "column": { "asset": "salma_idea", "alt": "سلمى عندها فكرة", "plate": false, "height": 350, "right": 124 }
+    },
+    {
+      "n": 10,
+      "board": "L33-10",
       "template": "closing",
       "background": "bg_noor_day",
       "blur": 2,
-      "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "plate": false,
-        "height": 320,
-        "right": 81
-      },
-      "summary": "الآن قفلك قوي!",
+      "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 },
       "moods": {
-        "0": {
-          "column": "sawi_celebrate"
-        },
-        "1": {
-          "column": "salma_thinking"
-        },
-        "2": {
-          "column": "noor_explain"
-        }
+        "0": { "column": "sawi_celebrate" },
+        "1": { "column": "salma_thinking" },
+        "2": { "column": "noor_explain" }
       }
     }
   ],

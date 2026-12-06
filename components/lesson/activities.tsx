@@ -112,7 +112,22 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
 
   return (
     <div className={styles.quiz}>
-      {quiz.card ? (
+      {quiz.card && 'intro' in quiz.card ? (
+        // Board L33-08: where it was written, the message itself, then the question.
+        <div className={styles.quizHead} data-chat="">
+          <p className={styles.chatIntro}>{quiz.card.intro}</p>
+          <div className={styles.chatLine}>
+            <span className={styles.promptAvatar} aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A809C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="9" r="4" />
+                <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+              </svg>
+            </span>
+            <span className={styles.chatBubble}>{quiz.card.message}</span>
+          </div>
+          <h2 className={styles.panelTitle}>{quiz.card.question}</h2>
+        </div>
+      ) : quiz.card ? (
         <div className={styles.quizHead}>
           <PromptCard card={quiz.card} />
           {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
@@ -500,7 +515,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
  * The message or link a question is about (boards L34-04, L34-05). A picture only: the prompt says
  * the same in words, so it is hidden from screen readers, and the fake button does nothing.
  */
-function PromptCard({ card }: { card: NonNullable<Quiz['card']> }) {
+function PromptCard({ card }: { card: Exclude<NonNullable<Quiz['card']>, { intro: string }> }) {
   if (card.kind === 'link')
     return (
       <div className={styles.promptCard} data-kind="link" aria-hidden="true">

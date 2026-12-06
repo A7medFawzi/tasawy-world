@@ -68,10 +68,14 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix';
   title?: string;
   items?: PanelItem[];
-  groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
+  groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
+  /** A small tag beside the title (L33-02 «وتُسمّى أيضًا: كلمة المرور», L33-04 «مثال فقط»). */
+  tag?: { text: string; strong?: string };
+  /** mix (L33-04): passwords from weak to strong, each with a lock meter (`level` of 4 segments). */
+  ladder?: { text: string; level: number; label?: string; strong?: boolean; at: number }[];
   footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
   note?: { text: string; at: number; plain?: boolean; icon?: 'finger' | 'candy' };
   example?: { intro: string; text: string; at: number };
@@ -134,7 +138,11 @@ export interface Quiz {
   grid?: number[][];
   iconOnly?: boolean;
   /** The message or link the question is about, drawn as a card beside the prompt. */
-  card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
+  card?:
+    | { kind: 'message'; from: string; message?: string }
+    /** L33-08: a line saying where it was written, then the message; `question` is the title under it. */
+    | { kind: 'message'; intro: string; message: string; question: string }
+    | { kind: 'link'; text: string; button: string };
   /** A short guide under the prompt (boards L11-02, L12-02, L13-02; founder approved), with colour swatches. */
   hint?: { text?: string | null; swatches?: string[] };
   /** A picture before the prompt (boards L12-07, L12-08). */
@@ -194,6 +202,13 @@ export interface Bits {
 }
 
 export type Shape = 'circle' | 'square' | 'triangle';
+
+/** builder (3.3 s5): one pick per row builds a funny pass-sentence; nothing is saved or sent. */
+export interface Builder {
+  prompt: string | null;
+  rows: { label: string; items: string[] }[];
+  success: Line | null;
+}
 
 export interface Click {
   prompt: string | null;
@@ -267,6 +282,8 @@ export interface SceneCard {
   title?: string;
   text: string;
   status?: string;
+  /** password: the lock opens (green field, open lock) from this line of the slide on (L33-01). */
+  openAt?: number;
   /** Design px on the stage. */
   left?: number;
   top?: number;
@@ -311,12 +328,13 @@ export interface Slide {
    */
   moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
   bits?: Bits;
   click?: Click;
+  builder?: Builder;
   typing?: Typing;
   files?: Files;
   canvas?: Canvas;

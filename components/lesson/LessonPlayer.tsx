@@ -15,7 +15,7 @@ import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, l
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
-import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
+import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
@@ -183,6 +183,7 @@ function itemCountOf(slide: Slide): number {
   if (slide.quiz) return slide.quiz.options.length;
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
+  if (slide.builder) return slide.builder.rows.length;
   return 1;
 }
 
@@ -358,7 +359,7 @@ function SlideView({
             style={{ right: c.right, bottom: c.bottom }}
           />
         ))}
-        {slide.sceneCards && <SceneCards cards={slide.sceneCards} />}
+        {slide.sceneCards && <SceneCards cards={slide.sceneCards} line={seg?.lineIndex ?? -1} all={n.lineDone} />}
         {slide.reflection && (
           <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
             <ReflectionCard {...slide.reflection} />
@@ -434,6 +435,7 @@ function SlideView({
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
   else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
   else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
+  else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;

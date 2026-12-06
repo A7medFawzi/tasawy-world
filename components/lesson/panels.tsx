@@ -62,7 +62,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
     case 'cards':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <PanelHead panel={panel} />
           <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined} data-look={panel.look}>
             {panel.lead && (
               <span className={styles.leadImage}>
@@ -263,6 +263,72 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
               <span key={i}>{l}</span>
             ))}
           </p>
+        </div>
+      );
+    case 'guess':
+      // Board L33-03: easy-to-guess passwords in groups, each card marked with a red ✗.
+      return (
+        <div className={styles.explain}>
+          <PanelHead panel={panel} />
+          {panel.groups?.map((g, k) => (
+            <Appear key={k} on={on(g.at)} className={styles.guessGroup}>
+              <span className={styles.guessHead}>
+                {g.icon && (
+                  <span className={styles.guessIcon} aria-hidden="true">
+                    <LineIcon name={g.icon} size={18} color="var(--tasawi-purple)" />
+                  </span>
+                )}
+                {g.label}
+              </span>
+              <ul className={styles.guessCards} style={{ '--cols': g.items.length } as CSSProperties}>
+                {g.items.map((it, i) => (
+                  <li key={i} className={styles.guessCard}>
+                    <span className={styles.guessX} aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                      </svg>
+                    </span>
+                    <b dir="auto" data-latin={/^[\x20-\x7E]+$/.test(it.label) || undefined}>
+                      {it.label}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'mix':
+      // Board L33-04: letters, numbers, symbols; then a lock grows stronger, one row at a time.
+      return (
+        <div className={styles.explain}>
+          <PanelHead panel={panel} />
+          <div className={styles.mixParts}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.mixPart}>
+                <b>{it.label}</b>
+                <span dir="ltr">{it.sub}</span>
+              </Appear>
+            ))}
+          </div>
+          <ol className={styles.ladder}>
+            {panel.ladder?.map((r, i) => (
+              <li key={i} className={`${styles.appear} ${styles.ladderRow}`} data-on={on(r.at)} style={{ transitionDelay: all ? undefined : `${i * 0.4}s` }}>
+                <span className={styles.ladderWord}>{r.text}</span>
+                <span className={styles.ladderMeter}>
+                  <LineIcon name="lock" size={18} color={r.level > 1 ? 'var(--feedback-correct-text)' : 'var(--feedback-retry-text)'} />
+                  <span dir="ltr">
+                    {[1, 2, 3, 4].map((d) => (
+                      <i key={d} data-on={d <= r.level || undefined} />
+                    ))}
+                  </span>
+                </span>
+                <b className={styles.ladderLabel} data-strong={r.strong || undefined}>
+                  {r.label}
+                </b>
+              </li>
+            ))}
+          </ol>
         </div>
       );
     case 'checks':
@@ -469,6 +535,21 @@ function MiniKeyboard({ lit }: { lit: string | null }) {
   );
 }
 
+/** The panel title, with a small tag at the far side when the board has one (L33-02, L33-04). */
+function PanelHead({ panel }: { panel: Panel }) {
+  if (!panel.title) return null;
+  if (!panel.tag) return <h2 className={styles.panelTitle}>{panel.title}</h2>;
+  return (
+    <div className={styles.panelHead}>
+      <h2 className={styles.panelTitle}>{panel.title}</h2>
+      <span className={styles.panelTag} data-strong={panel.tag.strong ? '' : undefined}>
+        {panel.tag.text}
+        {panel.tag.strong && <b> {panel.tag.strong}</b>}
+      </span>
+    </div>
+  );
+}
+
 function Frag({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
@@ -516,6 +597,8 @@ function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem;
 
 const ICONS: Record<string, string> = {
   lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
+  person: 'M12 4a4 4 0 100 8 4 4 0 000-8zM5 20c1-4 4-6 7-6s6 2 7 6',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   finger: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
   // Unit 3 icons, as drawn on boards L34-02, L35-02, L35-05 and L32-02.
   hand: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
@@ -551,6 +634,16 @@ function LineIcon({ name, size = 26, color = 'currentColor', width = 2.2 }: { na
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/** A padlock, closed or open (as on boards L33-01 and L33-06). */
+function LockIcon({ open, size, color }: { open: boolean; size: number; color: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="10" rx="2.5" />
+      <path d={open ? 'M8 11V8a4 4 0 017.5-2' : 'M8 11V8a4 4 0 018 0v3'} />
     </svg>
   );
 }
@@ -1272,7 +1365,7 @@ export function DoorCard({ box, text }: { box: { left: number; top: number; widt
   );
 }
 
-export function SceneCards({ cards }: { cards: SceneCard[] }) {
+export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard[]; line?: number; all?: boolean }) {
   return (
     <>
       {cards.map((c, i) => {
@@ -1314,13 +1407,26 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
               {c.text}
             </div>
           );
-        if (c.kind === 'password')
+        if (c.kind === 'password') {
+          // L33-01: the lock opens once Salma has guessed it (`openAt`): green field, open lock.
+          const state = c.openAt === undefined ? undefined : all || line >= c.openAt ? 'open' : 'closed';
           return (
             <div key={i} className={styles.sceneCard} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              <span className={styles.sceneCardHead}>{c.title}</span>
-              <span className={styles.passwordField}>{c.text}</span>
+              <span className={styles.sceneCardHead}>
+                {state && <LockIcon open={state === 'open'} size={20} color="var(--tasawi-muted)" />}
+                {c.title}
+              </span>
+              <span className={styles.passwordField} data-state={state}>
+                {c.text}
+                {state && (
+                  <span className={styles.passwordLock} aria-hidden="true">
+                    <LockIcon open={state === 'open'} size={24} color="#fff" />
+                  </span>
+                )}
+              </span>
             </div>
           );
+        }
         if (c.kind === 'notice')
           return (
             <div key={i} className={styles.sceneNotice} style={pos} data-obstacle="" data-scene-card={c.kind}>
