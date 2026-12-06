@@ -6,7 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { mixed } from '@/lib/mix';
 import { playChime, playTap } from '@/engine/sound';
 import { scaled } from '@/engine/timing';
-import { CheckIcon } from './parts';
+import { CheckIcon, TapCue } from './parts';
 import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
 
@@ -536,7 +536,7 @@ function useDragTap(open: boolean, onDrop: (itemId: string, targetId: string, el
       }
     },
   });
-  return { selected, setSelected, itemProps, targetProps };
+  return { selected, setSelected, itemProps, targetProps, dragging: drag !== null || selected !== null };
 }
 
 export function FilesActivity({ files, open, solved, onResult, onComplete }: ActivityProps & { files: Files }) {
@@ -727,26 +727,50 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
     onComplete();
   });
   const naming = made && !named;
+  // Wordless guidance (founder, Dec 2026): a hand shows the next thing to do: the new-folder button,
+  // then the suggested name (or ✓ once a name is typed), then a file gliding into the new folder.
+  const cue = !open || moved ? null : !made ? 'new' : naming ? (name.trim() ? 'confirm' : 'suggest') : 'drag';
+  const desk = useRef<HTMLDivElement>(null);
+  const fileEl = useRef<HTMLButtonElement>(null);
+  const folderEl = useRef<HTMLButtonElement>(null);
+  const [glide, setGlide] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  useEffect(() => {
+    if (cue !== 'drag') return setGlide(null);
+    const f = fileEl.current;
+    const d = folderEl.current;
+    if (!f || !d) return;
+    // layout px inside the desk (the stage is scaled, offsets are not)
+    setGlide({ x: f.offsetLeft + f.offsetWidth / 2, y: f.offsetTop + 30, dx: d.offsetLeft - f.offsetLeft, dy: d.offsetTop - f.offsetTop });
+  }, [cue]);
   return (
     <div className={styles.filesTask} data-compact="" data-naming={naming || undefined}>
       {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
       {/* board L23-05: the toolbar holds the new-folder button and the suggested name */}
       <div className={styles.filesBar}>
-        <button type="button" className={styles.newFolderButton} aria-disabled={!open || made || undefined} onClick={() => open && !made && (playTap(), setMade(true))}>
+        <button type="button" className={styles.newFolderButton} data-cue={cue === 'new' || undefined} aria-disabled={!open || made || undefined} onClick={() => open && !made && (playTap(), setMade(true))}>
           + {files.newFolderLabel}
+          {cue === 'new' && <TapCue />}
         </button>
         {files.suggestion && (
           <span className={styles.suggest}>
             {files.suggestionLabel && <span>{files.suggestionLabel}</span>}
-            <button type="button" className={styles.suggestChip} aria-disabled={!naming || undefined} onClick={() => open && naming && (playTap(), setName(files.suggestion!))}>
+            <button type="button" className={styles.suggestChip} data-cue={cue === 'suggest' || undefined} aria-disabled={!naming || undefined} onClick={() => open && naming && (playTap(), setName(files.suggestion!))}>
               {files.suggestion}
+              {cue === 'suggest' && <TapCue />}
             </button>
           </span>
         )}
       </div>
-      <div className={styles.desk2}>
+      <div className={styles.desk2} ref={desk}>
         {made && (
-          <button type="button" className={styles.fileIcon} aria-label={name || files.newFolderLabel} {...(named ? dt.targetProps('new') : {})}>
+          <button
+            ref={folderEl}
+            type="button"
+            className={styles.fileIcon}
+            data-cue={cue === 'drag' || undefined}
+            aria-label={name || files.newFolderLabel}
+            {...(named ? dt.targetProps('new') : {})}
+          >
             <FileIcon type="folder" size={56} />
             {/* the folder's own label is the name field while it is being named */}
             <span className={styles.folderName} data-editing={naming || undefined} data-testid={naming ? 'name-value' : undefined} aria-live="polite">
@@ -762,17 +786,30 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
           </button>
         )}
         {!moved && (
-          <button type="button" className={styles.fileIcon} aria-disabled={!open || !named || undefined} {...dt.itemProps(file.name)}>
+          <button ref={fileEl} type="button" className={styles.fileIcon} aria-disabled={!open || !named || undefined} {...dt.itemProps(file.name)}>
             <FileIcon type={file.type} />
             <span>{file.name}</span>
           </button>
+        )}
+        {glide && !dt.dragging && (
+          // a faint copy of the file glides into the folder, with the hand on it, again and again
+          <span
+            className={styles.dragHint}
+            data-testid="drag-hint"
+            aria-hidden="true"
+            style={{ left: glide.x, top: glide.y, '--dx': `${glide.dx}px`, '--dy': `${glide.dy}px` } as CSSProperties}
+          >
+            <FileIcon type={file.type} size={40} />
+            <TapCue drag />
+          </span>
         )}
       </div>
       {naming && (
         <div className={styles.nameBox}>
           <NameKeyboard value={name} onChange={setName} open={open} onEnter={() => name.trim() && (playTap(), setNamed(true))} />
-          <button type="button" className={styles.confirmName} aria-label="تمّ" aria-disabled={!name.trim() || undefined} onClick={() => name.trim() && (playTap(), setNamed(true))}>
+          <button type="button" className={styles.confirmName} data-cue={cue === 'confirm' || undefined} aria-label="تمّ" aria-disabled={!name.trim() || undefined} onClick={() => name.trim() && (playTap(), setNamed(true))}>
             <CheckIcon size={22} />
+            {cue === 'confirm' && <TapCue />}
           </button>
         </div>
       )}

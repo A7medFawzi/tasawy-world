@@ -86,6 +86,8 @@ const FOUNDER_TEXTS = new Set([
   'اضغط المربع ليتحوّل من 0 إلى 1.',
   // 2.2 s2, founder (6 Dec 2026): «هكذا يقرأ الجميع ما نكتب.» was unclear; until the doc is updated.
   'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
+  // 2.3 s1, founder (Dec 2026): «نرتّب أشياءنا مثل غرفتكم» was unclear; until the doc is updated.
+  'نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
@@ -409,10 +411,16 @@ for (const file of stagingFiles) {
     // The bubble box each board draws (position, width, text size, tail), attached to the line it
     // belongs to. Only the geometry is used: the text is always the full line from the scripts.
     const bubbles = {};
+    const reworded = (i) =>
+      Object.keys(st.founder?.replaceInLines ?? {}).some((from) => raw.lines?.[i]?.text.includes(from));
     for (const b of base.board) {
       const bb = boardBubble(b);
       if (!bb) continue;
-      const scored = base.lines.map((l, i) => ({ i, v: contains(l.text, bb.text) })).sort((x, y) => y.v - x.v);
+      // the board prints the doc's words: for a line the founder reworded (staging replaceInLines),
+      // match those too, so the bubble keeps its place on the board
+      const scored = base.lines
+        .map((l, i) => ({ i, v: Math.max(contains(l.text, bb.text), reworded(i) ? contains(raw.lines[i].text, bb.text) : 0) }))
+        .sort((x, y) => y.v - x.v);
       if (!scored.length || scored[0].v < 0.8) continue;
       const { text: _t, speaker: _s, ...box } = bb;
       bubbles[scored[0].i] = { board: b, ...box };
@@ -678,9 +686,13 @@ for (const file of stagingFiles) {
       // the steps (the first is the call to action in the bubble), plus any «خطوة على الشاشة».
       const voice = base.lines[0];
       const said = voice?.sentences ?? [];
+      // Only when the first sentence goes to the bubble (ideaFirst, below) is it left out of the steps.
+      // With a reaction («بعد الخطوات») in the bubble, every spoken sentence is read in the panel, so
+      // each one is a step: 2.1 and 2.3 lost their first instruction (founder, Dec 2026).
+      const ideaInBubble = Boolean(st.ideaFirst) && !s.afterSteps && said.length > 1;
       const steps = s.screenSteps?.length
         ? s.screenSteps.map(vocalize)
-        : [...(said.length > 1 ? said.slice(1) : said), ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
+        : [...(ideaInBubble ? said.slice(1) : said), ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
       const words = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       let from = 0;
       const stepAt = steps.map((t) => {

@@ -1264,6 +1264,24 @@
 @keyframes tapCue { 0%, 100% { transform: translate(0, 0) rotate(var(--cue-rot, 0deg)); } 45% { transform: translate(var(--cue-dx, -6px), var(--cue-dy, -8px)) rotate(var(--cue-rot, 0deg)) scale(0.94); } }
 @keyframes cuePulse { 0%, 100% { box-shadow: 0 4px 0 var(--tasawi-deep), 0 0 0 0 rgba(255, 190, 33, 0.9); } 60% { box-shadow: 0 4px 0 var(--tasawi-deep), 0 0 0 10px rgba(255, 190, 33, 0); } }
 .rowButton { position: relative; }
+/* 2.3 s5 create a folder: the hand on the next step; then a faint file glides into the new folder */
+.newFolderButton, .suggestChip, .confirmName { position: relative; }
+.newFolderButton[data-cue], .confirmName[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
+.suggestChip[data-cue] { animation: chipPulse 1.4s ease-out infinite; }
+@keyframes chipPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 190, 33, 0.9); } 60% { box-shadow: 0 0 0 10px rgba(255, 190, 33, 0); } }
+.newFolderButton .tapCue, .suggestChip .tapCue, .confirmName .tapCue { inset-inline-start: 55%; top: 60%; --cue-rot: -20deg; }
+.newFolderButton .tapCue svg, .suggestChip .tapCue svg, .confirmName .tapCue svg { width: 36px; height: 36px; }
+.fileIcon[data-cue] { border-color: var(--tasawi-gold); border-style: dashed; background: #FFF8E1; }
+.desk2 { position: relative; }
+.dragHint { position: absolute; z-index: 3; pointer-events: none; margin-inline-start: -20px; opacity: 0; animation: dragHint 2.4s ease-in-out 0.6s infinite; }
+.dragHint .tapCue { position: absolute; left: 18px; top: 22px; animation: none; }
+.dragHint .tapCue svg { width: 34px; height: 34px; }
+@keyframes dragHint {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 0.85; transform: translate(0, 0); }
+  70% { opacity: 0.85; transform: translate(var(--dx), var(--dy)); }
+  85%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
 .rowButton[data-cue] { animation: cuePulse 1.4s ease-out infinite; }
 .rowButton .tapCue { inset-inline-start: -22px; top: 24px; --cue-rot: -30deg; --cue-dx: 4px; --cue-dy: -6px; }
 .rowButton .tapCue svg { width: 36px; height: 36px; }
@@ -1272,7 +1290,9 @@
 .lampCard .tapCue { left: calc(50% + 14px); top: 112px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tapCue, .rowButton[data-cue], .lampCard[data-cue] { animation: none !important; }
+  .tapCue, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
+  /* no gliding: the faint file waits half way to the folder */
+  .dragHint { animation: none !important; opacity: 0.85; transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2)); }
   .faceHost, .faceScreen { animation: none !important; }
   .lampRow, .rowButton, .numberGrid[data-rows] span, .lampCard { transition: none; }
 }

@@ -60,6 +60,12 @@
         "2": {
           "sawi": "sawi_point"
         }
+      },
+      "founder": {
+        "replaceInLines": {
+          "نحتاج أن نرتّب أشياءنا مثل غرفتكم.": "نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم."
+        },
+        "_why": "Founder (Dec 2026): the doc wording was unclear; until the scripts doc is updated."
       }
     },
     {

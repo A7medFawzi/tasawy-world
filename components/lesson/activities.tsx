@@ -6,7 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { mixed, quizOrder } from '@/lib/mix';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
-import { CheckIcon, LampGrid, RetryIcon } from './parts';
+import { CheckIcon, LampGrid, RetryIcon, TapCue } from './parts';
 export { LampGrid };
 import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
@@ -218,17 +218,6 @@ export function NumberGrid({ grid }: { grid: number[][] }) {
 }
 
 /** 1.3 s6 (board L13-06): the code grid with a round button beside each row; a tap lights the row's 1s. */
-/** A pointing hand that taps on the next thing to press: guidance without words. */
-function TapCue() {
-  return (
-    <span className={styles.tapCue} data-testid="tap-cue" aria-hidden="true">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="var(--tasawi-deep)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14z" />
-      </svg>
-    </span>
-  );
-}
-
 function RowLights({ grid, lit, shown, open, onLight }: { grid: number[][]; lit: boolean[]; shown: number; open: boolean; onLight: (r: number) => void }) {
   // the next row to light pulses, with a hand tapping on it
   const cue = open ? lit.findIndex((v) => !v) : -1;

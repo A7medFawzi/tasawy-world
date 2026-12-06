@@ -336,3 +336,42 @@ test('2.2 s2: Sawi says «هكذا يستطيع الجميع أن يقرأ ما 
   await openAt(page, 'L1-U2-2.2', 's2');
   await expect(page.getByTestId('bubble')).toContainText('هكذا يستطيع الجميع أن يقرأ ما نكتب.', { timeout: 30_000 });
 });
+
+test('2.3 s5 create a folder: a hand shows each next step, then a file glides into the new folder (founder, Dec 2026)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.3', 's5');
+  await inputOpen(page);
+  const newFolder = page.getByRole('button', { name: /مجلد جديد/ });
+  const suggestion = page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).first();
+  const done = page.getByRole('button', { name: 'تمّ' });
+  const cues = page.getByTestId('tap-cue');
+  // 1. the new-folder button
+  await expect(cues).toHaveCount(1);
+  await expect(newFolder.getByTestId('tap-cue')).toHaveCount(1);
+  await newFolder.click();
+  // 2. the suggested name
+  await expect(suggestion.getByTestId('tap-cue')).toHaveCount(1);
+  await suggestion.click();
+  // 3. ✓ once a name is typed
+  await expect(done.getByTestId('tap-cue')).toHaveCount(1);
+  await done.click();
+  // 4. a faint copy of the file glides from the file to the folder, the folder marked as the place
+  const hint = page.getByTestId('drag-hint');
+  await expect(hint).toHaveCount(1);
+  const folder = page.getByRole('button', { name: 'بطاقة الترحيب', exact: true }).last();
+  await expect(folder).toHaveAttribute('data-cue', 'true');
+  // gone once the file is in the folder
+  const file = page.getByRole('button', { name: 'بطاقة ساوي' });
+  await file.click();
+  await folder.click();
+  await expect(page.getByTestId('drag-hint')).toHaveCount(0);
+  await expect(cues).toHaveCount(0);
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('2.3: the off-screen panel shows the whole instruction; Sawi says the founder wording on s1', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.3', 's9');
+  await expect(page.getByText('رتّب أدواتك وكتبك في أدراج أو صناديق', { exact: false })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText('هكذا يعمل المجلد!', { exact: true })).toBeVisible();
+  await openAt(page, 'L1-U2-2.3', 's1');
+  await expect(page.getByTestId('bubble')).toContainText('نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.', { timeout: 40_000 });
+});
