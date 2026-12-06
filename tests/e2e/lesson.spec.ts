@@ -97,38 +97,45 @@ test('progress is kept on this device by slide id and the lesson resumes there',
   await finishSlide(page);
   await next(page).click({ force: true });
   await page.clock.runFor(500); // 0.3 s fade between slides
-  await expect(page.getByRole('button', { name: /^شرائح الدرس/ })).toHaveAccessibleName(/الشريحة ٢ من/);
+  await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ٢ من/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tasawy.guest.progress')!));
   expect(saved.lessons['L1-U1-1.1'].lastSlideId).toBe('s2');
   await page.reload();
-  await expect(page.getByRole('button', { name: /^شرائح الدرس/ })).toHaveAccessibleName(/الشريحة ٢ من/);
+  await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ٢ من/);
 });
+
+/** Which slide is showing: the dots' pill on phones, the current dot where the dots are buttons. */
+const slideNow = (page: Page) =>
+  page.getByRole('button', { name: /^شرائح الدرس/ }).or(page.getByRole('navigation', { name: 'شرائح الدرس' }).locator('[aria-current="step"]'));
+
+/** The slide buttons: the dots themselves on bigger screens; on phones, the circles the pill opens. */
+async function slideButtons(page: Page) {
+  const pill = page.getByRole('button', { name: /^شرائح الدرس/ });
+  if ((await pill.count()) && (await pill.getAttribute('aria-expanded')) !== 'true') await pill.click();
+  return page.getByRole('navigation', { name: 'شرائح الدرس' }).getByRole('button');
+}
 
 test('the progress dots open a finished slide again, but never skip ahead', async ({ page }) => {
   await openLesson(page, 'L1-U1-1.1');
-  const pill = page.getByRole('button', { name: /^شرائح الدرس/ });
-  const picks = page.getByRole('navigation', { name: 'شرائح الدرس' }).getByRole('button');
   // on slide 1: slide 2 is not open yet
-  await pill.click();
-  await expect(picks.nth(1)).toHaveAttribute('aria-disabled', 'true');
-  await pill.click();
+  await expect((await slideButtons(page)).nth(1)).toHaveAttribute('aria-disabled', 'true');
+  const pill = page.getByRole('button', { name: /^شرائح الدرس/ });
+  if (await pill.count()) await pill.click(); // close the circles again
   await finishSlide(page);
   await next(page).click({ force: true });
   await page.clock.runFor(500);
-  await expect(pill).toHaveAccessibleName(/الشريحة ٢ من/);
+  await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ٢ من/);
   // slide 3 is ahead of the first unfinished slide (2): closed
-  await pill.click();
-  await expect(picks.nth(2)).toHaveAttribute('aria-disabled', 'true');
+  await expect((await slideButtons(page)).nth(2)).toHaveAttribute('aria-disabled', 'true');
   // back to slide 1: shown finished, «التالي» ready at once
-  await picks.nth(0).click();
+  await (await slideButtons(page)).nth(0).click();
   await page.clock.runFor(500);
-  await expect(pill).toHaveAccessibleName(/الشريحة ١ من/);
+  await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ١ من/);
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
   // and forward again to where the child was
-  await pill.click();
-  await picks.nth(1).click();
+  await (await slideButtons(page)).nth(1).click();
   await page.clock.runFor(500);
-  await expect(pill).toHaveAccessibleName(/الشريحة ٢ من/);
+  await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ٢ من/);
 });
 
 test('the map opens the current lesson; a lesson whose content is not ready stays closed', async ({ page }) => {
