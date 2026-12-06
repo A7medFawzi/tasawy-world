@@ -84,10 +84,6 @@ const dice = (a, b) => {
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
   'اضغط المربع ليتحوّل من 0 إلى 1.',
-  // 2.2 s2, founder (6 Dec 2026): «هكذا يقرأ الجميع ما نكتب.» was unclear; until the doc is updated.
-  'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
-  // 2.3 s1, founder (Dec 2026): «نرتّب أشياءنا مثل غرفتكم» was unclear; until the doc is updated.
-  'نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
@@ -411,17 +407,16 @@ for (const file of stagingFiles) {
     // The bubble box each board draws (position, width, text size, tail), attached to the line it
     // belongs to. Only the geometry is used: the text is always the full line from the scripts.
     const bubbles = {};
-    const reworded = (i) =>
-      Object.keys(st.founder?.replaceInLines ?? {}).some((from) => raw.lines?.[i]?.text.includes(from));
     for (const b of base.board) {
       const bb = boardBubble(b);
       if (!bb) continue;
-      // the board prints the doc's words: for a line the founder reworded (staging replaceInLines),
-      // match those too, so the bubble keeps its place on the board
+      // the board may print an earlier wording of a line the founder has since reworded in the doc:
+      // in a scene, a line by the bubble's own speaker needs fewer shared words to keep its place
+      const need = (l) => (base.template === 'scene' && l.speaker === bb.speaker ? 0.6 : 0.8);
       const scored = base.lines
-        .map((l, i) => ({ i, v: Math.max(contains(l.text, bb.text), reworded(i) ? contains(raw.lines[i].text, bb.text) : 0) }))
+        .map((l, i) => ({ i, v: contains(l.text, bb.text), need: need(l) }))
         .sort((x, y) => y.v - x.v);
-      if (!scored.length || scored[0].v < 0.8) continue;
+      if (!scored.length || scored[0].v < scored[0].need) continue;
       const { text: _t, speaker: _s, ...box } = bb;
       bubbles[scored[0].i] = { board: b, ...box };
     }
