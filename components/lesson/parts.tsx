@@ -14,14 +14,23 @@ export function TopBar({
   title,
   index,
   total,
+  done,
+  onGo,
   onExit,
 }: {
   number: string;
   title: string;
   index: number;
   total: number;
+  /** Slides finished, by position: their dots are purple. */
+  done: boolean[];
+  /** Open slide `i`. Only finished slides and the first unfinished one can be opened, never one ahead of it. */
+  onGo: (i: number) => void;
   onExit: () => void;
 }) {
+  // the furthest slide the child may open: the first one not finished yet
+  const reach = done.findIndex((d) => !d);
+  const canGo = (i: number) => i !== index && (reach < 0 || i <= reach);
   return (
     <header className={styles.topBar}>
       <button type="button" className={styles.roundButton} aria-label="خروج من الدرس" onClick={onExit}>
@@ -33,19 +42,22 @@ export function TopBar({
         <span className={styles.lessonChip}>{`الدرس ${lessonNumber(number)}`}</span>
         <h1 className={styles.lessonTitle}>{title}</h1>
       </div>
-      <div
-        className={styles.dots}
-        role="progressbar"
-        aria-label="تقدّم الدرس"
-        aria-valuemin={1}
-        aria-valuemax={total}
-        aria-valuenow={index + 1}
-        aria-valuetext={`الشريحة ${toArabicDigits(index + 1)} من ${toArabicDigits(total)}`}
-      >
+      {/* One dot per slide; a finished slide's dot opens it again (founder, 6 Dec 2026). */}
+      <nav className={styles.dots} aria-label="شرائح الدرس">
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={styles.dot} data-state={i < index ? 'done' : i === index ? 'current' : 'todo'} />
+          <button
+            key={i}
+            type="button"
+            className={styles.dotButton}
+            aria-label={`الشريحة ${toArabicDigits(i + 1)} من ${toArabicDigits(total)}`}
+            aria-current={i === index ? 'step' : undefined}
+            aria-disabled={!canGo(i) || undefined}
+            onClick={() => canGo(i) && onGo(i)}
+          >
+            <span className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
+          </button>
         ))}
-      </div>
+      </nav>
     </header>
   );
 }

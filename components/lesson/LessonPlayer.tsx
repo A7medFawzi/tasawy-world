@@ -81,15 +81,17 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     [lesson.id, lesson.version],
   );
 
-  const goNext = () => {
-    if (index === null || leaving) return;
+  // Open slide `to` with the same fade as «التالي». A finished slide opens in its final state.
+  const goTo = (to: number) => {
+    if (index === null || leaving || to === index) return;
     stopVoice();
     setLeaving(true);
     window.setTimeout(() => {
-      setIndex(Math.min(index + 1, lesson.slides.length - 1));
+      setIndex(Math.max(0, Math.min(to, lesson.slides.length - 1)));
       setLeaving(false);
     }, SLIDE_FADE_MS);
   };
+  const goNext = () => index !== null && goTo(index + 1);
 
   if (!slide || index === null) {
     return (
@@ -121,6 +123,8 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
           title={lesson.title}
           index={index}
           total={lesson.slides.length}
+          done={slideIds.map((id) => done.has(id))}
+          onGo={goTo}
           onExit={() => {
             stopVoice();
             router.push(mapHref);
