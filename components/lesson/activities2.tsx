@@ -907,25 +907,28 @@ function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) 
 
 const CARD_KEY = 'tasawy.guest.card';
 let cardImage: string | null = null;
+let cardFrom = '';
 
-export function keepCard(dataUrl: string) {
+/** Kept in memory only until the child saves the card in s6 (CLAUDE.md §3 rule 6). */
+export function keepCard(dataUrl: string, from: string) {
   cardImage = dataUrl;
+  cardFrom = from;
 }
 
 /** Saves the child's card on this device only (guest mode; CLAUDE.md §3 rules 9 and 13). */
 function saveCardOnDevice(name: string, folder: string) {
   if (!cardImage) return;
   try {
-    window.localStorage.setItem(CARD_KEY, JSON.stringify({ name, folder, image: cardImage, savedAt: new Date().toISOString() }));
+    window.localStorage.setItem(CARD_KEY, JSON.stringify({ name, folder, image: cardImage, from: cardFrom, savedAt: new Date().toISOString() }));
   } catch {
     // storage full or blocked: the card still shows; nothing else is affected
   }
 }
 
-export function savedCard(): { name: string; image: string } | null {
+export function savedCard(): { name: string; image: string; from?: string } | null {
   try {
     const raw = window.localStorage.getItem(CARD_KEY);
-    return raw ? (JSON.parse(raw) as { name: string; image: string }) : null;
+    return raw ? (JSON.parse(raw) as { name: string; image: string; from?: string }) : null;
   } catch {
     return null;
   }
@@ -1088,12 +1091,16 @@ function erases(eraser: [number, number][], stroke: [number, number][]): boolean
   return eraser.some(([x, y]) => stroke.some(([u, v]) => Math.hypot(x - u, y - v) < 20));
 }
 
+/** A nickname is short: it must fit the card's signing line and the small card on the door. */
+const SIGNATURE_MAX = 16;
+
 export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onProgress }: ActivityProps & { canvas: CanvasData }) {
   const [actions, setActions] = useState<Action[]>(() => presetActions(canvas.preset));
   const [tool, setTool] = useState<Tool>(canvas.task === 'undo' ? 'brush' : 'brush');
   const [color, setColor] = useState(COLORS[1]!);
   const [tasksDone, setTasksDone] = useState<number>(solved ? 3 : 0);
   const [finished, setFinished] = useState(solved);
+  const [signature, setSignature] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
   const current = useRef<Action | null>(null);
 
@@ -1260,7 +1267,7 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
                 onClick={() => {
                   if (!open || finished) return;
                   const url = ref.current?.toDataURL('image/png');
-                  if (url) keepCard(url);
+                  if (url) keepCard(url, signature.trim());
                   playChime();
                   setFinished(true);
                   onComplete();
@@ -1275,8 +1282,21 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
             <div className={styles.cardTemplate}>
               {area}
               <p className={styles.cardText}>{canvas.cardText}</p>
-              {/* Guest mode has no display name: the child writes or draws it on the printed card. */}
-              <p className={styles.cardFrom}>{canvas.fromLabel}</p>
+              {/* The child signs with a nickname (the script: «ووقّع باسمك المستعار»). It stays in memory
+                  and is kept only if the child saves the card in s6, on this device only. */}
+              <label className={styles.cardFrom}>
+                <span>{canvas.fromLabel}</span>
+                <input
+                  type="text"
+                  value={signature}
+                  maxLength={SIGNATURE_MAX}
+                  autoComplete="off"
+                  spellCheck={false}
+                  dir="auto"
+                  readOnly={!open || finished}
+                  onChange={(e) => setSignature(e.target.value)}
+                />
+              </label>
             </div>
           ) : (
             // the colours sit in a row under the canvas, so the tool column stays as short as the board's

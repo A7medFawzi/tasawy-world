@@ -159,10 +159,14 @@ test('L24-10: the welcome card hangs on the neighbourhood door at the end of Uni
 test('L24-10: the card the child saved hangs on the door', async ({ page }) => {
   await page.addInitScript(() => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png }));
+    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png, from: 'نجمة تجربة' }));
   });
   await openAt(page, 'L1-U2-2.4', 's10');
-  await expect(page.getByRole('img', { name: /بطاقة الترحيب على باب/ }).locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  const card = page.getByRole('img', { name: /بطاقة الترحيب على باب/ });
+  await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  // as on board L24-10: the drawing, the card's line, and «من:» with the child's nickname
+  await expect(card).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
+  await expect(card).toContainText('من: نجمة تجربة');
 });
 
 for (const slideId of ['s4', 's5', 's7']) {

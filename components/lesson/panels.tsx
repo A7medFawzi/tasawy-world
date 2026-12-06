@@ -1160,18 +1160,15 @@ export function UnitClosingCard({
  * on this device, or its printed line with an empty signature in guest mode without a saved card.
  */
 export function DoorCard({ box, text }: { box: { left: number; top: number; width: number; height: number }; text: string | null }) {
-  const [image, setImage] = useState<string | null>(null);
-  useEffect(() => setImage(savedCard()?.image ?? null), []);
+  const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
+  useEffect(() => setCard(savedCard()), []);
   return (
-    <div className={styles.doorCard} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
-      {image ? (
-        <img src={image} alt="" />
-      ) : (
-        <>
-          {text && <span className={styles.doorCardText}>{text}</span>}
-          <span className={styles.doorCardFrom}>من:</span>
-        </>
-      )}
+    <div className={styles.doorCard} data-drawn={card ? true : undefined} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
+      {card && <img src={card.image} alt="" />}
+      {text && <span className={styles.doorCardText}>{text}</span>}
+      <span className={styles.doorCardFrom}>
+        من: {card?.from && <b>{card.from}</b>}
+      </span>
       <i data-pin="tl" />
       <i data-pin="tr" />
       <i data-pin="bl" />

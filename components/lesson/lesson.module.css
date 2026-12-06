@@ -697,8 +697,10 @@
   box-shadow: 0 2px 6px rgba(36, 15, 96, 0.18);
   z-index: 1;
 }
-.doorCard > img { inline-size: 100%; block-size: 100%; object-fit: contain; }
-.doorCardText { margin-block-start: auto; font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
+.doorCard > img { inline-size: 100%; min-block-size: 0; flex: 1; object-fit: contain; }
+.doorCardFrom b { color: var(--tasawi-purple); font-weight: 800; }
+.doorCard:not([data-drawn]) .doorCardText { margin-block-start: auto; }
+.doorCardText { font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
 .doorCardFrom { align-self: flex-end; font: 700 9px/1.2 var(--font-ar); color: var(--tasawi-muted); }
 .doorCard > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE8A3, #E09A00); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 .doorCard > i[data-pin='tl'] { top: 4px; left: 4px; }
@@ -969,11 +971,13 @@
 .drawFrame, .cardTemplate { flex: 1; border-radius: 18px; border: 3px solid var(--tasawi-border); background: var(--tasawi-white); overflow: hidden; }
 .cardTemplate { border: 4px solid var(--tasawi-gold); background: #FFFDF6; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 .drawArea { display: block; width: 100%; height: auto; aspect-ratio: 520 / 300; touch-action: none; cursor: crosshair; background: transparent; }
-.cardTemplate .drawArea { border: 2px dashed var(--tasawi-border); border-radius: 12px; aspect-ratio: 520 / 250; }
+/* same ratio as the drawing (520×300), so a circle stays round */
+.cardTemplate .drawArea { border: 2px dashed var(--tasawi-border); border-radius: 12px; aspect-ratio: 520 / 300; }
 .cardText { margin: 0; text-align: center; font: 800 20px var(--font-kids-heading); color: var(--tasawi-deep); }
 /* «من:» and a dashed line to sign on, together at the card's end corner (board L24-05: text-align left) */
 .cardFrom { margin: 0 6px 4px; align-self: flex-end; width: 46%; display: flex; align-items: baseline; gap: 10px; font: 700 18px/1.6 var(--font-ar); color: var(--tasawi-muted); }
-.cardFrom::after { content: ''; flex: 1; border-bottom: 2px dashed #B9AFCB; transform: translateY(-4px); }
+.cardFrom input { flex: 1; min-inline-size: 0; border: 0; border-bottom: 2px dashed #B9AFCB; border-radius: 0; background: transparent; padding: 0 4px 2px; font: 800 20px/1.4 var(--font-ar); color: var(--tasawi-purple); }
+.cardFrom input:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 2px; border-radius: 6px; }
 .toolbar { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .toolButton { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--tasawi-border); background: var(--tasawi-white); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
 .toolButton[aria-pressed='true'] { border-color: var(--tasawi-purple); background: var(--tasawi-lilac); color: var(--tasawi-purple); }
