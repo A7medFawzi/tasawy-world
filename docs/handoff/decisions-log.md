@@ -105,3 +105,4 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 
 ## Decisions of 6 December 2026
 - **Lesson 1.3 reworked around Sawi's face.** His face screen is made of tiny lamps. The child taps one lamp (0 → 1), sees his faces change (happy, surprised, sad), draws a smile for him (his real face then shows the child's smile) and reads a face from its digits by lighting each row. The «row of lamps says more» step is gone, and the reflection no longer asks the child to look closely at a screen.
+- **Printable welcome card (2.4).** The child's saved card prints on A4 portrait (board `Print-Card`): the card as the child saw it, a first-person pride line, «الرسّام» + display name as a signature, the print date, a small logo and a footer with the lesson name. White background to save ink. Printing is local (browser print), nothing is sent.
