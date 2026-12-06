@@ -689,7 +689,7 @@
   background: #FFFBF2;
   border: 2px solid var(--tasawi-gold);
   border-radius: 6px;
-  padding: 5px 18px;
+  padding: 6px 16px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -697,11 +697,13 @@
   box-shadow: 0 2px 6px rgba(36, 15, 96, 0.18);
   z-index: 1;
 }
-.doorCard > img { inline-size: 100%; min-block-size: 0; flex: 1; object-fit: contain; }
-.doorCardFrom b { color: var(--tasawi-purple); font-weight: 800; }
+/* the drawing sits in its own small frame, like the dashed drawing area of the card it came from */
+.doorCard > img { flex: none; inline-size: 100%; block-size: 50px; object-fit: contain; background: #fff; border: 1px dashed #CFC4E3; border-radius: 4px; box-sizing: border-box; }
 .doorCard:not([data-drawn]) .doorCardText { margin-block-start: auto; }
 .doorCardText { font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
-.doorCardFrom { align-self: flex-end; font: 700 9px/1.2 var(--font-ar); color: var(--tasawi-muted); }
+/* «من:» and the nickname on their own line at the card's end corner, a little apart from the text */
+.doorCardFrom { align-self: flex-end; display: flex; align-items: baseline; gap: 3px; max-inline-size: 100%; font: 700 8.5px/1.3 var(--font-ar); color: var(--tasawi-muted); }
+.doorCardFrom b { color: var(--tasawi-purple); font: 800 10px/1.3 var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .doorCard > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE8A3, #E09A00); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 .doorCard > i[data-pin='tl'] { top: 4px; left: 4px; }
 .doorCard > i[data-pin='tr'] { top: 4px; right: 4px; }
