@@ -173,14 +173,14 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
 - **Appears in:** L45-04.
 
 ### `builder` — build a funny pass-sentence (new, lesson 3.3)
-- **Layout (L33-04):** panel with the title, a sentence strip on top (dashed gold) that fills as words are picked, four rows of four word cards (animal, verb, thing, place; row label on the inline-start side), and a lock meter column at the inline-end of the panel: a lock icon over four segments that fill green from the bottom, one per row, with «٣/٤» under them.
+- **Layout (L33-05):** panel with the title, a sentence strip on top (dashed gold) that fills as words are picked, five rows of four cards (animal, verb, thing, place, number or symbol; row label on the inline-start side), and a lock meter column at the inline-end of the panel: a lock icon over five segments that fill green from the bottom, one per row, with «٤/٥» under them. The number or symbol is added at the end of the sentence.
 - **Interaction:** one pick per row; tapping another card in the same row swaps the pick. Picked card: purple with white text; the other cards in that row dim to 60%. Any order of rows is accepted.
-- **Done:** all four rows picked; then Sawi's completion line plays. There is no wrong answer.
+- **Done:** all five rows picked; then Sawi's completion line plays. There is no wrong answer.
 - **Privacy:** the built sentence is not saved or sent (CLAUDE.md §3 rule 6).
-- **Appears in:** L33-04.
+- **Appears in:** L33-05.
 
 ### `info` with a mini chat (safety lessons)
-- **Interaction:** L34-04 to L34-06 (and L33-07) are scenario quizzes over a chat-message card. The card sits inside the panel and never overlaps a character.
+- **Interaction:** L34-04 to L34-06 (and L33-08) are scenario quizzes over a chat-message card. The card sits inside the panel and never overlaps a character.
 - **Reassurance:** after the scenarios, L34-03 «لن تُلام» states that the child will not be blamed for telling a parent.
 
 ---
