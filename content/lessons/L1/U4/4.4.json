@@ -1,0 +1,616 @@
+{
+  "id": "L1-U4-4.4",
+  "version": 1,
+  "level": 1,
+  "unit": 4,
+  "number": "4.4",
+  "title": "أقسّم المشكلة الكبيرة",
+  "goal": "يقسّم الطفل مهمة كبيرة إلى مهام صغيرة يسهل تنفيذها.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L44-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1.5,
+        "alt": "سلمى وآدم أمام لوح كبير مكتوب عليه «تنظيم النزهة»، ويبدوان مرتبكين."
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "تنظيم النزهة كلّها؟ هذا كثير جدًا! من أين نبدأ؟",
+          "sentences": [
+            "تنظيم النزهة كلّها؟",
+            "هذا كثير جدًا!",
+            "من أين نبدأ؟"
+          ],
+          "audio": "L1-U4-4.4-s1-01-adam.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "أشعر أنها مهمة مستحيلة.",
+          "sentences": [
+            "أشعر أنها مهمة مستحيلة."
+          ],
+          "audio": "L1-U4-4.4-s1-02-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "أنا عندما أواجه مشكلة كبيرة، أقسّمها إلى مشكلات صغيرة. وكل مشكلة صغيرة سهلة!",
+          "sentences": [
+            "أنا عندما أواجه مشكلة كبيرة، أقسّمها إلى مشكلات صغيرة.",
+            "وكل مشكلة صغيرة سهلة!"
+          ],
+          "audio": "L1-U4-4.4-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_confused",
+          "alt": "آدم محتار",
+          "height": 350,
+          "aspect": 0.449,
+          "right": 110,
+          "bottom": 40
+        },
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "height": 350,
+          "aspect": 0.4069,
+          "right": 470,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L44-01",
+          "top": 100,
+          "right": 930,
+          "width": 330,
+          "fontSize": 23,
+          "tailRight": 220
+        }
+      },
+      "sceneCards": [
+        {
+          "kind": "task",
+          "text": "تنظيم النزهة",
+          "status": null,
+          "left": 600,
+          "top": 118,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L44-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "نقسّم النزهة إلى أربعة أجزاء: الطعام، والألعاب، والزينة، ودعوة الجيران.",
+          "sentences": [
+            "نقسّم النزهة إلى أربعة أجزاء: الطعام، والألعاب، والزينة، ودعوة الجيران."
+          ],
+          "audio": "L1-U4-4.4-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "وكل جزء نقسّمه أيضًا. الطعام مثلًا: شطائر، وفاكهة، وعصير.",
+          "sentences": [
+            "وكل جزء نقسّمه أيضًا.",
+            "الطعام مثلًا: شطائر، وفاكهة، وعصير."
+          ],
+          "audio": "L1-U4-4.4-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "هكذا تصبح المهمة الكبيرة خطوات صغيرة نستطيع تنفيذها.",
+          "sentences": [
+            "هكذا تصبح المهمة الكبيرة خطوات صغيرة نستطيع تنفيذها."
+          ],
+          "audio": "L1-U4-4.4-s2-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L44-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "tree",
+        "title": null,
+        "card": "تنظيم النزهة",
+        "groups": [
+          {
+            "label": "الطعام",
+            "tone": "gold",
+            "at": 0,
+            "items": [
+              {
+                "label": "شطائر",
+                "at": 2
+              },
+              {
+                "label": "فاكهة",
+                "at": 2
+              },
+              {
+                "label": "عصير",
+                "at": 2
+              }
+            ]
+          },
+          {
+            "label": "الألعاب",
+            "tone": "sky",
+            "at": 0,
+            "items": []
+          },
+          {
+            "label": "الزينة",
+            "tone": "mint",
+            "at": 0,
+            "items": []
+          },
+          {
+            "label": "دعوة الجيران",
+            "tone": "rose",
+            "at": 0,
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "نشاط تقسيم المهام",
+      "board": [
+        "L44-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ضع كلّ مهمة صغيرة تحت المشكلة الكبيرة التي تنتمي إليها.",
+          "sentences": [
+            "ضع كلّ مهمة صغيرة تحت المشكلة الكبيرة التي تنتمي إليها."
+          ],
+          "audio": "L1-U4-4.4-s3-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 440,
+      "panelTitleSize": 26,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "ضع كلّ مهمة صغيرة تحت المشكلة الكبيرة التي تنتمي إليها.",
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "تنظيم النزهة"
+          },
+          {
+            "id": "b2",
+            "title": "ترتيب الغرفة"
+          },
+          {
+            "id": "b3",
+            "title": "بناء برج من المكعبات"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "أصنع الشطائر",
+            "bucket": "b1"
+          },
+          {
+            "id": "c2",
+            "text": "أعلّق البالونات",
+            "bucket": "b1"
+          },
+          {
+            "id": "c3",
+            "text": "أدعو الجيران",
+            "bucket": "b1"
+          },
+          {
+            "id": "c4",
+            "text": "أجمع الألعاب",
+            "bucket": "b2"
+          },
+          {
+            "id": "c5",
+            "text": "أرتّب السرير",
+            "bucket": "b2"
+          },
+          {
+            "id": "c6",
+            "text": "أضع الكتب في مكانها",
+            "bucket": "b2"
+          },
+          {
+            "id": "c7",
+            "text": "أختار المكعبات الكبيرة",
+            "bucket": "b3"
+          },
+          {
+            "id": "c8",
+            "text": "أضع قاعدة ثابتة",
+            "bucket": "b3"
+          },
+          {
+            "id": "c9",
+            "text": "أضع المكعبات واحدًا فوق الآخر",
+            "bucket": "b3"
+          }
+        ],
+        "success": {
+          "speaker": "adam",
+          "text": "الآن كلّ مهمة واضحة!",
+          "sentences": [
+            "الآن كلّ مهمة واضحة!"
+          ],
+          "audio": "L1-U4-4.4-s3-ok-adam.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "اسأل نفسك: هذه المهمة الصغيرة، لأي مشكلة كبيرة تساعد؟",
+          "sentences": [
+            "اسأل نفسك: هذه المهمة الصغيرة، لأي مشكلة كبيرة تساعد؟"
+          ],
+          "audio": "L1-U4-4.4-s3-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "اختبار سريع",
+      "board": [
+        "L44-04"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ مهمة صغيرة تنتمي إلى «بناء برج من المكعبات»؟",
+          "sentences": [
+            "أيّ مهمة صغيرة تنتمي إلى «بناء برج من المكعبات»؟"
+          ],
+          "audio": "L1-U4-4.4-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ مهمة صغيرة تنتمي إلى «بناء برج من المكعبات»؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "أضع قاعدة ثابتة",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "البرج يحتاج قاعدة ثابتة أولًا.",
+              "sentences": [
+                "البرج يحتاج قاعدة ثابتة أولًا."
+              ],
+              "audio": "L1-U4-4.4-s4-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "أرتّب السرير",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه المهمة تنتمي إلى مشكلة أخرى. فكّر: ماذا يحتاج البرج؟",
+              "sentences": [
+                "هذه المهمة تنتمي إلى مشكلة أخرى.",
+                "فكّر: ماذا يحتاج البرج؟"
+              ],
+              "audio": "L1-U4-4.4-s4-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "أصنع العصير",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه المهمة تنتمي إلى مشكلة أخرى. فكّر: ماذا يحتاج البرج؟",
+              "sentences": [
+                "هذه المهمة تنتمي إلى مشكلة أخرى.",
+                "فكّر: ماذا يحتاج البرج؟"
+              ],
+              "audio": "L1-U4-4.4-s4-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L44-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لماذا نقسّم المهمة الكبيرة إلى أجزاء؟",
+          "sentences": [
+            "لماذا نقسّم المهمة الكبيرة إلى أجزاء؟"
+          ],
+          "audio": "L1-U4-4.4-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "لماذا نقسّم المهمة الكبيرة إلى أجزاء؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "لأن الأجزاء الصغيرة أسهل في التنفيذ",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هكذا يحل المبرمجون المشكلات الكبيرة.",
+              "sentences": [
+                "هكذا يحل المبرمجون المشكلات الكبيرة."
+              ],
+              "audio": "L1-U4-4.4-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لأننا نحب العدّ",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المهمة الكبيرة يمكن حلها، لكنها أسهل بكثير إذا قسّمناها.",
+              "sentences": [
+                "المهمة الكبيرة يمكن حلها، لكنها أسهل بكثير إذا قسّمناها."
+              ],
+              "audio": "L1-U4-4.4-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "لأن المهمة الكبيرة لا يمكن حلها أبدًا",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المهمة الكبيرة يمكن حلها، لكنها أسهل بكثير إذا قسّمناها.",
+              "sentences": [
+                "المهمة الكبيرة يمكن حلها، لكنها أسهل بكثير إذا قسّمناها."
+              ],
+              "audio": "L1-U4-4.4-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "تأمل",
+      "board": [
+        "L44-06"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "هل هناك شيء كبير تريد أن تفعله؟ مثل تعلّم ركوب الدراجة، أو قراءة كتاب كامل؟ كيف يمكن أن تقسّمه إلى خطوات صغيرة؟",
+          "sentences": [
+            "هل هناك شيء كبير تريد أن تفعله؟",
+            "مثل تعلّم ركوب الدراجة، أو قراءة كتاب كامل؟",
+            "كيف يمكن أن تقسّمه إلى خطوات صغيرة؟"
+          ],
+          "audio": "L1-U4-4.4-s6-01-salma.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "height": 350,
+          "aspect": 0.4069,
+          "right": 170,
+          "bottom": 40
+        }
+      ],
+      "reflection": {
+        "question": "هل هناك شيء كبير تريد أن تفعله؟ مثل تعلّم ركوب الدراجة، أو قراءة كتاب كامل؟ كيف يمكن أن تقسّمه إلى خطوات صغيرة؟",
+        "width": 520,
+        "titleSize": 27
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L44-07"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "اختر مهمة كبيرة في بيتك، مثل تحضير طاولة العشاء. اكتب أو ارسم خمس خطوات صغيرة لها على ورقة، ثم نفذها مع أسرتك!",
+          "sentences": [
+            "اختر مهمة كبيرة في بيتك، مثل تحضير طاولة العشاء.",
+            "اكتب أو ارسم خمس خطوات صغيرة لها على ورقة، ثم نفذها مع أسرتك!"
+          ],
+          "audio": "L1-U4-4.4-s7-01-adam.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم واثق",
+        "height": 350,
+        "aspect": 0.4048,
+        "right": 131
+      },
+      "offscreen": {
+        "title": null,
+        "steps": [
+          "اختر مهمة كبيرة في بيتك، مثل تحضير طاولة العشاء.",
+          "اكتب أو ارسم خمس خطوات صغيرة لها على ورقة، ثم نفذها مع أسرتك!"
+        ],
+        "stepAt": [
+          0,
+          1
+        ],
+        "parentNote": "عندما يشعر طفلكم أن مهمة ما صعبة جداً، ساعدوه على تقسيمها بسؤال: ما أول خطوة صغيرة؟",
+        "panelFrom": 0,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "الختام",
+      "board": [
+        "L44-08"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "النزهة جاهزة تقريبًا! وفي الدرس الأخير من المستوى الأول، نكتشف أن يومك كله خوارزمية!",
+          "sentences": [
+            "النزهة جاهزة تقريبًا!",
+            "وفي الدرس الأخير من المستوى الأول، نكتشف أن يومك كله خوارزمية!"
+          ],
+          "audio": "L1-U4-4.4-s8-01-sawi.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L44-08",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": null
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s7",
+    "title": null,
+    "parentNote": "عندما يشعر طفلكم أن مهمة ما صعبة جداً، ساعدوه على تقسيمها بسؤال: ما أول خطوة صغيرة؟"
+  }
+}

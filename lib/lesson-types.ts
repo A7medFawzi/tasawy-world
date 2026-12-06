@@ -68,7 +68,7 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -333,7 +333,7 @@ export interface Canvas {
 
 export interface SceneCard {
   /** sign: the place name overlaid on the blank signpost of the background (no text in images). */
-  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window';
+  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window' | 'task';
   /** window: a small app window (title bar) showing text, a cluttered desktop or a drawing. */
   wavy?: boolean;
   desktop?: string[];

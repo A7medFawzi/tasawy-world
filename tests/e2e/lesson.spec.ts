@@ -142,8 +142,8 @@ test('the map opens the current lesson; a lesson whose content is not ready stay
   await page.goto('/map/1');
   await page.getByRole('button', { name: /الدرس .*١-١.*الدرس الحالي/ }).click();
   await expect(page).toHaveURL(/\/lesson\/L1-U1-1\.1$/);
-  await page.goto('/map/1?demo=L1-U4-4.4'); // unit 4 arrives in the next part of step 3
-  await expect(page.getByRole('button', { name: /٤-٤/ })).toHaveAttribute('aria-disabled', 'true');
+  await page.goto('/map/1?demo=L1-U4-4.5'); // unit 4 arrives in the next part of step 3
+  await expect(page.getByRole('button', { name: /٤-٥/ })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('exit returns to the map', async ({ page }) => {

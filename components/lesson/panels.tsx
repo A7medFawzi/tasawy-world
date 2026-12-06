@@ -306,6 +306,45 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           </ol>
         </div>
       );
+    case 'tree': {
+      // Board L44-02: the big task, its parts below, and the first part split again (764×290 area).
+      const groups = panel.groups ?? [];
+      const W = 764;
+      const childLeft = (i: number) => 550 - i * 176; // right to left, 148 px wide
+      const kids = groups[0]?.items ?? [];
+      const kidLeft = (k: number) => childLeft(0) + 74 - 44 + (1 - k) * 96; // 88 px wide, under the first part
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.tree} style={{ width: W }}>
+            <svg width={W} height="290" viewBox={`0 0 ${W} 290`} className={styles.treeLines} aria-hidden="true">
+              {groups.length > 0 && <path d={`M382 52V78M${childLeft(groups.length - 1) + 74} 78H${childLeft(0) + 74}`} data-on={on(groups[0]!.at)} />}
+              {groups.map((g, i) => (
+                <path key={i} d={`M${childLeft(i) + 74} 78V104`} data-on={on(g.at)} />
+              ))}
+              {kids.length > 0 && (
+                <path
+                  d={`M${childLeft(0) + 74} 146V170M${kidLeft(kids.length - 1) + 44} 170H${kidLeft(0) + 44}${kids.map((_, k) => `M${kidLeft(k) + 44} 170V196`).join('')}`}
+                  data-on={on(kids[0]!.at)}
+                  data-tone="gold"
+                />
+              )}
+            </svg>
+            {panel.card && <span className={styles.treeRoot}>{panel.card}</span>}
+            {groups.map((g, i) => (
+              <Appear key={i} on={on(g.at)} className={styles.treeNode} tone={g.tone}>
+                <span style={{ left: childLeft(i) }}>{g.label}</span>
+              </Appear>
+            ))}
+            {kids.map((it, k) => (
+              <Appear key={`k${k}`} on={on(it.at)} className={styles.treeLeaf}>
+                <span style={{ left: kidLeft(k) }}>{it.label}</span>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    }
     case 'sequence':
       // Board L42-02: the same steps in two orders, a picture card per step; one row right, one wrong.
       return (
@@ -1583,6 +1622,14 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
           return (
             <div key={i} className={styles.placeSign} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
+            </div>
+          );
+        if (c.kind === 'task')
+          // L44-01: the big task on a gold card above the friends
+          return (
+            <div key={i} className={styles.sceneTask} style={pos} data-obstacle="" data-scene-card={c.kind}>
+              <b>{c.text}</b>
+              {c.status && <span>{c.status}</span>}
             </div>
           );
         if (c.kind === 'board')

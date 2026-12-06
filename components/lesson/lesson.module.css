@@ -1590,3 +1590,24 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .quoteMain { margin: 0; font: 800 30px/1.7 var(--font-kids-heading); color: var(--tasawi-deep); }
 .quoteEnd { margin: 0; font: 700 20px/1.6 var(--font-ar); color: var(--tasawi-muted); }
 .quoteCard figcaption { font: 800 18px var(--font-ar); color: var(--tasawi-purple); }
+
+/* L44-01: the big task card in the scene */
+.sceneTask { position: absolute; box-sizing: border-box; background: #FFFBF2; border: 4px solid var(--tasawi-gold); border-radius: 22px; padding: 14px 18px; text-align: center; box-shadow: 0 8px 0 var(--tasawi-gold), 0 18px 36px rgba(36, 15, 96, 0.14); z-index: 2; }
+.sceneTask b { display: block; font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
+.sceneTask span { font: 700 15px var(--font-ar); color: var(--tasawi-muted); }
+
+/* L44-02: a task split into parts */
+.tree { position: relative; height: 290px; direction: ltr; align-self: center; }
+.treeLines { position: absolute; inset: 0; fill: none; stroke: #B9AFCB; stroke-width: 3; stroke-linecap: round; }
+.treeLines path { transition: opacity 0.4s ease; }
+.treeLines path[data-on='false'] { opacity: 0; }
+.treeLines path[data-tone='gold'] { stroke: var(--tasawi-gold); }
+.treeRoot { position: absolute; left: 252px; top: 0; width: 260px; box-sizing: border-box; border: 3px solid var(--tasawi-purple); background: var(--tasawi-lilac); border-radius: 16px; padding: 10px 8px; text-align: center; font: 800 24px var(--font-kids-heading); color: var(--tasawi-deep); direction: rtl; }
+.treeNode, .treeLeaf { position: static; }
+.treeNode > span, .treeLeaf > span { position: absolute; box-sizing: border-box; border-radius: 16px; padding: 7px 6px; text-align: center; font: 800 17px var(--font-kids-heading); color: var(--tasawi-deep); direction: rtl; }
+.treeNode > span { top: 104px; width: 148px; border: 3px solid var(--tasawi-border); background: var(--tasawi-white); }
+.treeNode[data-tone='gold'] > span { border-color: var(--tasawi-gold); background: #FFF3CF; }
+.treeNode[data-tone='sky'] > span { border-color: #B9D7FF; background: #E6F0FF; }
+.treeNode[data-tone='mint'] > span { border-color: #9EE0D6; background: #E3F6F2; }
+.treeNode[data-tone='rose'] > span { border-color: #F7A9C4; background: #FDE7EF; }
+.treeLeaf > span { top: 196px; width: 88px; border: 3px solid var(--tasawi-gold); background: var(--tasawi-white); }
