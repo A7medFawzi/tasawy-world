@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
+import { mixed } from '@/lib/mix';
 import { playChime, playTap } from '@/engine/sound';
 import { scaled } from '@/engine/timing';
 import { CheckIcon } from './parts';
@@ -457,6 +458,8 @@ function DesktopWindow({ title, children }: { title: string; children: React.Rea
 
 function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps) {
   const list = files.files ?? [];
+  // the scripts list the files folder by folder; the desk shows them mixed (lib/mix.ts)
+  const desk = useMemo(() => mixed(list, list.map((f) => f.name).join('|'), (f) => f.folder ?? ''), [list]);
   const [placed, setPlaced] = useState<Record<string, string>>(() =>
     solved ? Object.fromEntries(list.map((f) => [f.name, f.folder!])) : {},
   );
@@ -508,7 +511,7 @@ function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps
         ))}
       </div>
       <div className={styles.desk} role="group" aria-label="الملفات">
-        {list
+        {desk
           .filter((f) => !placed[f.name])
           .map((f) => (
             <button

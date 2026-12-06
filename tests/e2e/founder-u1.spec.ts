@@ -97,3 +97,43 @@ test('sort cards carry icon tiles (1.4)', async ({ page }) => {
   await openAt(page, 'L1-U1-1.4', 's6');
   await expect(page.locator('[data-icon] svg')).toHaveCount(6);
 });
+
+test('sort cards come mixed, not grouped by bucket (1.1)', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.1', 's5');
+  const withComputer = ['الهاتف الذكي', 'التلفاز الذكي', 'الساعة الذكية', 'الغسّالة الحديثة'];
+  const tray = await page.getByRole('group', { name: 'البطاقات' }).getByRole('button').allInnerTexts();
+  const inB1 = tray.map((t) => withComputer.includes(t.trim()));
+  expect(inB1.slice(0, 4)).not.toEqual([true, true, true, true]);
+  // never three cards of one bucket side by side
+  for (let i = 2; i < inB1.length; i++) expect(inB1[i] === inB1[i - 1] && inB1[i] === inB1[i - 2]).toBe(false);
+});
+
+test('a card dropped in the wrong bin follows the finger again on the second drag (1.1)', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.1', 's5');
+  const card = page.getByRole('group', { name: 'البطاقات' }).getByRole('button', { name: 'الكرة' });
+  const wrong = page.locator('[data-bucket="b1"]');
+  const right = page.locator('[data-bucket="b2"]');
+  async function dragTo(target: typeof wrong, check = false) {
+    const a = (await card.boundingBox())!;
+    const b = (await target.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    const mid = { x: (a.x + a.width / 2 + b.x + b.width / 2) / 2, y: (a.y + a.height / 2 + b.y + b.height / 2) / 2 };
+    await page.mouse.move(mid.x, mid.y, { steps: 8 });
+    if (check) {
+      // the card is under the finger, not left behind in the tray
+      const offFinger = async () => {
+        const now = (await card.boundingBox())!;
+        return Math.hypot(now.x + now.width / 2 - mid.x, now.y + now.height / 2 - mid.y);
+      };
+      await expect.poll(offFinger, { timeout: 2000 }).toBeLessThan(6);
+    }
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+  }
+  await dragTo(wrong);
+  await expect(page.getByText('جرّب مرة أخرى').first()).toBeVisible();
+  await page.waitForTimeout(600); // the shake has ended
+  await dragTo(right, true);
+  await expect(right.getByText('الكرة')).toBeVisible();
+});

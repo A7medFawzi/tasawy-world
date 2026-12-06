@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Bits, Line, OptionIcon, Order, Quiz, Sort } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
+import { mixed, quizOrder } from '@/lib/mix';
 import { propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
 import { CheckIcon, RetryIcon } from './parts';
@@ -64,6 +65,8 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
   const [shake, setShake] = useState<{ id: string; n: number } | null>(null);
   const done = Object.values(states).some((s) => s === 'ok' || s === 'picked');
   const pictures = quiz.options.some((o) => o.grid || o.image || o.icon);
+  // the scripts list the right answer first; the child sees a mixed order (lib/mix.ts)
+  const options = useMemo(() => quizOrder(quiz.options, quiz.explore), [quiz.options, quiz.explore]);
 
   function pick(id: string, el: HTMLElement) {
     if (!open || done) return;
@@ -119,7 +122,7 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
       <div className={quiz.grid && pictures ? styles.quizRow : styles.quizStack}>
       {quiz.grid && <NumberGrid grid={quiz.grid} />}
       <div className={pictures ? styles.pictureOptions : styles.options} data-row={quiz.optionsRow || undefined} role="group" aria-label={quiz.prompt ?? undefined}>
-        {quiz.options.map((o, i) => {
+        {options.map((o, i) => {
           const st = states[o.id] ?? 'idle';
           return (
             <button
@@ -210,7 +213,9 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
   const [shake, setShake] = useState<{ id: string; n: number } | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const dragStart = useRef<{ x: number; y: number; scale: number; moved: boolean } | null>(null);
-  const tray = sort.cards.filter((c) => !placed[c.id]);
+  // the scripts group the cards by bucket; the tray shows them mixed (lib/mix.ts)
+  const cards = useMemo(() => mixed(sort.cards, sort.cards.map((c) => c.text).join('|'), (c) => c.bucket), [sort.cards]);
+  const tray = cards.filter((c) => !placed[c.id]);
 
   function drop(cardId: string, bucketId: string, el: Element | null) {
     if (!open) return;
@@ -365,9 +370,9 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
           // a placed shape leaves its empty box behind, so the column keeps its shape
           sort.cards
             .filter((c) => placed[c.id])
-            .map((c) => <span key={c.id} className={styles.shapeSlot} style={{ order: sort.cards.indexOf(c) }} aria-hidden="true" />)}
+            .map((c) => <span key={c.id} className={styles.shapeSlot} style={{ order: cards.indexOf(c) }} aria-hidden="true" />)}
         {tray.map((c) => {
-          const i = sort.cards.indexOf(c);
+          const i = cards.indexOf(c);
           const dragging = drag?.id === c.id;
           return (
             <button
@@ -503,22 +508,8 @@ function SortCard({ text, image, icon, state }: { text: string; image?: string; 
 /* ================= order ================= */
 
 /** Deterministic shuffle, so server and browser render the same tray. */
-function shuffled<T>(items: T[], seed: string): T[] {
-  let h = 0;
-  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const out = items.slice();
-  for (let i = out.length - 1; i > 0; i--) {
-    h = (h * 1103515245 + 12345) >>> 0;
-    const j = h % (i + 1);
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  // never start already in order
-  if (out.every((x, i) => x === items[i]) && out.length > 1) out.push(out.shift()!);
-  return out;
-}
-
 export function OrderActivity({ order, shown, open, solved, onResult, onComplete, onProgress }: ActivityProps & { order: Order }) {
-  const trayOrder = useMemo(() => shuffled(order.steps, order.steps.map((s) => s.id).join()), [order.steps]);
+  const trayOrder = useMemo(() => mixed(order.steps, order.steps.map((s) => s.text).join('|')), [order.steps]);
   const [slots, setSlots] = useState<(string | null)[]>(() => (solved ? order.steps.map((s) => s.id) : order.steps.map(() => null)));
   const [wrong, setWrong] = useState<number | null>(null);
   const [done, setDone] = useState(solved);
