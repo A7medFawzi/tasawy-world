@@ -33,7 +33,9 @@ test('click: ten bubbles, one click each, no timer; Next after the last', async 
   await openAt(page, 'L1-U2-2.1', 's3');
   for (let i = 1; i <= 10; i++) {
     await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-    await page.locator('[aria-label^="فقاعة"]').first().click({ force: true }); // up to five on screen, no timer
+    const b = (await page.locator('[aria-label^="فقاعة"]').first().boundingBox())!; // a few on screen, no timer
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', String(i));
   }
   await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', '10');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
@@ -44,18 +46,52 @@ test('click: one click pops a bubble, and the next one never appears where it wa
   const bubbles = page.locator('[aria-label^="فقاعة"]');
   const first = bubbles.first();
   const name = await first.getAttribute('aria-label');
-  const spot = await first.evaluate((el) => `${(el as HTMLElement).style.left},${(el as HTMLElement).style.top}`);
-  await first.click();
+  const b = (await first.boundingBox())!;
+  const spot = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await page.mouse.click(spot.x, spot.y);
   // a single click: that bubble is gone at once and the count moves
   await expect(page.locator(`[aria-label="${name}"]`)).toHaveCount(0);
   await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', '1');
-  await page.waitForTimeout(200); // the next bubble comes in (time scale 0.02)
-  const spots = await bubbles.evaluateAll((els) => els.map((el) => `${(el as HTMLElement).style.left},${(el as HTMLElement).style.top}`));
-  expect(spots).not.toContain(spot);
-  // the bubbles float: the drawn bubble moves, the button under it stays still
-  await expect(first).toBeVisible();
-  const anim = await page.evaluate(() => getComputedStyle(document.querySelector('[aria-label^="فقاعة"]')!, '::before').animationName);
-  expect(anim).not.toBe('none');
+  await expect(bubbles).toHaveCount(3); // the next one comes in (time scale 0.02)
+  const newest = (await bubbles.last().boundingBox())!;
+  expect(Math.hypot(newest.x + newest.width / 2 - spot.x, newest.y + newest.height / 2 - spot.y)).toBeGreaterThan(100);
+});
+
+test('click: the bubbles float slowly, start big and get smaller (scripts 2.1 s3)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.1', 's3');
+  const bubbles = page.locator('[aria-label^="فقاعة"]');
+  const first = page.getByRole('button', { name: 'فقاعة ١', exact: true });
+  const a = (await first.boundingBox())!;
+  await page.waitForTimeout(700);
+  const b = (await first.boundingBox())!;
+  // it moved, slowly: a few px to a few dozen px in 0.7 s (stage scale ≤ 1)
+  const moved = Math.hypot(b.x - a.x, b.y - a.y);
+  expect(moved).toBeGreaterThan(5);
+  expect(moved).toBeLessThan(60);
+  // sizes shrink from the first bubble to the last
+  const sizes: number[] = [];
+  for (let i = 0; i < 10; i++) {
+    const t = bubbles.first();
+    const box = (await t.boundingBox())!;
+    const n = Number((await t.getAttribute('aria-label'))!.replace('فقاعة ', '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+    sizes[n - 1] = box.width;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', String(i + 1));
+  }
+  expect(sizes[9]!).toBeLessThan(sizes[0]! * 0.6);
+  for (let i = 1; i < 10; i++) expect(sizes[i]!).toBeLessThanOrEqual(sizes[i - 1]! + 0.5);
+});
+
+test('click: bubbles stay still under reduced motion and can be popped with the keyboard', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openAt(page, 'L1-U2-2.1', 's3');
+  const first = page.getByRole('button', { name: 'فقاعة ١', exact: true });
+  const a = (await first.boundingBox())!;
+  await page.waitForTimeout(500);
+  expect((await first.boundingBox())!.x).toBeCloseTo(a.x, 0);
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('progressbar', { name: 'الفقاعات' })).toHaveAttribute('aria-valuenow', '1');
 });
 
 test('sort shapes to their shadows (tap the shape, then its shadow)', async ({ page }) => {

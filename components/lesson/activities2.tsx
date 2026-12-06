@@ -33,64 +33,166 @@ function stageScale(el: Element): { scale: number; rect: DOMRect } {
 /* ======================= click: bubble popping (2.1) ======================= */
 
 /**
- * The five places, sizes and colours of board L21-03 (play area 764×280). They never overlap and
- * keep ≥ 24 px between bubbles. A popped bubble's place is taken by the next one.
+ * Scripts doc (2.1 s3): «فقاعات ملونة تطفو ببطء. في البداية كبيرة، ثم تصغر تدريجياً.»
+ * Ten bubbles, no timer, nothing runs away from the cursor (activities.md): they drift slowly
+ * and bounce off the edges and each other, so the child moves the mouse to each one.
  */
-/** Board L21-03's five places, plus three more so a new bubble never comes back where one just popped. */
-const SLOTS = [
-  { left: 60, top: 40, size: 110, color: '#FFD36B' },
-  { left: 230, top: 120, size: 96, color: '#9EE0D6' },
-  { left: 390, top: 30, size: 88, color: '#F7A9C4' },
-  { left: 520, top: 140, size: 104, color: '#B9D7FF' },
-  { left: 640, top: 40, size: 70, color: '#FFC48C' },
-  { left: 120, top: 172, size: 84, color: '#C9B8EC' },
-  { left: 360, top: 176, size: 78, color: '#FFD36B' },
-  { left: 660, top: 150, size: 88, color: '#9EE0D6' },
-];
-/** At most five bubbles at once, as on the board; a popped one is replaced after a short pause, elsewhere. */
-const VISIBLE = 5;
+const BUBBLE_COLORS = ['#FFD36B', '#9EE0D6', '#F7A9C4', '#B9D7FF', '#FFC48C', '#C9B8EC'];
+/** First bubble 120 px, last 60 px (kids' targets stay ≥ 56 px). */
+const BIG = 120;
+const SMALL = 60;
+/** A few at once, so each one is a new place to reach. */
+const VISIBLE = 3;
+/** Slow drift in px per second: a little faster as the bubbles get smaller. */
+const SPEED_FIRST = 34;
+const SPEED_LAST = 52;
 const RING_DOTS = [
   [-38, 0], [38, 0], [0, -38], [0, 38], [-27, -27], [27, -27], [-27, 27], [27, 27],
 ] as const;
 
-/**
- * Bubbles wait in five fixed places; one click pops one and the next bubble appears in its place.
- * No timer, nothing moves away from the cursor. The click leaves a short ring (board L21-03).
- */
+interface Floater { x: number; y: number; vx: number; vy: number; size: number; color: string }
+
+/** Deterministic 0..1 from a bubble number (same game every time, easy to test). */
+function rand(id: number, salt: number): number {
+  const v = Math.sin((id + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+function sizeOf(id: number, count: number): number {
+  return Math.round(BIG - ((BIG - SMALL) * id) / Math.max(1, count - 1));
+}
+
+/** A free place: inside the field, clear of the other bubbles and away from where one just popped. */
+function place(id: number, count: number, w: number, h: number, others: Floater[], avoid: { x: number; y: number } | null): Floater {
+  const size = sizeOf(id, count);
+  const speed = SPEED_FIRST + ((SPEED_LAST - SPEED_FIRST) * id) / Math.max(1, count - 1);
+  const angle = rand(id, 3) * Math.PI * 2;
+  let best = { x: 0, y: 0, score: -Infinity };
+  for (let t = 0; t < 40; t++) {
+    const x = rand(id, 10 + t) * Math.max(0, w - size);
+    const y = rand(id, 60 + t) * Math.max(0, h - size);
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    let gap = Infinity;
+    for (const o of others) gap = Math.min(gap, Math.hypot(cx - (o.x + o.size / 2), cy - (o.y + o.size / 2)) - (size + o.size) / 2);
+    const away = avoid ? Math.hypot(cx - avoid.x, cy - avoid.y) : 999;
+    const score = Math.min(gap, 24) + Math.min(away, 200) / 4;
+    if (gap >= 24 && away >= 160) return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size, color: BUBBLE_COLORS[id % BUBBLE_COLORS.length]! };
+    if (score > best.score) best = { x, y, score };
+  }
+  return { x: best.x, y: best.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size, color: BUBBLE_COLORS[id % BUBBLE_COLORS.length]! };
+}
+
+/** One step of the drift: walls and bubble-to-bubble bounces, so they never overlap. */
+function walls(b: Floater, w: number, h: number) {
+  if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
+  if (b.x > w - b.size) { b.x = w - b.size; b.vx = -Math.abs(b.vx); }
+  if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+  if (b.y > h - b.size) { b.y = h - b.size; b.vy = -Math.abs(b.vy); }
+}
+
+function drift(all: Floater[], dt: number, w: number, h: number) {
+  for (const b of all) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    walls(b, w, h);
+  }
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      const a = all[i]!;
+      const b = all[j]!;
+      const dx = b.x + b.size / 2 - (a.x + a.size / 2);
+      const dy = b.y + b.size / 2 - (a.y + a.size / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const min = (a.size + b.size) / 2 + 8;
+      if (d >= min) continue;
+      const nx = dx / d;
+      const ny = dy / d;
+      // push apart, then swap the speed along the line between them
+      const push = (min - d) / 2;
+      a.x -= nx * push; a.y -= ny * push;
+      b.x += nx * push; b.y += ny * push;
+      const va = a.vx * nx + a.vy * ny;
+      const vb = b.vx * nx + b.vy * ny;
+      if (va - vb > 0) {
+        a.vx += (vb - va) * nx; a.vy += (vb - va) * ny;
+        b.vx += (va - vb) * nx; b.vy += (va - vb) * ny;
+      }
+    }
+  }
+  // a push apart never leaves the field
+  for (const b of all) walls(b, w, h);
+}
+
 export function ClickActivity({ click, open, solved, onResult, onComplete }: ActivityProps & { click: Click }) {
   const [popped, setPopped] = useState(solved ? click.count : 0);
-  // Which bubble (by number) waits in each place; null = empty.
-  const [slots, setSlots] = useState<(number | null)[]>(() =>
-    SLOTS.map((_, k) => (!solved && k < Math.min(VISIBLE, click.count) ? k : null)),
-  );
+  const count = useRef(solved ? click.count : 0);
+  const [live, setLive] = useState<number[]>(() => (solved ? [] : Array.from({ length: Math.min(VISIBLE, click.count) }, (_, i) => i)));
   const nextId = useRef(solved ? click.count : Math.min(VISIBLE, click.count));
+  const field = useRef<HTMLDivElement>(null);
+  const floaters = useRef(new Map<number, Floater>());
+  const els = useRef(new Map<number, HTMLButtonElement>());
   const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const [ring, setRing] = useState<{ x: number; y: number; color: string; k: number } | null>(null);
+  const [, setPlaced] = useState(0);
 
-  function pop(slot: number) {
-    const id = slots[slot];
-    if (!open || id === null || id === undefined) return;
+  // clientWidth is rounded to whole pixels: keep 1 px back so a bubble never pokes past the edge
+  const dims = () => ({ w: (field.current?.clientWidth || 765) - 1, h: (field.current?.clientHeight || 281) - 1 });
+  function ensure(id: number, avoid: { x: number; y: number } | null = null): Floater {
+    let f = floaters.current.get(id);
+    if (!f) {
+      const { w, h } = dims();
+      f = place(id, click.count, w, h, [...floaters.current.values()], avoid);
+      floaters.current.set(id, f);
+    }
+    return f;
+  }
+
+  // the drift: positions live in a ref and go straight to the DOM, no re-render per frame
+  useEffect(() => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const { w, h } = dims();
+      if (!still) drift([...floaters.current.values()], dt, w, h);
+      for (const [id, f] of floaters.current) {
+        const el = els.current.get(id);
+        if (el) el.style.transform = `translate(${f.x}px, ${f.y}px)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    setPlaced((n) => n + 1);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  function pop(id: number) {
+    const f = floaters.current.get(id);
+    if (!open || !f) return;
     playTap();
-    const place = SLOTS[slot]!;
-    setRing({ x: place.left + place.size / 2, y: place.top + place.size / 2, color: place.color, k: Date.now() });
-    // The popped bubble is gone; the next one floats in a moment later in another free place.
-    setSlots((s) => s.map((x, k) => (k === slot ? null : x)));
+    const at = { x: f.x + f.size / 2, y: f.y + f.size / 2 };
+    setRing({ ...at, color: f.color, k: Date.now() });
+    floaters.current.delete(id);
+    els.current.delete(id);
+    setLive((l) => l.filter((x) => x !== id));
     if (nextId.current < click.count) {
-      const id = nextId.current++;
+      const nid = nextId.current++;
+      // the next one floats in a moment later, away from where this one popped
       timers.current.push(
         window.setTimeout(() => {
-          setSlots((s) => {
-            const free = s.map((x, k) => (x === null && k !== slot ? k : -1)).filter((k) => k >= 0);
-            const at = free.length ? free[(id * 3) % free.length]! : slot;
-            return s.map((x, k) => (k === at ? id : x));
-          });
+          ensure(nid, at);
+          setLive((l) => [...l, nid]);
         }, scaled(600)),
       );
     }
-    const next = popped + 1;
-    setPopped(next);
-    if (next === click.count) {
+    const n = ++count.current;
+    setPopped(n);
+    if (n === click.count) {
       playChime();
       onResult({ tone: 'ok', title: OK_TITLE, line: click.success });
       onComplete();
@@ -107,19 +209,29 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
           ))}
         </span>
       </div>
-      <div className={styles.clickField} dir="ltr">
-        {SLOTS.map((place, k) => {
-          const id = slots[k];
-          if (id === null || id === undefined) return null;
+      <div className={styles.clickField} dir="ltr" ref={field}>
+        {live.map((id) => {
+          const f = ensure(id);
           return (
             <button
               key={id}
+              ref={(el) => {
+                if (el) {
+                  els.current.set(id, el);
+                  el.style.transform = `translate(${f.x}px, ${f.y}px)`;
+                }
+              }}
               type="button"
               className={styles.bubbleTarget}
               aria-label={`فقاعة ${toArabicDigits(id + 1)}`}
               aria-disabled={!open || undefined}
-              style={{ left: place.left, top: place.top, width: place.size, height: place.size, '--color': place.color, '--bob-delay': `${-(k * 0.7) % 3}s` } as CSSProperties}
-              onClick={() => pop(k)}
+              style={{ width: f.size, height: f.size, '--color': f.color } as CSSProperties}
+              onPointerDown={(e) => {
+                // a moving target: the press itself pops it (a click can land after it has moved on)
+                if (e.button === 0) pop(id);
+              }}
+              // keyboard and screen readers (and a click that still lands on it)
+              onClick={() => pop(id)}
             />
           );
         })}

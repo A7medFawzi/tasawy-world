@@ -41,23 +41,29 @@ const overlap = (a: Rect, b: Rect, gap = 0) =>
 test('2.1 bubble game: bubbles never overlap, one click pops one, and the progress fills', async ({ page }) => {
   await openAt(page, 'L1-U2-2.1', 's3');
   await inputOpen(page);
-  const field = (await page.locator('[class*="clickField"]').boundingBox())!;
   const bar = page.getByRole('progressbar', { name: 'الفقاعات' });
   const total = Number(await bar.getAttribute('aria-valuemax'));
   expect(total).toBe(10);
   for (let i = 0; i < total; i++) {
     const bubbles = page.locator('[aria-label^="فقاعة"]');
     const boxes = await Promise.all((await bubbles.all()).map((b) => b.boundingBox()));
+    // measured with the bubbles: the panel may still be sliding in on the first round
+    const field = (await page.locator('[class*="clickField"]').boundingBox())!;
     for (const b of boxes) {
       // inside the play area
       expect(b!.x).toBeGreaterThanOrEqual(field.x - 0.5);
       expect(b!.x + b!.width).toBeLessThanOrEqual(field.x + field.width + 0.5);
       expect(b!.y + b!.height).toBeLessThanOrEqual(field.y + field.height + 0.5);
     }
-    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(overlap(boxes[a]!, boxes[b]!)).toBe(false);
+    // round bubbles that now drift: the circles never touch (their square boxes may meet at the corners)
+    const gap = (p: NonNullable<(typeof boxes)[0]>, q: NonNullable<(typeof boxes)[0]>) =>
+      Math.hypot(p.x + p.width / 2 - (q.x + q.width / 2), p.y + p.height / 2 - (q.y + q.height / 2)) - (p.width + q.width) / 2;
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) expect(gap(boxes[a]!, boxes[b]!)).toBeGreaterThan(0);
     const target = bubbles.first();
     const name = await target.getAttribute('aria-label');
-    await target.click(); // a real click (no force): nothing covers the bubble
+    // a real mouse click on the drifting bubble's centre (nothing covers it)
+    const tb = (await target.boundingBox())!;
+    await page.mouse.click(tb.x + tb.width / 2, tb.y + tb.height / 2);
     // One click pops exactly that bubble and fills exactly one more dot.
     await expect(page.getByRole('button', { name: name!, exact: true })).toHaveCount(0);
     await expect(bar).toHaveAttribute('aria-valuenow', String(i + 1));
