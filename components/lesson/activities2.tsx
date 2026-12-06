@@ -1012,10 +1012,11 @@ function SaveFile({ files, open, solved, onResult, onComplete }: FilesProps) {
 
 /* ======================= canvas (2.4) ======================= */
 
-type Tool = 'brush' | 'eraser' | 'bucket' | 'circle' | 'square';
+type Shape = 'circle' | 'square' | 'triangle' | 'star';
+type Tool = 'brush' | 'eraser' | 'bucket' | Shape;
 type Action =
   | { kind: 'stroke'; tool: 'brush' | 'eraser'; color: string; width: number; points: [number, number][] }
-  | { kind: 'shape'; shape: 'circle' | 'square'; x: number; y: number; r: number; color: string; fill: string | null }
+  | { kind: 'shape'; shape: Shape; x: number; y: number; r: number; color: string; fill: string | null }
   | { kind: 'fill'; target: number | 'background'; color: string };
 
 const COLORS = ['#240F60', '#6D2EC1', '#FE7101', '#FFBE21', '#16A36F', '#7CC3EA', '#F27BA8'];
@@ -1023,7 +1024,8 @@ const COLOR_NAMES = ['كحلي', 'بنفسجي', 'برتقالي', 'أصفر', '
 const W = 520;
 const H = 300;
 
-const TOOL_NAMES: Record<Tool, string> = { brush: 'الفرشاة', eraser: 'الممحاة', bucket: 'دلو التلوين', circle: 'دائرة', square: 'مربع' };
+const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star'];
+const TOOL_NAMES: Record<Tool, string> = { brush: 'الفرشاة', eraser: 'الممحاة', bucket: 'دلو التلوين', circle: 'دائرة', square: 'مربع', triangle: 'مثلث', star: 'نجمة' };
 
 function presetActions(preset?: string): Action[] {
   if (preset !== 'sunScribble') return [];
@@ -1042,6 +1044,26 @@ function presetActions(preset?: string): Action[] {
       points: Array.from({ length: 30 }, (_, i) => [120 + i * 10, 170 - Math.sin(i / 4) * 40] as [number, number]),
     },
   ];
+}
+
+/** The outline of a shape tool, centred on (x, y), r from the centre to the edge. */
+function shapePath(a: { shape: Shape; x: number; y: number; r: number }): Path2D {
+  const p = new Path2D();
+  const { x, y, r } = a;
+  if (a.shape === 'circle') p.arc(x, y, r, 0, Math.PI * 2);
+  else if (a.shape === 'square') p.rect(x - r, y - r, r * 2, r * 2);
+  else {
+    // triangle: 3 points; star: 5 points with inner corners at 0.45 r
+    const n = a.shape === 'triangle' ? 3 : 10;
+    for (let k = 0; k < n; k++) {
+      const t = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+      const rr = a.shape === 'star' && k % 2 ? r * 0.45 : r;
+      if (k) p.lineTo(x + rr * Math.cos(t), y + rr * Math.sin(t));
+      else p.moveTo(x + rr * Math.cos(t), y + rr * Math.sin(t));
+    }
+    p.closePath();
+  }
+  return p;
 }
 
 function draw(ctx: CanvasRenderingContext2D, actions: Action[]) {
@@ -1064,17 +1086,16 @@ function draw(ctx: CanvasRenderingContext2D, actions: Action[]) {
   actions.forEach((a, i) => {
     if (a.kind === 'shape') {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.beginPath();
-      if (a.shape === 'circle') ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      else ctx.rect(a.x - a.r, a.y - a.r, a.r * 2, a.r * 2);
+      const path = shapePath(a);
       const fill = fills.get(i) ?? a.fill;
       if (fill) {
         ctx.fillStyle = fill;
-        ctx.fill();
+        ctx.fill(path);
       }
       ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = a.color;
-      ctx.stroke();
+      ctx.stroke(path);
     }
     if (a.kind === 'stroke') {
       ctx.globalCompositeOperation = a.tool === 'eraser' ? 'destination-out' : 'source-over';
@@ -1156,15 +1177,16 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
       let target: number | 'background' = 'background';
       actions.forEach((a, i) => {
         if (a.kind !== 'shape') return;
-        const inside = a.shape === 'circle' ? Math.hypot(p[0] - a.x, p[1] - a.y) <= a.r : Math.abs(p[0] - a.x) <= a.r && Math.abs(p[1] - a.y) <= a.r;
+        const ctx = ref.current?.getContext('2d');
+        const inside = ctx ? ctx.isPointInPath(shapePath(a), p[0], p[1]) : Math.hypot(p[0] - a.x, p[1] - a.y) <= a.r;
         if (inside) target = i;
       });
       setActions((as) => [...as, { kind: 'fill', target, color }]);
       playTap();
       return;
     }
-    if (tool === 'circle' || tool === 'square') {
-      setActions((as) => [...as, { kind: 'shape', shape: tool, x: p[0], y: p[1], r: 50, color, fill: null }]);
+    if (SHAPES.includes(tool as Shape)) {
+      setActions((as) => [...as, { kind: 'shape', shape: tool as Shape, x: p[0], y: p[1], r: 50, color, fill: null }]);
       playTap();
     }
   }
@@ -1216,7 +1238,8 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
     setActions((as) => as.slice(0, -1));
   }
 
-  const tools: Tool[] = ['brush', 'eraser', 'bucket', 'circle', 'square'];
+  // the welcome card (s5) also has a triangle and a star, for more room to create (founder, 6 Dec 2026)
+  const tools: Tool[] = canvas.task === 'card' ? ['brush', 'eraser', 'bucket', 'circle', 'square', 'triangle', 'star'] : ['brush', 'eraser', 'bucket', 'circle', 'square'];
   const area = (
     <canvas
       ref={ref}
@@ -1350,6 +1373,8 @@ function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
     bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
     circle: 'M12 4a8 8 0 100 16 8 8 0 000-16z',
     square: 'M5 5h14v14H5z',
+    triangle: 'M12 4l8.5 15h-17z',
+    star: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z',
     undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
   };
   return (

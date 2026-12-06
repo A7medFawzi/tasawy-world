@@ -416,6 +416,9 @@ test('2.4 s9: «اطبع بطاقتك» prints only the child\'s card, with the 
   const sheet = page.getByTestId('print-card');
   await expect(sheet).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
   await expect(sheet).toContainText('من: نجمة تجربة');
+  // the Tasawy logo and the lesson at the top; the whole drawing area in its frame
+  await expect(sheet.locator('header img')).toHaveAttribute('src', '/art/brand/logo_h.webp');
+  await expect(sheet.locator('header')).toContainText('أرسم بالكمبيوتر');
   // the sheet only shows in print
   await expect(sheet).toBeHidden();
   await page.emulateMedia({ media: 'print' });
@@ -428,4 +431,24 @@ test('2.4 s9: no print button when there is no card on this device', async ({ pa
   await expect(page.locator('[data-line-done="true"]').first()).toBeAttached({ timeout: 20_000 });
   await expect(page.getByText('ملاحظة للأهل:')).toBeVisible();
   await expect(page.getByRole('button', { name: 'اطبع بطاقتك' })).toHaveCount(0);
+});
+
+test('2.4 s5: the card has a triangle and a star too, and the bucket fills them', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.4', 's5');
+  const area = page.getByRole('img', { name: 'لوحة الرسم' });
+  const box = (await area.boundingBox())!;
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])).toBe('CANVAS');
+  const pixel = (x: number, y: number) =>
+    area.evaluate((c, [px, py]) => Array.from((c as HTMLCanvasElement).getContext('2d')!.getImageData(px!, py!, 1, 1).data), [x, y]);
+  for (const [name, fx] of [['مثلث', 0.3], ['نجمة', 0.7]] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await area.click({ position: { x: box.width * fx, y: box.height * 0.5 } });
+  }
+  await page.getByRole('button', { name: 'دلو التلوين' }).click();
+  await page.getByRole('radio').first().click();
+  for (const fx of [0.3, 0.7]) await area.click({ position: { x: box.width * fx, y: box.height * 0.5 } });
+  // the centre of each shape is now filled (520×300 drawing coordinates)
+  for (const fx of [0.3, 0.7]) expect((await pixel(Math.round(520 * fx), 150))[3]).toBeGreaterThan(0);
+  // and the space outside them is not
+  expect((await pixel(10, 10))[3]).toBe(0);
 });

@@ -918,7 +918,7 @@ export function OffscreenPanel({
   /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
   moreNotes?: ParentNote[];
   /** «اطبع بطاقتك»: the welcome card's printed line and its «من:» label (2.4). */
-  printCard?: { text: string; fromLabel: string };
+  printCard?: { text: string; fromLabel: string; lesson: { number: string; title: string } };
   reached: number;
   all: boolean;
   /** The voice in the panel, or null when no panel line is being read. */
@@ -1161,64 +1161,12 @@ export function UnitClosingCard({
 }
 
 /**
- * The child's drawing cut to what was drawn (the empty margins of the drawing area removed), so it
- * fills the space it is shown in. Runs in the browser only; the saved drawing is not changed.
- */
-function useTrimmed(src: string | null): string | null {
-  const [out, setOut] = useState<string | null>(null);
-  useEffect(() => {
-    setOut(null);
-    if (!src) return;
-    let alive = true;
-    const img = new Image();
-    img.onload = () => {
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      if (!ctx) return alive && setOut(src);
-      ctx.drawImage(img, 0, 0);
-      const data = ctx.getImageData(0, 0, w, h).data;
-      let x0 = w, y0 = h, x1 = -1, y1 = -1;
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++)
-          if (data[(y * w + x) * 4 + 3]! > 8) {
-            if (x < x0) x0 = x;
-            if (x > x1) x1 = x;
-            if (y < y0) y0 = y;
-            if (y > y1) y1 = y;
-          }
-      if (x1 < 0) return alive && setOut(src);
-      const pad = 6;
-      x0 = Math.max(0, x0 - pad);
-      y0 = Math.max(0, y0 - pad);
-      x1 = Math.min(w - 1, x1 + pad);
-      y1 = Math.min(h - 1, y1 + pad);
-      const crop = document.createElement('canvas');
-      crop.width = x1 - x0 + 1;
-      crop.height = y1 - y0 + 1;
-      crop.getContext('2d')?.drawImage(c, x0, y0, crop.width, crop.height, 0, 0, crop.width, crop.height);
-      if (alive) setOut(crop.toDataURL('image/png'));
-    };
-    img.onerror = () => alive && setOut(src);
-    img.src = src;
-    return () => {
-      alive = false;
-    };
-  }, [src]);
-  return out;
-}
-
-/**
  * «اطبع بطاقتك» (2.4, take-home slide): prints the child's welcome card alone on the page, large,
  * never the slide. Printing stays on this device; nothing is sent anywhere.
  */
-function PrintCard({ text, fromLabel }: { text: string; fromLabel: string }) {
+function PrintCard({ text, fromLabel, lesson }: { text: string; fromLabel: string; lesson: { number: string; title: string } }) {
   const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
   useEffect(() => setCard(currentCard()), []);
-  const drawing = useTrimmed(card?.image ?? null);
   if (!card) return null;
   const print = () => {
     document.body.dataset.print = 'card';
@@ -1239,8 +1187,15 @@ function PrintCard({ text, fromLabel }: { text: string; fromLabel: string }) {
       </button>
       {createPortal(
         <div className={styles.printSheet} data-testid="print-card" aria-hidden="true">
+          <header className={styles.printHead}>
+            <img src="/art/brand/logo_h.webp" alt="" />
+            <span>{`الدرس ${lessonNumber(lesson.number)}: ${lesson.title}`}</span>
+          </header>
+          {/* TODO(content): a line saying this is the card the child drew on the computer (founder to word it) */}
           <div className={styles.printCardFace}>
-            {drawing && <img src={drawing} alt="" />}
+            <div className={styles.printDrawing}>
+              <img src={card.image} alt="" />
+            </div>
             <p className={styles.printCardText}>{text}</p>
             <p className={styles.printCardFrom}>
               {fromLabel} {card.from && <b>{card.from}</b>}
@@ -1260,10 +1215,9 @@ function PrintCard({ text, fromLabel }: { text: string; fromLabel: string }) {
 export function DoorCard({ box, text }: { box: { left: number; top: number; width: number; height: number }; text: string | null }) {
   const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
   useEffect(() => setCard(savedCard()), []);
-  const drawing = useTrimmed(card?.image ?? null);
   return (
     <div className={styles.doorCard} data-drawn={card ? true : undefined} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
-      {card && (drawing ? <img src={drawing} alt="" /> : <span className={styles.doorCardSpace} />)}
+      {card && <img src={card.image} alt="" />}
       {text && <span className={styles.doorCardText}>{text}</span>}
       <span className={styles.doorCardFrom}>
         من: {card?.from && <b>{card.from}</b>}

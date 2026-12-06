@@ -162,9 +162,9 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing']);
 
 /** The welcome card's printed line and «من:» label, from the lesson's card slide (2.4 s5). */
-function printCardOf(lesson: Lesson): { text: string; fromLabel: string } | undefined {
+function printCardOf(lesson: Lesson) {
   const c = lesson.slides.find((x) => x.canvas?.task === 'card')?.canvas;
-  return c?.cardText && c.fromLabel ? { text: c.cardText, fromLabel: c.fromLabel } : undefined;
+  return c?.cardText && c.fromLabel ? { text: c.cardText, fromLabel: c.fromLabel, lesson: { number: lesson.number, title: lesson.title } } : undefined;
 }
 
 function panelModeOf(slide: Slide): PanelMode {
