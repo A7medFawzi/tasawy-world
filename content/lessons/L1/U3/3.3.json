@@ -691,6 +691,12 @@
           ],
           "audio": "L1-U3-3.3-s6-retry-sawi.mp3"
         }
+      },
+      "okFigure": {
+        "asset": "adam_celebrate",
+        "alt": "آدم يحتفل",
+        "height": 350,
+        "aspect": 0.4813
       }
     },
     {

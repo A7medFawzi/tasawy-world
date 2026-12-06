@@ -99,7 +99,8 @@
       "template": "activity",
       "background": "bg_noor_day",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "okFigure": "adam_celebrate"
     },
     {
       "n": 7,
