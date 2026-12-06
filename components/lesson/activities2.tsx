@@ -43,9 +43,9 @@ const BIG = 120;
 const SMALL = 60;
 /** A few at once, so each one is a new place to reach. */
 const VISIBLE = 3;
-/** Slow drift in px per second: a little faster as the bubbles get smaller. */
-const SPEED_FIRST = 34;
-const SPEED_LAST = 52;
+/** Drift in px per second, a little faster as the bubbles get smaller (founder: a bit faster than 34–52). */
+const SPEED_FIRST = 48;
+const SPEED_LAST = 72;
 const RING_DOTS = [
   [-38, 0], [38, 0], [0, -38], [0, 38], [-27, -27], [27, -27], [-27, 27], [27, 27],
 ] as const;
