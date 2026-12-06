@@ -1,0 +1,108 @@
+{
+  "lesson": "L1-U4-4.3",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L43-01",
+      "template": "scene",
+      "background": "bg_park",
+      "blur": 1.5,
+      "cast": [
+        { "asset": "salma_worried_v2", "alt": "سلمى منزعجة", "right": 1000, "bottom": 40, "height": 350 },
+        { "asset": "adam_tired", "alt": "آدم حزين", "right": 690, "bottom": 40, "height": 350 },
+        { "asset": "sawi_oops", "alt": "ساوي", "right": 360, "bottom": 44, "height": 320 }
+      ],
+      "sceneProps": [
+        { "prop": "prop_balloons", "alt": "بالونات على الأرض", "left": 600, "top": 545, "height": 150, "rotate": -82 }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L43-02",
+      "template": "explain",
+      "background": "bg_park",
+      "blur": 7,
+      "breaks": { "0": ["يخطئون كل يوم!", "بالإنجليزية."] },
+      "column": { "asset": "sawi_point", "alt": "ساوي يشرح", "plate": false, "height": 320, "right": 85 },
+      "panel": {
+        "layout": "term",
+        "image": "prop_bug",
+        "imageAlt": "حشرة صغيرة لطيفة",
+        "tag": { "text": "كلمة جديدة" },
+        "title": "خطأ برمجي",
+        "latin": "Bug",
+        "items": [
+          { "label": "اقرأ بهدوء", "at": 2 },
+          { "label": "اختبر خطوة خطوة", "at": 3 },
+          { "label": "غيّر خطوة واحدة", "at": 4 }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "board": "L43-03",
+      "template": "activity",
+      "background": "bg_park",
+      "blur": 7,
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "debugTitle": "أين بدأ الخطأ؟"
+    },
+    {
+      "n": 4,
+      "board": "L43-04",
+      "template": "activity",
+      "background": "bg_park",
+      "blur": 7,
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "debugPlans": [
+        { "map": { "sawi": [1, 3], "star": [4, 3] }, "program": ["right", "right", "up"], "wrong": 2, "fix": "right" },
+        { "map": { "sawi": [1, 5], "star": [3, 3] }, "program": ["up", "up", "right", "down"], "wrong": 3, "fix": "right" },
+        { "map": { "sawi": [1, 3], "star": [5, 3], "trees": [[3, 3]] }, "program": ["up", "right", "right", "right", "right", "up"], "wrong": 5, "fix": "down" }
+      ]
+    },
+    {
+      "n": 5,
+      "board": "L43-05",
+      "template": "question",
+      "background": "bg_park",
+      "blur": 7,
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+    },
+    {
+      "n": 6,
+      "board": "L43-06",
+      "template": "question",
+      "background": "bg_park",
+      "blur": 7,
+      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+    },
+    {
+      "n": 7,
+      "board": "L43-07",
+      "template": "reflection",
+      "background": "bg_park",
+      "blur": 1,
+      "cast": [{ "asset": "noor_celebrate", "alt": "الجدة نور", "right": 90, "bottom": 44, "height": 380 }],
+      "reflection": { "quote": "الجدة نور", "width": 640 }
+    },
+    {
+      "n": 8,
+      "board": "L43-08",
+      "template": "offscreen",
+      "background": "bg_park",
+      "blur": 7,
+      "column": { "asset": "salma_idea", "alt": "سلمى عندها فكرة", "plate": false, "height": 350, "right": 124 }
+    },
+    {
+      "n": 9,
+      "board": "L43-09",
+      "template": "closing",
+      "background": "bg_park",
+      "blur": 2,
+      "breaks": { "0": ["من الأخطاء!"] },
+      "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 },
+      "summary": "الآن لا تخاف من الأخطاء!"
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions). Plans from docs/handoff/grid-stages.md. Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

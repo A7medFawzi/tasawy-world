@@ -185,6 +185,12 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    // 4.3 s3: Salma's steps under «الشاشة»; «⬅️ **(الخطأ)**» marks the wrong one.
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'debugSteps') {
+      const wrong = /\(الخطأ\)/.test(m[2]);
+      slide.debugSteps.push({ text: m[2].replace(/⬅️.*$/, '').trim(), ...(wrong ? { wrong: true } : {}) });
+      continue;
+    }
     // «1. **خطوتان:** النجمة أمام ساوي مباشرة.»: one grid stage (4.2 s4).
     if ((m = line.match(/^\s+(\d+)\.\s+\*\*(.+?):\*\*\s*(.*)$/)) && block === 'stages') {
       slide.stages.push({ name: m[2].trim(), text: m[3].trim() });
@@ -217,6 +223,9 @@ export function parseLessonScripts(markdown) {
       if (rest.includes('وشبكة مكتوبة بالأرقام')) {
         slide.grid = [];
         block = 'grid';
+      } else if (slide.kind === 'debug' && /خطوات/.test(rest) && rest.endsWith(':')) {
+        slide.debugSteps = [];
+        block = 'debugSteps';
       } else if (slide.kind === 'grid' && /مراحل/.test(rest)) {
         slide.stages = [];
         block = 'stages';
@@ -360,6 +369,21 @@ export function parseLessonScripts(markdown) {
       if (/فقط،? بلا كتابة/.test(rest)) slide.iconOnly = true;
       // 1.3 s6: a button beside each row lights its 1s; the options appear once every row is lit.
       if (/بجانب كل صف زر/.test(rest) && /بعد إضاءة الصفوف كلها/.test(rest)) slide.rowReveal = true;
+      continue;
+    }
+    // 4.3 s3/s4 «التعليمات (ساوي)»: the instruction, said when the slide opens.
+    if ((m = key.match(/^التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // 4.3 s3 «الخيارات للإصلاح»: the fixes for the wrong step.
+    if (key === 'الخيارات للإصلاح') {
+      slide.options = parseOptionsInline(rest);
+      continue;
+    }
+    // 4.3 s4 «التلميحات المتدرجة (من ساوي)»: «أولاً: «…» ثم: «…» ثم: يتلون السهم الخاطئ.»
+    if ((m = key.match(/^التلميحات المتدرجة \((?:من )?(.+)\)$/))) {
+      slide.hints = allQuoted(rest).map((text) => ({ speaker: speakerId(m[1]), text }));
       continue;
     }
     if (key === 'خطوة على الشاشة') {

@@ -375,9 +375,13 @@ for (const file of stagingFiles) {
       s.lines = s.lines.map((l, i) => {
         let t = l.text;
         for (const after of st.breaks[i] ?? []) {
-          const k = t.indexOf(after);
-          if (k < 0) throw new Error(`${lessonId} ${id}: break «${after}» is not in line ${i}`);
-          t = `${t.slice(0, k + after.length)} ‖ ${t.slice(k + after.length).trim()}`;
+          // the line may carry light tashkeel already: match with or without it
+          const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp([...stripTashkeel(after)].map((c) => `${esc(c)}[\u064B-\u0652]*`).join(''));
+          const hit = t.match(re);
+          if (!hit) throw new Error(`${lessonId} ${id}: break «${after}» is not in line ${i}: ${t}`);
+          const end = hit.index + hit[0].length;
+          t = `${t.slice(0, end)} ‖ ${t.slice(end).trim()}`;
           splitNotes.push(`${lessonId} ${id} (${st.board}): the board splits the line after «${after}»; add «‖» there in the doc`);
         }
         return { ...l, text: t };
@@ -662,6 +666,20 @@ for (const file of stagingFiles) {
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
     }
+    if (s.kind === 'debug') {
+      // 4.3: s3 steps from the scripts with fixes; s4 plans from docs/handoff/grid-stages.md (staging).
+      base.activity = 'debug';
+      base.debug = { title: st.debugTitle ? screenText(base.board, st.debugTitle, `${lessonId} ${id} title`) : vocalize(s.name), success: ok };
+      if (st.debugPlans) {
+        base.debug.plans = st.debugPlans;
+        base.debug.hints = (s.hints ?? []).map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text));
+        if (!base.debug.hints.length) todos.push(`${lessonId} ${id}: debug plans have no hints`);
+      } else {
+        if (!s.debugSteps?.length || s.debugSteps.filter((x) => x.wrong).length !== 1) throw new Error(`${lessonId} ${id}: debug needs steps with exactly one «(الخطأ)»`);
+        base.debug.steps = s.debugSteps.map((x) => ({ ...x, text: vocalize(x.text) }));
+        base.debug.fixes = s.options.map((o, i) => ({ id: `f${i + 1}`, text: vocalize(o.text), ...(o.correct ? { correct: true } : {}) }));
+      }
+    }
     if (s.kind === 'typing') {
       const target = ad?.target ?? s.prompt;
       base.activity = 'typing';
@@ -736,6 +754,9 @@ for (const file of stagingFiles) {
         ...(r.label ? { label: r.label } : {}),
         ...(r.hint ? { hint: r.hint } : {}),
         ...(r.icon ? { icon: r.icon } : {}),
+        // 4.3 s7 (board L43-07): the lesson message as a quote, signed by the speaker («الجدة نور»)
+        ...(r.quote ? { quote: screenText(base.board, r.quote, `${lessonId} ${id} quote`) } : {}),
+        ...(r.width ? { width: r.width } : {}),
         // card width and question size as drawn on the board
         ...(base.board.map(boardReflection).find(Boolean) ?? {}),
       };

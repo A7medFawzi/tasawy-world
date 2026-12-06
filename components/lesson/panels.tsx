@@ -266,6 +266,46 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
           </p>
         </div>
       );
+    case 'term':
+      // Board L43-02: a new word with its picture, then numbered steps in a row.
+      return (
+        <div className={styles.explain}>
+          <div className={styles.termHead}>
+            {panel.image && <img src={propSrc(panel.image)} alt={panel.imageAlt ?? ''} className={styles.termImage} draggable={false} />}
+            <div>
+              {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
+              {panel.title && (
+                <h2 className={styles.termTitle}>
+                  {panel.title}
+                  {panel.latin && (
+                    <span lang="en" dir="ltr" className={styles.termLatin}>
+                      {' '}
+                      {panel.latin}
+                    </span>
+                  )}
+                </h2>
+              )}
+            </div>
+          </div>
+          <ol className={styles.termSteps}>
+            {items.map((it, i) => (
+              <Appear key={i} as="li" on={on(it.at)} className={styles.termStep}>
+                {i > 0 && (
+                  <svg className={styles.termArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M19 12H5M11 6l-6 6 6 6" />
+                  </svg>
+                )}
+                <span className={styles.termCard}>
+                  <span className={styles.seqNumber} aria-hidden="true">
+                    {toArabicDigits(i + 1)}
+                  </span>
+                  <b>{it.label}</b>
+                </span>
+              </Appear>
+            ))}
+          </ol>
+        </div>
+      );
     case 'sequence':
       // Board L42-02: the same steps in two orders, a picture card per step; one row right, one wrong.
       return (
@@ -1244,7 +1284,59 @@ function MoreNote({ note }: { note: ParentNote }) {
   );
 }
 
-export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' | 'squares' }) {
+export function ReflectionCard({
+  label,
+  question,
+  hint,
+  titleSize,
+  icon,
+  quote,
+  read = null,
+  onReplay,
+}: {
+  label?: string;
+  question: string | null;
+  hint?: string;
+  titleSize?: number;
+  icon?: 'pixels' | 'squares';
+  quote?: string | null;
+  /** quote: the word being read (whole line), or null when nothing is read. */
+  read?: number | null;
+  onReplay?: () => void;
+}) {
+  if (quote !== undefined) {
+    // Board L43-07: the lesson message in big words, its last sentence quieter, signed by the speaker.
+    const parts = (question ?? '').split(/(?<=[.!؟])\s+/);
+    const end = parts.length > 1 ? parts.pop()! : null;
+    const main = parts.join(' ');
+    const mainWords = main.split(/\s+/).filter(Boolean).length;
+    const state = (offset: number, count: number): number | 'next' | 'read' =>
+      read === null ? 'read' : read < offset ? (read < 0 && offset === 0 ? -1 : 'next') : read >= offset + count ? 'read' : read - offset;
+    return (
+      <figure className={styles.quoteCard}>
+        <span className={styles.quoteMark} aria-hidden="true">
+          ”
+        </span>
+        <blockquote>
+          <p className={styles.quoteMain}>
+            <PanelWords text={main} current={state(0, mainWords)} />
+          </p>
+          {end && (
+            <p className={styles.quoteEnd}>
+              <PanelWords text={end} current={state(mainWords, end.split(/\s+/).length)} />
+            </p>
+          )}
+        </blockquote>
+        {quote && <figcaption>{quote}</figcaption>}
+        {onReplay && read === null && (
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        )}
+      </figure>
+    );
+  }
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}

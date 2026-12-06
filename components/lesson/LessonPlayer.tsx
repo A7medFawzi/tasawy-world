@@ -16,6 +16,7 @@ import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { GridActivity } from './grid';
+import { DebugActivity } from './debug';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
@@ -185,6 +186,7 @@ function itemCountOf(slide: Slide): number {
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
   if (slide.builder) return slide.builder.rows.length;
+  if (slide.debug?.steps) return slide.debug.steps.length;
   return 1;
 }
 
@@ -348,6 +350,9 @@ function SlideView({
     const isSpeaker = (c: CharacterImage) => speaker === who(c.asset) || speaker.split('-').includes(who(c.asset));
     const speakerFigures = cast.filter(isSpeaker);
     const speakerBox = speakerFigures.length ? unionBox(speakerFigures.map(figureBox)) : null;
+    // Board L43-07: the lesson message is read along in its quote card, with no bubble.
+    const quoteCard = slide.reflection?.quote !== undefined;
+    const quoteRead = quoteCard && seg && n.phase >= 2 && !n.lineDone ? n.word : null;
     return shell(
       <>
         {background}
@@ -363,11 +368,15 @@ function SlideView({
         {slide.sceneProps && <SceneProps props={slide.sceneProps} />}
         {slide.sceneCards && <SceneCards cards={slide.sceneCards} line={seg?.lineIndex ?? -1} all={n.lineDone} />}
         {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
-            <ReflectionCard {...slide.reflection} />
+          <div className={styles.reflectionSlot} data-visible={n.phase >= (quoteCard ? 2 : 3) || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
+            <ReflectionCard
+              {...slide.reflection}
+              read={quoteRead}
+              onReplay={slide.reflection.quote !== undefined ? n.replay : undefined}
+            />
           </div>
         )}
-        {seg && (
+        {seg && !quoteCard && (
           <PlacedBubble
             key={n.seg}
             mode="scene"
@@ -439,6 +448,7 @@ function SlideView({
   else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
   else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
   else if (slide.grid) panel = <GridActivity grid={slide.grid} {...activityProps} />;
+  else if (slide.debug) panel = <DebugActivity debug={slide.debug} {...activityProps} />;
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;

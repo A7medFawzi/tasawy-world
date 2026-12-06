@@ -1,0 +1,714 @@
+{
+  "id": "L1-U4-4.3",
+  "version": 1,
+  "level": 1,
+  "unit": 4,
+  "number": "4.3",
+  "title": "الأخطاء ليست نهاية العالم",
+  "goal": "يعرف الطفل أن الخطأ في الخطوات (اسمه في البرمجة «Bug») أمر طبيعي، ويصلحه بطريقة منظمة: يقرأ، ويختبر خطوة خطوة، ويغيّر خطوة واحدة.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L43-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1.5,
+        "alt": "ساوي في الحديقة يمسك بالونات، وسلمى تقرأ له قائمة خطوات لتزيين الشجرة. لكن ساوي يعلّق البالونات على الأرض بدل الشجرة."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "لا! البالونات يجب أن تكون على الشجرة!",
+          "sentences": [
+            "لا!",
+            "البالونات يجب أن تكون على الشجرة!"
+          ],
+          "audio": "L1-U4-4.3-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "أفسدنا كلّ شيء. لنبدأ من جديد.",
+          "sentences": [
+            "أفسدنا كلّ شيء.",
+            "لنبدأ من جديد."
+          ],
+          "audio": "L1-U4-4.3-s1-02-adam.mp3",
+          "direction": "بحزن"
+        },
+        {
+          "speaker": "sawi",
+          "text": "انتظرا! لا نحتاج أن نبدأ من الصفر. لنبحث عن الخطوة الخاطئة فقط.",
+          "sentences": [
+            "انتظرا!",
+            "لا نحتاج أن نبدأ من الصفر.",
+            "لنبحث عن الخطوة الخاطئة فقط."
+          ],
+          "audio": "L1-U4-4.3-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_worried_v2",
+          "alt": "سلمى قلقة",
+          "height": 350,
+          "aspect": 0.3802,
+          "right": 1000,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_tired",
+          "alt": "آدم متعب من الشاشة",
+          "height": 350,
+          "aspect": 0.3973,
+          "right": 690,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_oops",
+          "alt": "ساوي يعترف بخطئه",
+          "height": 320,
+          "aspect": 0.492,
+          "right": 360,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L43-01",
+          "top": 100,
+          "right": 300,
+          "width": 420,
+          "fontSize": 24,
+          "tailRight": 120
+        }
+      },
+      "propSizes": {
+        "prop_balloons": {
+          "height": 150
+        }
+      },
+      "sceneProps": [
+        {
+          "src": "/art/props/prop_balloons.webp",
+          "alt": "بالونات على الأرض",
+          "left": 600,
+          "top": 545,
+          "height": 150,
+          "rotate": -82
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L43-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "حتى أمهر المبرمجين في العالم يخطئون كلّ يوم!",
+          "sentences": [
+            "حتى أمهر المبرمجين في العالم يخطئون كلّ يوم!"
+          ],
+          "audio": "L1-U4-4.3-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "والخطأ في البرمجة له اسم ظريف: الحشرة، أو Bug بالإنجليزية.",
+          "sentences": [
+            "والخطأ في البرمجة له اسم ظريف: الحشرة، أو Bug بالإنجليزية."
+          ],
+          "audio": "L1-U4-4.3-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "وعندنا طريقة لإصلاحه: أولًا، نقرأ الخطوات بهدوء. ثانيًا، نختبرها خطوة خطوة لنعرف أين حدث الخطأ. ثالثًا، نغيّر خطوة واحدة فقط ونجرّب.",
+          "sentences": [
+            "وعندنا طريقة لإصلاحه: أولًا، نقرأ الخطوات بهدوء.",
+            "ثانيًا، نختبرها خطوة خطوة لنعرف أين حدث الخطأ.",
+            "ثالثًا، نغيّر خطوة واحدة فقط ونجرّب."
+          ],
+          "audio": "L1-U4-4.3-s2-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L43-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "propSizes": {
+        "prop_bug": {
+          "height": 120
+        }
+      },
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "term",
+        "image": "prop_bug",
+        "imageAlt": "حشرة صغيرة لطيفة",
+        "tag": {
+          "text": null
+        },
+        "title": "خطأ برمجي",
+        "latin": "Bug",
+        "items": [
+          {
+            "label": "اقرأ بهدوء",
+            "at": 2
+          },
+          {
+            "label": "اختبر خطوة خطوة",
+            "at": 3
+          },
+          {
+            "label": "غيّر خطوة واحدة",
+            "at": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "اكتشاف خطأ الزينة",
+      "board": [
+        "L43-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اضغط «شغّل خطوة» لترى ما يحدث في كلّ خطوة. أين بدأ الخطأ؟ اضغط على الخطوة الخاطئة، ثم اختر الخطوة الصحيحة.",
+          "sentences": [
+            "اضغط «شغّل خطوة» لترى ما يحدث في كلّ خطوة.",
+            "أين بدأ الخطأ؟",
+            "اضغط على الخطوة الخاطئة، ثم اختر الخطوة الصحيحة."
+          ],
+          "audio": "L1-U4-4.3-s3-01-sawi.mp3"
+        }
+      ],
+      "panelHeight": 470,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "debug",
+      "debug": {
+        "title": "أين بدأ الخطأ؟",
+        "success": {
+          "speaker": "salma",
+          "text": "الشجرة أصبحت جميلة! أصلحنا خطوة واحدة فقط.",
+          "sentences": [
+            "الشجرة أصبحت جميلة!",
+            "أصلحنا خطوة واحدة فقط."
+          ],
+          "audio": "L1-U4-4.3-s3-ok-salma.mp3"
+        },
+        "steps": [
+          {
+            "text": "خذ البالونات."
+          },
+          {
+            "text": "امشِ إلى الشجرة."
+          },
+          {
+            "text": "ضع البالونات على الأرض.",
+            "wrong": true
+          },
+          {
+            "text": "اربط البالونات بالخيط."
+          }
+        ],
+        "fixes": [
+          {
+            "id": "f1",
+            "text": "علّق البالونات على أغصان الشجرة",
+            "correct": true
+          },
+          {
+            "id": "f2",
+            "text": "ارمِ البالونات في الهواء"
+          },
+          {
+            "id": "f3",
+            "text": "اترك البالونات"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "أصلح خطة ساوي",
+      "board": [
+        "L43-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "شغّل الخطّة وراقب ساوي. أين توقّف في المكان الخطأ؟ غيّر هذا السهم وحده.",
+          "sentences": [
+            "شغّل الخطّة وراقب ساوي.",
+            "أين توقّف في المكان الخطأ؟",
+            "غيّر هذا السهم وحده."
+          ],
+          "audio": "L1-U4-4.3-s4-01-sawi.mp3"
+        }
+      ],
+      "panelHeight": 440,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "debug",
+      "debug": {
+        "title": "أصلح خطة ساوي",
+        "success": {
+          "speaker": "sawi",
+          "text": "أنت محقق أخطاء ماهر!",
+          "sentences": [
+            "أنت محقق أخطاء ماهر!"
+          ],
+          "audio": "L1-U4-4.3-s4-ok-sawi.mp3"
+        },
+        "plans": [
+          {
+            "map": {
+              "sawi": [
+                1,
+                3
+              ],
+              "star": [
+                4,
+                3
+              ]
+            },
+            "program": [
+              "right",
+              "right",
+              "up"
+            ],
+            "wrong": 2,
+            "fix": "right"
+          },
+          {
+            "map": {
+              "sawi": [
+                1,
+                5
+              ],
+              "star": [
+                3,
+                3
+              ]
+            },
+            "program": [
+              "up",
+              "up",
+              "right",
+              "down"
+            ],
+            "wrong": 3,
+            "fix": "right"
+          },
+          {
+            "map": {
+              "sawi": [
+                1,
+                3
+              ],
+              "star": [
+                5,
+                3
+              ],
+              "trees": [
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            "program": [
+              "up",
+              "right",
+              "right",
+              "right",
+              "right",
+              "up"
+            ],
+            "wrong": 5,
+            "fix": "down"
+          }
+        ],
+        "hints": [
+          {
+            "speaker": "sawi",
+            "text": "راقبني جيداً، أين انحرفت؟",
+            "sentences": [
+              "راقبني جيداً، أين انحرفت؟"
+            ],
+            "audio": "L1-U4-4.3-s4-hint1-sawi.mp3"
+          },
+          {
+            "speaker": "sawi",
+            "text": "الخطأ في النصف الثاني من الخطة.",
+            "sentences": [
+              "الخطأ في النصف الثاني من الخطة."
+            ],
+            "audio": "L1-U4-4.3-s4-hint2-sawi.mp3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L43-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اكتشفت خطأً في خطواتك. ما أول شيء تفعله؟",
+          "sentences": [
+            "اكتشفت خطأً في خطواتك.",
+            "ما أول شيء تفعله؟"
+          ],
+          "audio": "L1-U4-4.3-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "اكتشفت خطأً في خطواتك. ما أول شيء تفعله؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "أقرأ الخطوات وأتتبعها بهدوء",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "البحث الهادئ يجد الخطأ بسرعة.",
+              "sentences": [
+                "البحث الهادئ يجد الخطأ بسرعة."
+              ],
+              "audio": "L1-U4-4.3-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "أمسح كلّ شيء وأبدأ من جديد",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذا يضيّع الخطوات الصحيحة. ابحث عن الخطوة الخاطئة فقط.",
+              "sentences": [
+                "هذا يضيّع الخطوات الصحيحة.",
+                "ابحث عن الخطوة الخاطئة فقط."
+              ],
+              "audio": "L1-U4-4.3-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "أغضب وأترك اللعبة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الغضب طبيعي، لكن الخطأ جزء من التعلم. خذ نفسًا، ثم ابحث.",
+              "sentences": [
+                "الغضب طبيعي، لكن الخطأ جزء من التعلم.",
+                "خذ نفسًا، ثم ابحث."
+              ],
+              "audio": "L1-U4-4.3-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L43-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لماذا نغيّر خطوة واحدة فقط في كلّ مرّة؟",
+          "sentences": [
+            "لماذا نغيّر خطوة واحدة فقط في كلّ مرّة؟"
+          ],
+          "audio": "L1-U4-4.3-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "لماذا نغيّر خطوة واحدة فقط في كلّ مرّة؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "لنعرف أيّ تغيير أصلح الخطأ",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هكذا يعمل المحققون.",
+              "sentences": [
+                "هكذا يعمل المحققون."
+              ],
+              "audio": "L1-U4-4.3-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لأن التغيير متعب",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "إذا غيّرنا أشياء كثيرة معًا، لن نعرف أيّها أصلح الخطأ.",
+              "sentences": [
+                "إذا غيّرنا أشياء كثيرة معًا، لن نعرف أيّها أصلح الخطأ."
+              ],
+              "audio": "L1-U4-4.3-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "لا يهمّ",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "إذا غيّرنا أشياء كثيرة معًا، لن نعرف أيّها أصلح الخطأ.",
+              "sentences": [
+                "إذا غيّرنا أشياء كثيرة معًا، لن نعرف أيّها أصلح الخطأ."
+              ],
+              "audio": "L1-U4-4.3-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "رسالة الدرس",
+      "board": [
+        "L43-07"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "يا أطفال، الخطأ ليس فشلًا. الخطأ معلّم صغير يخبرنا أين نتحسّن. ومن لا يخطئ أبدًا، لا يتعلّم أبدًا.",
+          "sentences": [
+            "يا أطفال، الخطأ ليس فشلًا.",
+            "الخطأ معلّم صغير يخبرنا أين نتحسّن.",
+            "ومن لا يخطئ أبدًا، لا يتعلّم أبدًا."
+          ],
+          "audio": "L1-U4-4.3-s7-01-noor.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "noor_celebrate",
+          "alt": "الجدة نور فخورة",
+          "height": 380,
+          "aspect": 0.5984,
+          "right": 90,
+          "bottom": 44
+        }
+      ],
+      "reflection": {
+        "question": "يا أطفال، الخطأ ليس فشلًا. الخطأ معلّم صغير يخبرنا أين نتحسّن. ومن لا يخطئ أبدًا، لا يتعلّم أبدًا.",
+        "quote": "الجدة نور",
+        "width": 640
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L43-08"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "اطلب من أحد والديك أن يكتب لك وصفة بسيطة، مثل تحضير كوب حليب، ويضع فيها خطوة في غير مكانها. هل تستطيع أن تجدها؟",
+          "sentences": [
+            "اطلب من أحد والديك أن يكتب لك وصفة بسيطة، مثل تحضير كوب حليب، ويضع فيها خطوة في غير مكانها.",
+            "هل تستطيع أن تجدها؟"
+          ],
+          "audio": "L1-U4-4.3-s8-01-salma.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "height": 350,
+        "aspect": 0.4417,
+        "right": 124
+      },
+      "offscreen": {
+        "title": "ابحث عن الغلطة",
+        "steps": [
+          "اطلب من أحد والديك أن يكتب لك وصفة بسيطة، مثل تحضير كوب حليب، ويضع فيها خطوة في غير مكانها.",
+          "هل تستطيع أن تجدها؟"
+        ],
+        "stepAt": [
+          0,
+          1
+        ],
+        "parentNote": "احتفلوا بأخطاء طفلكم عندما يكتشفها ويصلحها، أكثر من احتفالكم بالإجابة الصحيحة من أول مرة.",
+        "panelFrom": 0,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "الختام",
+      "board": [
+        "L43-09"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن لا تخاف من الأخطاء!",
+          "sentences": [
+            "الآن لا تخاف من الأخطاء!"
+          ],
+          "audio": "L1-U4-4.3-s9-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "وفي الدرس القادم نتعلّم كيف ننظّم النزهة كلّها، رغم أنها مهمة كبيرة جدًا.",
+          "sentences": [
+            "وفي الدرس القادم نتعلّم كيف ننظّم النزهة كلّها، رغم أنها مهمة كبيرة جدًا."
+          ],
+          "audio": "L1-U4-4.3-s9-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L43-09",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الآن لا تخاف من الأخطاء!"
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s8",
+    "title": "ابحث عن الغلطة",
+    "parentNote": "احتفلوا بأخطاء طفلكم عندما يكتشفها ويصلحها، أكثر من احتفالكم بالإجابة الصحيحة من أول مرة."
+  }
+}

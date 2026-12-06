@@ -68,7 +68,7 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -110,6 +110,9 @@ export interface Panel {
   /** grid (L42-03): how arrows move Sawi, drawn as a still example. */
   grid?: GridMap;
   program?: Arrow[];
+  /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
+  latin?: string;
+  imageAlt?: string;
 }
 
 export interface QuizOption {
@@ -200,6 +203,29 @@ export interface Grid {
   /** Said after each stage. */
   success: Line | null;
   retry: Line | null;
+}
+
+/** One plan of «أصلح خطة ساوي» (4.3 s4): exactly one wrong arrow (docs/handoff/grid-stages.md). */
+export interface DebugPlan {
+  map: GridMap;
+  program: Arrow[];
+  /** Index of the wrong arrow, and the arrow that fixes it. */
+  wrong: number;
+  fix: Arrow;
+}
+
+/** debug (4.3): find the step that went wrong and change only that one. */
+export interface Debug {
+  title: string | null;
+  /** s3: Salma's steps, carried out one at a time; one of them is wrong. */
+  steps?: { text: string; wrong?: boolean }[];
+  /** s3: the steps to put in its place. */
+  fixes?: { id: string; text: string; correct?: boolean }[];
+  /** s4: plans on the grid. */
+  plans?: DebugPlan[];
+  /** s4: hints in order, one per failed run; after them the wrong arrow is coloured. */
+  hints?: Line[];
+  success: Line | null;
 }
 
 export interface Order {
@@ -363,7 +389,7 @@ export interface Slide {
   sceneCards?: SceneCard[];
   /** Props drawn in a scene (L41-01: the closed bread bag and cheese box), in design px. */
   sceneProps?: { src: string; alt: string; left: number; top: number; height: number; rotate?: number }[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid' | 'debug';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
@@ -371,11 +397,12 @@ export interface Slide {
   click?: Click;
   builder?: Builder;
   grid?: Grid;
+  debug?: Debug;
   typing?: Typing;
   files?: Files;
   canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares' };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares'; quote?: string | null };
   /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
   offscreen?: {
     title: string | null;
