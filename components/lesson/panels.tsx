@@ -344,9 +344,9 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
                 <span className={styles.keyCardInner} data-now={now === it || undefined}>
                   <span className={styles.keyDot} style={{ background: KEY_DOT[it.key!] ?? 'var(--tasawi-border)' }} aria-hidden="true" />
                   <span>
-                    <b className={styles.keyName}>
-                      {it.label} <small>{it.key}</small>
-                    </b>
+                    <b className={styles.keyName}>{it.label}</b>
+                    {/* the key's own name as a small keycap, on its own line in every card (never split) */}
+                    <bdi className={styles.keyCap}>{it.key}</bdi>
                     <span className={styles.keySub}>{it.sub}</span>
                   </span>
                 </span>

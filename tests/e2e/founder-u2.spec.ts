@@ -207,3 +207,30 @@ for (const [lesson, slideId, names] of [
     }
   });
 }
+
+test('2.1 s5 key cards: name, keycap and use each on their own line; «ع / E» never splits', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.02;
+  });
+  await page.goto('/lesson/L1-U2-2.1');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U2-2.1': { lessonVersion: 1, status: 'started', lastSlideId: 's5', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    ),
+  );
+  await page.reload();
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  await expect(next(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 30_000 });
+  const caps = page.locator('bdi[class*="keyCap"]');
+  await expect(caps).toHaveText(['Space', 'Enter', 'Backspace', 'ع / E']);
+  const heights = await caps.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+  // one line each, all the same height
+  for (const h of heights) expect(Math.abs(h - heights[0]!)).toBeLessThan(1);
+  const names = await page.locator('b[class*="keyName"]').evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)),
+  );
+  for (const lines of names) expect(lines).toBeLessThan(1.5);
+});

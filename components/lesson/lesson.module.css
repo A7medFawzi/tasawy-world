@@ -996,8 +996,8 @@
 .keyCardInner[data-now] { background: #FFF3CF; border-color: #E09A00; }
 .keyDot { width: 14px; height: 14px; flex: none; border-radius: 50%; }
 .keyName { display: block; font: 800 17px/1.4 var(--font-ar); color: var(--tasawi-deep); }
-.keyName small { font: 700 13px var(--font-latin); color: var(--tasawi-muted); }
-.keySub { font: 700 15px/1.4 var(--font-ar); color: var(--tasawi-muted); }
+.keyCap { display: inline-block; margin-block: 2px 3px; padding: 0 8px; border-radius: 7px; border: 2px solid var(--tasawi-border); border-block-end-width: 3px; background: var(--tasawi-white); font: 700 13px/1.6 var(--font-latin); color: var(--tasawi-deep); white-space: nowrap; }
+.keySub { display: block; font: 700 15px/1.4 var(--font-ar); color: var(--tasawi-muted); }
 .binDemo { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 24px; border-radius: 26px; background: var(--tasawi-cream); }
 .binDemoFile { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 800 19px var(--font-ar); color: var(--tasawi-deep); }
 .binDemoFile:not([data-bin]) { width: 130px; }
