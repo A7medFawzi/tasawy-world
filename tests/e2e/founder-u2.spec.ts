@@ -316,3 +316,23 @@ test('2.2 s2: «مسافة بعد كل كلمة» and «نقطة في نهاية
   const scale = (await page.getByTestId('stage').boundingBox())!.width / 1280;
   expect((Math.max(a.x, b.x) - Math.min(a.x + a.width, b.x + b.width)) / scale).toBeGreaterThan(8);
 });
+
+test('closing slide: the end buttons wait until the line is said and the «أحسنت» card is up (founder, Dec 2026)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.1', 's10', 0.3);
+  const map = page.getByRole('button', { name: 'العودة إلى الخريطة' });
+  const nextLesson = page.getByRole('button', { name: 'الدرس التالي' });
+  const card = page.getByRole('heading', { name: 'أحسنت يا مستكشف!' });
+  await expect(map).toHaveAttribute('aria-disabled', 'true');
+  await expect(nextLesson).toHaveAttribute('aria-disabled', 'true');
+  // a tap before then goes nowhere
+  await nextLesson.click({ force: true });
+  await expect(page).toHaveURL(/L1-U2-2\.1/);
+  await expect(nextLesson).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+  await expect(map).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(card).toBeVisible();
+});
+
+test('2.2 s2: Sawi says «هكذا يستطيع الجميع أن يقرأ ما نكتب.» (founder wording)', async ({ page }) => {
+  await openAt(page, 'L1-U2-2.2', 's2');
+  await expect(page.getByTestId('bubble')).toContainText('هكذا يستطيع الجميع أن يقرأ ما نكتب.', { timeout: 30_000 });
+});

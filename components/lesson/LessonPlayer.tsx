@@ -101,6 +101,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
   const isClosing = slide.template === 'closing' || slide.template === 'unit-closing';
   const slideDone = done.has(slide.id) || isClosing;
+  const closingReady = isClosing && started && done.has(slide.id) && !leaving;
 
   return (
     <main className={`tasawi-kids ${styles.lessonRoot}`}>
@@ -127,17 +128,19 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
         />
         {!started && <StartButton ready={firstReady} onStart={() => setStarted(true)} />}
         {isClosing ? (
+          // Founder (Dec 2026): the end buttons wait, like Next, until the closing line has been said
+          // and the «أحسنت» card is up (the slide completes when its line ends).
           <div className={styles.closingButtons}>
-            <button type="button" className={styles.secondaryButton} onClick={() => router.push(mapHref)}>
+            <button type="button" className={styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
             </button>
             {slide.template === 'closing' && nextLessonHref && (
-              <button type="button" className={styles.primaryButton} onClick={() => router.push(nextLessonHref)}>
+              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextLessonHref)}>
                 الدرس التالي
               </button>
             )}
             {slide.template === 'unit-closing' && nextUnitHref && (
-              <button type="button" className={styles.primaryButton} onClick={() => router.push(nextUnitHref)}>
+              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextUnitHref)}>
                 الوحدة التالية
               </button>
             )}

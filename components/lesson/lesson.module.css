@@ -277,6 +277,8 @@
 .secondaryButton, .primaryButton { min-block-size: var(--touch-kids); border-radius: var(--radius-pill); cursor: pointer; }
 .secondaryButton { background: var(--tasawi-white); color: var(--tasawi-deep); border: 3px solid var(--tasawi-border); padding: 13px 24px; font: 800 21px var(--font-ar); box-shadow: 0 6px 0 var(--tasawi-border); }
 .primaryButton { background: var(--tasawi-purple); color: var(--tasawi-white); border: 0; padding: 16px 28px; font: 800 22px var(--font-ar); box-shadow: 0 6px 0 var(--tasawi-deep); }
+/* the closing slide's buttons before its line ends: grey, like a disabled Next */
+.closingButtons [aria-disabled='true'] { background: #D9D3E4; color: var(--tasawi-white); border-color: #D9D3E4; box-shadow: 0 6px 0 #C4BBD3; cursor: not-allowed; }
 
 /* ---------- quiz ---------- */
 .quiz, .sort, .order, .explain, .offscreen { display: flex; flex-direction: column; gap: 18px; }

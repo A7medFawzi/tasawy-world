@@ -82,7 +82,11 @@ const dice = (a, b) => {
 };
 // Board texts the founder approved although the scripts doc words them differently
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
-const FOUNDER_TEXTS = new Set(['اضغط المربع ليتحوّل من 0 إلى 1.']);
+const FOUNDER_TEXTS = new Set([
+  'اضغط المربع ليتحوّل من 0 إلى 1.',
+  // 2.2 s2, founder (6 Dec 2026): «هكذا يقرأ الجميع ما نكتب.» was unclear; until the doc is updated.
+  'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
+]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
   if (FOUNDER_TEXTS.has(text)) return text;
