@@ -140,6 +140,11 @@ function figure(c) {
   if (plate) out.plate = true;
   if (c.right !== undefined) out.right = c.right;
   if (c.bottom !== undefined) out.bottom = c.bottom;
+  if (c.writing) {
+    // the written word must be the scripts' word (1.3 s1: «قطة»), with light tashkeel
+    if (!DOC_BODY.includes(plain(c.writing.text))) throw new Error(`character ${c.asset}: written word «${c.writing.text}» is not in the scripts doc`);
+    out.writing = { text: vocalize(c.writing.text), box: c.writing.box };
+  }
   return out;
 }
 
@@ -183,6 +188,16 @@ function vocalizeSlide(s) {
 }
 
 function line(lessonId, slideId, key, speaker, text, extra = {}) {
+  // «‖» in a result line (success, retry, feedback): one audio file, but each part is its own bubble
+  // page; `pages` holds the word index each later page starts at.
+  const parts = text.split('‖').map((t) => t.trim());
+  if (parts.length > 1) {
+    if (parts.some((t) => !t)) throw new Error(`${lessonId} ${slideId} ${key}: empty part around «‖»`);
+    const words = (t) => t.split(/\s+/).filter(Boolean).length;
+    const pages = parts.slice(0, -1).reduce((acc, t) => [...acc, (acc.at(-1) ?? 0) + words(t)], []);
+    const joined = parts.join(' ');
+    return { speaker, text: joined, sentences: parts.flatMap(splitSentences), pages, audio: `${lessonId}-${slideId}-${key}-${speaker}.mp3`, ...extra };
+  }
   return { speaker, text, sentences: splitSentences(text), audio: `${lessonId}-${slideId}-${key}-${speaker}.mp3`, ...extra };
 }
 
@@ -264,6 +279,13 @@ for (const file of stagingFiles) {
   const script = lessons.find((l) => l.number === number);
   if (!script) throw new Error(`${file}: lesson ${number} is not in the scripts`);
 
+  // Named lamp faces of this lesson (1.3 s4 «سعيد: 0 1 0 1 0 / …»), for panels and picture options.
+  const faces = script.slides.flatMap((x) => x.faces ?? []);
+  const faceGrid = (name) => {
+    const f = faces.find((x) => plain(x.name) === plain(name));
+    if (!f) throw new Error(`${lessonId}: no face «${name}» in the scripts`);
+    return f.grid;
+  };
   const slides = script.slides.map((raw) => {
     let st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
@@ -403,7 +425,7 @@ for (const file of stagingFiles) {
             ...(fb
               ? { feedback: line(lessonId, id, `fb-${OPTION_IDS[i]}`, 'sawi', parts.body || fb, parts.title ? { title: parts.title } : {}) }
               : {}),
-            ...((g) => (g ? { grid: g === 'code' ? s.grid : g } : {}))(byText(st.optionGrids, shown, `${lessonId}|${st.board}|optionGrids`)),
+            ...((g) => (g ? { grid: g === 'code' ? s.grid : g === 'face' ? faceGrid(shown) : g } : {}))(byText(st.optionGrids, shown, `${lessonId}|${st.board}|optionGrids`)),
             // Picture from the board (L12-02, L14-08), by option text.
             ...((img) => (img ? { image: `/art/props/${img}.webp` } : {}))(byText(st.optionImages, shown, `${lessonId}|${st.board}|optionImages`)),
             // «طريقة العرض: … فقط، بلا كتابة»: an icon only; the name stays for alt text and feedback.
@@ -411,6 +433,8 @@ for (const file of stagingFiles) {
           };
         }),
         ...(s.grid ? { grid: s.grid } : {}),
+        // 1.3 s6: light the grid row by row; the options appear once every row is lit.
+        ...(s.rowReveal ? { rowReveal: true } : {}),
         ...(s.iconOnly ? { iconOnly: true } : {}),
         // The message or link the question is about, as a card in the panel (L34-04, L34-05).
         // Its words must come from the doc's «الشاشة» line.
@@ -466,9 +490,35 @@ for (const file of stagingFiles) {
       };
     }
 
-    if (s.kind === 'bits') {
+    if (s.kind === 'bits' && s.single) {
+      // 1.3 s3 «bits، مصباح واحد»: one big lamp the child switches on and off (0 ↔ 1). «التالي»
+      // enables after the first tap, then the «بعد أول ضغطة» line plays (one bubble page per «‖»).
+      // The state words under the digit and the zoom on Sawi's eye are drawn as on board L13-03.
+      const lamp = st.lamp ?? {};
+      for (const w of [lamp.off, lamp.on]) if (w && !DOC_BODY.includes(plain(w))) todos.push(`${lessonId} ${id}: lamp word «${w}» is not in the scripts doc`);
+      if (!s.nextAfterFirstTap) todos.push(`${lessonId} ${id}: one-lamp slide without «يتفعّل «التالي»: بعد أول ضغطة»`);
       base.activity = 'bits';
       base.bits = {
+        // the doc's «الشاشة» title, also the board title row in «نصوص الشاشة»
+        prompt: s.prompt ? screenText(base.board, s.prompt, `${lessonId} ${id} title`) : null,
+        mode: 'lamp',
+        size: 1,
+        solution: null,
+        ...(lamp.off ? { offLabel: lamp.off } : {}),
+        ...(lamp.on ? { onLabel: lamp.on } : {}),
+        ...(lamp.zoom ? { zoom: { alt: lamp.zoom.alt, eye: lamp.zoom.eye } } : {}),
+        hintAfterAttempts: null,
+        nextAfterAttempts: null,
+        attemptCells: null,
+        success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
+        retry: null,
+      };
+    }
+    if (s.kind === 'bits' && !s.single) {
+      base.activity = 'bits';
+      base.bits = {
+        // 1.3 s5 «عند النجاح: وجه ساوي الحقيقي … يتحول إلى الابتسامة التي رسمها الطفل».
+        ...(st.faceOnSuccess ? { faceOnSuccess: true } : {}),
         prompt: s.prompt ?? null,
         ...(st.bitsHint ? { hint: st.bitsHint } : {}),
         size: 5,
@@ -560,6 +610,8 @@ for (const file of stagingFiles) {
       return l < whole.length ? partOf(l, g).global : globalSentence + g;
     });
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
+    // 1.3 s4: each face card gets its lamp pattern from the scripts, by its name.
+    if (base.panel?.layout === 'faces') for (const it of base.panel.items) it.grid = faceGrid(it.face ?? it.label);
 
     if (st.template === 'reflection') {
       const r = st.reflection ?? {};

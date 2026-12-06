@@ -55,10 +55,11 @@ test('bits grid shows the how-to line (1.3)', async ({ page }) => {
   await expect(page.getByText('المربع المضيء هو الواحد.', { exact: true })).toBeVisible();
 });
 
-test('picture options: the arrow is labelled «سهم», like the other cards (1.3)', async ({ page }) => {
+test('picture options carry the short name under the picture, as on the board (1.3 s6: «متعجب», not «وجه متعجب»)', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's6');
-  await expect(page.getByRole('button', { name: /^١?\s*سهم$/ })).toHaveCount(1);
-  await expect(page.getByText('سهم يشير إلى الأعلى')).toHaveCount(0);
+  for (const d of ['١', '٢', '٣', '٤', '٥']) await page.getByRole('button', { name: `أضئ الصف ${d}` }).click();
+  await expect(page.getByRole('button', { name: 'متعجب' })).toHaveCount(1);
+  await expect(page.getByText('وجه متعجب')).toHaveCount(0);
 });
 
 for (const [id, slide, idea, step, name] of [

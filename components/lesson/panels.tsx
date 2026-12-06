@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Panel, PanelItem, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
-import { CheckIcon, ReplayIcon } from './parts';
+import { CheckIcon, LampGrid, ReplayIcon } from './parts';
 import { PixelGrid } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
@@ -356,6 +356,21 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         </div>
       );
     }
+    case 'faces':
+      // 1.3 s4 (board L13-04): Sawi's faces as lamp grids, each with its name, one per narrated part
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.faces}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.faceCard}>
+                {it.grid && <LampGrid grid={it.grid} dot={22} gap={8} pad={14} radius={22} glow={11} />}
+                <span>{it.label}</span>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
     case 'bin':
       // 2.3 s3: a file goes to the recycle bin, and comes back.
       return (
@@ -957,7 +972,7 @@ export function OffscreenPanel({
   );
 }
 
-export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' }) {
+export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' | 'squares' }) {
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
@@ -970,6 +985,23 @@ export function ReflectionCard({ label, question, hint, titleSize, icon }: { lab
               <path d="M12 3a9 9 0 100 18 9 9 0 000-18z" />
               <path d="M9 10h.01M15 10h.01M8.5 14.5c2 2 5 2 7 0" />
             </svg>
+            <p>{hint}</p>
+          </div>
+        ) : icon === 'squares' ? (
+          // board L13-08: floor tiles and a squared notebook page with a smile, beside the hint
+          <div className={styles.reflectionRow}>
+            <span className={styles.squarePics} aria-hidden="true">
+              <span className={styles.floorTiles}>
+                {Array.from({ length: 16 }, (_, i) => (
+                  <span key={i} data-dark={(Math.floor(i / 4) + i) % 2 === 1 || undefined} />
+                ))}
+              </span>
+              <span className={styles.notebook}>
+                {[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0].map((v, i) => (
+                  <span key={i} data-on={v === 1 || undefined} />
+                ))}
+              </span>
+            </span>
             <p>{hint}</p>
           </div>
         ) : icon === 'pixels' ? (

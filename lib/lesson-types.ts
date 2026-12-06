@@ -22,6 +22,8 @@ export interface Line {
   /** Part of a scripts line split with «‖»: its own bubble and audio file (1-based, of `parts`). */
   part?: number;
   parts?: number;
+  /** A result line (success, retry, feedback) split with «‖»: the word index each later bubble page starts at. */
+  pages?: number[];
 }
 
 export interface CharacterImage {
@@ -36,6 +38,12 @@ export interface CharacterImage {
   plate?: boolean;
   /** width / height of the (tightly cropped) image, to keep bubbles clear of heads. */
   aspect: number;
+  /**
+   * A word written on something the character holds (1.3 s1: «قطّة» on Salma's whiteboard). It is
+   * part of the figure, so it enters and moves with the character; `box` is x, y, width, height as
+   * fractions of the picture.
+   */
+  writing?: { text: string; box: [number, number, number, number] };
 }
 
 export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac';
@@ -54,10 +62,13 @@ export interface PanelItem {
   /** keyboard panel: the key's own label (Space, Enter…). */
   key?: string;
   big?: boolean;
+  /** faces panel (1.3 s4): the 5×5 lamp pattern, from the scripts doc. */
+  face?: string;
+  grid?: number[][];
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
@@ -130,6 +141,8 @@ export interface Quiz {
   promptImage?: { src: string; height: number };
   /** Options side by side in one row (board L12-08). */
   optionsRow?: boolean;
+  /** 1.3 s6: a button beside each grid row lights its 1s; the options appear once every row is lit. */
+  rowReveal?: boolean;
 }
 
 export interface Sort {
@@ -159,11 +172,19 @@ export interface Order {
 
 export interface Bits {
   prompt: string | null;
+  /** «lamp» (1.3 s3): one big lamp the child switches on and off; Next enables after the first tap. */
+  mode?: 'lamp';
+  offLabel?: string;
+  onLabel?: string;
+  /** The zoom on Sawi's eye beside the lamp (board L13-03): his eye is an arc of small lamps. */
+  zoom?: { alt: string; eye: number[][] };
+  /** On success, Sawi's own face screen shows the grid the child drew (1.3 s5). */
+  faceOnSuccess?: boolean;
   /** How to play, under the title (board L13-05; founder approved): «0» and «1» are drawn as digits. */
   hint?: (string | null)[];
   size: number;
   solution: number[][] | null;
-  hintAfterAttempts: number;
+  hintAfterAttempts: number | null;
   /** Next also enables after this many attempts, so a child is never stuck. */
   nextAfterAttempts: number | null;
   /** Lit cells that make an attempt (scripts: «المحاولة = 9 مربعات»). */
@@ -300,7 +321,7 @@ export interface Slide {
   files?: Files;
   canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares' };
   /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
   offscreen?: {
     title: string | null;

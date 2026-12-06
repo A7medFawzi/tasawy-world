@@ -45,6 +45,24 @@ describe('lesson scripts', () => {
   });
   it('reads the order steps and the bits solution', () => {
     expect(lesson('3.1').slides[3].order).toHaveLength(4);
-    expect(lesson('1.3').slides[4].solution[4]).toEqual([0, 0, 1, 0, 0]);
+    // scripts rev 107: the smile for Sawi (arc eyes, curved mouth)
+    expect(lesson('1.3').slides[4].solution).toEqual([
+      [0, 1, 0, 1, 0],
+      [1, 0, 1, 0, 1],
+      [0, 0, 0, 0, 0],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0],
+    ]);
+  });
+
+  it('reads lesson 1.3 around Sawi\'s face: one lamp, named faces, rows lit one by one', () => {
+    const [s3, s4, , s6] = lesson('1.3').slides.slice(2, 6);
+    expect(s3.kind).toBe('bits');
+    expect(s3.single).toBe(true);
+    expect(s3.nextAfterFirstTap).toBe(true);
+    expect(s3.success.text.split('‖')).toHaveLength(3);
+    expect(s4.faces.map((f: { name: string }) => f.name)).toEqual(['سعيد', 'متعجب', 'حزين']);
+    expect(s4.faces[1].grid[4]).toEqual([0, 1, 1, 1, 0]);
+    expect(s6.rowReveal).toBe(true);
   });
 });

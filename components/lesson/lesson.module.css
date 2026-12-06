@@ -1146,3 +1146,87 @@
 .cardButton[data-dragging],
 .fileIcon[data-dragging],
 .orderCard[data-dragging] { animation: none; }
+
+/* ---------- lesson 1.3: Sawi's face (boards L13-03 … L13-08) ---------- */
+/* Lamp grid: his face screen is made of small round lamps. */
+.lampGrid { display: grid; direction: ltr; background: #1E1446; flex: none; }
+.lampGrid > span { border-radius: 50%; background: #3B2C6E; }
+.lampGrid > span[data-on] { background: #F4ECFF; box-shadow: 0 0 var(--lamp-glow, 6px) #B79BFF; }
+
+/* s3: one big lamp + the zoom on his eye (L13-03) */
+.lamp { display: flex; flex-direction: column; gap: 18px; height: 100%; }
+.lampRow { display: flex; gap: 20px; align-items: stretch; transition: opacity 0.4s ease, transform 0.4s ease; }
+.lampRow[data-shown='false'] { opacity: 0; transform: translateY(14px); }
+.lampCard {
+  flex: 1; position: relative; height: 300px; box-sizing: border-box; border-radius: 28px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--tone-lilac-bg, #F1EEF6); border: 3px solid var(--tasawi-border);
+  box-shadow: 0 6px 0 var(--tasawi-border); font: inherit; color: var(--tasawi-deep);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.1s ease;
+}
+.lampCard[data-on='true'] { background: #FFF3CF; border-color: var(--tasawi-gold); box-shadow: 0 6px 0 #E09A00; }
+.lampCard:active:not([aria-disabled='true']) { transform: translateY(3px); }
+.lampCard:focus-visible { outline: 4px solid var(--tasawi-purple); outline-offset: 4px; }
+.lampCard img { height: 150px; }
+.lampCard b { font: 800 64px/1 var(--font-ar); color: var(--tasawi-deep); }
+.lampCard span:not(.lampRing) { font: 800 22px var(--font-kids-heading); color: var(--tasawi-deep); }
+.lampRing { position: absolute; top: 58px; left: 50%; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; border: 3px dashed #E09A00; opacity: 0.7; pointer-events: none; }
+.lampZoom { flex: 1.25; position: relative; height: 300px; box-sizing: border-box; background: #F1EEF6; border: 3px solid var(--tasawi-border); border-radius: 28px; overflow: hidden; }
+.lampFace { position: absolute; right: 26px; top: 26px; width: 236px; height: 236px; border-radius: 50%; background: var(--tasawi-lilac); border: 5px solid var(--tasawi-white); box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.lampFace img { height: 220px; margin-bottom: -6px; }
+.lampLines { position: absolute; left: 0; top: 0; }
+.lampEye { position: absolute; left: 10px; top: 60px; width: 170px; height: 170px; border-radius: 50%; border: 7px solid var(--tasawi-purple); box-sizing: border-box; background: #1E1446; display: grid; place-items: center; box-shadow: 0 6px 0 var(--tasawi-border); }
+
+/* s4: three faces, each with its name (L13-04) */
+.faces { display: flex; gap: 18px; }
+.faceCard { flex: 1; background: var(--tasawi-cream); border: 3px solid var(--tasawi-border); border-radius: 28px; padding: 20px 12px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.faceCard > span:last-child { font: 800 24px var(--font-kids-heading); color: var(--tasawi-deep); }
+
+/* s5: Sawi's face shows the child's smile */
+.faceHost { position: relative; display: block; }
+.figure[data-visible='true'] .faceHost { animation: idle 3s ease-in-out infinite; transform-origin: 50% 100%; }
+.figure[data-talking] .faceHost { animation: talk 0.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.figure[data-visible] .faceHost img { animation: none; }
+.faceScreen { position: absolute; display: grid; place-items: center; background: #181034; animation: facePop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.faceScreen .lampGrid { background: transparent; }
+@keyframes facePop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+
+/* s6: light each row of the code; the faces to choose from appear after (L13-06) */
+.rowLights { display: flex; gap: 16px; align-items: center; flex: none; }
+.rowButtons { display: grid; grid-template-rows: repeat(5, 50px); gap: 6px; }
+.rowButton {
+  width: 50px; height: 50px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--tasawi-purple); box-shadow: 0 4px 0 var(--tasawi-deep);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.rowButton[data-shown='false'] { opacity: 0; transform: translateY(14px); pointer-events: none; }
+.rowButton[data-lit] { cursor: default; }
+.rowButton:active:not([aria-disabled='true']) { transform: translateY(3px); box-shadow: 0 1px 0 var(--tasawi-deep); }
+.rowButton:focus-visible { outline: 4px solid var(--tasawi-gold); outline-offset: 3px; }
+.numberGrid[data-rows] { grid-template-columns: repeat(5, 50px); gap: 6px; flex: none; }
+.numberGrid[data-rows] span { height: 50px; border-radius: 10px; font-size: 21px; transition: opacity 0.35s ease, transform 0.35s ease, background 0.25s ease, border-color 0.25s ease; }
+.numberGrid[data-rows] span[data-shown='false'] { opacity: 0; transform: translateY(14px); }
+.numberGrid[data-rows] span[data-lit] { background: var(--tasawi-gold); border-color: #E09A00; color: var(--tasawi-deep); }
+.pictureOptions[data-waiting] { pointer-events: none; }
+
+/* s8: floor tiles and a squared notebook page (L13-08) */
+.squarePics { display: flex; gap: 10px; flex: none; }
+.floorTiles { display: grid; grid-template-columns: repeat(4, 22px); border-radius: 8px; overflow: hidden; }
+.floorTiles span { width: 22px; height: 22px; background: #F2E6D3; }
+.floorTiles span[data-dark] { background: #D9C2A3; }
+.notebook { display: grid; grid-template-columns: repeat(5, 14px); padding: 7px; background: var(--tasawi-white); border: 2px solid #BFD6EE; border-radius: 8px; direction: ltr; }
+.notebook span { width: 14px; height: 14px; box-sizing: content-box; border: 1px solid #BFD6EE; background: var(--tasawi-white); }
+.notebook span[data-on] { background: var(--tasawi-purple); }
+
+@media (prefers-reduced-motion: reduce) {
+  .faceHost, .faceScreen { animation: none !important; }
+  .lampRow, .rowButton, .numberGrid[data-rows] span, .lampCard { transition: none; }
+}
+/* s6 (L13-06): row buttons, code grid and the three faces fit the panel: 16 px gaps, no letter badge */
+.quizRow[data-rows] { gap: 16px; }
+.quizRow[data-rows] .pictureOptions { min-width: 0; gap: 12px; }
+.quizRow[data-rows] .pictureOptions .option { min-width: 0; padding: 14px 8px; gap: 10px; border-radius: 24px; font-size: 20px; }
+.quizRow[data-rows] .option[data-state='idle'] .optionBadge { display: none; }
+.quizRow[data-rows] .pictureOptions .optionBadge { position: absolute; top: -14px; inset-inline-start: 50%; translate: 50% 0; }
+/* 1.3 s1: the word Salma writes, on the white of her board (part of her figure) */
+.writing { position: absolute; display: grid; place-items: center; font-family: var(--font-kids-heading); font-weight: 800; line-height: 1; color: var(--tasawi-purple); white-space: nowrap; pointer-events: none; }

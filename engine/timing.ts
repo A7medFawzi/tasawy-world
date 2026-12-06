@@ -12,6 +12,8 @@ export const TIMING = {
   msPerWord: 430,
   /** Read-along speed for feedback texts (board Seq-Quiz: 330 ms). */
   msPerFeedbackWord: 330,
+  /** 1.3 s5: Sawi's face shows the child's smile this long before he says his line. */
+  faceBeforeLine: 900,
   /** Pause between two sentences in the bubble. */
   betweenSentences: 350,
   /** 4. The panel slides in this long after the line ends. */

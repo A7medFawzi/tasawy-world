@@ -183,14 +183,18 @@ export function useNarration({ lines, panelMode, itemCount, instant, reducedMoti
 }
 
 /** Read-along for a single text (feedback cards), at the feedback speed; plays its audio if any. */
-export function useReadAlong(text: string | null, key: string | number | null, url: string | null = null) {
+export function useReadAlong(text: string | null, key: string | number | null, url: string | null = null, delayMs = 0) {
   const words = text ? splitWords(text) : [];
   const [word, setWord] = useState(-1);
   useEffect(() => {
     if (!text) return;
     const t = { cancelled: false };
-    setWord(0);
+    setWord(delayMs ? -1 : 0);
     void (async () => {
+      if (delayMs) {
+        if (!(await wait(scaled(delayMs), t))) return;
+        setWord(0);
+      }
       let per: number = TIMING.msPerFeedbackWord;
       if (url) {
         const ms = await playVoice(url);

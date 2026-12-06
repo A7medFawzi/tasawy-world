@@ -4,9 +4,10 @@ import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as Rea
 import type { Bits, Line, OptionIcon, Order, Quiz, Sort } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { mixed, quizOrder } from '@/lib/mix';
-import { propSrc } from '@/lib/characters';
+import { characterSrc, propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
-import { CheckIcon, RetryIcon } from './parts';
+import { CheckIcon, LampGrid, RetryIcon } from './parts';
+export { LampGrid };
 import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -17,6 +18,10 @@ export interface ActivityResult {
   line: Line | null;
   /** Confetti origin in stage px (correct answers only). */
   burst?: { x: number; y: number };
+  /** The column character says the line in its own bubble (no verdict card), e.g. 1.3 s3 after the lamp. */
+  talk?: boolean;
+  /** 1.3 s5: the grid the child drew, shown on Sawi's face screen before his line. */
+  face?: number[][];
 }
 
 export interface ActivityProgress {
@@ -67,9 +72,18 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
   const pictures = quiz.options.some((o) => o.grid || o.image || o.icon);
   // the scripts list the right answer first; the child sees a mixed order (lib/mix.ts)
   const options = useMemo(() => quizOrder(quiz.options, quiz.explore), [quiz.options, quiz.explore]);
+  // 1.3 s6: the child lights the code row by row; the options appear once every row is lit.
+  const rows = quiz.rowReveal && quiz.grid ? quiz.grid.length : 0;
+  const [lit, setLit] = useState<boolean[]>(() => Array(rows).fill(solved));
+  const allLit = !rows || lit.every(Boolean);
+  function light(r: number) {
+    if (!open || lit[r]) return;
+    playTap();
+    setLit((prev) => prev.map((v, k) => v || k === r));
+  }
 
   function pick(id: string, el: HTMLElement) {
-    if (!open || done) return;
+    if (!open || done || !allLit) return;
     const option = quiz.options.find((o) => o.id === id)!;
     if (states[id] === 'no') return;
     if (quiz.explore) {
@@ -119,9 +133,20 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
         </p>
       )}
       {/* Board L13-06: the code grid beside the picture options, in one row. */}
-      <div className={quiz.grid && pictures ? styles.quizRow : styles.quizStack}>
-      {quiz.grid && <NumberGrid grid={quiz.grid} />}
-      <div className={pictures ? styles.pictureOptions : styles.options} data-row={quiz.optionsRow || undefined} role="group" aria-label={quiz.prompt ?? undefined}>
+      <div className={quiz.grid && pictures ? styles.quizRow : styles.quizStack} data-rows={rows ? '' : undefined}>
+      {quiz.grid && rows > 0 ? (
+        <RowLights grid={quiz.grid} lit={lit} shown={shown} open={open} onLight={light} />
+      ) : (
+        quiz.grid && <NumberGrid grid={quiz.grid} />
+      )}
+      <div
+        className={pictures ? styles.pictureOptions : styles.options}
+        data-row={quiz.optionsRow || undefined}
+        data-waiting={!allLit || undefined}
+        role="group"
+        aria-label={quiz.prompt ?? undefined}
+        aria-hidden={!allLit || undefined}
+      >
         {options.map((o, i) => {
           const st = states[o.id] ?? 'idle';
           return (
@@ -130,9 +155,11 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
               type="button"
               className={styles.option}
               data-state={st}
-              data-shown={i < shown}
+              data-shown={rows ? allLit : i < shown}
+              style={rows ? ({ transitionDelay: `${i * 160}ms` } as CSSProperties) : undefined}
+              tabIndex={allLit ? undefined : -1}
               data-shake={shake?.id === o.id ? shake.n % 2 : undefined}
-              aria-disabled={!open || done || st === 'no' || undefined}
+              aria-disabled={!open || done || st === 'no' || !allLit || undefined}
               aria-pressed={st === 'ok' || st === 'picked' ? true : undefined}
               // Icon-only options: the name is the accessible name, not shown (scripts «طريقة العرض»).
               aria-label={o.icon ? o.text : undefined}
@@ -142,7 +169,7 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
               <span className={styles.optionBadge} aria-hidden="true">
                 {st === 'ok' || st === 'picked' ? <CheckIcon /> : st === 'no' ? <RetryIcon /> : LETTERS[i]}
               </span>
-              {o.grid && <PixelGrid grid={o.grid} size={16} />}
+              {o.grid && (rows ? <LampGrid grid={o.grid} dot={13} gap={5} pad={10} radius={14} glow={6} /> : <PixelGrid grid={o.grid} size={16} />)}
               {o.image && <img className={styles.optionImage} src={o.image} alt="" draggable={false} />}
               {o.icon ? <OptionIconView icon={o.icon} /> : <span>{o.text}</span>}
             </button>
@@ -186,6 +213,49 @@ export function NumberGrid({ grid }: { grid: number[][] }) {
           {v}
         </span>
       ))}
+    </div>
+  );
+}
+
+/** 1.3 s6 (board L13-06): the code grid with a round button beside each row; a tap lights the row's 1s. */
+function RowLights({ grid, lit, shown, open, onLight }: { grid: number[][]; lit: boolean[]; shown: number; open: boolean; onLight: (r: number) => void }) {
+  return (
+    <div className={styles.rowLights}>
+      <div className={styles.rowButtons}>
+        {grid.map((_, r) => (
+          <button
+            key={r}
+            type="button"
+            className={styles.rowButton}
+            data-shown={r < shown}
+            data-lit={lit[r] || undefined}
+            aria-pressed={lit[r]}
+            aria-label={`أضئ الصف ${toArabicDigits(r + 1)}`}
+            aria-disabled={!open || lit[r] || undefined}
+            onClick={() => onLight(r)}
+          >
+            {lit[r] ? (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12l5 5 9-10" />
+              </svg>
+            ) : (
+              // a small lamp: tap to light this row
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" />
+              </svg>
+            )}
+          </button>
+        ))}
+      </div>
+      <div className={styles.numberGrid} data-rows="" role="img" aria-label={`رمز من أصفار وآحاد: ${grid.map((r) => r.join(' ')).join('، ')}`}>
+        {grid.map((row, r) =>
+          row.map((v, c) => (
+            <span key={`${r}-${c}`} data-shown={r < shown} data-lit={(lit[r] && v === 1) || undefined}>
+              {v}
+            </span>
+          )),
+        )}
+      </div>
     </div>
   );
 }
@@ -661,7 +731,58 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
  * not the target. After 2 attempts the target shows faintly behind the grid. Next enables on
  * success, or after 3 attempts so a child is never stuck.
  */
-export function BitsActivity({ bits, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
+export function BitsActivity(props: ActivityProps & { bits: Bits }) {
+  return props.bits.mode === 'lamp' ? <LampActivity {...props} /> : <GridBits {...props} />;
+}
+
+/**
+ * 1.3 s3 (board L13-03): one big lamp the child switches on (1) and off (0). The first tap enables
+ * «التالي» and Sawi says his line in his own bubble; later taps only switch the lamp.
+ */
+function LampActivity({ bits, shown, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
+  const [on, setOn] = useState(solved);
+  const [tapped, setTapped] = useState(solved);
+  function toggle() {
+    if (!open) return;
+    playTap();
+    setOn((v) => !v);
+    if (!tapped) {
+      setTapped(true);
+      onResult({ tone: 'ok', title: null, line: bits.success, talk: true });
+      onComplete();
+    }
+  }
+  const label = on ? bits.onLabel : bits.offLabel;
+  return (
+    <div className={styles.lamp}>
+      {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+      <div className={styles.lampRow} data-shown={shown > 0}>
+        <button type="button" className={styles.lampCard} data-on={on} aria-pressed={on} aria-disabled={!open || undefined} onClick={toggle}>
+          <img src={propSrc(on ? 'prop_bulb_on' : 'prop_bulb_off')} alt="مصباح" draggable={false} />
+          <b>{on ? 1 : 0}</b>
+          {label && <span>{label}</span>}
+          {on && <span className={styles.lampRing} aria-hidden="true" />}
+        </button>
+        {bits.zoom && (
+          <div className={styles.lampZoom} role="img" aria-label={bits.zoom.alt}>
+            <span className={styles.lampFace}>
+              <img src={characterSrc('sawi_happy')} alt="" draggable={false} />
+            </span>
+            <svg className={styles.lampLines} width="407" height="294" viewBox="0 0 407 294" aria-hidden="true">
+              <path d="M232 122L95 60M232 174L95 230" stroke="var(--tasawi-purple)" strokeWidth="3" strokeDasharray="7 6" strokeLinecap="round" fill="none" />
+              <circle cx="232" cy="148" r="26" fill="none" stroke="var(--tasawi-purple)" strokeWidth="4" />
+            </svg>
+            <span className={styles.lampEye}>
+              <LampGrid grid={bits.zoom.eye} dot={14} gap={6} pad={0} radius={0} glow={8} />
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function GridBits({ bits, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
   const n = bits.size;
   const target = bits.solution?.flat() ?? null;
   const targetCount = target?.filter(Boolean).length ?? 0;
@@ -683,7 +804,9 @@ export function BitsActivity({ bits, open, solved, onResult, onComplete }: Activ
     if (next.every((v, k) => v === target[k])) {
       playChime();
       setSuccess(true);
-      onResult({ tone: 'ok', title: OK_TITLE, line: bits.success });
+      // 1.3 s5: Sawi's own face shows the smile the child drew, then he says his line.
+      const face = bits.faceOnSuccess ? Array.from({ length: n }, (_, r) => next.slice(r * n, r * n + n)) : undefined;
+      onResult({ tone: 'ok', title: OK_TITLE, line: bits.success, ...(face ? { face } : {}) });
       onComplete();
       return;
     }
@@ -696,7 +819,7 @@ export function BitsActivity({ bits, open, solved, onResult, onComplete }: Activ
     }
   }
 
-  const showHint = !success && target && attempts >= bits.hintAfterAttempts;
+  const showHint = !success && target && attempts >= (bits.hintAfterAttempts ?? Infinity);
 
   return (
     <div className={styles.bits}>

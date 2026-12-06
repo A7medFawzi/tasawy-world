@@ -562,7 +562,8 @@
               ],
               "audio": "L1-U2-2.2-s7-fb-a-sawi.mp3",
               "title": "صحيح!"
-            }
+            },
+            "icon": "key-space"
           },
           {
             "id": "b",
@@ -575,7 +576,8 @@
                 "ما الذي كان ينقصها؟"
               ],
               "audio": "L1-U2-2.2-s7-fb-b-sawi.mp3"
-            }
+            },
+            "icon": "key-enter"
           },
           {
             "id": "c",
@@ -588,9 +590,11 @@
                 "ما الذي كان ينقصها؟"
               ],
               "audio": "L1-U2-2.2-s7-fb-c-sawi.mp3"
-            }
+            },
+            "icon": "key-backspace"
           }
-        ]
+        ],
+        "iconOnly": true
       }
     },
     {

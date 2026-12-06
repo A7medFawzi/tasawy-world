@@ -153,16 +153,46 @@ export function ReplayIcon() {
 
 /* ---------- Characters ---------- */
 
+/**
+ * Sawi's face screen: small round lamps on a dark tile (boards L13-03, L13-04, L13-06). A picture
+ * only (aria-hidden): the slide says in words what it shows.
+ */
+export function LampGrid({ grid, dot, gap, pad, radius, glow }: { grid: number[][]; dot: number; gap: number; pad: number; radius: number; glow: number }) {
+  return (
+    <span
+      className={styles.lampGrid}
+      style={{ gridTemplateColumns: `repeat(${grid[0]!.length}, ${dot}px)`, gap, padding: pad, borderRadius: radius, '--lamp-glow': `${glow}px` } as CSSProperties}
+      aria-hidden="true"
+    >
+      {grid.flat().map((v, i) => (
+        <span key={i} data-on={v === 1 || undefined} style={{ width: dot, height: dot }} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Where Sawi's face screen sits in a pose's picture (image px, measured on the art files), so a
+ * lamp grid can be drawn on it (1.3 s5: his face shows the smile the child drew).
+ */
+const FACE_SCREENS: Record<string, { w: number; h: number; box: [number, number, number, number] }> = {
+  sawi_celebrate: { w: 373, h: 495, box: [128, 78, 144, 90] },
+  sawi_point: { w: 362, h: 496, box: [124, 100, 144, 90] },
+};
+
 export function CharacterFigure({
   image,
   talking,
   visible,
   style,
+  face,
 }: {
   image: CharacterImage;
   talking: boolean;
   visible: boolean;
   style: CSSProperties;
+  /** A 5×5 grid shown on Sawi's face screen. */
+  face?: number[][];
 }) {
   const src = characterSrc(image.asset);
   // A character appears only once its picture has loaded (never a half-drawn or missing figure).
@@ -176,6 +206,9 @@ export function CharacterFigure({
     };
   }, [src]);
   const shown = visible && ready;
+  const screen = face && !image.plate ? FACE_SCREENS[image.asset] : undefined;
+  const writing = image.plate ? undefined : image.writing;
+  const k = screen ? image.height / screen.h : 1;
   if (image.plate) {
     return (
       <div className={styles.plate} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
@@ -186,7 +219,45 @@ export function CharacterFigure({
   return (
     <div className={styles.figure} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
-      <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+      {screen || writing ? (
+        // drawn on the picture, so it enters and moves with the body (idle and talking motion are on this wrapper)
+        <span className={styles.faceHost}>
+          <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+          {screen && (
+            <span
+              className={styles.faceScreen}
+              data-testid="face-screen"
+              style={{
+                left: `${(screen.box[0] / screen.w) * 100}%`,
+                top: `${(screen.box[1] / screen.h) * 100}%`,
+                width: `${(screen.box[2] / screen.w) * 100}%`,
+                height: `${(screen.box[3] / screen.h) * 100}%`,
+                borderRadius: 26 * k,
+              }}
+            >
+              <LampGrid grid={face!} dot={13 * k} gap={4 * k} pad={0} radius={0} glow={6 * k} />
+            </span>
+          )}
+          {writing && (
+            <span
+              className={styles.writing}
+              data-testid="writing"
+              aria-hidden="true"
+              style={{
+                left: `${writing.box[0] * 100}%`,
+                top: `${writing.box[1] * 100}%`,
+                width: `${writing.box[2] * 100}%`,
+                height: `${writing.box[3] * 100}%`,
+                fontSize: writing.box[3] * image.height * 0.95,
+              }}
+            >
+              {writing.text}
+            </span>
+          )}
+        </span>
+      ) : (
+        <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
+      )}
     </div>
   );
 }
@@ -200,12 +271,15 @@ export function FeedbackCard({
   word,
   size = 0,
   ref,
+  announce,
 }: {
   tone: 'ok' | 'retry' | 'ack';
   title: string | null;
   words: string[];
   word: number;
   size?: number;
+  /** The whole line, for screen readers, when the card shows it one bubble page at a time. */
+  announce?: string;
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
@@ -218,7 +292,8 @@ export function FeedbackCard({
           <b>{title}</b>
         </div>
       )}
-      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]}>
+      {announce && <span className={styles.srOnly}>{announce}</span>}
+      <p className={styles.feedbackText} style={FEEDBACK_SIZES[size]} aria-hidden={announce ? true : undefined}>
         <ReadAlong words={words} current={word} />
       </p>
     </div>

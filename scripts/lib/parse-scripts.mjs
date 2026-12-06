@@ -140,8 +140,10 @@ export function parseLessonScripts(markdown) {
       slide = {
         number: Number(m[1]),
         name: m[2].trim(),
-        kind: kindRaw.split(' ')[0],
+        // «(bits، مصباح واحد)»: the kind is the first word, before a space or an Arabic comma.
+        kind: kindRaw.split(/[\s،]/)[0],
         explore,
+        ...(kindRaw.includes('مصباح واحد') ? { single: true } : {}),
         lines: [],
         options: [],
         feedback: { byIndex: {}, byText: {}, correct: null, wrong: null },
@@ -164,6 +166,10 @@ export function parseLessonScripts(markdown) {
       } else if (block === 'cards') {
         const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
         if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+      } else if (block === 'faces') {
+        // «سعيد: 0 1 0 1 0 / 1 0 1 0 1 / …»: a named 5×5 lamp face (1.3 s4).
+        const fm = item.match(/^(.+?):\s*([01](?:[\s/]+[01])+)\s*$/);
+        if (fm) slide.faces.push({ name: fm[1].trim(), grid: fm[2].split('/').map((r) => r.trim().split(/\s+/).map(Number)) });
       } else if (block === 'grid') {
         slide.grid.push(item);
       } else if (block === 'solution') {
@@ -201,6 +207,9 @@ export function parseLessonScripts(markdown) {
       if (rest.includes('وشبكة مكتوبة بالأرقام')) {
         slide.grid = [];
         block = 'grid';
+      } else if (/شبكة 5 × 5/.test(rest)) {
+        slide.faces = [];
+        block = 'faces';
       }
       continue;
     }
@@ -264,6 +273,15 @@ export function parseLessonScripts(markdown) {
       slide.feedback.byText[m[1]] = quoted(rest);
       continue;
     }
+    // «بعد أول ضغطة (ساوي)» (1.3 s3, one lamp): said once the lamp is first lit.
+    if ((m = key.match(/^بعد أول ضغطة \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
+    if (key.startsWith('يتفعّل «التالي»')) {
+      if (/بعد أول ضغطة/.test(rest)) slide.nextAfterFirstTap = true;
+      continue;
+    }
     // «في النهاية (ساوي)» (click, canvas) and «بعد الضغط (سلمى)» (undo) are success lines too.
     if ((m = key.match(/^(?:في النهاية|بعد الضغط) \((.+)\)$/))) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
@@ -311,6 +329,8 @@ export function parseLessonScripts(markdown) {
     // «طريقة العرض: الخيارات صور … فقط، بلا كتابة»: icon-only options (names in alt text and feedback).
     if (key === 'طريقة العرض') {
       if (/فقط،? بلا كتابة/.test(rest)) slide.iconOnly = true;
+      // 1.3 s6: a button beside each row lights its 1s; the options appear once every row is lit.
+      if (/بجانب كل صف زر/.test(rest) && /بعد إضاءة الصفوف كلها/.test(rest)) slide.rowReveal = true;
       continue;
     }
     if (key === 'خطوة على الشاشة') {

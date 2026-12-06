@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { BoardBubble, CharacterImage, Lesson, Slide } from '@/lib/lesson-types';
+import type { BoardBubble, CharacterImage, Lesson, Line, Slide } from '@/lib/lesson-types';
 import type { Unit } from '@/lib/content-types';
 import { Stage } from '@/components/Stage/Stage';
 import { playMelody, setMuted } from '@/engine/sound';
 import { completeLesson, loadProgress, markSlideDone, resumeSlideId, saveProgress, setLastSlide } from '@/engine/progress';
 import { splitWords, type Segment } from '@/engine/speech';
+import { TIMING } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
@@ -164,6 +165,8 @@ function panelModeOf(slide: Slide): PanelMode {
 }
 
 function itemCountOf(slide: Slide): number {
+  // 1.3 s6: the grid rows come in one by one; the options appear later, once every row is lit
+  if (slide.quiz?.rowReveal && slide.quiz.grid) return slide.quiz.grid.length;
   if (slide.quiz) return slide.quiz.options.length;
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
@@ -230,7 +233,14 @@ function SlideView({
   const [result, setResult] = useState<ActivityResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
-  const fb = useReadAlong(result?.line?.text ?? null, resultKey, result?.line ? audioUrl(lesson.id, result.line.audio) : null);
+  // 1.3 s5: Sawi first shows the child's smile on his face, then says his line.
+  const fb = useReadAlong(
+    result?.line?.text ?? null,
+    resultKey,
+    result?.line ? audioUrl(lesson.id, result.line.audio) : null,
+    result?.face && !instant ? TIMING.faceBeforeLine : 0,
+  );
+  const page = linePage(result?.line ?? null, fb.word);
   // Mid-activity line (scripts doc, e.g. «بقيت مهمة واحدة…»): said once, in the column bubble.
   const [progressSaid, setProgressSaid] = useState(false);
   const [progressOn, setProgressOn] = useState(false);
@@ -458,6 +468,7 @@ function SlideView({
           visible={ready && (n.phase >= 1 || instant)}
           talking={columnTalking}
           style={columnPlacement(column)}
+          face={result?.tone === 'ok' ? result.face : undefined}
         />
       )}
       {result && ownSuccess(slide, result) ? (
@@ -471,10 +482,10 @@ function SlideView({
               <Bubble
                 ref={ref}
                 speaker={result.line!.speaker}
-                words={splitWords(result.line!.text)}
-                word={fb.word}
-                count={1}
-                total={1}
+                words={page.words}
+                word={page.word}
+                count={page.index + 1}
+                total={page.total}
                 onReplay={() => setResultKey((k) => k + 1)}
                 style={style}
                 tail={tail}
@@ -501,8 +512,9 @@ function SlideView({
                 ref={ref}
                 tone={result.tone}
                 title={result.title}
-                words={result.line ? splitWords(result.line.text) : []}
-                word={result.line ? fb.word : 0}
+                words={page.words}
+                word={result.line ? page.word : 0}
+                announce={page.total > 1 ? result.line!.text : undefined}
                 size={size}
               />
             </div>
@@ -864,13 +876,32 @@ function poseAt(slide: Slide, line: number, sentence: number): { cast: Character
  * Board L24-06: when an activity's success line is said by the character standing in the column
  * (not Sawi), that character celebrates and says it in a speech bubble instead of Sawi's card.
  */
+/**
+ * The bubble page of a result line that holds word `word` (a «‖» in the scripts starts a new page):
+ * the page's words, the word inside the page, and «n من m».
+ */
+function linePage(line: Line | null, word: number): { words: string[]; word: number; index: number; total: number } {
+  const all = line ? splitWords(line.text) : [];
+  const starts = [0, ...(line?.pages ?? [])];
+  let index = 0;
+  starts.forEach((s, i) => {
+    if (word >= s) index = i;
+  });
+  const from = starts[index]!;
+  const to = starts[index + 1] ?? all.length;
+  return { words: all.slice(from, to), word: word < 0 ? word : word - from, index, total: starts.length };
+}
+
 function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
+  if (result?.tone === 'ok' && result.talk && result.line) return true;
   const who = result?.tone === 'ok' ? result.line?.speaker : undefined;
   return Boolean(slide.activity && slide.template !== 'question' && who && who !== 'sawi' && slide.column?.asset.startsWith(`${who}_`));
 }
 
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
+    // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
+    if (result?.tone === 'ok' && result.talk) return slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest();
     if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);
     if (result?.tone === 'ok') return slide.okFigure ?? EXPRESSIONS.ok();
     if (result?.tone === 'retry') return EXPRESSIONS.retry();
