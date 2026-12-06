@@ -165,10 +165,10 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
 const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing']);
 
-/** The welcome card's printed line and «من:» label, from the lesson's card slide (2.4 s5). */
-function printCardOf(lesson: Lesson) {
+/** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
+function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
   const c = lesson.slides.find((x) => x.canvas?.task === 'card')?.canvas;
-  return c?.cardText && c.fromLabel ? { text: c.cardText, fromLabel: c.fromLabel, lesson: { number: lesson.number, title: lesson.title } } : undefined;
+  return c?.cardText && c.fromLabel ? { texts, cardText: c.cardText, fromLabel: c.fromLabel } : undefined;
 }
 
 function panelModeOf(slide: Slide): PanelMode {
@@ -446,7 +446,7 @@ function SlideView({
         stepAt={slide.offscreen.stepAt}
         note={slide.offscreen.parentNote}
         moreNotes={slide.offscreen.moreNotes}
-        printCard={slide.offscreen.printCard ? printCardOf(lesson) : undefined}
+        printCard={slide.offscreen.printCard ? printCardOf(lesson, slide.offscreen.printCard) : undefined}
         reached={n.reached}
         all={n.lineDone}
         read={panelRead}

@@ -71,7 +71,7 @@ const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 // «‖» (bubble split) is not part of the words.
 const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
-const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d) \| ([^|]+) \| (.+?) \|$/gm)]
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
 const screenFixes = [];
@@ -84,6 +84,12 @@ const dice = (a, b) => {
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
   'اضغط المربع ليتحوّل من 0 إلى 1.',
+  // 2.2 s2 and 2.3 s1, founder (6 Dec 2026): PR #15 put the old doc wording back; until the doc is fixed.
+  'هكذا يستطيع الجميع أن يقرأ ما نكتب.',
+  'نحتاج أن نرتّب أعمالنا على الكمبيوتر، كما ترتّبون غرفتكم.',
+  // 3.4 s7, founder (6 Dec 2026): Salma told Grandma Noor, as in lesson 3.1; until the doc is updated.
+  'أخبرت سلمى جدتها، فحظرت الجدة المرسل، وأبلغت عنه.',
+  'أحسنتِ يا سلمى. الحارس الحقيقي هو من يطلب المساعدة.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
 function screenText(boards, text, where) {
@@ -717,7 +723,17 @@ for (const file of stagingFiles) {
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
         // a print button for the child's card (staging; 2.4: «اطبع بطاقتك مع أحد والديك»)
-        ...(st.printCard ? { printCard: true } : {}),
+        ...(st.printCard
+          ? {
+              // texts from the doc's «نصوص الشاشة»: the button (L24-09) and the print sheet (board Print-Card)
+              printCard: {
+                button: screenRow(base.board, 'زر'),
+                title: screenRow(['Print-Card'], 'عنوان ورقة الطباعة'),
+                artist: screenRow(['Print-Card'], 'فوق اسم الطفل'),
+                footer: screenRow(['Print-Card'], 'سطر في أسفل الورقة'),
+              },
+            }
+          : {}),
         // Lines read along in the panel (the instruction with the steps), from `panelFrom` on; the
         // reaction («بعد الخطوات») is said first, in the bubble (CLAUDE.md §8).
         panelFrom: 0,

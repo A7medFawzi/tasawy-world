@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { CharacterImage, Line } from '@/lib/lesson-types';
 import { characterSrc, isImageLoaded, loadImage } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
@@ -31,6 +31,20 @@ export function TopBar({
   // the furthest slide the child may open: the first one not finished yet
   const reach = done.findIndex((d) => !d);
   const canGo = (i: number) => i !== index && (reach < 0 || i <= reach);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', away, true);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away, true);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  useEffect(() => setOpen(false), [index]);
   return (
     <header className={styles.topBar}>
       <button type="button" className={styles.roundButton} aria-label="خروج من الدرس" onClick={onExit}>
@@ -42,22 +56,39 @@ export function TopBar({
         <span className={styles.lessonChip}>{`الدرس ${lessonNumber(number)}`}</span>
         <h1 className={styles.lessonTitle}>{title}</h1>
       </div>
-      {/* One dot per slide; a finished slide's dot opens it again (founder, 6 Dec 2026). */}
-      <nav className={styles.dots} aria-label="شرائح الدرس">
-        {Array.from({ length: total }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={styles.dotButton}
-            aria-label={`الشريحة ${toArabicDigits(i + 1)} من ${toArabicDigits(total)}`}
-            aria-current={i === index ? 'step' : undefined}
-            aria-disabled={!canGo(i) || undefined}
-            onClick={() => canGo(i) && onGo(i)}
-          >
-            <span className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
-          </button>
-        ))}
-      </nav>
+      {/* The dots as on the boards. Tapping them opens one big numbered circle per slide below:
+          a finished slide opens again (founder, 6 Dec 2026). */}
+      <div className={styles.dotsBox} ref={box}>
+        <button
+          type="button"
+          className={styles.dots}
+          aria-label={`شرائح الدرس: الشريحة ${toArabicDigits(index + 1)} من ${toArabicDigits(total)}`}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {Array.from({ length: total }, (_, i) => (
+            <span key={i} className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
+          ))}
+        </button>
+        {open && (
+          <nav className={styles.slidePicker} aria-label="شرائح الدرس">
+            {Array.from({ length: total }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={styles.slidePick}
+                data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'}
+                aria-label={`الشريحة ${toArabicDigits(i + 1)} من ${toArabicDigits(total)}`}
+                aria-current={i === index ? 'step' : undefined}
+                aria-disabled={!canGo(i) || undefined}
+                onClick={() => canGo(i) && onGo(i)}
+              >
+                {toArabicDigits(i + 1)}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
     </header>
   );
 }
@@ -448,5 +479,75 @@ export function TapCue({ drag }: { drag?: boolean } = {}) {
         <path d="M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14z" />
       </svg>
     </span>
+  );
+}
+
+/* ---------- Drawing-tool icons (2.4): coloured, shaped like the real tools ---------- */
+
+export type PaintTool = 'brush' | 'eraser' | 'bucket' | 'shapes' | 'undo' | 'circle' | 'square' | 'triangle' | 'star';
+export const PAINT_TOOLS = new Set<string>(['brush', 'eraser', 'bucket', 'shapes', 'undo', 'circle', 'square', 'triangle', 'star']);
+
+/**
+ * Our own drawings of the familiar paint-program tools (a pencil, an eraser, a paint bucket, shapes,
+ * an undo arrow), in brand colours. Used the same in the explanation slide and in the toolbar, so
+ * the child finds in the tools the picture they learnt.
+ */
+export function PaintIcon({ tool, size = 28 }: { tool: PaintTool; size?: number }) {
+  const deep = '#240F60';
+  const body: Record<PaintTool, ReactNode> = {
+    // a yellow pencil, pink eraser end, silver band, wooden tip and graphite point
+    brush: (
+      <g transform="rotate(45 16 16)">
+        <rect x="12" y="1.5" width="8" height="5" rx="1.6" fill="#F27BA8" stroke={deep} strokeWidth="1.4" />
+        <rect x="12" y="6.5" width="8" height="3" fill="#CFC8DC" stroke={deep} strokeWidth="1.4" />
+        <rect x="12" y="9.5" width="8" height="13" fill="#FFBE21" stroke={deep} strokeWidth="1.4" />
+        <path d="M12 22.5h8L16 30z" fill="#FFE2B8" stroke={deep} strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M14.6 27.2L16 30l1.4-2.8z" fill={deep} />
+      </g>
+    ),
+    // a two-colour block eraser, tilted, with a little rubbed line
+    eraser: (
+      <>
+        <g transform="rotate(-35 16 15)">
+          <rect x="5" y="9" width="22" height="11" rx="2.5" fill="#F27BA8" stroke={deep} strokeWidth="1.4" />
+          <rect x="5" y="9" width="9" height="11" rx="2.5" fill="#7CC3EA" stroke={deep} strokeWidth="1.4" />
+        </g>
+        <path d="M5 28.5h13" stroke="#B9AFCB" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+    // a tipped paint bucket pouring a purple drop
+    bucket: (
+      <>
+        <g transform="rotate(-30 14 17)">
+          <path d="M6 10h16l-2 16a2 2 0 01-2 1.8H10A2 2 0 018 26z" fill="#EDE6F9" stroke={deep} strokeWidth="1.4" strokeLinejoin="round" />
+          <ellipse cx="14" cy="10" rx="8" ry="2.6" fill="#6D2EC1" stroke={deep} strokeWidth="1.4" />
+          <path d="M8 10c0-5 12-5 12 0" fill="none" stroke={deep} strokeWidth="1.4" />
+        </g>
+        <path d="M27 17c1.8 2.8 2.6 4.4 2.6 5.6a2.6 2.6 0 01-5.2 0c0-1.2.8-2.8 2.6-5.6z" fill="#6D2EC1" stroke={deep} strokeWidth="1.2" />
+      </>
+    ),
+    // a circle, a square and a triangle, in three colours
+    shapes: (
+      <>
+        <circle cx="21.5" cy="9.5" r="6" fill="#FFBE21" stroke={deep} strokeWidth="1.4" />
+        <rect x="3.5" y="16" width="11" height="11" rx="1.5" fill="#7CC3EA" stroke={deep} strokeWidth="1.4" />
+        <path d="M22 16.5l7 11.5H15z" fill="#4CB36B" stroke={deep} strokeWidth="1.4" strokeLinejoin="round" />
+      </>
+    ),
+    undo: (
+      <>
+        <path d="M11 8L5 14l6 6" fill="none" stroke="#6D2EC1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 14h12a7 7 0 010 14h-4" fill="none" stroke="#6D2EC1" strokeWidth="3" strokeLinecap="round" />
+      </>
+    ),
+    circle: <circle cx="16" cy="16" r="10" fill="#FFF3CF" stroke={deep} strokeWidth="2" />,
+    square: <rect x="6" y="6" width="20" height="20" rx="2" fill="#DDF0FB" stroke={deep} strokeWidth="2" />,
+    triangle: <path d="M16 5l11.5 21h-23z" fill="#DDF3E3" stroke={deep} strokeWidth="2" strokeLinejoin="round" />,
+    star: <path d="M16 3.5l3.5 7.6 8.2.9-6.1 5.6 1.7 8.1L16 21.6l-7.3 4.1 1.7-8.1-6.1-5.6 8.2-.9z" fill="#FFE8A3" stroke={deep} strokeWidth="2" strokeLinejoin="round" />,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      {body[tool]}
+    </svg>
   );
 }

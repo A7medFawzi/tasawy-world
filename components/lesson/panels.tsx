@@ -5,9 +5,9 @@ import { createPortal } from 'react-dom';
 import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
-import { CheckIcon, LampGrid, ReplayIcon } from './parts';
+import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
 import { PixelGrid } from './activities';
-import { currentCard, savedCard } from './activities2';
+import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -635,6 +635,13 @@ function FileSheet() {
 function ItemImage({ image, big }: { image?: string; big?: boolean }) {
   const sized = usePropStyle(image);
   if (!image) return null;
+  if (image.startsWith('icon:') && PAINT_TOOLS.has(image.slice(5))) {
+    return (
+      <span className={styles.itemIcon} aria-hidden="true">
+        <PaintIcon tool={image.slice(5) as PaintTool} size={44} />
+      </span>
+    );
+  }
   if (image.startsWith('icon:')) {
     const d = ICONS[image.slice(5)];
     return (
@@ -918,7 +925,8 @@ export function OffscreenPanel({
   /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
   moreNotes?: ParentNote[];
   /** «اطبع بطاقتك»: the welcome card's printed line and its «من:» label (2.4). */
-  printCard?: { text: string; fromLabel: string; lesson: { number: string; title: string } };
+  /** «اطبع بطاقتك» beside step 1, and its print sheet (2.4). */
+  printCard?: { texts: PrintTexts; cardText: string; fromLabel: string };
   reached: number;
   all: boolean;
   /** The voice in the panel, or null when no panel line is being read. */
@@ -972,10 +980,10 @@ export function OffscreenPanel({
             <span>
               <PanelWords text={s} current={stepState(i)} />
             </span>
+            {i === 0 && printCard && <PrintCardButton {...printCard} />}
           </Appear>
         ))}
       </ol>
-      {printCard && all && <PrintCard {...printCard} />}
       {note && (
         // The parent note comes last, after the last step has been read.
         <Appear on={all} className={styles.parentNote}>
@@ -1160,15 +1168,19 @@ export function UnitClosingCard({
   );
 }
 
+/** The texts of «اطبع بطاقتك» and its sheet (doc «نصوص الشاشة», L24-09 and Print-Card). */
+export type PrintTexts = { button: string | null; title: string | null; artist: string | null; footer: string | null };
+
 /**
- * «اطبع بطاقتك» (2.4, take-home slide): prints the child's welcome card alone on the page, large,
- * never the slide. Printing stays on this device; nothing is sent anywhere.
+ * «اطبع بطاقتك» (2.4 take-home slide, beside step 1). Disabled until the child has saved a card.
+ * It prints the sheet of board Print-Card (A4 portrait) with the browser's own print dialog:
+ * printing is local, nothing is sent. The card comes from this device's storage (guest mode).
  */
-function PrintCard({ text, fromLabel, lesson }: { text: string; fromLabel: string; lesson: { number: string; title: string } }) {
+function PrintCardButton({ texts, cardText, fromLabel }: { texts: PrintTexts; cardText: string; fromLabel: string }) {
   const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
-  useEffect(() => setCard(currentCard()), []);
-  if (!card) return null;
+  useEffect(() => setCard(savedCard()), []);
   const print = () => {
+    if (!card) return;
     document.body.dataset.print = 'card';
     const done = () => {
       delete document.body.dataset.print;
@@ -1179,32 +1191,62 @@ function PrintCard({ text, fromLabel, lesson }: { text: string; fromLabel: strin
   };
   return (
     <>
-      <button type="button" className={styles.printChip} onClick={print}>
+      <button type="button" className={styles.printChip} data-step-button="" aria-disabled={!card || undefined} onClick={print} data-missing={texts.button ? undefined : 'TODO(content)'}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
           <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
         </svg>
-        اطبع بطاقتك
+        {texts.button}
       </button>
-      {createPortal(
-        <div className={styles.printSheet} data-testid="print-card" aria-hidden="true">
-          <header className={styles.printHead}>
-            <img src="/art/brand/logo_h.webp" alt="" />
-            <span>{`الدرس ${lessonNumber(lesson.number)}: ${lesson.title}`}</span>
-          </header>
-          {/* TODO(content): a line saying this is the card the child drew on the computer (founder to word it) */}
-          <div className={styles.printCardFace}>
-            <div className={styles.printDrawing}>
-              <img src={card.image} alt="" />
-            </div>
-            <p className={styles.printCardText}>{text}</p>
-            <p className={styles.printCardFrom}>
-              {fromLabel} {card.from && <b>{card.from}</b>}
-            </p>
-          </div>
-        </div>,
-        document.body,
-      )}
+      {card && createPortal(<PrintSheet texts={texts} card={card} cardText={cardText} fromLabel={fromLabel} />, document.body)}
     </>
+  );
+}
+
+const STAR = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z';
+
+/** Board Print-Card (905 × 1280 = A4 portrait), shown only in print. */
+function PrintSheet({ texts, card, cardText, fromLabel }: { texts: PrintTexts; card: { image: string; from?: string }; cardText: string; fromLabel: string }) {
+  const date = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  // Guest mode has no display name: the line stays empty for the child to sign by hand.
+  // With accounts this is the child's display name, never the certificate name (CLAUDE.md §3.5).
+  const displayName: string | null = null;
+  return (
+    <div className={styles.printSheet} data-testid="print-card" aria-hidden="true">
+      <div className={styles.printTop}>
+        <img src="/art/brand/logo_h.webp" alt="" />
+        <span>{date}</span>
+      </div>
+      <h1 className={styles.printTitle}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={STAR} fill="#FFBE21" />
+        </svg>
+        {texts.title}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={STAR} fill="#FFBE21" />
+        </svg>
+      </h1>
+      <div className={styles.printCardFace}>
+        <div className={styles.printDrawing}>
+          <img src={card.image} alt="" />
+        </div>
+        <p className={styles.printCardText}>{cardText}</p>
+        <p className={styles.printCardFrom}>
+          {fromLabel} {card.from && <b>{card.from}</b>}
+        </p>
+      </div>
+      <div className={styles.printSign}>
+        <div>
+          <span className={styles.printArtist}>{texts.artist}</span>
+          <span className={styles.printName}>{displayName}</span>
+        </div>
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" className={styles.printMedal}>
+          <circle cx="60" cy="52" r="40" fill="#FFF3CF" stroke="#FFBE21" strokeWidth="6" />
+          <path d="M60 30l7 15 16 1.4-12 10.6 3.7 15.8L60 64.5 45.3 72.8 49 57 37 46.4l16-1.4z" fill="#FFBE21" />
+          <path d="M38 84l-10 30 16-8 10 12 8-28M82 84l10 30-16-8-10 12-8-28" fill="#6D2EC1" />
+        </svg>
+      </div>
+      <p className={styles.printFooter}>{texts.footer}</p>
+    </div>
   );
 }
 

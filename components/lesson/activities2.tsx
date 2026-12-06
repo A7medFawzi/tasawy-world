@@ -6,7 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { mixed } from '@/lib/mix';
 import { playChime, playTap } from '@/engine/sound';
 import { scaled } from '@/engine/timing';
-import { CheckIcon, TapCue } from './parts';
+import { CheckIcon, PaintIcon, TapCue, type PaintTool } from './parts';
 import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
 
@@ -925,11 +925,6 @@ function saveCardOnDevice(name: string, folder: string) {
   }
 }
 
-/** The card made in this visit (in memory), else the one saved on this device, or null. */
-export function currentCard(): { image: string; from?: string } | null {
-  return cardImage ? { image: cardImage, from: cardFrom } : savedCard();
-}
-
 export function savedCard(): { name: string; image: string; from?: string } | null {
   try {
     const raw = window.localStorage.getItem(CARD_KEY);
@@ -1274,9 +1269,9 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
           <div className={styles.toolbar} role="toolbar" aria-label="أدوات الرسم" aria-orientation="vertical">
             {canvas.task === 'undo' &&
               // Board L24-03: the whole toolbar is there; only «التراجع» is lit, the others wait.
-              UNDO_TOOLBAR.map(([name, d]) => (
+              UNDO_TOOLBAR.map(([name, icon]) => (
                 <button key={name} type="button" className={styles.toolButton} aria-label={name} aria-disabled="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
+                  <PaintIcon tool={icon} size={30} />
                 </button>
               ))}
             {canvas.task !== 'undo' &&
@@ -1358,28 +1353,14 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
   );
 }
 
-/** Board L24-03 toolbar icons (from the design source, never from user input). */
-const UNDO_TOOLBAR: [string, string][] = [
-  ['الفرشاة', '<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>'],
-  ['الممحاة', '<path d="M4 15l9-9 7 7-7 7H8z"/><path d="M9 11l6 6M8 20h12"/>'],
-  ['دلو التلوين', '<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14c1 1.6 1.5 2.6 1.5 3.3a1.5 1.5 0 01-3 0c0-.7.5-1.7 1.5-3.3z"/>'],
-  ['الأشكال', '<circle cx="8" cy="8" r="4"/><rect x="12" y="12" width="8" height="8" rx="1"/>'],
+/** Board L24-03: the whole toolbar is shown on the undo slide; only «التراجع» is lit. */
+const UNDO_TOOLBAR: [string, PaintTool][] = [
+  ['الفرشاة', 'brush'],
+  ['الممحاة', 'eraser'],
+  ['دلو التلوين', 'bucket'],
+  ['الأشكال', 'shapes'],
 ];
 
 function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
-  const d: Record<string, string> = {
-    brush: 'M4 20c2 0 4-1 4-3a2 2 0 10-4 0M8 17L19 6a2 2 0 00-3-3L5 14',
-    eraser: 'M7 20h10M5 15l8-8 5 5-6 6H8z',
-    bucket: 'M5 11l7-7 7 7-7 7zM19 15s2 2 2 3a2 2 0 01-4 0c0-1 2-3 2-3',
-    circle: 'M12 4a8 8 0 100 16 8 8 0 000-16z',
-    square: 'M5 5h14v14H5z',
-    triangle: 'M12 4l8.5 15h-17z',
-    star: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z',
-    undo: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3',
-  };
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d[tool]} />
-    </svg>
-  );
+  return <PaintIcon tool={tool} size={30} />;
 }

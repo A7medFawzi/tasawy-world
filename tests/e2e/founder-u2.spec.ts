@@ -416,9 +416,11 @@ test('2.4 s9: «اطبع بطاقتك» prints only the child\'s card, with the 
   const sheet = page.getByTestId('print-card');
   await expect(sheet).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
   await expect(sheet).toContainText('من: نجمة تجربة');
-  // the Tasawy logo and the lesson at the top; the whole drawing area in its frame
-  await expect(sheet.locator('header img')).toHaveAttribute('src', '/art/brand/logo_h.webp');
-  await expect(sheet.locator('header')).toContainText('أرسم بالكمبيوتر');
+  // board Print-Card: the logo, the pride title, «الرسّام», the footer line
+  await expect(sheet.locator('img').first()).toHaveAttribute('src', '/art/brand/logo_h.webp');
+  await expect(sheet).toContainText('رسمتُ هذه البطاقة بنفسي على الكمبيوتر!');
+  await expect(sheet).toContainText('الرسّام');
+  await expect(sheet).toContainText('من درس «أرسم بالكمبيوتر» في عالم تساوي');
   // the sheet only shows in print
   await expect(sheet).toBeHidden();
   await page.emulateMedia({ media: 'print' });
@@ -426,11 +428,10 @@ test('2.4 s9: «اطبع بطاقتك» prints only the child\'s card, with the 
   await expect(page.getByTestId('stage')).toBeHidden();
 });
 
-test('2.4 s9: no print button when there is no card on this device', async ({ page }) => {
+test('2.4 s9: the print button is disabled when there is no saved card on this device', async ({ page }) => {
   await openAt(page, 'L1-U2-2.4', 's9');
-  await expect(page.locator('[data-line-done="true"]').first()).toBeAttached({ timeout: 20_000 });
-  await expect(page.getByText('ملاحظة للأهل:')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'اطبع بطاقتك' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'اطبع بطاقتك' })).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
+  await expect(page.getByTestId('print-card')).toHaveCount(0);
 });
 
 test('2.4 s5: the card has a triangle and a star too, and the bucket fills them', async ({ page }) => {

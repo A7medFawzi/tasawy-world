@@ -91,21 +91,26 @@
   font: 800 26px/1.2 var(--font-kids-heading);
   color: var(--tasawi-deep);
 }
+.dotsBox { position: relative; margin-inline-start: auto; }
 .dots {
-  margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 7px;
+  border: 0;
+  cursor: pointer;
   background: var(--tasawi-white);
-  padding: 12px 4px;
+  padding: 12px 16px;
   border-radius: var(--radius-pill);
   box-shadow: 0 4px 0 var(--tasawi-border);
 }
-/* each dot is a button 48 × 56: at least 24 px on a phone, where the stage is shown at half size (WCAG 2.5.8); the pill keeps the board's height */
-.dotButton { display: grid; place-items: center; inline-size: 48px; block-size: 56px; margin-block: -21px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-pill); }
-.dotButton[aria-disabled='true'] { cursor: default; }
-.dotButton:not([aria-disabled]):not([aria-current]):hover .dot { transform: scale(1.3); }
-.dotButton:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: -8px; }
+.dots:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 3px; }
+/* the slide picker: 48 px circles, at least 24 px on a phone where the stage is half size (WCAG 2.5.8) */
+.slidePicker { position: absolute; top: calc(100% + 14px); inset-inline-end: 0; z-index: 20; display: flex; gap: 8px; padding: 12px; background: var(--tasawi-white); border-radius: 30px; box-shadow: 0 6px 0 var(--tasawi-border), 0 18px 40px rgba(36, 15, 96, 0.16); }
+.slidePick { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; font: 800 20px var(--font-ar); cursor: pointer; background: var(--tasawi-purple); color: #fff; box-shadow: 0 3px 0 var(--tasawi-deep); }
+.slidePick[data-state='current'] { background: var(--tasawi-white); color: var(--tasawi-purple); box-shadow: inset 0 0 0 3px var(--tasawi-purple); }
+.slidePick[data-state='todo'] { background: var(--tasawi-lilac); color: var(--tasawi-muted); box-shadow: none; }
+.slidePick[aria-disabled='true'] { cursor: default; }
+.slidePick:focus-visible { outline: 3px solid var(--tasawi-gold); outline-offset: 2px; }
 .dot { display: block; width: 14px; height: 14px; border-radius: var(--radius-pill); background: var(--tasawi-border); transition: width 0.3s, transform 0.15s; }
 .dot[data-state='done'] { background: var(--tasawi-purple); }
 .dot[data-state='current'] { width: 34px; background: var(--tasawi-purple); }
@@ -703,8 +708,8 @@
   box-shadow: 0 2px 6px rgba(36, 15, 96, 0.18);
   z-index: 1;
 }
-/* the drawing sits in its own small frame, like the dashed drawing area of the card it came from */
-.doorCard > img { flex: none; inline-size: 100%; block-size: 50px; object-fit: contain; background: #fff; border: 1px dashed #CFC4E3; border-radius: 4px; box-sizing: border-box; }
+/* the drawing in a small frame with the drawing area's own 520 × 300 ratio: the whole drawing, no empty bands */
+.doorCard > img { flex: none; block-size: 54px; inline-size: auto; aspect-ratio: 520 / 300; object-fit: fill; background: #fff; border: 1px dashed #CFC4E3; border-radius: 4px; box-sizing: border-box; }
 .doorCard:not([data-drawn]) .doorCardText { margin-block-start: auto; }
 .doorCardText { font: 800 10.5px/1.2 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
 /* «من:» and the nickname on their own line at the card's end corner, a little apart from the text */
@@ -801,23 +806,43 @@
 @media print {
   .topBar, .next, .closingButtons, .columnTop, .figure, .plate, .background, .veil { display: none !important; }
 }
-/* «اطبع بطاقتك»: only the welcome card, large and centred on the page (2.4) */
+/* «اطبع بطاقتك» (2.4): board Print-Card, 905 × 1280 design px = A4 portrait; --u is one design px */
 .printSheet { display: none; }
 @media print {
-  /* no browser header or footer (page title, date, link): the sheet has its own margins */
-  @page { margin: 0; }
+  /* A4 portrait, no margins: no browser header or footer (title, date, link); one page */
+  @page { size: A4 portrait; margin: 0; }
+  :global(body[data-print='card']) { background: #fff !important; }
   :global(body[data-print='card']) > *:not(.printSheet) { display: none !important; }
-  :global(body[data-print='card']) > .printSheet { display: flex; flex-direction: column; align-items: center; gap: 10mm; box-sizing: border-box; min-block-size: 100vh; padding: 14mm 12mm; background: #fff; }
+  :global(body[data-print='card']) > .printSheet { display: block; }
 }
-.printHead { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8mm; padding-block-end: 5mm; border-bottom: 2px solid var(--tasawi-border); font: 700 18px var(--font-ar); color: var(--tasawi-deep); }
-.printHead img { block-size: 16mm; inline-size: auto; }
-.printCardFace { box-sizing: border-box; inline-size: 100%; display: flex; flex-direction: column; align-items: center; gap: 6mm; padding: 8mm; background: #FFFBF2; border: 6px solid var(--tasawi-gold); border-radius: 24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-/* the drawing as the child saw it: the whole drawing area, same 520×300 ratio, dashed frame */
-.printDrawing { inline-size: 100%; aspect-ratio: 520 / 300; box-sizing: border-box; background: #fff; border: 2px dashed #CFC4E3; border-radius: 16px; overflow: hidden; }
+.printSheet {
+  --u: calc(210mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 210mm; block-size: 296mm; overflow: hidden;
+  background: #fff; font-family: var(--font-ar); color: var(--tasawi-ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.printTop { position: absolute; top: calc(56 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
+.printTop img { block-size: calc(52 * var(--u)); inline-size: auto; }
+.printTop span { font: 500 calc(18 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+.printTitle { position: absolute; top: calc(150 * var(--u)); inset-inline: calc(60 * var(--u)); margin: 0; display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--u)); font: 800 calc(38 * var(--u))/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printTitle svg { inline-size: calc(30 * var(--u)); block-size: calc(30 * var(--u)); flex: none; }
+.printCardFace { position: absolute; top: calc(262 * var(--u)); inset-inline: calc(60 * var(--u)); box-sizing: border-box; background: #FFFBF2; border: calc(6 * var(--u)) solid var(--tasawi-gold); border-radius: calc(38 * var(--u)); padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(30 * var(--u)); }
+/* the whole drawing area as the child saw it: the drawing's own 520 × 300 ratio, so no empty bands */
+.printDrawing { aspect-ratio: 520 / 300; box-sizing: border-box; background: #fff; border: calc(3 * var(--u)) dashed #B9AFCB; border-radius: calc(22 * var(--u)); overflow: hidden; }
 .printDrawing img { display: block; inline-size: 100%; block-size: 100%; }
-.printCardText { margin: 0; font: 800 34px/1.3 var(--font-kids-heading); color: var(--tasawi-deep); text-align: center; }
-.printCardFrom { margin: 0; align-self: flex-end; font: 700 26px/1.4 var(--font-ar); color: var(--tasawi-muted); }
-.printCardFrom b { color: var(--tasawi-purple); font-weight: 800; }
+.printCardText { margin: calc(26 * var(--u)) 0 0; text-align: center; font: 800 calc(34 * var(--u))/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printCardFrom { margin: calc(10 * var(--u)) calc(6 * var(--u)) 0; font: 700 calc(26 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+.printCardFrom b { color: var(--tasawi-purple); font-weight: 700; }
+.printSign { position: absolute; top: calc(990 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
+.printArtist { display: block; margin-block-end: calc(14 * var(--u)); font: 700 calc(20 * var(--u))/1.4 var(--font-ar); color: var(--tasawi-muted); }
+/* the display name; empty in guest mode, a line to sign by hand */
+.printName { display: inline-block; box-sizing: border-box; min-inline-size: calc(260 * var(--u)); min-block-size: calc(48 * 1.7 * var(--u)); padding: 0 calc(4 * var(--u)) calc(4 * var(--u)); border-bottom: calc(4 * var(--u)) solid var(--tasawi-gold); font: 800 calc(48 * var(--u))/1.7 var(--font-kids-heading); color: var(--tasawi-deep); }
+.printMedal { inline-size: calc(120 * var(--u)); block-size: calc(120 * var(--u)); }
+.printFooter { position: absolute; bottom: calc(48 * var(--u)); inset-inline: calc(60 * var(--u)); margin: 0; text-align: center; font: 500 calc(17 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
+
+/* the print button sits beside step 1; disabled (no saved card yet) it is grey */
+.steps li .printChip { margin-inline-start: auto; flex: none; }
+.printChip[aria-disabled='true'] { background: #EEEAF3; border-color: #D9D3E4; color: var(--tasawi-muted); cursor: not-allowed; }
 
 /* =================== unit 2 activities =================== */
 
