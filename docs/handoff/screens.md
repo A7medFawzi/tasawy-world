@@ -352,6 +352,7 @@ _الدرس 4.5: روتيني خوارزمية — 9 شرائح (ختام الو
 |---|---|---|---|
 | 1 | `Cert-A` | التصميم أ — رسمي كلاسيكي (غير معتمد) | REJECTED (kept for history) |
 | 2 | `Cert-B` | التصميم ب — المعتمد | APPROVED certificate |
+| 2b | `Cert-Guest` | التصميم ب: نسخة الضيف (تذكارية) | APPROVED (guest mode) |
 | 3 | `Verify-1-Valid` | التحقق: شهادة صحيحة | APPROVED |
 | 4 | `Verify-2-Hidden` | التحقق: صحيحة والاسم مخفي | APPROVED |
 | 5 | `Verify-3-NotFound` | التحقق: غير موجودة | APPROVED |
