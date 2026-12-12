@@ -138,12 +138,15 @@ test('the progress dots open a finished slide again, but never skip ahead', asyn
   await expect(slideNow(page)).toHaveAccessibleName(/الشريحة ٢ من/);
 });
 
+// TODO(founder): all 18 Level 1 lessons now have content, so no lesson is "not ready" any more.
+// Re-enable the last two lines (point them at a lesson without a content file) when Level 2 is added.
 test('the map opens the current lesson; a lesson whose content is not ready stays closed', async ({ page }) => {
   await page.goto('/map/1');
   await page.getByRole('button', { name: /الدرس .*١-١.*الدرس الحالي/ }).click();
   await expect(page).toHaveURL(/\/lesson\/L1-U1-1\.1$/);
-  await page.goto('/map/1?demo=L1-U4-4.5'); // unit 4 arrives in the next part of step 3
-  await expect(page.getByRole('button', { name: /٤-٥/ })).toHaveAttribute('aria-disabled', 'true');
+  // TODO: not-ready state (no target while every L1 lesson has content)
+  // await page.goto('/map/1?demo=<lesson without content>');
+  // await expect(page.getByRole('button', { name: /<lesson label>/ })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('exit returns to the map', async ({ page }) => {
