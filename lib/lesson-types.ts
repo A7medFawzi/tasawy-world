@@ -5,7 +5,7 @@
 
 export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'salma-adam' | 'adam-salma';
 
-export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing';
+export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing' | 'level-closing';
 
 export interface Line {
   speaker: Speaker;
@@ -46,7 +46,7 @@ export interface CharacterImage {
   writing?: { text: string; box: [number, number, number, number] };
 }
 
-export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac';
+export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac' | 'orange';
 
 export interface PanelItem {
   label: string;
@@ -68,7 +68,7 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat';
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -113,6 +113,12 @@ export interface Panel {
   /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
   latin?: string;
   imageAlt?: string;
+  /** repeat (L45-03): the long way it replaces, struck through («أقفز، أقفز، أقفز»). */
+  strike?: { text: string; at: number };
+  /** repeat (L45-03): Sawi doing the step, once per repeat. */
+  times?: { count: number; image: string; at: number };
+  /** repeat (L45-03): the condition / repetition contrast strip. */
+  contrast?: { label: string; ask: string | null; text: string | null; tone: 'orange' | 'mint'; at: number }[];
 }
 
 export interface QuizOption {
@@ -226,6 +232,26 @@ export interface Debug {
   /** s4: hints in order, one per failed run; after them the wrong arrow is coloured. */
   hints?: Line[];
   success: Line | null;
+}
+
+/** routine (4.5 s4): a card of the morning routine. */
+export interface RoutineCard {
+  id: string;
+  kind: 'step' | 'condition' | 'repeat';
+  text: string;
+  /** repeat: how many times; condition: the card wears the coat only when it is cold. */
+  times?: number;
+  /** The first and the last step of any accepted routine (scripts: «الاستيقاظ أولاً والخروج آخراً»). */
+  role?: 'first' | 'last';
+}
+
+/** routine (4.5 s4): build a routine from step, condition and repeat cards, then run it. */
+export interface Routine {
+  prompt: string | null;
+  cards: RoutineCard[];
+  /** Said after a good run when it is cold (the condition card ran). */
+  success: Line | null;
+  retry: Line | null;
 }
 
 export interface Order {
@@ -389,7 +415,7 @@ export interface Slide {
   sceneCards?: SceneCard[];
   /** Props drawn in a scene (L41-01: the closed bread bag and cheese box), in design px. */
   sceneProps?: { src: string; alt: string; left: number; top: number; height: number; rotate?: number }[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid' | 'debug';
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid' | 'debug' | 'routine';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
@@ -398,6 +424,7 @@ export interface Slide {
   builder?: Builder;
   grid?: Grid;
   debug?: Debug;
+  routine?: Routine;
   typing?: Typing;
   files?: Files;
   canvas?: Canvas;
@@ -421,6 +448,10 @@ export interface Slide {
   };
   progressLine?: ProgressLine;
   closing?: { summary: string | null };
+  /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
+  levelClosing?: { level: number };
+  /** Board L45-08: the unit badge card placed in a scene (design px). */
+  badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
     summary: string | null;
     layout: 'wide' | 'tall';

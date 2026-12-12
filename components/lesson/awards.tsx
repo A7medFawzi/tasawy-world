@@ -1,0 +1,263 @@
+'use client';
+
+import { useEffect, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import type { Level, Unit } from '@/lib/content-types';
+import { getLevel, getUnitsForLevel } from '@/lib/content';
+import { toArabicDigits } from '@/lib/arabic';
+import { completedLessonIds, loadProgress } from '@/engine/progress';
+import styles from './awards.module.css';
+
+/*
+ * Unit badge sheets (boards Badge-U1…U4, A4 portrait) and the level certificate (board Cert-B,
+ * A4 landscape): activities.md §3. Both print with the browser's own dialog, from this device only;
+ * nothing is sent. Guest mode has no name and no server record, so the name line stays empty (to be
+ * written by hand), and the certificate has no ID or QR code: those come with accounts (step 5).
+ */
+
+const LEVEL_NAMES: Record<number, string> = { 1: 'المستوى الأول' };
+
+function today(): string {
+  return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+}
+
+function levelOf(unit: Unit): { level: Level; units: Unit[] } {
+  const level = getLevel(unit.level)!;
+  return { level, units: getUnitsForLevel(level) };
+}
+
+/** Units whose lessons are all complete on this device, plus `also` (the unit being closed now). */
+function earnedUnits(units: Unit[], also?: string): Set<string> {
+  const done = completedLessonIds(loadProgress());
+  return new Set(units.filter((u) => u.id === also || u.lessons.every((l) => done.has(l.id))).map((u) => u.id));
+}
+
+/** Prints one sheet: it is put in the page only for printing (body[data-print] hides everything else). */
+function usePrint(kind: 'badge' | 'certificate') {
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    document.body.dataset.print = kind;
+    const done = () => {
+      delete document.body.dataset.print;
+      setPrinting(false);
+    };
+    window.addEventListener('afterprint', done, { once: true });
+    // the sheet's images are in the page now; let them load before the dialog opens
+    const t = window.setTimeout(() => window.print(), 300);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('afterprint', done);
+    };
+  }, [printing, kind]);
+  return [printing, () => setPrinting(true)] as const;
+}
+
+function PrintIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
+    </svg>
+  );
+}
+
+/* ---------- badge sheet ---------- */
+
+const SPARKS: { left: number; top: number; size: number; color: string }[] = [
+  { left: 120, top: 330, size: 32, color: '#FFBE21' },
+  { left: 790, top: 300, size: 40, color: '#FFBE21' },
+  { left: 150, top: 600, size: 24, color: 'var(--unit)' },
+  { left: 760, top: 620, size: 28, color: 'var(--unit)' },
+  { left: 95, top: 470, size: 18, color: '#FE7101' },
+  { left: 820, top: 470, size: 20, color: '#FE7101' },
+];
+
+function Rays() {
+  // 24 rays around the badge, alternately lighter and darker (board Badge-U4)
+  return (
+    <svg className={styles.rays} viewBox="-300 -300 600 600" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i * 15 * Math.PI) / 180;
+        const w = (3.3 * Math.PI) / 180;
+        const p = (t: number) => `${(232 * Math.cos(t)).toFixed(1)},${(232 * Math.sin(t)).toFixed(1)}`;
+        return <polygon key={i} points={`0,0 ${p(a - w)} ${p(a + w)}`} fill="var(--unit)" opacity={i % 2 ? 0.16 : 0.08} />;
+      })}
+    </svg>
+  );
+}
+
+function BadgeSheet({ unit, text }: { unit: Unit; text: string | null }) {
+  const { level, units } = levelOf(unit);
+  const earned = earnedUnits(units, unit.id);
+  const n = units.findIndex((u) => u.id === unit.id) + 1;
+  return (
+    <div className={styles.badgeSheet} style={{ '--unit': unit.badge.color, '--tint': unit.badge.tint } as CSSProperties} data-testid="print-badge" aria-hidden="true">
+      <div className={styles.frameOuter} />
+      <div className={styles.frameInner} />
+      {SPARKS.map((s, i) => (
+        <svg key={i} className={styles.spark} style={{ left: `calc(${s.left} * var(--u))`, top: `calc(${s.top} * var(--u))`, width: `calc(${s.size} * var(--u))` }} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill={s.color} />
+        </svg>
+      ))}
+      <div className={styles.badgeBody}>
+        <img src="/art/brand/logo_h.webp" alt="" className={styles.badgeLogo} />
+        <span className={styles.unitPill}>{`${LEVEL_NAMES[unit.level] ?? ''} · الوحدة ${toArabicDigits(n)} · ${unit.sign}`}</span>
+        <div className={styles.badgeStage}>
+          <Rays />
+          <img src={unit.badge.image.src} alt="" className={styles.badgeBig} />
+        </div>
+        <span className={styles.gotLabel}>حصلت على شارة</span>
+        <h1 className={styles.badgeName}>{unit.badge.name}</h1>
+        <div className={styles.heroLine}>
+          <span />
+          بطل هذه الشارة
+          <span />
+        </div>
+        {/* Guest mode: no display name (accounts: the display name, never the certificate name). */}
+        <b className={styles.heroName} />
+        {text && <p className={styles.badgeText}>{text}</p>}
+        <div className={styles.badgeFoot}>
+          <div className={styles.badgeRow}>
+            {units.map((u) => (
+              <div key={u.id} data-earned={earned.has(u.id) || undefined}>
+                <img src={u.badge.image.src} alt="" />
+                <span>{u.badge.name}</span>
+              </div>
+            ))}
+          </div>
+          <div className={styles.badgeMeta}>
+            <span>{today()}</span>
+            <span>{`الشارة ${toArabicDigits(n)} من ${toArabicDigits(units.length)} في رحلة «${level.title}»`}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** «اطبع شارتك»: prints the unit's badge sheet (never the slide itself). */
+export function PrintBadgeButton({ unit, text, className }: { unit: Unit; text: string | null; className?: string }) {
+  const [printing, print] = usePrint('badge');
+  return (
+    <>
+      <button type="button" className={className} onClick={print}>
+        <PrintIcon />
+        اطبع شارتك
+      </button>
+      {printing && createPortal(<BadgeSheet unit={unit} text={text ?? unit.badge.text ?? null} />, document.body)}
+    </>
+  );
+}
+
+/* ---------- level certificate (board Cert-B, design B approved) ---------- */
+
+const CERT_TEXTS: Record<number, { reason: string; tag: string }> = {
+  1: {
+    reason:
+      'تقديرًا لإتمام رحلة «حيّ المستكشفين» بنجاح، وإتقان ١٨ درسًا في فهم مكوّنات الكمبيوتر وطريقة عمله، وحماية المعلومات الخاصة على الإنترنت، وحلّ المشكلات بالتفكير المنطقي خطوةً بخطوة.',
+    tag: 'مستكشف رقمي صغير… وخطوة كبيرة نحو المستقبل',
+  },
+};
+
+function Seal() {
+  const pts = Array.from({ length: 48 }, (_, i) => {
+    const r = i % 2 ? 45.3 : 50;
+    const a = (i * 7.5 * Math.PI) / 180;
+    return `${(55 + r * Math.cos(a)).toFixed(1)},${(55 + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  return (
+    <svg className={styles.seal} viewBox="0 0 110 110" aria-hidden="true">
+      <polygon points={pts} fill="#FFBE21" />
+      <circle cx="55" cy="55" r="39" fill="#6D2EC1" />
+      <circle cx="55" cy="55" r="34" fill="none" stroke="#FFE08A" strokeWidth="1.2" strokeDasharray="1.5 2.5" />
+      <path d="M55 36l5.6 11.5 12.6 1.8-9.1 8.9 2.2 12.6L55 64.9 43.7 70.8l2.2-12.6-9.1-8.9 12.6-1.8z" fill="#FFBE21" />
+    </svg>
+  );
+}
+
+/** The certificate face, 1280 × 905 design px; `--u` (one design px) is set by the container. */
+export function CertificateFace({ unit }: { unit: Unit }) {
+  const { level, units } = levelOf(unit);
+  const texts = CERT_TEXTS[level.level]!;
+  return (
+    <div className={styles.cert}>
+      <div className={styles.certBand}>
+        <span className={styles.certRing} />
+        <div className={styles.certLogo}>
+          <img src="/art/brand/logo_v.webp" alt="عالم تساوي" />
+        </div>
+        <div className={styles.certBadges}>
+          <span className={styles.certBadgesTitle}>
+            <i />
+            <b>{`الشارات ${units.length === 4 ? 'الأربع' : toArabicDigits(units.length)}`}</b>
+            <i />
+          </span>
+          <div className={styles.certBadgeGrid}>
+            {units.map((u) => (
+              <div key={u.id}>
+                <img src={u.badge.image.src} alt="" />
+                <span>{u.badge.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <span className={styles.certMotto}>عالم تساوي · تعلّم رقمي آمن للأطفال</span>
+      </div>
+      <div className={styles.certMain}>
+        <img src="/art/brand/logomark.webp" alt="" aria-hidden="true" className={styles.certWatermark} />
+        <span className={styles.certPill}>{`${LEVEL_NAMES[level.level] ?? ''} · ${level.title}`}</span>
+        <h1 className={styles.certTitle}>شهادة إتمام</h1>
+        <span className={styles.certRule} />
+        <div className={styles.certMiddle}>
+          <span className={styles.certIntro}>تفخر منصّة عالم تساوي بأن تمنح هذه الشهادة إلى</span>
+          {/* Guest mode: no certificate name yet; the line is left to be written by hand. */}
+          <b className={styles.certName} />
+          <p className={styles.certReason}>{texts.reason}</p>
+          <div className={styles.certTag}>
+            <span aria-hidden="true">★</span>
+            {texts.tag}
+          </div>
+        </div>
+        <div className={styles.certFoot}>
+          {/* The certificate ID and QR code need a server-signed record (accounts, step 5). */}
+          <span />
+          <div className={styles.certDate}>
+            <b>{today()}</b>
+            <span />
+            <small>تاريخ الإتمام</small>
+          </div>
+          <Seal />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The kid screen's preview (board L45-09): the certificate scaled into the panel. */
+export function CertificatePreview({ unit }: { unit: Unit }) {
+  return (
+    <div className={styles.certPreview} role="img" aria-label={`شهادة إتمام ${LEVEL_NAMES[unit.level] ?? ''}`}>
+      <CertificateFace unit={unit} />
+    </div>
+  );
+}
+
+/** «اطبع شهادتك»: prints the certificate alone, A4 landscape. There is no share button for kids. */
+export function PrintCertificateButton({ unit, className, disabled }: { unit: Unit; className?: string; disabled?: boolean }) {
+  const [printing, print] = usePrint('certificate');
+  return (
+    <>
+      <button type="button" className={className} aria-disabled={disabled || undefined} onClick={() => !disabled && print()}>
+        <PrintIcon />
+        اطبع شهادتك
+      </button>
+      {printing &&
+        createPortal(
+          <div className={styles.certSheet} data-testid="print-certificate" aria-hidden="true">
+            <CertificateFace unit={unit} />
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}

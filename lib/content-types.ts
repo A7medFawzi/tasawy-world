@@ -26,7 +26,16 @@ export interface Unit {
   place: string;
   /** Text on the wooden signpost of the level map (with light tashkeel). */
   sign: string;
-  badge: { id: string; name: string; image: ImageRef };
+  badge: {
+    id: string;
+    name: string;
+    image: ImageRef;
+    /** Printable badge sheet (activities.md §3): the unit's colour and its tint. */
+    color: string;
+    tint: string;
+    /** The sheet's sentence when the unit has no unit-closing summary (Unit 4, founder approved 4 Dec 2026). */
+    text?: string;
+  };
   lessons: LessonRef[];
 }
 

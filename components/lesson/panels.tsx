@@ -10,6 +10,9 @@ import { PixelGrid } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
 import { GridExample } from './grid';
+import { PrintBadgeButton } from './awards';
+import type { Unit } from '@/lib/content-types';
+import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
@@ -386,6 +389,77 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
       );
     case 'grid':
       return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} on={all || reached >= 0} /> : null;
+    case 'condition':
+      // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
+      return (
+        <div className={styles.explain}>
+          <KindHead panel={panel} kind="condition" />
+          {panel.card && (
+            <Appear on={on(0)} className={styles.kindCard} tone="orange">
+              <KeyWords text={panel.card} kind="condition" />
+            </Appear>
+          )}
+          <div className={styles.conditionCases}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.conditionCase}>
+                {i === 0 ? <CloudIcon size={70} /> : <SunIcon size={70} />}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+                <span className={styles.conditionCoat} data-no={i > 0 || undefined}>
+                  <img src={propSrc('prop_coat')} alt="" draggable={false} />
+                  {i > 0 && (
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#E5534B" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  )}
+                </span>
+                <b>{it.label}</b>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    case 'repeat':
+      // Board L45-03: the mint repeat card and the long way it replaces, Sawi doing it three times,
+      // then the condition / repetition contrast strip.
+      return (
+        <div className={styles.explain}>
+          <KindHead panel={panel} kind="repeat" />
+          <div className={styles.repeatRow}>
+            {panel.card && (
+              <Appear on={on(0)} className={styles.kindCard} tone="mint">
+                <KeyWords text={panel.card} kind="repeat" />
+              </Appear>
+            )}
+            {panel.strike && (
+              <Appear on={on(panel.strike.at)} className={styles.repeatStrike}>
+                <s>{panel.strike.text}</s>
+              </Appear>
+            )}
+          </div>
+          {panel.times && (
+            <Appear on={on(panel.times.at)} className={styles.repeatTimes}>
+              {Array.from({ length: panel.times.count }, (_, i) => (
+                <span key={i} data-lift={i % 2 === 1 || undefined}>
+                  <img src={characterSrc(panel.times!.image)} alt="" draggable={false} />
+                  <b aria-hidden="true">{toArabicDigits(i + 1)}</b>
+                </span>
+              ))}
+            </Appear>
+          )}
+          {panel.contrast && (
+            <div className={styles.contrast}>
+              {panel.contrast.map((c, i) => (
+                <Appear key={i} on={on(c.at)} className={styles.contrastItem} tone={c.tone}>
+                  <b>{c.label}</b>
+                  {(c.ask || c.text) && <span>{[c.ask, c.text].filter(Boolean).join(' ')}</span>}
+                </Appear>
+              ))}
+            </div>
+          )}
+        </div>
+      );
     case 'word':
       // Board L41-02: a new word with its meaning, beside a recipe card that starts the steps.
       return (
@@ -702,6 +776,22 @@ function PanelHead({ panel }: { panel: Panel }) {
   );
 }
 
+/** The title with the kind's chip «يسأل: هل…؟» / «يسأل: كم مرة؟» (boards L45-02, L45-03). */
+function KindHead({ panel, kind }: { panel: Panel; kind: 'condition' | 'repeat' }) {
+  if (!panel.title && !panel.tag?.text) return null;
+  return (
+    <div className={styles.panelHead}>
+      {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+      {panel.tag?.text && (
+        <span className={styles.kindChip} data-kind={kind}>
+          {kind === 'condition' ? <AskIcon /> : <RepeatIcon />}
+          {panel.tag.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Frag({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
@@ -920,10 +1010,10 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
   );
 }
 
-const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3' };
+const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3', orange: '#FE7101' };
 
 /** Board L35-03: pastel slices, drawn clockwise from the top. */
-const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC' };
+const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC', orange: '#FFC08A' };
 
 function Donut({ items }: { items: PanelItem[] }) {
   const total = items.reduce((a, b) => a + (b.value ?? 1), 0);
@@ -1435,31 +1525,17 @@ export function ClosingCard({ summary, number }: { summary: string | null; numbe
   );
 }
 
-export function UnitClosingCard({
-  name,
-  summary,
-  image,
-  layout = 'wide',
-}: {
-  name: string;
-  summary: string | null;
-  image: { src: string; alt: string };
-  layout?: 'wide' | 'tall';
-}) {
-  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10: one column, centred.
+export function UnitClosingCard({ unit, summary, layout = 'wide' }: { unit: Unit; summary: string | null; layout?: 'wide' | 'tall' }) {
+  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10 and L45-08: one
+  // column, centred. «اطبع شارتك» prints the unit's badge sheet (Badge-U1…U4), not the slide.
   return (
     <div className={styles.unitCard} data-layout={layout}>
-      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
+      <img src={unit.badge.image.src} alt={unit.badge.image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
         <span>حصلت على شارة</span>
-        <h2>{name}</h2>
+        <h2>{unit.badge.name}</h2>
         {summary && <p>{summary}</p>}
-        <button type="button" className={styles.printChip} onClick={() => window.print()}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-            <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
-          </svg>
-          اطبع شارتك
-        </button>
+        <PrintBadgeButton unit={unit} text={summary} className={styles.printChip} />
       </div>
     </div>
   );

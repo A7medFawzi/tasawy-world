@@ -90,6 +90,8 @@ const dice = (a, b) => {
 // Board texts the founder approved although the scripts doc words them differently
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
+  // docs/handoff/activities.md, routine: the condition chip «يسأل: هل…؟» (boards L45-02, L45-04)
+  'يسأل: هل…؟',
   'اضغط المربع ليتحوّل من 0 إلى 1.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
@@ -188,6 +190,7 @@ function vocalizeSlide(s) {
   const fb = c.feedback;
   for (const k of Object.keys(fb.byIndex)) fb.byIndex[k] = vocalize(fb.byIndex[k]);
   fb.byText = Object.fromEntries(Object.entries(fb.byText).map(([k, v]) => [vocalize(k), vocalize(v)]));
+  if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
   for (const x of [c.ack, c.success, c.retry]) if (x) x.text = vocalize(x.text);
@@ -224,8 +227,17 @@ function optionFeedback(s, option, index) {
   const bare = (t) => t.replace(/[\u064B-\u0652]/g, '');
   const byText = Object.entries(fb.byText).find(([k]) => bare(option.text).includes(bare(k)) || bare(k).includes(bare(option.text)));
   if (byText) return byText[1];
+  // One option named by a description («الكتابة الطويلة»): it is the one wrong option left over.
+  if (!option.correct && fb.byDesc?.length === 1) {
+    const left = s.options.filter((o, i) => !o.correct && !fb.byIndex[i + 1] && !Object.keys(fb.byText).some((k) => bare(o.text).includes(bare(k)) || bare(k).includes(bare(o.text))));
+    if (left.length === 1 && left[0] === option) {
+      descNotes.push(`${s.number}: «${fb.byDesc[0].desc}» → «${option.text}»`);
+      return fb.byDesc[0].text;
+    }
+  }
   return option.correct ? fb.correct : fb.wrong;
 }
+const descNotes = [];
 
 /** Icons for icon-only options (2.1 s7 keys, 2.4 s7 drawing tools), by the option's name. */
 const OPTION_ICONS = [
@@ -472,6 +484,8 @@ for (const file of stagingFiles) {
       );
     }
     if (st.sceneCards) base.sceneCards = st.sceneCards;
+    // Board L45-08: the unit badge card in the scene, before the level closing.
+    if (st.badgeCard) base.badgeCard = st.badgeCard;
     if (st.sceneProps)
       base.sceneProps = st.sceneProps.map(({ prop, ...p }) => {
         if (!fs.existsSync(path.join(root, 'public/art/props', `${prop}.webp`))) throw new Error(`${lessonId} ${id}: prop ${prop} not found`);
@@ -680,6 +694,31 @@ for (const file of stagingFiles) {
         base.debug.fixes = s.options.map((o, i) => ({ id: `f${i + 1}`, text: vocalize(o.text), ...(o.correct ? { correct: true } : {}) }));
       }
     }
+    if (s.kind === 'routine') {
+      // 4.5 s4: cards from the scripts («خطوات / شرط / تكرار»). Any order is accepted when waking up
+      // comes first, going out comes last and the condition comes before going out (scripts note).
+      const cards = s.routineCards ?? [];
+      const steps = cards.filter((c) => c.kind === 'step');
+      if (!steps.length || !cards.some((c) => c.kind === 'condition') || !cards.some((c) => c.kind === 'repeat')) {
+        throw new Error(`${lessonId} ${id}: routine needs step, condition and repeat cards`);
+      }
+      if (!/^استيقظ/.test(stripTashkeel(steps[0].text).replace(/^أ/, 'ا')) || !/اخرج/.test(stripTashkeel(steps.at(-1).text).replace(/أ/g, 'ا'))) {
+        throw new Error(`${lessonId} ${id}: routine steps must start with waking up and end with going out`);
+      }
+      base.activity = 'routine';
+      base.routine = {
+        prompt: s.prompt ? vocalize(s.prompt) : null,
+        cards: cards.map((c, i) => ({
+          id: `r${i + 1}`,
+          kind: c.kind,
+          text: vocalize(c.text),
+          ...(c.kind === 'repeat' ? { times: Number(c.text.match(/\d+/)?.[0] ?? 0) || 3 } : {}),
+          ...(c === steps[0] ? { role: 'first' } : c === steps.at(-1) ? { role: 'last' } : {}),
+        })),
+        success: ok,
+        retry,
+      };
+    }
     if (s.kind === 'typing') {
       const target = ad?.target ?? s.prompt;
       base.activity = 'typing';
@@ -848,6 +887,8 @@ for (const file of stagingFiles) {
     }
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
+    // Board L45-09: the level certificate preview (activities.md §3). Its texts are fixed in the design.
+    if (st.template === 'level-closing') base.levelClosing = { level: 1 };
     if (st.template === 'unit-closing')
       base.unitClosing = {
         summary: st.summary ?? null,

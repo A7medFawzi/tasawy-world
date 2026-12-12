@@ -175,6 +175,15 @@ export function parseLessonScripts(markdown) {
         // «سعيد: 0 1 0 1 0 / 1 0 1 0 1 / …»: a named 5×5 lamp face (1.3 s4).
         const fm = item.match(/^(.+?):\s*([01](?:[\s/]+[01])+)\s*$/);
         if (fm) slide.faces.push({ name: fm[1].trim(), grid: fm[2].split('/').map((r) => r.trim().split(/\s+/).map(Number)) });
+      } else if (block === 'routine') {
+        // 4.5 s4: «**خطوات (سماوية):** أستيقظ، أغسل وجهي، …» / «**شرط (برتقالية):** …» / «**تكرار (نعناعية):** …»
+        const km = item.match(/^\*\*(.+?)(?:\s*\(.+?\))?:\*\*\s*(.+?)\.?$/);
+        const kind = km && { 'خطوات': 'step', 'شرط': 'condition', 'تكرار': 'repeat' }[km[1].trim()];
+        if (kind) {
+          // a step list is split on «، »; a condition or repeat card is one sentence
+          const texts = kind === 'step' ? km[2].split('، ').map((t) => t.trim()) : [km[2].trim()];
+          for (const text of texts) slide.routineCards.push({ kind, text });
+        }
       } else if (block === 'grid') {
         slide.grid.push(item);
       } else if (block === 'solution') {
@@ -226,6 +235,9 @@ export function parseLessonScripts(markdown) {
       } else if (slide.kind === 'debug' && /خطوات/.test(rest) && rest.endsWith(':')) {
         slide.debugSteps = [];
         block = 'debugSteps';
+      } else if (slide.kind === 'routine' && rest.endsWith(':')) {
+        slide.routineCards = [];
+        block = 'routine';
       } else if (slide.kind === 'grid' && /مراحل/.test(rest)) {
         slide.stages = [];
         block = 'stages';
@@ -309,6 +321,11 @@ export function parseLessonScripts(markdown) {
     }
     if ((m = key.match(/^عند اختيار «(.+)»$/))) {
       slide.feedback.byText[m[1]] = quoted(rest);
+      continue;
+    }
+    // «عند اختيار الكتابة الطويلة» (4.5 s6): an option named by a description, not quoted.
+    if ((m = key.match(/^عند اختيار (.+)$/))) {
+      (slide.feedback.byDesc ??= []).push({ desc: m[1].trim(), text: quoted(rest) });
       continue;
     }
     // «بعد أول ضغطة (ساوي)» (1.3 s3, one lamp): said once the lamp is first lit.
