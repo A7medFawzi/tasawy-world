@@ -148,7 +148,7 @@
       },
       "panel": {
         "layout": "sequence",
-        "title": null,
+        "title": "نفس الخطوات… بترتيب مختلف",
         "groups": [
           {
             "label": "جورب ثم حذاء",

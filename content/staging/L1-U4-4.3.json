@@ -8,12 +8,37 @@
       "background": "bg_park",
       "blur": 1.5,
       "cast": [
-        { "asset": "salma_worried_v2", "alt": "سلمى منزعجة", "right": 1000, "bottom": 40, "height": 350 },
-        { "asset": "adam_tired", "alt": "آدم حزين", "right": 690, "bottom": 40, "height": 350 },
-        { "asset": "sawi_oops", "alt": "ساوي", "right": 360, "bottom": 44, "height": 320 }
+        {
+          "asset": "salma_worried_v2",
+          "alt": "سلمى منزعجة",
+          "right": 1000,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_tired",
+          "alt": "آدم حزين",
+          "right": 690,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "sawi_oops",
+          "alt": "ساوي",
+          "right": 360,
+          "bottom": 44,
+          "height": 320
+        }
       ],
       "sceneProps": [
-        { "prop": "prop_balloons", "alt": "بالونات على الأرض", "left": 600, "top": 545, "height": 150, "rotate": -82 }
+        {
+          "prop": "prop_balloons",
+          "alt": "بالونات على الأرض",
+          "left": 600,
+          "top": 545,
+          "height": 150,
+          "rotate": -82
+        }
       ]
     },
     {
@@ -22,19 +47,35 @@
       "template": "explain",
       "background": "bg_park",
       "blur": 7,
-      "breaks": { "0": ["يخطئون كل يوم!", "بالإنجليزية."] },
-      "column": { "asset": "sawi_point", "alt": "ساوي يشرح", "plate": false, "height": 320, "right": 85 },
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
       "panel": {
         "layout": "term",
         "image": "prop_bug",
         "imageAlt": "حشرة صغيرة لطيفة",
-        "tag": { "text": "كلمة جديدة" },
+        "tag": {
+          "text": "كلمة جديدة"
+        },
         "title": "خطأ برمجي",
         "latin": "Bug",
         "items": [
-          { "label": "اقرأ بهدوء", "at": 2 },
-          { "label": "اختبر خطوة خطوة", "at": 3 },
-          { "label": "غيّر خطوة واحدة", "at": 4 }
+          {
+            "label": "اقرأ بهدوء",
+            "at": 2
+          },
+          {
+            "label": "اختبر خطوة خطوة",
+            "at": 3
+          },
+          {
+            "label": "غيّر خطوة واحدة",
+            "at": 4
+          }
         ]
       }
     },
@@ -44,7 +85,12 @@
       "template": "activity",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
       "debugTitle": "أين بدأ الخطأ؟"
     },
     {
@@ -53,11 +99,80 @@
       "template": "activity",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
       "debugPlans": [
-        { "map": { "sawi": [1, 3], "star": [4, 3] }, "program": ["right", "right", "up"], "wrong": 2, "fix": "right" },
-        { "map": { "sawi": [1, 5], "star": [3, 3] }, "program": ["up", "up", "right", "down"], "wrong": 3, "fix": "right" },
-        { "map": { "sawi": [1, 3], "star": [5, 3], "trees": [[3, 3]] }, "program": ["up", "right", "right", "right", "right", "up"], "wrong": 5, "fix": "down" }
+        {
+          "map": {
+            "sawi": [
+              1,
+              3
+            ],
+            "star": [
+              4,
+              3
+            ]
+          },
+          "program": [
+            "right",
+            "right",
+            "up"
+          ],
+          "wrong": 2,
+          "fix": "right"
+        },
+        {
+          "map": {
+            "sawi": [
+              1,
+              5
+            ],
+            "star": [
+              3,
+              3
+            ]
+          },
+          "program": [
+            "up",
+            "up",
+            "right",
+            "down"
+          ],
+          "wrong": 3,
+          "fix": "right"
+        },
+        {
+          "map": {
+            "sawi": [
+              1,
+              3
+            ],
+            "star": [
+              5,
+              3
+            ],
+            "trees": [
+              [
+                3,
+                3
+              ]
+            ]
+          },
+          "program": [
+            "up",
+            "right",
+            "right",
+            "right",
+            "right",
+            "up"
+          ],
+          "wrong": 5,
+          "fix": "down"
+        }
       ]
     },
     {
@@ -66,7 +181,12 @@
       "template": "question",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
     },
     {
       "n": 6,
@@ -74,7 +194,12 @@
       "template": "question",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
     },
     {
       "n": 7,
@@ -82,8 +207,19 @@
       "template": "reflection",
       "background": "bg_park",
       "blur": 1,
-      "cast": [{ "asset": "noor_celebrate", "alt": "الجدة نور", "right": 90, "bottom": 44, "height": 380 }],
-      "reflection": { "quote": "الجدة نور", "width": 640 }
+      "cast": [
+        {
+          "asset": "noor_celebrate",
+          "alt": "الجدة نور",
+          "right": 90,
+          "bottom": 44,
+          "height": 380
+        }
+      ],
+      "reflection": {
+        "quote": "الجدة نور",
+        "width": 640
+      }
     },
     {
       "n": 8,
@@ -91,7 +227,13 @@
       "template": "offscreen",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "salma_idea", "alt": "سلمى عندها فكرة", "plate": false, "height": 350, "right": 124 }
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى عندها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 124
+      }
     },
     {
       "n": 9,
@@ -99,8 +241,13 @@
       "template": "closing",
       "background": "bg_park",
       "blur": 2,
-      "breaks": { "0": ["من الأخطاء!"] },
-      "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
       "summary": "الآن لا تخاف من الأخطاء!"
     }
   ],

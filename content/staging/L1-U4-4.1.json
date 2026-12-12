@@ -90,11 +90,6 @@
             "at": 0
           }
         ]
-      },
-      "breaks": {
-        "0": [
-          "لا أكثر ولا أقل."
-        ]
       }
     },
     {
@@ -184,12 +179,7 @@
         "height": 320,
         "right": 81
       },
-      "summary": "الآن تعرف أنني أحتاج تعليمات دقيقة.",
-      "breaks": {
-        "0": [
-          "تعليمات دقيقة."
-        ]
-      }
+      "summary": "الآن تعرف أنني أحتاج تعليمات دقيقة."
     }
   ],
   "_source": "Generated from the design boards by Claude (layout, poses, positions). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."

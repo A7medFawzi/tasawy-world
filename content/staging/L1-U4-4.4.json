@@ -47,12 +47,6 @@
       "template": "explain",
       "background": "bg_park",
       "blur": 7,
-      "breaks": {
-        "0": [
-          "ودعوة الجيران.",
-          "وعصير."
-        ]
-      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",

@@ -8,9 +8,27 @@
       "background": "bg_park",
       "blur": 1,
       "cast": [
-        { "asset": "salma_celebrate", "alt": "سلمى تضحك", "right": 110, "bottom": 40, "height": 350 },
-        { "asset": "adam_socks", "alt": "آدم يلبس الجورب بعد الحذاء", "right": 470, "bottom": 40, "height": 330 },
-        { "asset": "sawi_idle", "alt": "ساوي", "right": 1000, "bottom": 44, "height": 320 }
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى تضحك",
+          "right": 110,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "adam_socks",
+          "alt": "آدم يلبس الجورب بعد الحذاء",
+          "right": 470,
+          "bottom": 40,
+          "height": 330
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "right": 1000,
+          "bottom": 44,
+          "height": 320
+        }
       ]
     },
     {
@@ -19,14 +37,51 @@
       "template": "explain",
       "background": "bg_park",
       "blur": 7,
-      "breaks": { "0": ["نتيجة مختلفة."] },
-      "column": { "asset": "sawi_point", "alt": "ساوي يشرح", "plate": false, "height": 320, "right": 85 },
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
       "panel": {
         "layout": "sequence",
         "title": "نفس الخطوات… بترتيب مختلف",
         "groups": [
-          { "label": "جورب ثم حذاء", "tone": "mint", "at": 0, "items": [ { "label": "جورب", "image": "prop_sock", "at": 0 }, { "label": "حذاء", "image": "prop_shoe", "at": 0 } ] },
-          { "label": "حذاء ثم جورب", "tone": "rose", "at": 0, "items": [ { "label": "حذاء", "image": "prop_shoe", "at": 0 }, { "label": "جورب", "image": "prop_sock", "at": 0 } ] }
+          {
+            "label": "جورب ثم حذاء",
+            "tone": "mint",
+            "at": 0,
+            "items": [
+              {
+                "label": "جورب",
+                "image": "prop_sock",
+                "at": 0
+              },
+              {
+                "label": "حذاء",
+                "image": "prop_shoe",
+                "at": 0
+              }
+            ]
+          },
+          {
+            "label": "حذاء ثم جورب",
+            "tone": "rose",
+            "at": 0,
+            "items": [
+              {
+                "label": "حذاء",
+                "image": "prop_shoe",
+                "at": 0
+              },
+              {
+                "label": "جورب",
+                "image": "prop_sock",
+                "at": 0
+              }
+            ]
+          }
         ]
       }
     },
@@ -36,12 +91,29 @@
       "template": "explain",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 },
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      },
       "panel": {
         "layout": "grid",
         "title": "ساعد ساوي ليصل إلى النجمة",
-        "grid": { "sawi": [1, 5], "star": [3, 5] },
-        "program": ["right", "right"]
+        "grid": {
+          "sawi": [
+            1,
+            5
+          ],
+          "star": [
+            3,
+            5
+          ]
+        },
+        "program": [
+          "right",
+          "right"
+        ]
       }
     },
     {
@@ -50,14 +122,121 @@
       "template": "activity",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي ينتظر", "plate": true, "height": 238 },
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي ينتظر",
+        "plate": true,
+        "height": 238
+      },
       "gridStages": [
-        { "sawi": [1, 3], "star": [3, 3], "hint": "right" },
-        { "sawi": [1, 3], "star": [5, 3], "hint": "right" },
-        { "sawi": [2, 5], "star": [4, 3], "hint": "up" },
-        { "sawi": [1, 3], "star": [5, 3], "trees": [[3, 3]], "hint": "up" },
-        { "sawi": [1, 4], "star": [5, 2], "key": [1, 2], "door": [4, 2], "trees": [[4, 1], [4, 3], [4, 4], [4, 5]], "hint": "up" },
-        { "sawi": [1, 5], "star": [5, 1], "trees": [[2, 2], [3, 3]], "hint": "right" }
+        {
+          "sawi": [
+            1,
+            3
+          ],
+          "star": [
+            3,
+            3
+          ],
+          "hint": "right"
+        },
+        {
+          "sawi": [
+            1,
+            3
+          ],
+          "star": [
+            5,
+            3
+          ],
+          "hint": "right"
+        },
+        {
+          "sawi": [
+            2,
+            5
+          ],
+          "star": [
+            4,
+            3
+          ],
+          "hint": "up"
+        },
+        {
+          "sawi": [
+            1,
+            3
+          ],
+          "star": [
+            5,
+            3
+          ],
+          "trees": [
+            [
+              3,
+              3
+            ]
+          ],
+          "hint": "up"
+        },
+        {
+          "sawi": [
+            1,
+            4
+          ],
+          "star": [
+            5,
+            2
+          ],
+          "key": [
+            1,
+            2
+          ],
+          "door": [
+            4,
+            2
+          ],
+          "trees": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "hint": "up"
+        },
+        {
+          "sawi": [
+            1,
+            5
+          ],
+          "star": [
+            5,
+            1
+          ],
+          "trees": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "hint": "right"
+        }
       ]
     },
     {
@@ -66,7 +245,12 @@
       "template": "activity",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
     },
     {
       "n": 6,
@@ -74,7 +258,12 @@
       "template": "question",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "sawi_curious", "alt": "ساوي يتابع", "plate": true, "height": 238 }
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
     },
     {
       "n": 7,
@@ -82,7 +271,13 @@
       "template": "offscreen",
       "background": "bg_park",
       "blur": 7,
-      "column": { "asset": "adam_confident", "alt": "آدم", "plate": false, "height": 350, "right": 131 }
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
     },
     {
       "n": 8,
@@ -90,8 +285,13 @@
       "template": "closing",
       "background": "bg_park",
       "blur": 2,
-      "breaks": { "0": ["الترتيب سرّ النجاح!"] },
-      "column": { "asset": "sawi_celebrate", "alt": "ساوي يحتفل", "plate": false, "height": 320, "right": 81 },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
       "summary": "الترتيب سرّ النجاح!"
     }
   ],
