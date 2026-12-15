@@ -1,0 +1,192 @@
+{
+  "lesson": "L1-U4-4.4",
+  "slides": [
+    {
+      "n": 1,
+      "board": "L44-01",
+      "template": "scene",
+      "background": "bg_park",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "adam_confused",
+          "alt": "آدم محتار",
+          "right": 110,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 470,
+          "bottom": 40,
+          "height": 350
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "right": 1000,
+          "bottom": 44,
+          "height": 320
+        }
+      ],
+      "sceneCards": [
+        {
+          "kind": "task",
+          "text": "تنظيم النزهة",
+          "status": "مهمة كبيرة جدًا!",
+          "left": 600,
+          "top": 118,
+          "width": 300
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "board": "L44-02",
+      "template": "explain",
+      "background": "bg_park",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panel": {
+        "layout": "tree",
+        "title": "مهمة كبيرة… مهام صغيرة",
+        "card": "تنظيم النزهة",
+        "groups": [
+          {
+            "label": "الطعام",
+            "tone": "gold",
+            "at": 0,
+            "items": [
+              {
+                "label": "شطائر",
+                "at": 2
+              },
+              {
+                "label": "فاكهة",
+                "at": 2
+              },
+              {
+                "label": "عصير",
+                "at": 2
+              }
+            ]
+          },
+          {
+            "label": "الألعاب",
+            "tone": "sky",
+            "at": 0,
+            "items": []
+          },
+          {
+            "label": "الزينة",
+            "tone": "mint",
+            "at": 0,
+            "items": []
+          },
+          {
+            "label": "دعوة الجيران",
+            "tone": "rose",
+            "at": 0,
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "board": "L44-03",
+      "template": "activity",
+      "background": "bg_park",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 4,
+      "board": "L44-04",
+      "template": "question",
+      "background": "bg_park",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 5,
+      "board": "L44-05",
+      "template": "question",
+      "background": "bg_park",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي يتابع",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 6,
+      "board": "L44-06",
+      "template": "reflection",
+      "background": "bg_park",
+      "blur": 1.5,
+      "cast": [
+        {
+          "asset": "salma_thinking",
+          "alt": "سلمى تفكّر",
+          "right": 170,
+          "bottom": 40,
+          "height": 350
+        }
+      ],
+      "reflection": {
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك."
+      }
+    },
+    {
+      "n": 7,
+      "board": "L44-07",
+      "template": "offscreen",
+      "background": "bg_park",
+      "blur": 7,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم",
+        "plate": false,
+        "height": 350,
+        "right": 131
+      }
+    },
+    {
+      "n": 8,
+      "board": "L44-08",
+      "template": "closing",
+      "background": "bg_park",
+      "blur": 2,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "plate": false,
+        "height": 320,
+        "right": 81
+      },
+      "summary": "تقسّم المهمة الكبيرة إلى خطوات صغيرة."
+    }
+  ],
+  "_source": "Generated from the design boards by Claude (layout, poses, positions). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+}

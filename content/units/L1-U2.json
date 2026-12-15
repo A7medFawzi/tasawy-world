@@ -11,7 +11,9 @@
     "image": {
       "src": "/art/props/badge_skilled_user.webp",
       "alt": "شارة مستخدم ماهر"
-    }
+    },
+    "color": "#1D5FB4",
+    "tint": "#E9F3FF"
   },
   "lessons": [
     {

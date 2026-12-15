@@ -15,8 +15,12 @@ import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, l
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
-import { CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, UnitClosingCard, type PanelRead } from './panels';
+import { GridActivity } from './grid';
+import { DebugActivity } from './debug';
+import { RoutineActivity } from './routine';
+import { CertificatePreview, PrintCertificateButton } from './awards';
+import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
+import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import styles from './lesson.module.css';
 
@@ -68,7 +72,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   useEffect(() => {
     if (!slide) return;
     saveProgress(setLastSlide(loadProgress(), lesson.id, lesson.version, slide.id));
-    if (slide.template === 'closing' || slide.template === 'unit-closing') {
+    if (CLOSING_TEMPLATES.has(slide.template)) {
       saveProgress(completeLesson(loadProgress(), lesson.id, lesson.version, slide.id));
     }
   }, [slide, lesson.id, lesson.version]);
@@ -101,7 +105,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     );
   }
 
-  const isClosing = slide.template === 'closing' || slide.template === 'unit-closing';
+  const isClosing = CLOSING_TEMPLATES.has(slide.template);
   const slideDone = done.has(slide.id) || isClosing;
   const closingReady = isClosing && started && done.has(slide.id) && !leaving;
 
@@ -134,6 +138,19 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
         {isClosing ? (
           // Founder (Dec 2026): the end buttons wait, like Next, until the closing line has been said
           // and the «أحسنت» card is up (the slide completes when its line ends).
+          slide.template === 'level-closing' ? (
+            // Board L45-09: print, the hint to show it to the family, back to the map. No share button
+            // for kids (CLAUDE.md §3.5): sharing goes through the parents' area.
+            <div className={styles.closingButtons}>
+              <PrintCertificateButton unit={unit} className={`${styles.secondaryButton} ${styles.printButton}`} disabled={!closingReady} />
+              <span className={styles.showHint}>
+                <span aria-hidden="true">★ </span>اعرضها على أسرتك وأصدقائك
+              </span>
+              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
+                العودة إلى الخريطة
+              </button>
+            </div>
+          ) : (
           <div className={styles.closingButtons}>
             <button type="button" className={styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
@@ -149,6 +166,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
               </button>
             )}
           </div>
+          )
         ) : (
           <NextButton
             enabled={slideDone && !leaving}
@@ -163,7 +181,8 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
 /* ====================================================================== */
 
-const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing']);
+const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing', 'level-closing']);
+const CLOSING_TEMPLATES = new Set(['closing', 'unit-closing', 'level-closing']);
 
 /** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
 function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
@@ -183,6 +202,8 @@ function itemCountOf(slide: Slide): number {
   if (slide.quiz) return slide.quiz.options.length;
   if (slide.sort) return slide.sort.cards.length;
   if (slide.order) return slide.order.steps.length;
+  if (slide.builder) return slide.builder.rows.length;
+  if (slide.debug?.steps) return slide.debug.steps.length;
   return 1;
 }
 
@@ -294,17 +315,20 @@ function SlideView({
   }, [hasActivity, n.lineDone, onComplete]);
 
   // Lesson-end celebration plays by itself on the closing slide (decisions log).
-  const isClosing = slide.template === 'closing' || slide.template === 'unit-closing';
+  const isClosing = CLOSING_TEMPLATES.has(slide.template);
+  // Level closing (CLAUDE.md §8): the certificate drops in after Noor's line, then the celebration.
+  const certShown = slide.template === 'level-closing' && (n.lineDone || (n.segments[n.seg]?.lineIndex ?? 0) >= 1);
+  const celebrate = slide.template === 'level-closing' ? certShown : n.lineDone;
   const [rain, setRain] = useState(false);
   useEffect(() => {
-    if (!isClosing || !n.lineDone || instant) return;
+    if (!isClosing || !celebrate || instant) return;
     playMelody();
     if (!reducedMotion) {
       setRain(true);
       const t = window.setTimeout(() => setRain(false), 3200);
       return () => window.clearTimeout(t);
     }
-  }, [isClosing, n.lineDone, instant, reducedMotion]);
+  }, [isClosing, celebrate, instant, reducedMotion]);
 
   const onResult = (r: ActivityResult) => {
     setProgressOn(false);
@@ -346,6 +370,9 @@ function SlideView({
     const isSpeaker = (c: CharacterImage) => speaker === who(c.asset) || speaker.split('-').includes(who(c.asset));
     const speakerFigures = cast.filter(isSpeaker);
     const speakerBox = speakerFigures.length ? unionBox(speakerFigures.map(figureBox)) : null;
+    // Board L43-07: the lesson message is read along in its quote card, with no bubble.
+    const quoteCard = slide.reflection?.quote !== undefined;
+    const quoteRead = quoteCard && seg && n.phase >= 2 && !n.lineDone ? n.word : null;
     return shell(
       <>
         {background}
@@ -358,13 +385,24 @@ function SlideView({
             style={{ right: c.right, bottom: c.bottom }}
           />
         ))}
-        {slide.sceneCards && <SceneCards cards={slide.sceneCards} />}
-        {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= 3 || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
-            <ReflectionCard {...slide.reflection} />
+        {slide.sceneProps && <SceneProps props={slide.sceneProps} />}
+        {slide.sceneCards && <SceneCards cards={slide.sceneCards} line={seg?.lineIndex ?? -1} all={n.lineDone} />}
+        {slide.badgeCard && (
+          // Board L45-08: the unit's badge in the scene; the lesson goes on to the level closing.
+          <div className={styles.sceneBadge} data-visible={n.phase >= 2 || instant} data-obstacle="" style={{ left: slide.badgeCard.left, top: slide.badgeCard.top, width: slide.badgeCard.width }}>
+            <UnitClosingCard unit={unit} summary={null} layout="tall" />
           </div>
         )}
-        {seg && (
+        {slide.reflection && (
+          <div className={styles.reflectionSlot} data-visible={n.phase >= (quoteCard ? 2 : 3) || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
+            <ReflectionCard
+              {...slide.reflection}
+              read={quoteRead}
+              onReplay={slide.reflection.quote !== undefined ? n.replay : undefined}
+            />
+          </div>
+        )}
+        {seg && !quoteCard && (
           <PlacedBubble
             key={n.seg}
             mode="scene"
@@ -434,6 +472,10 @@ function SlideView({
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
   else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
   else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
+  else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
+  else if (slide.grid) panel = <GridActivity grid={slide.grid} {...activityProps} />;
+  else if (slide.debug) panel = <DebugActivity debug={slide.debug} {...activityProps} />;
+  else if (slide.routine) panel = <RoutineActivity routine={slide.routine} {...activityProps} />;
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
@@ -454,14 +496,10 @@ function SlideView({
       />
     );
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
+  else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
   else if (slide.unitClosing)
     panel = (
-      <UnitClosingCard
-        name={unit.badge.name}
-        summary={slide.unitClosing.summary}
-        image={unit.badge.image}
-        layout={slide.unitClosing.layout}
-      />
+      <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} layout={slide.unitClosing.layout} />
     );
   const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
@@ -474,8 +512,8 @@ function SlideView({
       {background}
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
-        data-visible={(n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
+        className={slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
+        data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}
         onPointerDown={nudge}

@@ -5,7 +5,7 @@
 
 export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'salma-adam' | 'adam-salma';
 
-export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing';
+export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing' | 'level-closing';
 
 export interface Line {
   speaker: Speaker;
@@ -46,7 +46,7 @@ export interface CharacterImage {
   writing?: { text: string; box: [number, number, number, number] };
 }
 
-export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac';
+export type Tone = 'gold' | 'sky' | 'mint' | 'rose' | 'lilac' | 'orange';
 
 export interface PanelItem {
   label: string;
@@ -68,10 +68,14 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat';
   title?: string;
   items?: PanelItem[];
-  groups?: { label: string; tone: Tone; at: number; items: PanelItem[] }[];
+  groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
+  /** A small tag beside the title (L33-02 «وتُسمّى أيضًا: كلمة المرور», L33-04 «مثال فقط»). */
+  tag?: { text: string; strong?: string };
+  /** mix (L33-04): passwords from weak to strong, each with a lock meter (`level` of 4 segments). */
+  ladder?: { text: string; level: number; label?: string; strong?: boolean; at: number }[];
   footer?: { text: string; image?: string; at: number; spaces?: boolean; legend?: string[] };
   note?: { text: string; at: number; plain?: boolean; icon?: 'finger' | 'candy' };
   example?: { intro: string; text: string; at: number };
@@ -103,6 +107,18 @@ export interface Panel {
   deleteLabel?: string;
   restoreLabel?: string;
   binLabel?: string;
+  /** grid (L42-03): how arrows move Sawi, drawn as a still example. */
+  grid?: GridMap;
+  program?: Arrow[];
+  /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
+  latin?: string;
+  imageAlt?: string;
+  /** repeat (L45-03): the long way it replaces, struck through («أقفز، أقفز، أقفز»). */
+  strike?: { text: string; at: number };
+  /** repeat (L45-03): Sawi doing the step, once per repeat. */
+  times?: { count: number; image: string; at: number };
+  /** repeat (L45-03): the condition / repetition contrast strip. */
+  contrast?: { label: string; ask: string | null; text: string | null; tone: 'orange' | 'mint'; at: number }[];
 }
 
 export interface QuizOption {
@@ -134,7 +150,11 @@ export interface Quiz {
   grid?: number[][];
   iconOnly?: boolean;
   /** The message or link the question is about, drawn as a card beside the prompt. */
-  card?: { kind: 'message'; from: string; message?: string } | { kind: 'link'; text: string; button: string };
+  card?:
+    | { kind: 'message'; from: string; message?: string }
+    /** L33-08: a line saying where it was written, then the message; `question` is the title under it. */
+    | { kind: 'message'; intro: string; message: string; question: string }
+    | { kind: 'link'; text: string; button: string };
   /** A short guide under the prompt (boards L11-02, L12-02, L13-02; founder approved), with colour swatches. */
   hint?: { text?: string | null; swatches?: string[] };
   /** A picture before the prompt (boards L12-07, L12-08). */
@@ -163,9 +183,82 @@ export interface Sort {
   retry: Line | null;
 }
 
+/** A cell on the 5×5 grid: [column, row], 1-based; column 1 is the left one, row 1 the top one. */
+export type Cell = [number, number];
+export type Arrow = 'up' | 'down' | 'left' | 'right';
+
+export interface GridMap {
+  sawi: Cell;
+  star: Cell;
+  trees?: Cell[];
+  key?: Cell;
+  door?: Cell;
+}
+
+/** One stage of «خريطة ساوي» (4.2 s4, docs/handoff/grid-stages.md). */
+export interface GridStage extends GridMap {
+  /** The stage name from the scripts («خطوتان», «عقبة»…). */
+  name: string;
+  /** First arrow of a shortest answer: shown faded after `hintAfter` failed runs. */
+  hint: Arrow;
+}
+
+export interface Grid {
+  stages: GridStage[];
+  hintAfter: number;
+  /** Said after each stage. */
+  success: Line | null;
+  retry: Line | null;
+}
+
+/** One plan of «أصلح خطة ساوي» (4.3 s4): exactly one wrong arrow (docs/handoff/grid-stages.md). */
+export interface DebugPlan {
+  map: GridMap;
+  program: Arrow[];
+  /** Index of the wrong arrow, and the arrow that fixes it. */
+  wrong: number;
+  fix: Arrow;
+}
+
+/** debug (4.3): find the step that went wrong and change only that one. */
+export interface Debug {
+  title: string | null;
+  /** s3: Salma's steps, carried out one at a time; one of them is wrong. */
+  steps?: { text: string; wrong?: boolean }[];
+  /** s3: the steps to put in its place. */
+  fixes?: { id: string; text: string; correct?: boolean }[];
+  /** s4: plans on the grid. */
+  plans?: DebugPlan[];
+  /** s4: hints in order, one per failed run; after them the wrong arrow is coloured. */
+  hints?: Line[];
+  success: Line | null;
+}
+
+/** routine (4.5 s4): a card of the morning routine. */
+export interface RoutineCard {
+  id: string;
+  kind: 'step' | 'condition' | 'repeat';
+  text: string;
+  /** repeat: how many times; condition: the card wears the coat only when it is cold. */
+  times?: number;
+  /** The first and the last step of any accepted routine (scripts: «الاستيقاظ أولاً والخروج آخراً»). */
+  role?: 'first' | 'last';
+}
+
+/** routine (4.5 s4): build a routine from step, condition and repeat cards, then run it. */
+export interface Routine {
+  prompt: string | null;
+  cards: RoutineCard[];
+  /** Said after a good run when it is cold (the condition card ran). */
+  success: Line | null;
+  retry: Line | null;
+}
+
 export interface Order {
   prompt: string | null;
   steps: { id: string; text: string }[];
+  /** 4.1 s3: cards are checked only when the child presses «شغّل»; Sawi then runs them one by one. */
+  run?: boolean;
   success: Line | null;
   retry: Line | null;
 }
@@ -194,6 +287,13 @@ export interface Bits {
 }
 
 export type Shape = 'circle' | 'square' | 'triangle';
+
+/** builder (3.3 s5): one pick per row builds a funny pass-sentence; nothing is saved or sent. */
+export interface Builder {
+  prompt: string | null;
+  rows: { label: string; items: string[] }[];
+  success: Line | null;
+}
 
 export interface Click {
   prompt: string | null;
@@ -259,7 +359,7 @@ export interface Canvas {
 
 export interface SceneCard {
   /** sign: the place name overlaid on the blank signpost of the background (no text in images). */
-  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window';
+  kind: 'board' | 'notice' | 'message' | 'password' | 'sign' | 'window' | 'task';
   /** window: a small app window (title bar) showing text, a cluttered desktop or a drawing. */
   wavy?: boolean;
   desktop?: string[];
@@ -267,6 +367,8 @@ export interface SceneCard {
   title?: string;
   text: string;
   status?: string;
+  /** password: the lock opens (green field, open lock) from this line of the slide on (L33-01). */
+  openAt?: number;
   /** Design px on the stage. */
   left?: number;
   top?: number;
@@ -311,17 +413,23 @@ export interface Slide {
    */
   moods?: Record<string, Record<string, CharacterImage>>;
   sceneCards?: SceneCard[];
-  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas';
+  /** Props drawn in a scene (L41-01: the closed bread bag and cheese box), in design px. */
+  sceneProps?: { src: string; alt: string; left: number; top: number; height: number; rotate?: number }[];
+  activity?: 'quiz' | 'sort' | 'order' | 'bits' | 'click' | 'typing' | 'files' | 'canvas' | 'builder' | 'grid' | 'debug' | 'routine';
   quiz?: Quiz;
   sort?: Sort;
   order?: Order;
   bits?: Bits;
   click?: Click;
+  builder?: Builder;
+  grid?: Grid;
+  debug?: Debug;
+  routine?: Routine;
   typing?: Typing;
   files?: Files;
   canvas?: Canvas;
   panel?: Panel;
-  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares' };
+  reflection?: { question: string | null; label?: string; hint?: string; width?: number; titleSize?: number; icon?: 'pixels' | 'squares'; quote?: string | null };
   /** Off-screen activity: each step appears with the sentence that says it (`stepAt`). */
   offscreen?: {
     title: string | null;
@@ -340,6 +448,10 @@ export interface Slide {
   };
   progressLine?: ProgressLine;
   closing?: { summary: string | null };
+  /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
+  levelClosing?: { level: number };
+  /** Board L45-08: the unit badge card placed in a scene (design px). */
+  badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
     summary: string | null;
     layout: 'wide' | 'tall';

@@ -111,3 +111,6 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - **Companion docs updated for 1.3 and 3.3.** Family cards L1 (unit 1 question now about Sawi's smile; unit 3 «what your child learns» covers sequences and mixing), teacher guide L1 (lessons 1.3 and 3.3 rewritten to match the new lessons) and question bank L1 (new 3.3 question on sequences vs mixing; unit 3 count 26, total 91).
 - **Sunny-weather success line (4.5 routine).** When the weather toggle is on «مشمس» the success line is «روتين رائع! وانظر: الجو مشمس، فلم أحتج إلى المعطف.» (the cold-weather line is unchanged).
 - **L44-07 panel title.** «طاولة العشاء» is now a row in «نصوص الشاشة», so the app can show it from the document.
+
+## Decisions of 13 December 2026
+- **Guest-mode certificate.** In guest mode the certificate prints as a memento (board `Cert-Guest`): a blank line for the parent to write the child's name by hand, no QR and no certificate number, and a note that the verified certificate needs a family account. Reason: guests have no profile and no server record, so a QR could not verify, and a blank name line alone would look like a broken certificate. No data is collected to print it.

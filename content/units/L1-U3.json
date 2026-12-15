@@ -11,7 +11,9 @@
     "image": {
       "src": "/art/props/badge_guardian.webp",
       "alt": "شارة حارس الأمان الرقمي"
-    }
+    },
+    "color": "#0E7A55",
+    "tint": "#E6F7EF"
   },
   "lessons": [
     {

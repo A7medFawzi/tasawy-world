@@ -239,6 +239,10 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - «الشارات الأربع» in a gold pill, with the four badges in a 2×2 grid;
   - «عالم تساوي · تعلّم رقمي آمن للأطفال».
   - A grey logomark watermark at 4.5% opacity.
+- **Guest-mode certificate (`Cert-Guest`).** Guests have no child profile and no server record, so the verified certificate is not issued.
+  - Same design as B, but: no printed name (a blank line with «اكتب اسم الطفل هنا» for the parent to write by hand); no QR and no «رقم الشهادة»; in their place a note «شهادة تذكارية — الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.» (parent-facing wording, to be reviewed).
+  - Nothing is collected or stored to print it. The completion date comes from the device.
+  - When an account is created the child can get the verified certificate (design B).
 - **Kid screen (L45-09):**
   - The same certificate, scaled.
   - Noor says «مبروك يا بطل! أنت الآن مستكشف رقمي حقيقي!».

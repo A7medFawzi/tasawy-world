@@ -4,6 +4,12 @@
  * Under prefers-reduced-motion every step appears at once, in the same order, without movement.
  */
 export const TIMING = {
+  /** order with «شغّل» (4.1 s3): Sawi carries out one card per step. */
+  orderRunStep: 700,
+  /** grid (4.2 s4): Sawi moves one cell per arrow. */
+  gridStep: 450,
+  /** grid: the next stage appears this long after a stage is solved. */
+  gridNextStage: 2200,
   /** 2. The speaking character enters. */
   characterIn: 300,
   /** 3. The speech bubble pops in and the line starts. */

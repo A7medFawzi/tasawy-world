@@ -11,7 +11,9 @@
     "image": {
       "src": "/art/props/badge_explorer.webp",
       "alt": "شارة مستكشف الكمبيوتر"
-    }
+    },
+    "color": "#C45700",
+    "tint": "#FFF1E6"
   },
   "lessons": [
     {

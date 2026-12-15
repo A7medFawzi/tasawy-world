@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Panel, PanelItem, ParentNote, SceneCard, Tone } from '@/lib/lesson-types';
+import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
 import { PixelGrid } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
+import { GridExample } from './grid';
+import { PrintBadgeButton } from './awards';
+import type { Unit } from '@/lib/content-types';
+import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
@@ -62,7 +66,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
     case 'cards':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <PanelHead panel={panel} />
           <div className={styles.cards} data-big={panel.big || undefined} data-plain={panel.plain || undefined} data-wide={panel.wide || undefined} data-look={panel.look}>
             {panel.lead && (
               <span className={styles.leadImage}>
@@ -263,6 +267,294 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
               <span key={i}>{l}</span>
             ))}
           </p>
+        </div>
+      );
+    case 'term':
+      // Board L43-02: a new word with its picture, then numbered steps in a row.
+      return (
+        <div className={styles.explain}>
+          <div className={styles.termHead}>
+            {panel.image && <img src={propSrc(panel.image)} alt={panel.imageAlt ?? ''} className={styles.termImage} draggable={false} />}
+            <div>
+              {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
+              {panel.title && (
+                <h2 className={styles.termTitle}>
+                  {panel.title}
+                  {panel.latin && (
+                    <span lang="en" dir="ltr" className={styles.termLatin}>
+                      {' '}
+                      {panel.latin}
+                    </span>
+                  )}
+                </h2>
+              )}
+            </div>
+          </div>
+          <ol className={styles.termSteps}>
+            {items.map((it, i) => (
+              <Appear key={i} as="li" on={on(it.at)} className={styles.termStep}>
+                {i > 0 && (
+                  <svg className={styles.termArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M19 12H5M11 6l-6 6 6 6" />
+                  </svg>
+                )}
+                <span className={styles.termCard}>
+                  <span className={styles.seqNumber} aria-hidden="true">
+                    {toArabicDigits(i + 1)}
+                  </span>
+                  <b>{it.label}</b>
+                </span>
+              </Appear>
+            ))}
+          </ol>
+        </div>
+      );
+    case 'tree': {
+      // Board L44-02: the big task, its parts below, and the first part split again (764×290 area).
+      const groups = panel.groups ?? [];
+      const W = 764;
+      const childLeft = (i: number) => 550 - i * 176; // right to left, 148 px wide
+      const kids = groups[0]?.items ?? [];
+      const kidLeft = (k: number) => childLeft(0) + 74 - 44 + (1 - k) * 96; // 88 px wide, under the first part
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.tree} style={{ width: W }}>
+            <svg width={W} height="290" viewBox={`0 0 ${W} 290`} className={styles.treeLines} aria-hidden="true">
+              {groups.length > 0 && <path d={`M382 52V78M${childLeft(groups.length - 1) + 74} 78H${childLeft(0) + 74}`} data-on={on(groups[0]!.at)} />}
+              {groups.map((g, i) => (
+                <path key={i} d={`M${childLeft(i) + 74} 78V104`} data-on={on(g.at)} />
+              ))}
+              {kids.length > 0 && (
+                <path
+                  d={`M${childLeft(0) + 74} 146V170M${kidLeft(kids.length - 1) + 44} 170H${kidLeft(0) + 44}${kids.map((_, k) => `M${kidLeft(k) + 44} 170V196`).join('')}`}
+                  data-on={on(kids[0]!.at)}
+                  data-tone="gold"
+                />
+              )}
+            </svg>
+            {panel.card && <span className={styles.treeRoot}>{panel.card}</span>}
+            {groups.map((g, i) => (
+              <Appear key={i} on={on(g.at)} className={styles.treeNode} tone={g.tone}>
+                <span style={{ left: childLeft(i) }}>{g.label}</span>
+              </Appear>
+            ))}
+            {kids.map((it, k) => (
+              <Appear key={`k${k}`} on={on(it.at)} className={styles.treeLeaf}>
+                <span style={{ left: kidLeft(k) }}>{it.label}</span>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case 'sequence':
+      // Board L42-02: the same steps in two orders, a picture card per step; one row right, one wrong.
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.groups?.map((g, k) => (
+            <Appear key={k} on={on(g.at)} className={styles.seqRow} tone={g.tone}>
+              <ol className={styles.seqSteps} aria-label={g.label}>
+                {g.items.map((it, i) => (
+                  <li key={i} className={styles.seqStep}>
+                    {i > 0 && (
+                      <svg className={styles.seqArrow} width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                      </svg>
+                    )}
+                    <span className={styles.seqCard}>
+                      <span className={styles.seqNumber} aria-hidden="true">
+                        {toArabicDigits(i + 1)}
+                      </span>
+                      {it.image && <img src={propSrc(it.image)} alt={it.label} draggable={false} />}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <span className={styles.seqMark} aria-hidden="true">
+                {g.tone === 'mint' ? (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                )}
+              </span>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'grid':
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} on={all || reached >= 0} /> : null;
+    case 'condition':
+      // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
+      return (
+        <div className={styles.explain}>
+          <KindHead panel={panel} kind="condition" />
+          {panel.card && (
+            <Appear on={on(0)} className={styles.kindCard} tone="orange">
+              <KeyWords text={panel.card} kind="condition" />
+            </Appear>
+          )}
+          <div className={styles.conditionCases}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.conditionCase}>
+                {i === 0 ? <CloudIcon size={70} /> : <SunIcon size={70} />}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+                <span className={styles.conditionCoat} data-no={i > 0 || undefined}>
+                  <img src={propSrc('prop_coat')} alt="" draggable={false} />
+                  {i > 0 && (
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#E5534B" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  )}
+                </span>
+                <b>{it.label}</b>
+              </Appear>
+            ))}
+          </div>
+        </div>
+      );
+    case 'repeat':
+      // Board L45-03: the mint repeat card and the long way it replaces, Sawi doing it three times,
+      // then the condition / repetition contrast strip.
+      return (
+        <div className={styles.explain}>
+          <KindHead panel={panel} kind="repeat" />
+          <div className={styles.repeatRow}>
+            {panel.card && (
+              <Appear on={on(0)} className={styles.kindCard} tone="mint">
+                <KeyWords text={panel.card} kind="repeat" />
+              </Appear>
+            )}
+            {panel.strike && (
+              <Appear on={on(panel.strike.at)} className={styles.repeatStrike}>
+                <s>{panel.strike.text}</s>
+              </Appear>
+            )}
+          </div>
+          {panel.times && (
+            <Appear on={on(panel.times.at)} className={styles.repeatTimes}>
+              {Array.from({ length: panel.times.count }, (_, i) => (
+                <span key={i} data-lift={i % 2 === 1 || undefined}>
+                  <img src={characterSrc(panel.times!.image)} alt="" draggable={false} />
+                  <b aria-hidden="true">{toArabicDigits(i + 1)}</b>
+                </span>
+              ))}
+            </Appear>
+          )}
+          {panel.contrast && (
+            <div className={styles.contrast}>
+              {panel.contrast.map((c, i) => (
+                <Appear key={i} on={on(c.at)} className={styles.contrastItem} tone={c.tone}>
+                  <b>{c.label}</b>
+                  {(c.ask || c.text) && <span>{[c.ask, c.text].filter(Boolean).join(' ')}</span>}
+                </Appear>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    case 'word':
+      // Board L41-02: a new word with its meaning, beside a recipe card that starts the steps.
+      return (
+        <div className={styles.wordPanel}>
+          <div className={styles.wordSide}>
+            {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
+            {panel.title && <h2 className={styles.wordTitle}>{panel.title}</h2>}
+            {panel.lines?.map((l, i) => (
+              <p key={i} className={styles.wordMeaning}>
+                {l}
+              </p>
+            ))}
+          </div>
+          <div className={styles.recipe}>
+            {panel.card && <b className={styles.recipeTitle}>{panel.card}</b>}
+            <ol>
+              {items.map((it, i) => (
+                <Appear key={i} as="li" on={on(it.at)}>
+                  <span className={styles.recipeNumber} aria-hidden="true">
+                    {toArabicDigits(i + 1)}
+                  </span>
+                  {it.label}
+                </Appear>
+              ))}
+            </ol>
+            <span className={styles.recipeMore} aria-hidden="true">
+              …
+            </span>
+          </div>
+        </div>
+      );
+    case 'guess':
+      // Board L33-03: easy-to-guess passwords in groups, each card marked with a red ✗.
+      return (
+        <div className={styles.explain}>
+          <PanelHead panel={panel} />
+          {panel.groups?.map((g, k) => (
+            <Appear key={k} on={on(g.at)} className={styles.guessGroup}>
+              <span className={styles.guessHead}>
+                {g.icon && (
+                  <span className={styles.guessIcon} aria-hidden="true">
+                    <LineIcon name={g.icon} size={18} color="var(--tasawi-purple)" />
+                  </span>
+                )}
+                {g.label}
+              </span>
+              <ul className={styles.guessCards} style={{ '--cols': g.items.length } as CSSProperties}>
+                {g.items.map((it, i) => (
+                  <li key={i} className={styles.guessCard}>
+                    <span className={styles.guessX} aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                      </svg>
+                    </span>
+                    <b dir="auto" data-latin={/^[\x20-\x7E]+$/.test(it.label) || undefined}>
+                      {it.label}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'mix':
+      // Board L33-04: letters, numbers, symbols; then a lock grows stronger, one row at a time.
+      return (
+        <div className={styles.explain}>
+          <PanelHead panel={panel} />
+          <div className={styles.mixParts}>
+            {items.map((it, i) => (
+              <Appear key={i} on={on(it.at)} className={styles.mixPart}>
+                <b>{it.label}</b>
+                <span dir="ltr">{it.sub}</span>
+              </Appear>
+            ))}
+          </div>
+          <ol className={styles.ladder}>
+            {panel.ladder?.map((r, i) => (
+              <li key={i} className={`${styles.appear} ${styles.ladderRow}`} data-on={on(r.at)} style={{ transitionDelay: all ? undefined : `${i * 0.4}s` }}>
+                <span className={styles.ladderWord}>{r.text}</span>
+                <span className={styles.ladderMeter}>
+                  <LineIcon name="lock" size={18} color={r.level > 1 ? 'var(--feedback-correct-text)' : 'var(--feedback-retry-text)'} />
+                  <span dir="ltr">
+                    {[1, 2, 3, 4].map((d) => (
+                      <i key={d} data-on={d <= r.level || undefined} />
+                    ))}
+                  </span>
+                </span>
+                <b className={styles.ladderLabel} data-strong={r.strong || undefined}>
+                  {r.label}
+                </b>
+              </li>
+            ))}
+          </ol>
         </div>
       );
     case 'checks':
@@ -469,6 +761,37 @@ function MiniKeyboard({ lit }: { lit: string | null }) {
   );
 }
 
+/** The panel title, with a small tag at the far side when the board has one (L33-02, L33-04). */
+function PanelHead({ panel }: { panel: Panel }) {
+  if (!panel.title) return null;
+  if (!panel.tag?.text) return <h2 className={styles.panelTitle}>{panel.title}</h2>;
+  return (
+    <div className={styles.panelHead}>
+      <h2 className={styles.panelTitle}>{panel.title}</h2>
+      <span className={styles.panelTag} data-strong={panel.tag.strong ? '' : undefined}>
+        {panel.tag.text}
+        {panel.tag.strong && <b> {panel.tag.strong}</b>}
+      </span>
+    </div>
+  );
+}
+
+/** The title with the kind's chip «يسأل: هل…؟» / «يسأل: كم مرة؟» (boards L45-02, L45-03). */
+function KindHead({ panel, kind }: { panel: Panel; kind: 'condition' | 'repeat' }) {
+  if (!panel.title && !panel.tag?.text) return null;
+  return (
+    <div className={styles.panelHead}>
+      {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+      {panel.tag?.text && (
+        <span className={styles.kindChip} data-kind={kind}>
+          {kind === 'condition' ? <AskIcon /> : <RepeatIcon />}
+          {panel.tag.text}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Frag({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
@@ -516,6 +839,8 @@ function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem;
 
 const ICONS: Record<string, string> = {
   lock: 'M7.5 11h9a2.5 2.5 0 012.5 2.5v5a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 18.5v-5A2.5 2.5 0 017.5 11zM8 11V8a4 4 0 018 0v3',
+  person: 'M12 4a4 4 0 100 8 4 4 0 000-8zM5 20c1-4 4-6 7-6s6 2 7 6',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   finger: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
   // Unit 3 icons, as drawn on boards L34-02, L35-02, L35-05 and L32-02.
   hand: 'M9 11V5.5a1.5 1.5 0 013 0V11M12 10V4a1.5 1.5 0 013 0v7M15 10.5V7a1.5 1.5 0 013 0v7.5c0 4-2.5 6.5-6 6.5s-5-1.5-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.5L9 14',
@@ -551,6 +876,16 @@ function LineIcon({ name, size = 26, color = 'currentColor', width = 2.2 }: { na
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+/** A padlock, closed or open (as on boards L33-01 and L33-06). */
+function LockIcon({ open, size, color }: { open: boolean; size: number; color: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="10" rx="2.5" />
+      <path d={open ? 'M8 11V8a4 4 0 017.5-2' : 'M8 11V8a4 4 0 018 0v3'} />
     </svg>
   );
 }
@@ -675,10 +1010,10 @@ function ItemImage({ image, big }: { image?: string; big?: boolean }) {
   );
 }
 
-const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3' };
+const TONE_COLORS: Record<Tone, string> = { sky: '#7CC3EA', gold: '#FFBE21', mint: '#5DC28E', rose: '#F27BA8', lilac: '#B9A3E3', orange: '#FE7101' };
 
 /** Board L35-03: pastel slices, drawn clockwise from the top. */
-const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC' };
+const DONUT_COLORS: Record<Tone, string> = { sky: '#B9D7FF', gold: '#FFD36B', mint: '#9EE0D6', rose: '#F7A9C4', lilac: '#C9B8EC', orange: '#FFC08A' };
 
 function Donut({ items }: { items: PanelItem[] }) {
   const total = items.reduce((a, b) => a + (b.value ?? 1), 0);
@@ -1078,7 +1413,59 @@ function MoreNote({ note }: { note: ParentNote }) {
   );
 }
 
-export function ReflectionCard({ label, question, hint, titleSize, icon }: { label?: string; question: string | null; hint?: string; titleSize?: number; icon?: 'pixels' | 'squares' }) {
+export function ReflectionCard({
+  label,
+  question,
+  hint,
+  titleSize,
+  icon,
+  quote,
+  read = null,
+  onReplay,
+}: {
+  label?: string;
+  question: string | null;
+  hint?: string;
+  titleSize?: number;
+  icon?: 'pixels' | 'squares';
+  quote?: string | null;
+  /** quote: the word being read (whole line), or null when nothing is read. */
+  read?: number | null;
+  onReplay?: () => void;
+}) {
+  if (quote !== undefined) {
+    // Board L43-07: the lesson message in big words, its last sentence quieter, signed by the speaker.
+    const parts = (question ?? '').split(/(?<=[.!؟])\s+/);
+    const end = parts.length > 1 ? parts.pop()! : null;
+    const main = parts.join(' ');
+    const mainWords = main.split(/\s+/).filter(Boolean).length;
+    const state = (offset: number, count: number): number | 'next' | 'read' =>
+      read === null ? 'read' : read < offset ? (read < 0 && offset === 0 ? -1 : 'next') : read >= offset + count ? 'read' : read - offset;
+    return (
+      <figure className={styles.quoteCard}>
+        <span className={styles.quoteMark} aria-hidden="true">
+          ”
+        </span>
+        <blockquote>
+          <p className={styles.quoteMain}>
+            <PanelWords text={main} current={state(0, mainWords)} />
+          </p>
+          {end && (
+            <p className={styles.quoteEnd}>
+              <PanelWords text={end} current={state(mainWords, end.split(/\s+/).length)} />
+            </p>
+          )}
+        </blockquote>
+        {quote && <figcaption>{quote}</figcaption>}
+        {onReplay && read === null && (
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        )}
+      </figure>
+    );
+  }
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
@@ -1138,31 +1525,17 @@ export function ClosingCard({ summary, number }: { summary: string | null; numbe
   );
 }
 
-export function UnitClosingCard({
-  name,
-  summary,
-  image,
-  layout = 'wide',
-}: {
-  name: string;
-  summary: string | null;
-  image: { src: string; alt: string };
-  layout?: 'wide' | 'tall';
-}) {
-  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10: one column, centred.
+export function UnitClosingCard({ unit, summary, layout = 'wide' }: { unit: Unit; summary: string | null; layout?: 'wide' | 'tall' }) {
+  // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10 and L45-08: one
+  // column, centred. «اطبع شارتك» prints the unit's badge sheet (Badge-U1…U4), not the slide.
   return (
     <div className={styles.unitCard} data-layout={layout}>
-      <img src={image.src} alt={image.alt} className={styles.badgeImage} />
+      <img src={unit.badge.image.src} alt={unit.badge.image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
         <span>حصلت على شارة</span>
-        <h2>{name}</h2>
+        <h2>{unit.badge.name}</h2>
         {summary && <p>{summary}</p>}
-        <button type="button" className={styles.printChip} onClick={() => window.print()}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-            <path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" />
-          </svg>
-          اطبع شارتك
-        </button>
+        <PrintBadgeButton unit={unit} text={summary} className={styles.printChip} />
       </div>
     </div>
   );
@@ -1272,7 +1645,26 @@ export function DoorCard({ box, text }: { box: { left: number; top: number; widt
   );
 }
 
-export function SceneCards({ cards }: { cards: SceneCard[] }) {
+/** Props standing in a scene (L41-01: the closed bread bag and cheese box on the park table). */
+export function SceneProps({ props }: { props: NonNullable<Slide['sceneProps']> }) {
+  return (
+    <>
+      {props.map((p, i) => (
+        <img
+          key={i}
+          src={p.src}
+          alt={p.alt}
+          className={styles.sceneProp}
+          draggable={false}
+          data-obstacle=""
+          style={{ left: p.left, top: p.top, height: p.height, transform: p.rotate ? `rotate(${p.rotate}deg)` : undefined }}
+        />
+      ))}
+    </>
+  );
+}
+
+export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard[]; line?: number; all?: boolean }) {
   return (
     <>
       {cards.map((c, i) => {
@@ -1308,19 +1700,40 @@ export function SceneCards({ cards }: { cards: SceneCard[] }) {
               {c.text}
             </div>
           );
+        if (c.kind === 'task')
+          // L44-01: the big task on a gold card above the friends
+          return (
+            <div key={i} className={styles.sceneTask} style={pos} data-obstacle="" data-scene-card={c.kind}>
+              <b>{c.text}</b>
+              {c.status && <span>{c.status}</span>}
+            </div>
+          );
         if (c.kind === 'board')
           return (
             <div key={i} className={styles.sceneBoard} style={pos} data-obstacle="" data-scene-card={c.kind}>
               {c.text}
             </div>
           );
-        if (c.kind === 'password')
+        if (c.kind === 'password') {
+          // L33-01: the lock opens once Salma has guessed it (`openAt`): green field, open lock.
+          const state = c.openAt === undefined ? undefined : all || line >= c.openAt ? 'open' : 'closed';
           return (
             <div key={i} className={styles.sceneCard} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              <span className={styles.sceneCardHead}>{c.title}</span>
-              <span className={styles.passwordField}>{c.text}</span>
+              <span className={styles.sceneCardHead}>
+                {state && <LockIcon open={state === 'open'} size={20} color="var(--tasawi-muted)" />}
+                {c.title}
+              </span>
+              <span className={styles.passwordField} data-state={state}>
+                {c.text}
+                {state && (
+                  <span className={styles.passwordLock} aria-hidden="true">
+                    <LockIcon open={state === 'open'} size={24} color="#fff" />
+                  </span>
+                )}
+              </span>
             </div>
           );
+        }
         if (c.kind === 'notice')
           return (
             <div key={i} className={styles.sceneNotice} style={pos} data-obstacle="" data-scene-card={c.kind}>

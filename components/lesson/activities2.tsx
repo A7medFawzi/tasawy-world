@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import type { Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib/lesson-types';
+import type { Builder, Canvas as CanvasData, Click, FileItem, Files, Typing } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { mixed } from '@/lib/mix';
 import { playChime, playTap } from '@/engine/sound';
@@ -1363,4 +1363,80 @@ const UNDO_TOOLBAR: [string, PaintTool][] = [
 
 function ToolIcon({ tool }: { tool: Tool | 'undo' }) {
   return <PaintIcon tool={tool} size={30} />;
+}
+
+/**
+ * builder (3.3 s5, board L33-05): one pick per row builds a funny pass-sentence; another card in the
+ * same row swaps the pick; any order. The lock meter fills one segment per row. Done when every row
+ * has a pick; there is no wrong answer. The sentence lives only in this component's state: it is
+ * never saved or sent (CLAUDE.md §3 rule 6), so coming back to the slide starts empty.
+ */
+export function BuilderActivity({ builder, shown, open, onResult, onComplete }: ActivityProps & { builder: Builder }) {
+  const [picks, setPicks] = useState<(number | null)[]>(() => builder.rows.map(() => null));
+  const done = useRef(false);
+  const count = picks.filter((p) => p !== null).length;
+  const total = builder.rows.length;
+  function pick(row: number, item: number) {
+    if (!open) return;
+    playTap();
+    const next = picks.map((p, r) => (r === row ? item : p));
+    setPicks(next);
+    if (!done.current && next.every((p) => p !== null)) {
+      done.current = true;
+      playChime();
+      onResult({ tone: 'ok', title: null, line: builder.success, talk: true });
+      onComplete();
+    }
+  }
+  // the number or symbol goes at the end of the sentence (rows are in sentence order)
+  const words = picks.map((p, r) => (p === null ? null : builder.rows[r]!.items[p]!));
+  return (
+    <div className={styles.builder}>
+      <div className={styles.builderMain}>
+        {builder.prompt && <h2 className={styles.panelTitle}>{builder.prompt}</h2>}
+        <p className={styles.builderStrip} aria-live="polite">
+          {words.map((w, r) =>
+            w === null ? (
+              <span key={r} className={styles.builderGap} aria-hidden="true" />
+            ) : (
+              <span key={r}>{w}</span>
+            ),
+          )}
+        </p>
+        {builder.rows.map((row, r) => (
+          <div key={r} className={`${styles.appear} ${styles.builderRow}`} data-on={shown > r} role="group" aria-label={row.label}>
+            <span className={styles.builderLabel}>{row.label}</span>
+            {row.items.map((it, k) => (
+              <button
+                key={k}
+                type="button"
+                className={styles.builderCard}
+                data-state={picks[r] === k ? 'picked' : picks[r] !== null ? 'other' : undefined}
+                data-small={it.length > 7 || undefined}
+                aria-pressed={picks[r] === k}
+                aria-disabled={!open || undefined}
+                onClick={() => pick(r, k)}
+              >
+                {it}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className={styles.builderMeter} role="meter" aria-label="قوة القفل" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count}>
+        <span className={styles.builderLock} aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2.5" />
+            <path d="M8 11V8a4 4 0 018 0v3" />
+          </svg>
+        </span>
+        <span className={styles.builderSegments}>
+          {builder.rows.map((_, i) => (
+            <i key={i} data-on={i < count || undefined} />
+          ))}
+        </span>
+        <b dir="ltr">{`${toArabicDigits(count)}/${toArabicDigits(total)}`}</b>
+      </div>
+    </div>
+  );
 }
