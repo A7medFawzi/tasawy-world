@@ -716,6 +716,7 @@ for (const file of stagingFiles) {
           ...(c === steps[0] ? { role: 'first' } : c === steps.at(-1) ? { role: 'last' } : {}),
         })),
         success: ok,
+        successSunny: s.successSunny ? line(lessonId, id, 'ok-sunny', s.successSunny.speaker, s.successSunny.text) : null,
         retry,
       };
     }
@@ -833,7 +834,7 @@ for (const file of stagingFiles) {
         return best;
       });
       // «الشاشة» in the slide, else the table's «عنوان نشاط البيت» for this board.
-      const offTitle = s.prompt ?? screenRow(base.board, 'عنوان نشاط البيت');
+      const offTitle = s.prompt ?? (screenRow(base.board, 'عنوان نشاط البيت') ?? screenRow(base.board, 'عنوان اللوحة'));
       base.offscreen = {
         title: offTitle,
         steps,

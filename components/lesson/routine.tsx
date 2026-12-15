@@ -195,8 +195,8 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
           return;
         }
         setRan(cards.length - 1);
-        // The scripts' line says «لبست المعطف لأن الجو بارد»: it is said only when the coat was put on.
-        onResult({ tone: 'ok', title: OK_TITLE, line: weather === 'cold' ? routine.success : null });
+        // Two lines in the scripts: the coat was put on (cold) or not needed (sunny).
+        onResult({ tone: 'ok', title: OK_TITLE, line: weather === 'cold' ? routine.success : (routine.successSunny ?? null) });
         if (!done) {
           setDone(true);
           onComplete();

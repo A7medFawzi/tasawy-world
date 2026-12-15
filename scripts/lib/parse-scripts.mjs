@@ -407,6 +407,10 @@ export function parseLessonScripts(markdown) {
       slide.screenStep = quoted(rest);
       continue;
     }
+    if ((m = key.match(/^عند النجاح والجو مشمس \((.+)\)$/))) {
+      slide.successSunny = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
     if ((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;

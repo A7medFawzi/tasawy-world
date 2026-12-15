@@ -210,8 +210,9 @@ export function CertificateFace({ unit }: { unit: Unit }) {
         <span className={styles.certRule} />
         <div className={styles.certMiddle}>
           <span className={styles.certIntro}>تفخر منصّة عالم تساوي بأن تمنح هذه الشهادة إلى</span>
-          {/* Guest mode: no certificate name yet; the line is left to be written by hand. */}
+          {/* Guest mode (board Cert-Guest): no name is collected; the line is left to be written by hand. */}
           <b className={styles.certName} />
+          <small className={styles.certNameHint}>اكتب اسم الطفل هنا</small>
           <p className={styles.certReason}>{texts.reason}</p>
           <div className={styles.certTag}>
             <span aria-hidden="true">★</span>
@@ -219,8 +220,12 @@ export function CertificateFace({ unit }: { unit: Unit }) {
           </div>
         </div>
         <div className={styles.certFoot}>
-          {/* The certificate ID and QR code need a server-signed record (accounts, step 5). */}
-          <span />
+          {/* Guest memento (board Cert-Guest): no certificate ID or QR code, only this note. Parent-facing wording, to be reviewed. */}
+          <p className={styles.certMemento}>
+            <b>شهادة تذكارية</b>
+            <br />
+            الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.
+          </p>
           <div className={styles.certDate}>
             <b>{today()}</b>
             <span />

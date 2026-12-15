@@ -251,6 +251,8 @@ export interface Routine {
   cards: RoutineCard[];
   /** Said after a good run when it is cold (the condition card ran). */
   success: Line | null;
+  /** Said instead when the weather toggle is on «مشمس» (scripts 4.5 s4). */
+  successSunny?: Line | null;
   retry: Line | null;
 }
 
