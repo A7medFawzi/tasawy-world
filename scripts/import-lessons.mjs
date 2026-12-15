@@ -53,6 +53,13 @@ function promptCard(card, prompt, where, message = null) {
     if (!plainPrompt.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
   }
   // The message itself is an on-screen text from «نصوص الشاشة» (L34-04).
+  // L33-08: the doc's prompt holds where it was written, the message and the question.
+  if (card.kind === 'message' && card.intro) {
+    for (const t of [card.intro, card.message, card.question]) {
+      if (!plainPrompt.includes(stripTashkeel(t))) throw new Error(`${where}: card text «${t}» is not in the scripts' prompt`);
+    }
+    return { kind: 'message', intro: vocalize(card.intro), message: vocalize(card.message), question: vocalize(card.question) };
+  }
   return card.kind === 'message' && message ? { ...card, message } : card;
 }
 /** Share of the board text's words found in a line (tashkeel and punctuation ignored). */
@@ -83,6 +90,8 @@ const dice = (a, b) => {
 // Board texts the founder approved although the scripts doc words them differently
 // (Unit 1 review, 5 Dec 2026). Keep this list short; everything else comes from the doc.
 const FOUNDER_TEXTS = new Set([
+  // docs/handoff/activities.md, routine: the condition chip «يسأل: هل…؟» (boards L45-02, L45-04)
+  'يسأل: هل…؟',
   'اضغط المربع ليتحوّل من 0 إلى 1.',
 ]);
 /** The on-screen text to show for a board text, or null (TODO) if the doc does not have it. */
@@ -116,6 +125,7 @@ function screenRow(boards, where) {
   return r?.text ?? null;
 }
 
+const splitNotes = []; // board splits not yet in the doc (staging `breaks`)
 const usedKeys = new Map(); // "lesson|board|table" -> Set of keys used
 function byText(table, text, where) {
   if (!table) return undefined;
@@ -180,6 +190,7 @@ function vocalizeSlide(s) {
   const fb = c.feedback;
   for (const k of Object.keys(fb.byIndex)) fb.byIndex[k] = vocalize(fb.byIndex[k]);
   fb.byText = Object.fromEntries(Object.entries(fb.byText).map(([k, v]) => [vocalize(k), vocalize(v)]));
+  if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
   for (const x of [c.ack, c.success, c.retry]) if (x) x.text = vocalize(x.text);
@@ -216,8 +227,17 @@ function optionFeedback(s, option, index) {
   const bare = (t) => t.replace(/[\u064B-\u0652]/g, '');
   const byText = Object.entries(fb.byText).find(([k]) => bare(option.text).includes(bare(k)) || bare(k).includes(bare(option.text)));
   if (byText) return byText[1];
+  // One option named by a description («الكتابة الطويلة»): it is the one wrong option left over.
+  if (!option.correct && fb.byDesc?.length === 1) {
+    const left = s.options.filter((o, i) => !o.correct && !fb.byIndex[i + 1] && !Object.keys(fb.byText).some((k) => bare(o.text).includes(bare(k)) || bare(k).includes(bare(o.text))));
+    if (left.length === 1 && left[0] === option) {
+      descNotes.push(`${s.number}: «${fb.byDesc[0].desc}» → «${option.text}»`);
+      return fb.byDesc[0].text;
+    }
+  }
   return option.correct ? fb.correct : fb.wrong;
 }
+const descNotes = [];
 
 /** Icons for icon-only options (2.1 s7 keys, 2.4 s7 drawing tools), by the option's name. */
 const OPTION_ICONS = [
@@ -361,6 +381,24 @@ for (const file of stagingFiles) {
     // «‖» inside a voiced line starts a new bubble for the same speaker (scripts doc): each part is
     // its own line with its own audio file (next line index). Staging keys (moods, columnCast) and
     // panel beats are authored against the whole scripts lines (`whole`); `partOf` maps them.
+    // Staging `breaks` ({ line: [text a part ends with] }): the board splits a line the scripts doc
+    // has not split yet (no «‖»). Same words; reported so the founder can add the «‖» to the doc.
+    if (st.breaks) {
+      s.lines = s.lines.map((l, i) => {
+        let t = l.text;
+        for (const after of st.breaks[i] ?? []) {
+          // the line may carry light tashkeel already: match with or without it
+          const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp([...stripTashkeel(after)].map((c) => `${esc(c)}[\u064B-\u0652]*`).join(''));
+          const hit = t.match(re);
+          if (!hit) throw new Error(`${lessonId} ${id}: break «${after}» is not in line ${i}: ${t}`);
+          const end = hit.index + hit[0].length;
+          t = `${t.slice(0, end)} ‖ ${t.slice(end).trim()}`;
+          splitNotes.push(`${lessonId} ${id} (${st.board}): the board splits the line after «${after}»; add «‖» there in the doc`);
+        }
+        return { ...l, text: t };
+      });
+    }
     const whole = s.lines.map((l) => line(lessonId, id, '00', l.speaker, l.text.replace(/\s*‖\s*/g, ' ')));
     // Per scripts line: each sentence of the split parts with the word it starts at, so a sentence
     // of the whole line (staging keys, panel beats) maps to the part sentence holding its first word.
@@ -446,6 +484,13 @@ for (const file of stagingFiles) {
       );
     }
     if (st.sceneCards) base.sceneCards = st.sceneCards;
+    // Board L45-08: the unit badge card in the scene, before the level closing.
+    if (st.badgeCard) base.badgeCard = st.badgeCard;
+    if (st.sceneProps)
+      base.sceneProps = st.sceneProps.map(({ prop, ...p }) => {
+        if (!fs.existsSync(path.join(root, 'public/art/props', `${prop}.webp`))) throw new Error(`${lessonId} ${id}: prop ${prop} not found`);
+        return { src: `/art/props/${prop}.webp`, ...p };
+      });
 
     // A question or activity with no voiced line: the guide reads the prompt aloud (as in board Seq-Quiz).
     const guideSpeaker = st.column?.asset?.split('_')[0] ?? 'sawi';
@@ -532,6 +577,7 @@ for (const file of stagingFiles) {
       base.order = {
         prompt: s.prompt ?? null,
         steps: s.order.map((text, i) => ({ id: `t${i + 1}`, text })),
+        ...(st.orderRun ? { run: true } : {}),
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -612,6 +658,67 @@ for (const file of stagingFiles) {
         retry,
       };
     }
+    if (s.kind === 'builder') {
+      // 3.3 s5: one pick per row; no wrong answer; the sentence is never saved or sent.
+      if (!s.rows?.length) todos.push(`${lessonId} ${id}: builder has no «الصفوف»`);
+      base.activity = 'builder';
+      base.builder = {
+        prompt: s.prompt ?? null,
+        rows: (s.rows ?? []).map((r) => ({ label: r.label, items: r.items.map(vocalize) })),
+        success: ok,
+      };
+    }
+    if (s.kind === 'grid') {
+      // 4.2 s4 «خريطة ساوي»: stage names from the scripts; layouts from docs/handoff/grid-stages.md (staging).
+      const layouts = st.gridStages ?? [];
+      if (!s.stages?.length || layouts.length !== s.stages.length) throw new Error(`${lessonId} ${id}: ${s.stages?.length ?? 0} stages in the scripts, ${layouts.length} layouts in staging`);
+      base.activity = 'grid';
+      base.grid = {
+        stages: s.stages.map((x, i) => ({ name: vocalize(x.name), ...layouts[i] })),
+        hintAfter: 2,
+        success: ok,
+        retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
+      };
+    }
+    if (s.kind === 'debug') {
+      // 4.3: s3 steps from the scripts with fixes; s4 plans from docs/handoff/grid-stages.md (staging).
+      base.activity = 'debug';
+      base.debug = { title: st.debugTitle ? screenText(base.board, st.debugTitle, `${lessonId} ${id} title`) : vocalize(s.name), success: ok };
+      if (st.debugPlans) {
+        base.debug.plans = st.debugPlans;
+        base.debug.hints = (s.hints ?? []).map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text));
+        if (!base.debug.hints.length) todos.push(`${lessonId} ${id}: debug plans have no hints`);
+      } else {
+        if (!s.debugSteps?.length || s.debugSteps.filter((x) => x.wrong).length !== 1) throw new Error(`${lessonId} ${id}: debug needs steps with exactly one «(الخطأ)»`);
+        base.debug.steps = s.debugSteps.map((x) => ({ ...x, text: vocalize(x.text) }));
+        base.debug.fixes = s.options.map((o, i) => ({ id: `f${i + 1}`, text: vocalize(o.text), ...(o.correct ? { correct: true } : {}) }));
+      }
+    }
+    if (s.kind === 'routine') {
+      // 4.5 s4: cards from the scripts («خطوات / شرط / تكرار»). Any order is accepted when waking up
+      // comes first, going out comes last and the condition comes before going out (scripts note).
+      const cards = s.routineCards ?? [];
+      const steps = cards.filter((c) => c.kind === 'step');
+      if (!steps.length || !cards.some((c) => c.kind === 'condition') || !cards.some((c) => c.kind === 'repeat')) {
+        throw new Error(`${lessonId} ${id}: routine needs step, condition and repeat cards`);
+      }
+      if (!/^استيقظ/.test(stripTashkeel(steps[0].text).replace(/^أ/, 'ا')) || !/اخرج/.test(stripTashkeel(steps.at(-1).text).replace(/أ/g, 'ا'))) {
+        throw new Error(`${lessonId} ${id}: routine steps must start with waking up and end with going out`);
+      }
+      base.activity = 'routine';
+      base.routine = {
+        prompt: s.prompt ? vocalize(s.prompt) : null,
+        cards: cards.map((c, i) => ({
+          id: `r${i + 1}`,
+          kind: c.kind,
+          text: vocalize(c.text),
+          ...(c.kind === 'repeat' ? { times: Number(c.text.match(/\d+/)?.[0] ?? 0) || 3 } : {}),
+          ...(c === steps[0] ? { role: 'first' } : c === steps.at(-1) ? { role: 'last' } : {}),
+        })),
+        success: ok,
+        retry,
+      };
+    }
     if (s.kind === 'typing') {
       const target = ad?.target ?? s.prompt;
       base.activity = 'typing';
@@ -659,6 +766,22 @@ for (const file of stagingFiles) {
       while (l < whole.length && g >= whole[l].sentences.length) g -= whole[l++].sentences.length;
       return l < whole.length ? partOf(l, g).global : globalSentence + g;
     });
+    // `atPart: n`: appears with the n-th bubble part of the slide's line (a «‖» part has no full stop
+    // of its own, so a whole-line sentence cannot point at it: L33-03, L33-04).
+    if (base.panel) {
+      const firstOf = base.lines.map((_, i) => partSentences.flat().find((x) => x.index === i)?.global ?? 0);
+      const fix = (o) => {
+        if (Array.isArray(o)) o.forEach(fix);
+        else if (o && typeof o === 'object') {
+          if (typeof o.atPart === 'number') {
+            o.at = firstOf[o.atPart] ?? 0;
+            delete o.atPart;
+          }
+          Object.values(o).forEach(fix);
+        }
+      };
+      fix(base.panel);
+    }
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
     // 1.3 s4: each face card gets its lamp pattern from the scripts, by its name.
     if (base.panel?.layout === 'faces') for (const it of base.panel.items) it.grid = faceGrid(it.face ?? it.label);
@@ -670,6 +793,9 @@ for (const file of stagingFiles) {
         ...(r.label ? { label: r.label } : {}),
         ...(r.hint ? { hint: r.hint } : {}),
         ...(r.icon ? { icon: r.icon } : {}),
+        // 4.3 s7 (board L43-07): the lesson message as a quote, signed by the speaker («الجدة نور»)
+        ...(r.quote ? { quote: screenText(base.board, r.quote, `${lessonId} ${id} quote`) } : {}),
+        ...(r.width ? { width: r.width } : {}),
         // card width and question size as drawn on the board
         ...(base.board.map(boardReflection).find(Boolean) ?? {}),
       };
@@ -761,6 +887,8 @@ for (const file of stagingFiles) {
     }
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
+    // Board L45-09: the level certificate preview (activities.md §3). Its texts are fixed in the design.
+    if (st.template === 'level-closing') base.levelClosing = { level: 1 };
     if (st.template === 'unit-closing')
       base.unitClosing = {
         summary: st.summary ?? null,
@@ -788,7 +916,7 @@ for (const file of stagingFiles) {
     level: 1,
     unit,
     number,
-    title: script.title,
+    title: vocalize(script.title),
     goal: script.goal,
     slides,
     offScreen: offscreenSlide
@@ -840,3 +968,4 @@ if (screenFixes.length) console.log(`On-screen texts corrected to the «نصوص
 const unusedScreen = SCREEN_TEXTS.filter((r) => !r.used);
 if (unusedScreen.length) console.log(`«نصوص الشاشة» rows not shown anywhere — ${unusedScreen.length}:\n- ${unusedScreen.map((r) => `${r.board} ${r.where}: «${r.text}»`).join('\n- ')}`);
 if (todos.length) console.log(`TODO(content) — ${todos.length}:\n- ${todos.join('\n- ')}`);
+if (splitNotes.length) console.log(`Board splits missing «‖» in the doc — ${splitNotes.length}:\n- ${splitNotes.join("\n- ")}`);

@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Bits, Line, OptionIcon, Order, Quiz, Sort } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { mixed, quizOrder } from '@/lib/mix';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { playChime, playTap } from '@/engine/sound';
+import { TIMING, scaled } from '@/engine/timing';
 import { CheckIcon, LampGrid, RetryIcon, TapCue } from './parts';
 export { LampGrid };
 import { usePropStyle } from './prop-sizes';
@@ -112,7 +113,22 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
 
   return (
     <div className={styles.quiz}>
-      {quiz.card ? (
+      {quiz.card && 'intro' in quiz.card ? (
+        // Board L33-08: where it was written, the message itself, then the question.
+        <div className={styles.quizHead} data-chat="">
+          <p className={styles.chatIntro}>{quiz.card.intro}</p>
+          <div className={styles.chatLine}>
+            <span className={styles.promptAvatar} aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A809C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="9" r="4" />
+                <path d="M5 20c1-4 4-6 7-6s6 2 7 6" />
+              </svg>
+            </span>
+            <span className={styles.chatBubble}>{quiz.card.message}</span>
+          </div>
+          <h2 className={styles.panelTitle}>{quiz.card.question}</h2>
+        </div>
+      ) : quiz.card ? (
         <div className={styles.quizHead}>
           <PromptCard card={quiz.card} />
           {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
@@ -500,7 +516,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
  * The message or link a question is about (boards L34-04, L34-05). A picture only: the prompt says
  * the same in words, so it is hidden from screen readers, and the fake button does nothing.
  */
-function PromptCard({ card }: { card: NonNullable<Quiz['card']> }) {
+function PromptCard({ card }: { card: Exclude<NonNullable<Quiz['card']>, { intro: string }> }) {
   if (card.kind === 'link')
     return (
       <div className={styles.promptCard} data-kind="link" aria-hidden="true">
@@ -612,7 +628,29 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
     const right = next.findIndex((sid, i) => sid !== order.steps[i]!.id);
     const inOrder = right === -1 ? next.length : right;
     onProgress?.({ done: inOrder, remaining: next.length - inOrder, pending: [] });
-    if (!next.includes(null)) check(next);
+    // 4.1 s3: with «شغّل», the order is checked only when the child runs it
+    if (!next.includes(null) && !order.run) check(next);
+  }
+
+  // «شغّل» (4.1 s3): Sawi carries out the cards one by one, in the child's order, and stops at the
+  // first card that is out of place (scripts: «ينفذ ساوي البطاقات بالترتيب الذي وضعه الطفل»).
+  const [running, setRunning] = useState<number | null>(null);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const full = !slots.includes(null);
+  function run() {
+    if (!open || done || !full || running !== null) return;
+    playTap();
+    const firstWrong = slots.findIndex((id, i) => id !== order.steps[i]!.id);
+    const last = firstWrong === -1 ? slots.length - 1 : firstWrong;
+    const step = scaled(TIMING.orderRunStep);
+    for (let i = 0; i <= last; i++) timers.current.push(window.setTimeout(() => setRunning(i), i * step));
+    timers.current.push(
+      window.setTimeout(() => {
+        setRunning(null);
+        check(slots);
+      }, (last + 1) * step),
+    );
   }
 
   function remove(i: number) {
@@ -676,8 +714,20 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
   const inOrder = firstOff === -1 ? slots.length : firstOff;
 
   return (
-    <div className={styles.order}>
-      {order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>}
+    <div className={styles.order} data-run={order.run || undefined} data-compact={(!order.run && order.steps.length >= 5) || undefined}>
+      {order.run ? (
+        <div className={styles.orderHead}>
+          {order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>}
+          <button type="button" className={styles.runButton} aria-disabled={!open || done || !full || running !== null || undefined} onClick={run}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.5v15l12-7.5z" />
+            </svg>
+            شغّل
+          </button>
+        </div>
+      ) : (
+        order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>
+      )}
       <ol className={styles.slots}>
         {slots.map((id, i) => (
           <li key={i}>
@@ -688,6 +738,7 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
               data-ready={(drag && !id) || undefined}
               // a step turns green as soon as it sits in its right place after other right steps (board L31-04)
               data-state={id ? (wrong === i ? 'wrong' : done || i < inOrder ? 'ok' : 'filled') : 'empty'}
+              data-running={running === i || undefined}
               aria-label={id ? `${toArabicDigits(i + 1)}: ${stepText(id)}` : `الخطوة ${toArabicDigits(i + 1)}: فارغة`}
               aria-disabled={!id || !open || done || undefined}
               onClick={() => remove(i)}

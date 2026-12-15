@@ -1,0 +1,839 @@
+{
+  "id": "L1-U4-4.5",
+  "version": 1,
+  "level": 1,
+  "unit": 4,
+  "number": "4.5",
+  "title": "روتيني خوارزمية",
+  "goal": "يربط الطفل الخوارزميات بحياته اليومية، ويتعرف بصورة بسيطة على فكرتين مهمتين: **الشرط** (إذا... فإن...) و**التكرار**.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L45-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_street_cloudy.webp",
+        "blurPx": 1,
+        "alt": "صباح يوم النزهة. السماء فيها غيوم. آدم يخرج من البيت بقميص خفيف، وسلمى تلبس معطفاً."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "آدم، الجو بارد اليوم! أين معطفك؟",
+          "sentences": [
+            "آدم، الجو بارد اليوم!",
+            "أين معطفك؟"
+          ],
+          "audio": "L1-U4-4.5-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "روتيني كلّ صباح: أستيقظ، وألبس قميصي، وأخرج. لم أفكّر في الجو!",
+          "sentences": [
+            "روتيني كلّ صباح: أستيقظ، وألبس قميصي، وأخرج.",
+            "لم أفكّر في الجو!"
+          ],
+          "audio": "L1-U4-4.5-s1-02-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "روتينك ينقصه سؤال صغير يا آدم: هل الجو بارد؟",
+          "sentences": [
+            "روتينك ينقصه سؤال صغير يا آدم: هل الجو بارد؟"
+          ],
+          "audio": "L1-U4-4.5-s1-03-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_welcome",
+          "alt": "سلمى ترحّب",
+          "height": 350,
+          "aspect": 0.7018,
+          "right": 110,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_cold",
+          "alt": "آدم يشعر بالبرد",
+          "height": 350,
+          "aspect": 0.3445,
+          "right": 480,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 1000,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L45-01",
+          "top": 100,
+          "right": 720,
+          "width": 420,
+          "fontSize": 25,
+          "tailRight": 340
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح، الشرط",
+      "board": [
+        "L45-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الشرط خطوة تبدأ بكلمة «إذا». نفعلها فقط عندما يكون الشيء صحيحًا.",
+          "sentences": [
+            "الشرط خطوة تبدأ بكلمة «إذا».",
+            "نفعلها فقط عندما يكون الشيء صحيحًا."
+          ],
+          "audio": "L1-U4-4.5-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "إذا كان الجو باردًا، ألبس معطفًا. وإذا لم يكن باردًا، لا ألبسه.",
+          "sentences": [
+            "إذا كان الجو باردًا، ألبس معطفًا.",
+            "وإذا لم يكن باردًا، لا ألبسه."
+          ],
+          "audio": "L1-U4-4.5-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "هكذا تتخذ البرامج قراراتها! الشرط يسأل: هل؟",
+          "sentences": [
+            "هكذا تتخذ البرامج قراراتها!",
+            "الشرط يسأل: هل؟"
+          ],
+          "audio": "L1-U4-4.5-s2-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "panelHeight": 440,
+      "propSizes": {
+        "prop_coat": {
+          "height": 70
+        }
+      },
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "condition",
+        "title": "الشرط: خطوة تسأل سؤالًا",
+        "tag": {
+          "text": "يسأل: هل…؟"
+        },
+        "card": "إذا كان الجو باردًا، فإني ألبس معطفًا.",
+        "items": [
+          {
+            "label": "ألبس معطفًا",
+            "at": 2
+          },
+          {
+            "label": "لا ألبسه",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، التكرار",
+      "board": [
+        "L45-03"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "والتكرار خطوة نفعلها أكثر من مرّة.",
+          "sentences": [
+            "والتكرار خطوة نفعلها أكثر من مرّة."
+          ],
+          "audio": "L1-U4-4.5-s3-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "بدل أن نكتب «أقفز، أقفز، أقفز»، نكتب «كرّر ثلاث مرات: أقفز». أسهل وأقصر!",
+          "sentences": [
+            "بدل أن نكتب «أقفز، أقفز، أقفز»، نكتب «كرّر ثلاث مرات: أقفز».",
+            "أسهل وأقصر!"
+          ],
+          "audio": "L1-U4-4.5-s3-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "التكرار يسأل: كم مرّة؟ أمّا الشرط فيسأل: هل؟",
+          "sentences": [
+            "التكرار يسأل: كم مرّة؟",
+            "أمّا الشرط فيسأل: هل؟"
+          ],
+          "audio": "L1-U4-4.5-s3-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "boardBubbles": {
+        "2": {
+          "board": "L45-03",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 470,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "panel": {
+        "layout": "repeat",
+        "title": "التكرار: نفس الخطوة عدّة مرات",
+        "tag": {
+          "text": "يسأل: كم مرة؟"
+        },
+        "card": "كرّر 3 مرات: أقفز.",
+        "strike": {
+          "text": "أقفز، أقفز، أقفز",
+          "at": 1
+        },
+        "times": {
+          "count": 3,
+          "image": "sawi_celebrate",
+          "at": 1
+        },
+        "contrast": [
+          {
+            "label": "الشرط",
+            "ask": "هل؟",
+            "text": "نفعلها أو لا نفعلها.",
+            "tone": "orange",
+            "at": 4
+          },
+          {
+            "label": "التكرار",
+            "ask": "كم مرة؟",
+            "text": "نفعلها أكثر من مرة.",
+            "tone": "mint",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "نشاط أبني روتيني",
+      "board": [
+        "L45-04"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "رتّب البطاقات في روتين منطقي، ثم اضغط «شغّل» لترى ساوي ينفذه.",
+          "sentences": [
+            "رتّب البطاقات في روتين منطقي، ثم اضغط «شغّل» لترى ساوي ينفذه."
+          ],
+          "audio": "L1-U4-4.5-s4-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "جرّب أن تغيّر الطقس من الزرّ، ولاحظ ماذا يفعل ساوي!",
+          "sentences": [
+            "جرّب أن تغيّر الطقس من الزرّ، ولاحظ ماذا يفعل ساوي!"
+          ],
+          "audio": "L1-U4-4.5-s4-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "panelHeight": 470,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "routine",
+      "routine": {
+        "prompt": "ابنِ روتين صباح ساوي.",
+        "cards": [
+          {
+            "id": "r1",
+            "kind": "step",
+            "text": "أستيقظ",
+            "role": "first"
+          },
+          {
+            "id": "r2",
+            "kind": "step",
+            "text": "أغسل وجهي"
+          },
+          {
+            "id": "r3",
+            "kind": "step",
+            "text": "أنظّف أسناني"
+          },
+          {
+            "id": "r4",
+            "kind": "step",
+            "text": "أفطر"
+          },
+          {
+            "id": "r5",
+            "kind": "step",
+            "text": "ألبس ملابسي"
+          },
+          {
+            "id": "r6",
+            "kind": "step",
+            "text": "أخرج إلى النزهة",
+            "role": "last"
+          },
+          {
+            "id": "r7",
+            "kind": "condition",
+            "text": "إذا كان الجو باردًا، فإني ألبس معطفًا"
+          },
+          {
+            "id": "r8",
+            "kind": "repeat",
+            "text": "كرّر 3 مرات: أتمطّى (أمدّ جسمي)",
+            "times": 3
+          }
+        ],
+        "success": {
+          "speaker": "sawi",
+          "text": "روتين رائع! وانظر: لبست المعطف لأن الجو بارد.",
+          "sentences": [
+            "روتين رائع!",
+            "وانظر: لبست المعطف لأن الجو بارد."
+          ],
+          "audio": "L1-U4-4.5-s4-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "هل أخرج قبل أن أستيقظ؟ تأكد من ترتيب الخطوات.",
+          "sentences": [
+            "هل أخرج قبل أن أستيقظ؟",
+            "تأكد من ترتيب الخطوات."
+          ],
+          "audio": "L1-U4-4.5-s4-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L45-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ جملة فيها شرط؟",
+          "sentences": [
+            "أيّ جملة فيها شرط؟"
+          ],
+          "audio": "L1-U4-4.5-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ جملة فيها شرط؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "إذا أمطرت، فإني أحمل مظلّة",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الشرط يبدأ بـ«إذا»، ويحدث فقط عندما يكون الشيء صحيحًا.",
+              "sentences": [
+                "الشرط يبدأ بـ«إذا»، ويحدث فقط عندما يكون الشيء صحيحًا."
+              ],
+              "audio": "L1-U4-4.5-s5-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "أنظّف أسناني كلّ صباح",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "ابحث عن الجملة التي تبدأ بـ«إذا».",
+              "sentences": [
+                "ابحث عن الجملة التي تبدأ بـ«إذا»."
+              ],
+              "audio": "L1-U4-4.5-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "أقرأ قصة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "ابحث عن الجملة التي تبدأ بـ«إذا».",
+              "sentences": [
+                "ابحث عن الجملة التي تبدأ بـ«إذا»."
+              ],
+              "audio": "L1-U4-4.5-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "اختبار سريع",
+      "board": [
+        "L45-06"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ساوي يريد أن يصفّق خمس مرات. ما أقصر طريقة يكتب بها ذلك؟",
+          "sentences": [
+            "ساوي يريد أن يصفّق خمس مرات.",
+            "ما أقصر طريقة يكتب بها ذلك؟"
+          ],
+          "audio": "L1-U4-4.5-s6-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "ساوي يريد أن يصفّق خمس مرات. ما أقصر طريقة يكتب بها ذلك؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "كرّر 5 مرات: صفّق",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "التكرار يجعل الخوارزمية أقصر.",
+              "sentences": [
+                "التكرار يجعل الخوارزمية أقصر."
+              ],
+              "audio": "L1-U4-4.5-s6-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "صفّق، صفّق، صفّق، صفّق، صفّق",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "هذه صحيحة لكنها طويلة. هناك طريقة أقصر!",
+              "sentences": [
+                "هذه صحيحة لكنها طويلة.",
+                "هناك طريقة أقصر!"
+              ],
+              "audio": "L1-U4-4.5-s6-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "صفّق قليلًا",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "تذكّر الدرس الأول: «قليلًا» ليست تعليمة واضحة.",
+              "sentences": [
+                "تذكّر الدرس الأول: «قليلًا» ليست تعليمة واضحة."
+              ],
+              "audio": "L1-U4-4.5-s6-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "مشروع الوحدة، خوارزمية يومي",
+      "board": [
+        "L45-07"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "ارسم على ورقة روتين يومك من الصباح حتى النوم، كبطاقات متتالية. ضع فيه شرطًا واحدًا على الأقل، مثل: إذا انتهيت من واجبي، ألعب في الحديقة. وتكرارًا واحدًا. ثم اشرحه لأسرتك!",
+          "sentences": [
+            "ارسم على ورقة روتين يومك من الصباح حتى النوم، كبطاقات متتالية.",
+            "ضع فيه شرطًا واحدًا على الأقل، مثل: إذا انتهيت من واجبي، ألعب في الحديقة.",
+            "وتكرارًا واحدًا.",
+            "ثم اشرحه لأسرتك!"
+          ],
+          "audio": "L1-U4-4.5-s7-01-adam.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L45-07",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "column": {
+        "asset": "adam_confident",
+        "alt": "آدم واثق",
+        "height": 350,
+        "aspect": 0.4048,
+        "right": 131
+      },
+      "offscreen": {
+        "title": "مشروعك: خوارزمية يومي",
+        "steps": [
+          "ارسم على ورقة روتين يومك من الصباح حتى النوم، كبطاقات متتالية.",
+          "ضع فيه شرطًا واحدًا على الأقل، مثل: إذا انتهيت من واجبي، ألعب في الحديقة.",
+          "وتكرارًا واحدًا.",
+          "ثم اشرحه لأسرتك!"
+        ],
+        "stepAt": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "parentNote": "اسألوا طفلكم: أين الشرط في روتينك؟ وأين التكرار؟ وإذا وجدتم خطوة في غير مكانها، فهذا تدريب على تصحيح الأخطاء.",
+        "panelFrom": 0,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "ختام الوحدة والشارة",
+      "board": [
+        "L45-08"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 0,
+        "alt": "النزهة في الحديقة ناجحة: طاولة عليها شطائر، وبالونات على الشجرة، وأهل الحي سعداء."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "نجحت النزهة! كلّ شيء كان بالترتيب.",
+          "sentences": [
+            "نجحت النزهة!",
+            "كلّ شيء كان بالترتيب."
+          ],
+          "audio": "L1-U4-4.5-s8-01-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "بفضل خطواتكم الدقيقة!",
+          "sentences": [
+            "بفضل خطواتكم الدقيقة!"
+          ],
+          "audio": "L1-U4-4.5-s8-02-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "مبروك يا مفكّر الخطوات!",
+          "sentences": [
+            "مبروك يا مفكّر الخطوات!"
+          ],
+          "audio": "L1-U4-4.5-s8-03-adam.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى فرحانة",
+          "height": 350,
+          "aspect": 0.5784,
+          "right": 1060,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_celebrate",
+          "alt": "آدم يحتفل",
+          "height": 350,
+          "aspect": 0.4813,
+          "right": 840,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_balloons",
+          "alt": "ساوي يحمل بالونات",
+          "height": 320,
+          "aspect": 0.7278,
+          "right": 300,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L45-08",
+          "top": 100,
+          "right": 880,
+          "width": 340,
+          "fontSize": 24,
+          "tailRight": 230
+        }
+      },
+      "propSizes": {
+        "prop_sandwiches": {
+          "height": 66
+        },
+        "badge_steps": {
+          "height": 170
+        }
+      },
+      "badgeCard": {
+        "left": 450,
+        "top": 110,
+        "width": 380
+      },
+      "sceneProps": [
+        {
+          "src": "/art/props/prop_sandwiches.webp",
+          "alt": "طبق شطائر",
+          "left": 1150,
+          "top": 428,
+          "height": 66
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "number": 9,
+      "name": "ختام المستوى الأول والشهادة",
+      "board": [
+        "L45-09"
+      ],
+      "template": "level-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 3
+      },
+      "lines": [
+        {
+          "speaker": "noor",
+          "text": "أنت الآن تعرف كيف يعمل الكمبيوتر،",
+          "sentences": [
+            "أنت الآن تعرف كيف يعمل الكمبيوتر،"
+          ],
+          "audio": "L1-U4-4.5-s9-01-noor.mp3",
+          "part": 1,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وكيف تستخدمه،",
+          "sentences": [
+            "وكيف تستخدمه،"
+          ],
+          "audio": "L1-U4-4.5-s9-02-noor.mp3",
+          "part": 2,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وكيف تحمي نفسك،",
+          "sentences": [
+            "وكيف تحمي نفسك،"
+          ],
+          "audio": "L1-U4-4.5-s9-03-noor.mp3",
+          "part": 3,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وكيف تفكّر بالخطوات. أنا فخورة بك!",
+          "sentences": [
+            "وكيف تفكّر بالخطوات.",
+            "أنا فخورة بك!"
+          ],
+          "audio": "L1-U4-4.5-s9-04-noor.mp3",
+          "part": 4,
+          "parts": 4
+        },
+        {
+          "speaker": "sawi",
+          "text": "لقد أكملت حيّ المستكشفين! وفي المستوى القادم ننتقل إلى مدينة البلوكات، حيث تبدأ البرمجة الحقيقية.",
+          "sentences": [
+            "لقد أكملت حيّ المستكشفين!",
+            "وفي المستوى القادم ننتقل إلى مدينة البلوكات، حيث تبدأ البرمجة الحقيقية."
+          ],
+          "audio": "L1-U4-4.5-s9-05-sawi.mp3"
+        },
+        {
+          "speaker": "salma-adam",
+          "text": "مبروك يا مستكشف!",
+          "sentences": [
+            "مبروك يا مستكشف!"
+          ],
+          "audio": "L1-U4-4.5-s9-06-salma-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "والآن احتفل مع أسرتك، بعيدًا عن الشاشة!",
+          "sentences": [
+            "والآن احتفل مع أسرتك، بعيدًا عن الشاشة!"
+          ],
+          "audio": "L1-U4-4.5-s9-07-sawi.mp3"
+        }
+      ],
+      "propSizes": {
+        "badge_explorer": {
+          "height": 88
+        },
+        "badge_skilled_user": {
+          "height": 88
+        },
+        "badge_guardian": {
+          "height": 88
+        },
+        "badge_steps": {
+          "height": 88
+        }
+      },
+      "column": {
+        "asset": "noor_celebrate",
+        "alt": "الجدة نور فخورة",
+        "height": 380,
+        "aspect": 0.5984,
+        "right": 97
+      },
+      "moods": {
+        "0": {
+          "column": {
+            "asset": "noor_celebrate",
+            "alt": "الجدة نور فخورة",
+            "height": 380,
+            "aspect": 0.5984
+          }
+        },
+        "4": {
+          "column": {
+            "asset": "sawi_celebrate",
+            "alt": "ساوي يحتفل",
+            "height": 320,
+            "aspect": 0.7535
+          }
+        },
+        "5": {
+          "column": {
+            "asset": "salma_celebrate",
+            "alt": "سلمى فرحانة",
+            "height": 350,
+            "aspect": 0.5784
+          }
+        },
+        "6": {
+          "column": {
+            "asset": "sawi_celebrate",
+            "alt": "ساوي يحتفل",
+            "height": 320,
+            "aspect": 0.7535
+          }
+        }
+      },
+      "levelClosing": {
+        "level": 1
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s7",
+    "title": "مشروعك: خوارزمية يومي",
+    "parentNote": "اسألوا طفلكم: أين الشرط في روتينك؟ وأين التكرار؟ وإذا وجدتم خطوة في غير مكانها، فهذا تدريب على تصحيح الأخطاء."
+  }
+}

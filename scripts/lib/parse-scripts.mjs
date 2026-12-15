@@ -79,7 +79,8 @@ function parseOptionsInline(rest) {
   const cleaned = rest.replace(/\.$/, '');
   return cleaned.split(' / ').map((raw) => {
     const correct = raw.includes('✅');
-    const text = raw.replace('✅', '').replace(/^«|»$/g, '').trim();
+    let text = raw.replace('✅', '').trim();
+    if (text.startsWith('«') && text.endsWith('»')) text = text.slice(1, -1).trim();
     return { text, correct };
   });
 }
@@ -166,10 +167,23 @@ export function parseLessonScripts(markdown) {
       } else if (block === 'cards') {
         const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
         if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+      } else if (block === 'rows') {
+        // «حيوان: «فيل»، «قرد»، …»: one row of word cards for the builder (3.3 s5).
+        const rm = item.match(/^(.+?):\s*(.+?)\.?$/);
+        if (rm) slide.rows.push({ label: rm[1].trim(), items: allQuoted(rm[2]) });
       } else if (block === 'faces') {
         // «سعيد: 0 1 0 1 0 / 1 0 1 0 1 / …»: a named 5×5 lamp face (1.3 s4).
         const fm = item.match(/^(.+?):\s*([01](?:[\s/]+[01])+)\s*$/);
         if (fm) slide.faces.push({ name: fm[1].trim(), grid: fm[2].split('/').map((r) => r.trim().split(/\s+/).map(Number)) });
+      } else if (block === 'routine') {
+        // 4.5 s4: «**خطوات (سماوية):** أستيقظ، أغسل وجهي، …» / «**شرط (برتقالية):** …» / «**تكرار (نعناعية):** …»
+        const km = item.match(/^\*\*(.+?)(?:\s*\(.+?\))?:\*\*\s*(.+?)\.?$/);
+        const kind = km && { 'خطوات': 'step', 'شرط': 'condition', 'تكرار': 'repeat' }[km[1].trim()];
+        if (kind) {
+          // a step list is split on «، »; a condition or repeat card is one sentence
+          const texts = kind === 'step' ? km[2].split('، ').map((t) => t.trim()) : [km[2].trim()];
+          for (const text of texts) slide.routineCards.push({ kind, text });
+        }
       } else if (block === 'grid') {
         slide.grid.push(item);
       } else if (block === 'solution') {
@@ -180,6 +194,17 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    // 4.3 s3: Salma's steps under «الشاشة»; «⬅️ **(الخطأ)**» marks the wrong one.
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'debugSteps') {
+      const wrong = /\(الخطأ\)/.test(m[2]);
+      slide.debugSteps.push({ text: m[2].replace(/⬅️.*$/, '').trim(), ...(wrong ? { wrong: true } : {}) });
+      continue;
+    }
+    // «1. **خطوتان:** النجمة أمام ساوي مباشرة.»: one grid stage (4.2 s4).
+    if ((m = line.match(/^\s+(\d+)\.\s+\*\*(.+?):\*\*\s*(.*)$/)) && block === 'stages') {
+      slide.stages.push({ name: m[2].trim(), text: m[3].trim() });
+      continue;
+    }
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'tasks') {
       slide.tasks.items.push(quoted(m[2]) ?? m[2].trim());
       continue;
@@ -207,7 +232,16 @@ export function parseLessonScripts(markdown) {
       if (rest.includes('وشبكة مكتوبة بالأرقام')) {
         slide.grid = [];
         block = 'grid';
-      } else if (/شبكة 5 × 5/.test(rest)) {
+      } else if (slide.kind === 'debug' && /خطوات/.test(rest) && rest.endsWith(':')) {
+        slide.debugSteps = [];
+        block = 'debugSteps';
+      } else if (slide.kind === 'routine' && rest.endsWith(':')) {
+        slide.routineCards = [];
+        block = 'routine';
+      } else if (slide.kind === 'grid' && /مراحل/.test(rest)) {
+        slide.stages = [];
+        block = 'stages';
+      } else if (slide.kind !== 'grid' && /شبكة 5 × 5/.test(rest)) {
         slide.faces = [];
         block = 'faces';
       }
@@ -234,6 +268,22 @@ export function parseLessonScripts(markdown) {
       slide.optionImages = key.includes('صور');
       if (rest) slide.options = parseOptionsInline(rest);
       else block = 'options';
+      continue;
+    }
+    // «الصفوف»: rows of word cards, one pick per row (builder, 3.3 s5).
+    if (key === 'الصفوف') {
+      slide.rows = [];
+      block = 'rows';
+      continue;
+    }
+    // «الصوت قبل النشاط (ساوي)»: the instruction, said before the activity opens.
+    if ((m = key.match(/^الصوت قبل النشاط \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // «عند اكتمال الجملة (ساوي)»: the builder's completion line.
+    if ((m = key.match(/^عند اكتمال الجملة \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
     if (key === 'البطاقات') {
@@ -271,6 +321,11 @@ export function parseLessonScripts(markdown) {
     }
     if ((m = key.match(/^عند اختيار «(.+)»$/))) {
       slide.feedback.byText[m[1]] = quoted(rest);
+      continue;
+    }
+    // «عند اختيار الكتابة الطويلة» (4.5 s6): an option named by a description, not quoted.
+    if ((m = key.match(/^عند اختيار (.+)$/))) {
+      (slide.feedback.byDesc ??= []).push({ desc: m[1].trim(), text: quoted(rest) });
       continue;
     }
     // «بعد أول ضغطة (ساوي)» (1.3 s3, one lamp): said once the lamp is first lit.
@@ -333,11 +388,26 @@ export function parseLessonScripts(markdown) {
       if (/بجانب كل صف زر/.test(rest) && /بعد إضاءة الصفوف كلها/.test(rest)) slide.rowReveal = true;
       continue;
     }
+    // 4.3 s3/s4 «التعليمات (ساوي)»: the instruction, said when the slide opens.
+    if ((m = key.match(/^التعليمات \((.+)\)$/))) {
+      slide.lines.push({ speaker: speakerId(m[1]), text: quoted(rest) });
+      continue;
+    }
+    // 4.3 s3 «الخيارات للإصلاح»: the fixes for the wrong step.
+    if (key === 'الخيارات للإصلاح') {
+      slide.options = parseOptionsInline(rest);
+      continue;
+    }
+    // 4.3 s4 «التلميحات المتدرجة (من ساوي)»: «أولاً: «…» ثم: «…» ثم: يتلون السهم الخاطئ.»
+    if ((m = key.match(/^التلميحات المتدرجة \((?:من )?(.+)\)$/))) {
+      slide.hints = allQuoted(rest).map((text) => ({ speaker: speakerId(m[1]), text }));
+      continue;
+    }
     if (key === 'خطوة على الشاشة') {
       slide.screenStep = quoted(rest);
       continue;
     }
-    if ((m = key.match(/^عند النجاح \((.+)\)$/))) {
+    if ((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }

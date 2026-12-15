@@ -1,11 +1,14 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './Stage.module.css';
 import { RotateHint } from './RotateHint';
 
 export const STAGE_WIDTH = 1280;
 export const STAGE_HEIGHT = 720;
+
+/** The stage's current scale (CSS px per design px), for parts that adapt to the screen size. */
+export const StageScale = createContext(1);
 
 /** Largest scale at which the 1280×720 stage fits inside the given box. */
 export function fitScale(width: number, height: number): number {
@@ -52,7 +55,7 @@ export function Stage({ label, children }: StageProps) {
           data-testid="stage"
           style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, transform: `scale(${scale})` }}
         >
-          {children}
+          <StageScale.Provider value={scale || 1}>{children}</StageScale.Provider>
         </section>
       </div>
     </div>

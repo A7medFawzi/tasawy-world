@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { StageScale } from '@/components/Stage/Stage';
 import type { CharacterImage, Line } from '@/lib/lesson-types';
 import { characterSrc, isImageLoaded, loadImage } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
@@ -8,6 +9,9 @@ import { SPEAKER_NAMES } from '@/engine/speech';
 import styles from './lesson.module.css';
 
 /* ---------- Top bar: exit, lesson pill, progress dots (y 22–78) ---------- */
+
+/** Width of one dot's button when the dots open slides directly (design px). */
+const DOT_BUTTON = 28;
 
 export function TopBar({
   number,
@@ -33,6 +37,9 @@ export function TopBar({
   const canGo = (i: number) => i !== index && (reach < 0 || i <= reach);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // Big enough on screen (each dot's button ≥ 24 px, WCAG 2.5.8): the dots themselves open the slides.
+  // Smaller (phones): tapping the dots opens the row of big numbered circles below.
+  const direct = useContext(StageScale) * DOT_BUTTON >= 24;
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
@@ -59,18 +66,36 @@ export function TopBar({
       {/* The dots as on the boards. Tapping them opens one big numbered circle per slide below:
           a finished slide opens again (founder, 6 Dec 2026). */}
       <div className={styles.dotsBox} ref={box}>
-        <button
-          type="button"
-          className={styles.dots}
-          aria-label={`شرائح الدرس: الشريحة ${toArabicDigits(index + 1)} من ${toArabicDigits(total)}`}
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
-          ))}
-        </button>
-        {open && (
+        {direct ? (
+          <nav className={styles.dots} data-direct="" aria-label="شرائح الدرس">
+            {Array.from({ length: total }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={styles.dotButton}
+                aria-label={`الشريحة ${toArabicDigits(i + 1)} من ${toArabicDigits(total)}`}
+                aria-current={i === index ? 'step' : undefined}
+                aria-disabled={!canGo(i) || undefined}
+                onClick={() => canGo(i) && onGo(i)}
+              >
+                <span className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
+              </button>
+            ))}
+          </nav>
+        ) : (
+          <button
+            type="button"
+            className={styles.dots}
+            aria-label={`شرائح الدرس: الشريحة ${toArabicDigits(index + 1)} من ${toArabicDigits(total)}`}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={styles.dot} data-state={i === index ? 'current' : done[i] ? 'done' : 'todo'} />
+            ))}
+          </button>
+        )}
+        {!direct && open && (
           <nav className={styles.slidePicker} aria-label="شرائح الدرس">
             {Array.from({ length: total }, (_, i) => (
               <button

@@ -1,0 +1,638 @@
+{
+  "id": "L1-U4-4.1",
+  "version": 1,
+  "level": 1,
+  "unit": 4,
+  "number": "4.1",
+  "title": "التعليمات الدقيقة",
+  "goal": "يفهم الطفل أن الخوارزمية خطوات واضحة ومرتبة، وأن الكمبيوتر ينفذ ما نكتبه بالحرف.",
+  "slides": [
+    {
+      "id": "s1",
+      "number": 1,
+      "name": "قصة الافتتاح",
+      "board": [
+        "L41-01"
+      ],
+      "template": "scene",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1.5,
+        "alt": "حديقة الحي، وطاولة عليها خبز في كيس مغلق، وعلبة جبن مغلقة. ساوي يقف أمامها بحماس."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "ساوي، اصنع لنا شطيرة جبن للنزهة من فضلك.",
+          "sentences": [
+            "ساوي، اصنع لنا شطيرة جبن للنزهة من فضلك."
+          ],
+          "audio": "L1-U4-4.1-s1-01-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "حاضر!",
+          "sentences": [
+            "حاضر!"
+          ],
+          "audio": "L1-U4-4.1-s1-02-sawi.mp3"
+        },
+        {
+          "speaker": "narrator",
+          "text": "وضع ساوي علبة الجبن المغلقة فوق كيس الخبز المغلق.",
+          "sentences": [
+            "وضع ساوي علبة الجبن المغلقة فوق كيس الخبز المغلق."
+          ],
+          "audio": "L1-U4-4.1-s1-03-narrator.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "تفضلي! شطيرة جبن.",
+          "sentences": [
+            "تفضلي!",
+            "شطيرة جبن."
+          ],
+          "audio": "L1-U4-4.1-s1-04-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "ساوي! لم تفتح الكيس ولا العلبة!",
+          "sentences": [
+            "ساوي!",
+            "لم تفتح الكيس ولا العلبة!"
+          ],
+          "audio": "L1-U4-4.1-s1-05-adam.mp3",
+          "direction": "يضحك"
+        },
+        {
+          "speaker": "sawi",
+          "text": "لكنكما لم تقولا افتح!",
+          "sentences": [
+            "لكنكما لم تقولا افتح!"
+          ],
+          "audio": "L1-U4-4.1-s1-06-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "salma_welcome",
+          "alt": "سلمى ترحّب",
+          "height": 350,
+          "aspect": 0.7018,
+          "right": 1000,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_idle",
+          "alt": "آدم",
+          "height": 350,
+          "aspect": 0.3733,
+          "right": 700,
+          "bottom": 40
+        },
+        {
+          "asset": "sawi_idle",
+          "alt": "ساوي",
+          "height": 320,
+          "aspect": 0.5434,
+          "right": 420,
+          "bottom": 44
+        }
+      ],
+      "boardBubbles": {
+        "4": {
+          "board": "L41-01",
+          "top": 100,
+          "right": 520,
+          "width": 420,
+          "fontSize": 26,
+          "tailRight": 170
+        }
+      },
+      "propSizes": {
+        "prop_bread_bag": {
+          "height": 170
+        },
+        "prop_cheese_box": {
+          "height": 82
+        }
+      },
+      "moods": {
+        "4": {
+          "adam": {
+            "asset": "adam_celebrate",
+            "alt": "آدم يحتفل",
+            "height": 350,
+            "aspect": 0.4813,
+            "right": 700,
+            "bottom": 40
+          }
+        }
+      },
+      "sceneProps": [
+        {
+          "src": "/art/props/prop_bread_bag.webp",
+          "alt": "كيس خبز مغلق",
+          "left": 1080,
+          "top": 292,
+          "height": 170
+        },
+        {
+          "src": "/art/props/prop_cheese_box.webp",
+          "alt": "علبة جبن مغلقة",
+          "left": 988,
+          "top": 368,
+          "height": 82,
+          "rotate": -3
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "name": "الشرح",
+      "board": [
+        "L41-02"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أنا كمبيوتر، أنفّذ ما تقولونه بالضبط، لا أكثر ولا أقل.",
+          "sentences": [
+            "أنا كمبيوتر، أنفّذ ما تقولونه بالضبط، لا أكثر ولا أقل."
+          ],
+          "audio": "L1-U4-4.1-s2-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "لذلك أحتاج خطوات واضحة ومرتّبة. وهذه الخطوات اسمها خوارزمية، مثل وصفة الطعام.",
+          "sentences": [
+            "لذلك أحتاج خطوات واضحة ومرتّبة.",
+            "وهذه الخطوات اسمها خوارزمية، مثل وصفة الطعام."
+          ],
+          "audio": "L1-U4-4.1-s2-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L41-02",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 440,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "panel": {
+        "layout": "word",
+        "tag": {
+          "text": "كلمة جديدة"
+        },
+        "title": "خوارزمية",
+        "lines": [
+          "خطوات واضحة ومرتّبة، مثل وصفة الطعام."
+        ],
+        "card": "وصفة الشطيرة",
+        "items": [
+          {
+            "label": "افتح كيس الخبز.",
+            "at": 0
+          },
+          {
+            "label": "أخرج شريحتين من الخبز.",
+            "at": 0
+          },
+          {
+            "label": "افتح علبة الجبن.",
+            "at": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "name": "نشاط روبوت الشطيرة",
+      "board": [
+        "L41-03"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اكتب لساوي خطوات الشطيرة.",
+          "sentences": [
+            "اكتب لساوي خطوات الشطيرة."
+          ],
+          "audio": "L1-U4-4.1-s3-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 440,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "order",
+      "order": {
+        "prompt": "اكتب لساوي خطوات الشطيرة.",
+        "steps": [
+          {
+            "id": "t1",
+            "text": "افتح كيس الخبز."
+          },
+          {
+            "id": "t2",
+            "text": "أخرج شريحتين من الخبز."
+          },
+          {
+            "id": "t3",
+            "text": "افتح علبة الجبن."
+          },
+          {
+            "id": "t4",
+            "text": "ضع الجبن على شريحة."
+          },
+          {
+            "id": "t5",
+            "text": "ضع الشريحة الثانية فوقها."
+          },
+          {
+            "id": "t6",
+            "text": "قدّم الشطيرة."
+          }
+        ],
+        "run": true,
+        "success": {
+          "speaker": "sawi",
+          "text": "شطيرة حقيقية! شكرًا على الخطوات الواضحة.",
+          "sentences": [
+            "شطيرة حقيقية!",
+            "شكرًا على الخطوات الواضحة."
+          ],
+          "audio": "L1-U4-4.1-s3-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "salma",
+          "text": "هههه! انظر ماذا فعل ساوي. أيّ خطوة في غير مكانها؟",
+          "sentences": [
+            "هههه!",
+            "انظر ماذا فعل ساوي.",
+            "أيّ خطوة في غير مكانها؟"
+          ],
+          "audio": "L1-U4-4.1-s3-retry-salma.mp3"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "اختبار سريع",
+      "board": [
+        "L41-04"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "لماذا وضع ساوي العلبة المغلقة فوق الكيس المغلق؟",
+          "sentences": [
+            "لماذا وضع ساوي العلبة المغلقة فوق الكيس المغلق؟"
+          ],
+          "audio": "L1-U4-4.1-s4-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 420,
+      "panelTitleSize": 28,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "لماذا وضع ساوي العلبة المغلقة فوق الكيس المغلق؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "لأننا لم نكتب له كلّ الخطوات",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الكمبيوتر ينفّذ ما كتبناه فقط.",
+              "sentences": [
+                "الكمبيوتر ينفّذ ما كتبناه فقط."
+              ],
+              "audio": "L1-U4-4.1-s4-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "لأنه أراد أن يمزح",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "ساوي لا يمزح. تذكّر: هو ينفّذ ما يُقال له بالحرف.",
+              "sentences": [
+                "ساوي لا يمزح.",
+                "تذكّر: هو ينفّذ ما يُقال له بالحرف."
+              ],
+              "audio": "L1-U4-4.1-s4-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "لأن ساوي لا يحبّ الجبن",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "ساوي لا يمزح. تذكّر: هو ينفّذ ما يُقال له بالحرف.",
+              "sentences": [
+                "ساوي لا يمزح.",
+                "تذكّر: هو ينفّذ ما يُقال له بالحرف."
+              ],
+              "audio": "L1-U4-4.1-s4-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "number": 5,
+      "name": "اختبار سريع",
+      "board": [
+        "L41-05"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أيّ تعليمة أوضح لساوي؟",
+          "sentences": [
+            "أيّ تعليمة أوضح لساوي؟"
+          ],
+          "audio": "L1-U4-4.1-s5-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "panelHeight": 400,
+      "panelTitleSize": 32,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أيّ تعليمة أوضح لساوي؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "تقدّم خطوتين إلى الأمام",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "التعليمة الواضحة تقول ماذا وكم.",
+              "sentences": [
+                "التعليمة الواضحة تقول ماذا وكم."
+              ],
+              "audio": "L1-U4-4.1-s5-fb-a-sawi.mp3",
+              "title": "أحسنت!"
+            }
+          },
+          {
+            "id": "b",
+            "text": "تحرّك قليلًا",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "كم هو «قليلًا»؟ وأين هو «هناك»؟ ساوي لن يفهم.",
+              "sentences": [
+                "كم هو «قليلًا»؟",
+                "وأين هو «هناك»؟",
+                "ساوي لن يفهم."
+              ],
+              "audio": "L1-U4-4.1-s5-fb-b-sawi.mp3"
+            }
+          },
+          {
+            "id": "c",
+            "text": "اذهب هناك",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "كم هو «قليلًا»؟ وأين هو «هناك»؟ ساوي لن يفهم.",
+              "sentences": [
+                "كم هو «قليلًا»؟",
+                "وأين هو «هناك»؟",
+                "ساوي لن يفهم."
+              ],
+              "audio": "L1-U4-4.1-s5-fb-c-sawi.mp3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "number": 6,
+      "name": "تأمل",
+      "board": [
+        "L41-06"
+      ],
+      "template": "reflection",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 1.5
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "text": "فكّر في شيء تفعله كلّ يوم، مثل غسل يديك. كم خطوة فيه؟ عدّها في عقلك!",
+          "sentences": [
+            "فكّر في شيء تفعله كلّ يوم، مثل غسل يديك.",
+            "كم خطوة فيه؟",
+            "عدّها في عقلك!"
+          ],
+          "audio": "L1-U4-4.1-s6-01-adam.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_confident",
+          "alt": "آدم واثق",
+          "height": 350,
+          "aspect": 0.4048,
+          "right": 160,
+          "bottom": 40
+        }
+      ],
+      "reflection": {
+        "question": "فكّر في شيء تفعله كلّ يوم، مثل غسل يديك. كم خطوة فيه؟ عدّها في عقلك!",
+        "label": "لحظة تفكير",
+        "hint": "لا تكتب الإجابة هنا. فكّر، أو تكلّم مع أسرتك.",
+        "width": 520,
+        "titleSize": 27
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "نشاط بلا شاشة",
+      "board": [
+        "L41-07"
+      ],
+      "template": "offscreen",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "اكتب لأحد والديك تعليمات لرسم بيت. وهو يجب أن ينفذها بالحرف، مثل ساوي! إذا كتبت «ارسم مربعًا» ولم تقل أين، سيرسمه في أيّ مكان. اضحكوا، ثم صحّحوا التعليمات.",
+          "sentences": [
+            "اكتب لأحد والديك تعليمات لرسم بيت.",
+            "وهو يجب أن ينفذها بالحرف، مثل ساوي!",
+            "إذا كتبت «ارسم مربعًا» ولم تقل أين، سيرسمه في أيّ مكان.",
+            "اضحكوا، ثم صحّحوا التعليمات."
+          ],
+          "audio": "L1-U4-4.1-s7-01-salma.mp3"
+        }
+      ],
+      "boardBubbles": {
+        "0": {
+          "board": "L41-07",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "panelHeight": 480,
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "height": 350,
+        "aspect": 0.4417,
+        "right": 124
+      },
+      "offscreen": {
+        "title": "لعبة: أنا الروبوت",
+        "steps": [
+          "اكتب لأحد والديك تعليمات لرسم بيت.",
+          "وهو يجب أن ينفذها بالحرف، مثل ساوي!",
+          "إذا كتبت «ارسم مربعًا» ولم تقل أين، سيرسمه في أيّ مكان.",
+          "اضحكوا، ثم صحّحوا التعليمات."
+        ],
+        "stepAt": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "parentNote": "نفّذوا تعليمات طفلكم بالحرف تماماً، حتى لو كانت النتيجة مضحكة. هذا هو الدرس.",
+        "panelFrom": 0,
+        "panelLines": 1
+      }
+    },
+    {
+      "id": "s8",
+      "number": 8,
+      "name": "الختام",
+      "board": [
+        "L41-08"
+      ],
+      "template": "closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 2
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن تعرف أنني أحتاج تعليمات دقيقة.",
+          "sentences": [
+            "الآن تعرف أنني أحتاج تعليمات دقيقة."
+          ],
+          "audio": "L1-U4-4.1-s8-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "وفي الدرس القادم نكتشف شيئًا آخر مهمًا: ترتيب الخطوات!",
+          "sentences": [
+            "وفي الدرس القادم نكتشف شيئًا آخر مهمًا: ترتيب الخطوات!"
+          ],
+          "audio": "L1-U4-4.1-s8-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
+        }
+      ],
+      "boardBubbles": {
+        "1": {
+          "board": "L41-08",
+          "top": 110,
+          "right": 24,
+          "width": 356,
+          "fontSize": 22,
+          "tailRight": 160
+        }
+      },
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535,
+        "right": 81
+      },
+      "closing": {
+        "summary": "الآن تعرف أنني أحتاج تعليمات دقيقة."
+      }
+    }
+  ],
+  "offScreen": {
+    "slide": "s7",
+    "title": "لعبة: أنا الروبوت",
+    "parentNote": "نفّذوا تعليمات طفلكم بالحرف تماماً، حتى لو كانت النتيجة مضحكة. هذا هو الدرس."
+  }
+}
