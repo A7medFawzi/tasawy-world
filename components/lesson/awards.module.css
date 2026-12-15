@@ -16,8 +16,11 @@
 
 /* ---------- badge sheet ---------- */
 .badgeSheet {
-  --u: calc(210mm / 905);
-  position: relative; box-sizing: border-box; inline-size: 210mm; block-size: 296mm; overflow: hidden;
+  /* Smaller than the page on purpose: iOS and some printers ignore «@page margin: 0» and add their own
+     margins, which pushed a 296 mm sheet onto a second page. 184 × 260 mm fits any default margin. */
+  --u: calc(184mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 184mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
+  break-inside: avoid; break-after: avoid;
   background: radial-gradient(circle at 50% 36%, var(--tint) 0%, #FFFDF8 58%);
   font-family: var(--font-ar); color: var(--tasawi-deep);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
