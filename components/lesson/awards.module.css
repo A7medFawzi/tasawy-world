@@ -6,8 +6,12 @@
 
 @media print {
   @page certificate { size: A4 landscape; margin: 0; }
+  /* body has min-block-size: 100dvh on screen; in print on iPhone that is taller than the page, which
+     added an empty second page after the sheet. Print pages are as tall as their content. */
+  :global(body[data-print]) { min-block-size: 0 !important; block-size: auto !important; margin: 0 !important; padding: 0 !important; }
   :global(body[data-print='badge']),
-  :global(body[data-print='certificate']) { background: #fff !important; }
+  :global(body[data-print='certificate']),
+  :global(body[data-print='card']) { background: #fff !important; }
   :global(body[data-print='badge']) > *:not(.badgeSheet) { display: none !important; }
   :global(body[data-print='certificate']) > *:not(.certSheet) { display: none !important; }
   :global(body[data-print='badge']) > .badgeSheet { display: block; }

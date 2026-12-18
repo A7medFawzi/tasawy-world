@@ -149,8 +149,12 @@ test('4.2 s3: the explainer arrows and «شغّل» work: Sawi walks to the star
   const pad = page.getByRole('group', { name: 'الأسهم' });
   const sawi = page.locator('img[src*="sawi_avatar"]');
   const before = await sawi.evaluate((el) => (el as HTMLElement).style.left);
+  // the board's two demo arrows give way to the child's own plan; arrows after the star are not accepted
   await pad.getByRole('button', { name: 'يمين' }).click();
-  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(3);
+  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(1);
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(2);
   await page.getByRole('button', { name: 'شغّل' }).click();
   await expect.poll(() => sawi.evaluate((el) => (el as HTMLElement).style.left)).not.toBe(before);
 });

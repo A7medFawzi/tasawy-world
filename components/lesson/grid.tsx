@@ -200,11 +200,16 @@ export function GridExample({ title, map, program: initial, on }: { title?: stri
   const sawi = shown > 0 ? plan.cells[shown - 1]! : map.sawi;
   const busy = !on || running;
 
+  // The two arrows shown on the board are only a demonstration: the first arrow the child taps starts
+  // their own plan. Arrows after the star are never carried out, so they are not accepted.
+  const [demo, setDemo] = useState(true);
   const add = (a: Arrow) => {
     if (busy) return;
+    if (!demo && !ran && walk(map, program).end === 'star') return;
     setBad(null);
     setMoved(0);
-    setProgram((p) => (ran ? [a] : p.length < 12 ? [...p, a] : p));
+    setProgram((p) => (demo || ran ? [a] : p.length < 12 ? [...p, a] : p));
+    setDemo(false);
     setRan(false);
   };
   const run = () => {
