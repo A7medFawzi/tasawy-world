@@ -142,3 +142,15 @@ test('the bubble counter counts only bubble pages, not the steps read in the pan
   await expect(bubble).toBeVisible({ timeout: 15_000 });
   await expect(bubble).not.toContainText('من');
 });
+
+// Founder (18 Dec): the arrows and «شغّل» on the 4.2 s3 explainer did nothing although the line says to press them.
+test('4.2 s3: the explainer arrows and «شغّل» work: Sawi walks to the star', async ({ page }) => {
+  await openAt(page, 'L1-U4-4.2', 's3', 'scene');
+  const pad = page.getByRole('group', { name: 'الأسهم' });
+  const sawi = page.locator('img[src*="sawi_avatar"]');
+  const before = await sawi.evaluate((el) => (el as HTMLElement).style.left);
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect.poll(() => sawi.evaluate((el) => (el as HTMLElement).style.left)).not.toBe(before);
+});

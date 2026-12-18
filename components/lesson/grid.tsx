@@ -180,29 +180,76 @@ function PlayIcon() {
 
 const PAD_ORDER: (Arrow | null)[] = [null, 'up', null, 'left', 'down', 'right'];
 
-/** L42-03: a still example of the grid, the arrows and «شغّل». */
-export function GridExample({ title, map, program, on }: { title?: string; map: GridMap; program: Arrow[]; on: boolean }) {
+/**
+ * L42-03: the direction explainer. It starts as the board shows it (two arrows planned), but the arrows
+ * and «شغّل» work, because the narration tells the child to press them: tapping an arrow adds it, «شغّل»
+ * walks Sawi. Nothing here is scored and Next never waits for it. After a run, the next arrow starts a
+ * fresh plan.
+ */
+export function GridExample({ title, map, program: initial, on }: { title?: string; map: GridMap; program: Arrow[]; on: boolean }) {
+  const [program, setProgram] = useState<Arrow[]>(initial);
+  const [moved, setMoved] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [ran, setRan] = useState(false); // a run has finished: the next arrow starts a new plan
+  const [bad, setBad] = useState<Cell | null>(null);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
+
+  const plan = walk(map, program);
+  const shown = Math.min(moved, plan.cells.length);
+  const sawi = shown > 0 ? plan.cells[shown - 1]! : map.sawi;
+  const busy = !on || running;
+
+  const add = (a: Arrow) => {
+    if (busy) return;
+    setBad(null);
+    setMoved(0);
+    setProgram((p) => (ran ? [a] : p.length < 12 ? [...p, a] : p));
+    setRan(false);
+  };
+  const run = () => {
+    if (busy || !program.length) return;
+    const w = walk(map, program);
+    const moves = w.end === 'blocked' ? w.at : w.cells.length;
+    setBad(null);
+    setMoved(0);
+    setRunning(true);
+    for (let i = 0; i <= moves; i++) {
+      timers.current.push(
+        window.setTimeout(() => {
+          if (i < moves) {
+            setMoved(i + 1);
+            return;
+          }
+          setRunning(false);
+          setRan(true);
+          if (w.end === 'blocked') setBad(w.bad ?? null);
+        }, scaled(TIMING.gridStep) * (i + 1)),
+      );
+    }
+  };
+
   return (
     <div className={styles.gridLayout} data-shown={on}>
-      <GridBoard map={map} program={program} sawi={map.sawi} hasKey={false} label={title ?? ''} />
-      <div className={styles.gridSide} aria-hidden="true">
+      <GridBoard map={map} program={program} sawi={sawi} hasKey={false} bad={bad} label={title ?? ''} />
+      <div className={styles.gridSide}>
         {title && <h2 className={styles.gridTitle}>{title}</h2>}
         <ProgramBar program={program} />
-        <div className={styles.gridPad}>
+        <div className={styles.gridPad} role="group" aria-label="الأسهم">
           {PAD_ORDER.map((a, i) =>
             a ? (
-              <span key={i} className={styles.gridPadKey}>
+              <button key={i} type="button" className={styles.gridPadKey} aria-label={ARROW_NAME[a]} aria-disabled={busy || undefined} onClick={() => add(a)}>
                 <ArrowIcon arrow={a} size={26} />
-              </span>
+              </button>
             ) : (
               <span key={i} />
             ),
           )}
         </div>
-        <span className={styles.gridRun}>
+        <button type="button" className={styles.gridRun} aria-disabled={busy || !program.length || undefined} onClick={run}>
           <PlayIcon />
           شغّل
-        </span>
+        </button>
       </div>
     </div>
   );

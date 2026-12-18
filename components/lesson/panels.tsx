@@ -1554,14 +1554,16 @@ function PrintCardButton({ texts, cardText, fromLabel }: { texts: PrintTexts; ca
   useEffect(() => setCard(savedCard()), []);
   const print = () => {
     if (!card) return;
+    // Not removed on «afterprint» (iPhone Safari fires it too early or never); it goes with the slide.
     document.body.dataset.print = 'card';
-    const done = () => {
-      delete document.body.dataset.print;
-      window.removeEventListener('afterprint', done);
-    };
-    window.addEventListener('afterprint', done);
     window.print();
   };
+  useEffect(
+    () => () => {
+      if (document.body.dataset.print === 'card') delete document.body.dataset.print;
+    },
+    [],
+  );
   return (
     <>
       <button type="button" className={styles.printChip} data-step-button="" aria-disabled={!card || undefined} onClick={print} data-missing={texts.button ? undefined : 'TODO(content)'}>
