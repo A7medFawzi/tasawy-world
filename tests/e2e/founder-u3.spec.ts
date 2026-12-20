@@ -143,18 +143,24 @@ test('the bubble counter counts only bubble pages, not the steps read in the pan
   await expect(bubble).not.toContainText('من');
 });
 
-// Founder (18 Dec): the arrows and «شغّل» on the 4.2 s3 explainer did nothing although the line says to press them.
-test('4.2 s3: the explainer arrows and «شغّل» work: Sawi walks to the star', async ({ page }) => {
-  await openAt(page, 'L1-U4-4.2', 's3', 'scene');
+// Founder (18 and 20 Dec): the 4.2 s3 explainer is a small task: one arrow on the board, the child adds the
+// second, presses «شغّل», Sawi reaches the star, and only then does Next open.
+test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown, add a second)', async ({ page }) => {
+  await openAt(page, 'L1-U4-4.2', 's3', 'scene').catch(() => {});
+  const next = page.getByRole('button', { name: 'التالي', exact: true });
   const pad = page.getByRole('group', { name: 'الأسهم' });
-  const sawi = page.locator('img[src*="sawi_avatar"]');
-  const before = await sawi.evaluate((el) => (el as HTMLElement).style.left);
-  // the board's two demo arrows give way to the child's own plan; arrows after the star are not accepted
-  await pad.getByRole('button', { name: 'يمين' }).click();
-  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(1);
-  await pad.getByRole('button', { name: 'يمين' }).click();
-  await pad.getByRole('button', { name: 'يمين' }).click();
-  await expect(page.locator('ol li[aria-label="يمين"]')).toHaveCount(2);
+  const chips = page.locator('ol li[aria-label="يمين"]');
+  await expect(pad).toBeVisible({ timeout: 20_000 });
+  await expect(chips).toHaveCount(1);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  // one arrow is not enough: Sawi stops short and Next stays closed
   await page.getByRole('button', { name: 'شغّل' }).click();
-  await expect.poll(() => sawi.evaluate((el) => (el as HTMLElement).style.left)).not.toBe(before);
+  await page.waitForTimeout(600);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(chips).toHaveCount(2);
+  await pad.getByRole('button', { name: 'يمين' }).click(); // after the star: not accepted
+  await expect(chips).toHaveCount(2);
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(next).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
 });

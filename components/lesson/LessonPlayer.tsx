@@ -310,9 +310,11 @@ function SlideView({
   };
 
   const hasActivity = Boolean(slide.activity);
+  // The grid explainer (4.2 s3) is a small task: Next opens when the child gets Sawi to the star, not when the line ends.
+  const taskPanel = slide.panel?.layout === 'grid';
   useEffect(() => {
-    if (!hasActivity && n.lineDone) onComplete();
-  }, [hasActivity, n.lineDone, onComplete]);
+    if (!hasActivity && !taskPanel && n.lineDone) onComplete();
+  }, [hasActivity, taskPanel, n.lineDone, onComplete]);
 
   // Lesson-end celebration plays by itself on the closing slide (decisions log).
   const isClosing = CLOSING_TEMPLATES.has(slide.template);
@@ -479,7 +481,7 @@ function SlideView({
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
-  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} />;
+  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} onSolved={onComplete} />;
   else if (slide.offscreen)
     panel = (
       <OffscreenPanel

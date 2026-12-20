@@ -16,7 +16,7 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
-export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: number; all: boolean }) {
+export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {} }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
   switch (panel.layout) {
@@ -388,7 +388,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         </div>
       );
     case 'grid':
-      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} on={all || reached >= 0} /> : null;
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} /> : null;
     case 'condition':
       // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
       return (

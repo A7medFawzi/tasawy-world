@@ -181,16 +181,32 @@ function PlayIcon() {
 const PAD_ORDER: (Arrow | null)[] = [null, 'up', null, 'left', 'down', 'right'];
 
 /**
- * L42-03: the direction explainer. It starts as the board shows it (two arrows planned), but the arrows
- * and «شغّل» work, because the narration tells the child to press them: tapping an arrow adds it, «شغّل»
- * walks Sawi. Nothing here is scored and Next never waits for it. After a run, the next arrow starts a
- * fresh plan.
+ * L42-03: the direction explainer, now a small task. The board starts with one arrow; the child adds
+ * the second one and presses «شغّل»; when Sawi reaches the star `onSolved` fires and Next opens
+ * (founder, 20 Dec). A plan that does not reach the star goes back to the starting arrow so the child
+ * can try again. Arrows after the star are never carried out, so they are not accepted.
  */
-export function GridExample({ title, map, program: initial, on }: { title?: string; map: GridMap; program: Arrow[]; on: boolean }) {
-  const [program, setProgram] = useState<Arrow[]>(initial);
-  const [moved, setMoved] = useState(0);
+export function GridExample({
+  title,
+  map,
+  program: start,
+  solution,
+  on,
+  solved,
+  onSolved,
+}: {
+  title?: string;
+  map: GridMap;
+  program: Arrow[];
+  solution?: Arrow[];
+  on: boolean;
+  solved: boolean;
+  onSolved: () => void;
+}) {
+  const [program, setProgram] = useState<Arrow[]>(solved && solution ? solution : start);
+  const [moved, setMoved] = useState(solved ? 99 : 0);
   const [running, setRunning] = useState(false);
-  const [ran, setRan] = useState(false); // a run has finished: the next arrow starts a new plan
+  const [ran, setRan] = useState(false); // a run has finished: the next arrow starts again from the board's arrow
   const [bad, setBad] = useState<Cell | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
@@ -200,16 +216,12 @@ export function GridExample({ title, map, program: initial, on }: { title?: stri
   const sawi = shown > 0 ? plan.cells[shown - 1]! : map.sawi;
   const busy = !on || running;
 
-  // The two arrows shown on the board are only a demonstration: the first arrow the child taps starts
-  // their own plan. Arrows after the star are never carried out, so they are not accepted.
-  const [demo, setDemo] = useState(true);
   const add = (a: Arrow) => {
     if (busy) return;
-    if (!demo && !ran && walk(map, program).end === 'star') return;
+    if (!ran && plan.end === 'star') return;
     setBad(null);
     setMoved(0);
-    setProgram((p) => (demo || ran ? [a] : p.length < 12 ? [...p, a] : p));
-    setDemo(false);
+    setProgram((p) => (ran ? [...start, a] : p.length < 12 ? [...p, a] : p));
     setRan(false);
   };
   const run = () => {
@@ -227,6 +239,10 @@ export function GridExample({ title, map, program: initial, on }: { title?: stri
             return;
           }
           setRunning(false);
+          if (w.end === 'star') {
+            onSolved();
+            return;
+          }
           setRan(true);
           if (w.end === 'blocked') setBad(w.bad ?? null);
         }, scaled(TIMING.gridStep) * (i + 1)),

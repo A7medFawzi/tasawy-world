@@ -110,6 +110,8 @@ export interface Panel {
   /** grid (L42-03): how arrows move Sawi, drawn as a still example. */
   grid?: GridMap;
   program?: Arrow[];
+  /** grid explainer (4.2 s3): the plan that reaches the star; Next waits until the child runs it. */
+  solution?: Arrow[];
   /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
   latin?: string;
   imageAlt?: string;
