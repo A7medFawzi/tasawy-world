@@ -21,6 +21,8 @@ export interface ActivityResult {
   burst?: { x: number; y: number };
   /** The column character says the line in its own bubble (no verdict card), e.g. 1.3 s3 after the lamp. */
   talk?: boolean;
+  /** With `talk`: the character asset shown in the column while the line is said (4.5: sawi_coat / sawi_light). */
+  figure?: string;
   /** 1.3 s5: the grid the child drew, shown on Sawi's face screen before his line. */
   face?: number[][];
 }

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Routine, RoutineCard } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
-import { propSrc } from '@/lib/characters';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
 import { Tip } from './grid';
@@ -134,6 +133,8 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
   const [count, setCount] = useState(0); // the repeat card's times so far
   const [bad, setBad] = useState<number | null>(null);
   const [done, setDone] = useState(solved);
+  // The latest run was clean: Sawi is shown wearing (or not needing) the coat, and the weather toggle updates him.
+  const [clean, setClean] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
@@ -146,7 +147,17 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
     setRan(-1);
     setBad(null);
     setCount(0);
+    setClean(false);
   };
+  /** Success line and full-body Sawi for the weather (boards L45-04b cold, L45-04c sunny). */
+  const shownSuccess = (w: Weather) =>
+    onResult({
+      tone: 'ok',
+      title: OK_TITLE,
+      line: w === 'cold' ? routine.success : (routine.successSunny ?? null),
+      talk: true,
+      figure: w === 'cold' ? 'sawi_coat' : 'sawi_light',
+    });
   const add = (id: string) => {
     if (busy) return;
     reset();
@@ -159,8 +170,13 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
   };
   const pickWeather = (w: Weather) => {
     if (busy || w === weather) return;
-    reset();
     setWeather(w);
+    if (clean) {
+      // After a clean run the cards stay as they ran; Sawi, the condition card and the line follow the weather.
+      shownSuccess(w);
+      return;
+    }
+    reset();
   };
 
   const run = () => {
@@ -197,7 +213,8 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
         }
         setRan(cards.length - 1);
         // Two lines in the scripts: the coat was put on (cold) or not needed (sunny).
-        onResult({ tone: 'ok', title: OK_TITLE, line: weather === 'cold' ? routine.success : (routine.successSunny ?? null) });
+        setClean(true);
+        shownSuccess(weather);
         if (!done) {
           setDone(true);
           onComplete();
@@ -224,10 +241,12 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
             {toArabicDigits(count)}
           </span>
         )}
-        {c.kind === 'condition' && went && (
-          // cold: the answer is «نعم» and Sawi puts the coat on; sunny: the card is passed over
-          <span className={styles.routineCoat} data-skip={weather === 'sunny' || undefined} aria-label={weather === 'cold' ? 'نعم' : 'لا'}>
-            <img src={propSrc('prop_coat')} alt="" draggable={false} />
+        {c.kind === 'condition' && went && weather === 'cold' && (
+          // cold: the answer is «نعم» and Sawi puts the coat on (green check); sunny: the card is struck through
+          <span className={styles.routineCheck} aria-label="نعم">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
           </span>
         )}
       </>
@@ -275,6 +294,7 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
                 data-kind={c.kind}
                 data-state={stateOf(i)}
                 data-skip={(c.kind === 'condition' && weather === 'sunny' && (stateOf(i) === 'ran' || stateOf(i) === 'running')) || undefined}
+                data-weather={c.kind === 'condition' ? weather : undefined}
                 aria-disabled={busy || undefined}
                 onClick={() => remove(id)}
               >

@@ -977,7 +977,7 @@ function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
     // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
-    if (result?.tone === 'ok' && result.talk) return slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest();
+    if (result?.tone === 'ok' && result.talk) return result.figure ? figure(result.figure) : (slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest());
     if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);
     if (result?.tone === 'ok') return slide.okFigure ?? EXPRESSIONS.ok();
     if (result?.tone === 'retry') return EXPRESSIONS.retry();

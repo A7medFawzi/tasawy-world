@@ -1678,9 +1678,10 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .routineCard[data-kind='repeat'] { background: #E3F6F2; border: 3px solid #2BB3A3; }
 .routineCard[aria-disabled='true'] { cursor: default; }
 .routineCard[data-state='running'] { outline: 4px solid var(--tasawi-gold); outline-offset: 2px; }
-.routineCard[data-state='ran']::after { content: ''; position: absolute; inset-inline-end: -6px; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--feedback-correct); border: 2px solid var(--tasawi-white); }
 .routineCard[data-state='wrong'] { background: var(--feedback-retry-bg); border-color: var(--feedback-retry); color: var(--feedback-retry-text); }
-.routineCard[data-skip] { opacity: 0.5; }
+.routineCard[data-skip] { opacity: 0.42; text-decoration: line-through; }
+.routineCard[data-kind='condition'][data-weather='cold'][data-state='ran'] { box-shadow: 0 0 0 5px rgba(254, 113, 1, 0.18); }
+.routineCheck { display: inline-grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--feedback-correct); }
 @media (prefers-reduced-motion: no-preference) {
   .routineCard[data-state='running'] { animation: okpop 0.3s ease both; }
   .routineCard[data-state='wrong'] { animation: shakeA 0.45s ease both; }
