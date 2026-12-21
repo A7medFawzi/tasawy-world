@@ -212,6 +212,18 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
 - **Signs:** unit names are written in code on the wooden signs; they are not part of the image.
 - **Avatar:** the top bar shows the child's avatar.
 
+**Offline play (build step 4; boards `Off-1`, `Off-2`, `Off-3`, status DRAFT until the founder approves).**
+- **Entry (`Off-1`):** a pill «العب بدون إنترنت» with a cloud-download icon, in the map's top bar beside «ركن الأهل». It opens the dialog.
+- **Dialog (`Off-2`):** one row per unit, in map order. Row states:
+  - ready = green check and «جاهزة بدون إنترنت»;
+  - downloading = «جارٍ التحميل…» with a progress bar;
+  - not downloaded = purple button «حمّل».
+  Close with the round «إغلاق» button. No sizes or percentages are shown until we measure real sizes.
+- **Lost connection inside a lesson that is not downloaded (`Off-3`):** a calm panel with a cloud-off icon, title «لا يوجد إنترنت الآن», one line and the button «العودة إلى الخريطة». Sawi's round plate (`sawi_think`) with a short reassuring bubble. Never shows an error code or a warning colour.
+- **Downloaded lessons:** when the connection drops inside a downloaded lesson, show nothing; the lesson simply continues. Guest progress keeps saving on the device.
+- **Nothing here sends child data.** Download only stores lesson files on the device.
+- Still to design: the parents' «install the app» card and the app icon.
+
 **Stars and badges.**
 - **Stars:** one star per lesson.
 - **Badges:** one badge per unit:
