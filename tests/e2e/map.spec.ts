@@ -3,7 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BOARD = path.join(__dirname, '../../design/screens/map-l1/Map-L1.webp');
+// Off-1 is Map-L1 with the «العب بدون إنترنت» pill added beside «ركن الأهل» (build step 4)
+const BOARD = path.join(__dirname, '../../design/screens/map-l1/Off-1.webp');
 
 async function openMap(page: Page, query = '') {
   await page.goto(`/map/1${query}`, { waitUntil: 'networkidle' });
@@ -41,7 +42,7 @@ test.describe('level 1 map', () => {
     test.skip(info.project.name === 'phone', 'an upright phone shows the rotate hint instead (tested below)');
   });
 
-  test('matches board Map-L1 at 1280×720', async ({ page }, info) => {
+  test('matches board Off-1 (Map-L1 with the offline pill) at 1280×720', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'board comparison runs at the design size only');
     await openMap(page, '?demo=board');
     const shot = await page.screenshot();

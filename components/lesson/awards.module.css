@@ -118,3 +118,13 @@
 .certDate span { inline-size: calc(180 * var(--u)); block-size: calc(1.5 * var(--u)); background: #B9AFCB; }
 .certDate small { font: 500 calc(12.5 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
 .seal { inline-size: calc(100 * var(--u)); block-size: calc(100 * var(--u)); }
+
+/* ---------- level closing without a certificate (L45-09b) ---------- */
+.locked { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 18px 24px 6px; text-align: center; }
+.locked h2 { margin: 0; font: 800 36px/1.4 var(--font-kids-heading); color: var(--tasawi-deep); }
+.locked p { margin: 0; font: 700 26px/1.6 var(--font-ar); color: var(--tasawi-deep); max-inline-size: 720px; }
+.lockedBadges { display: flex; justify-content: center; gap: 36px; margin: 6px 0 0; padding: 0; list-style: none; }
+.lockedBadges li { display: flex; flex-direction: column; align-items: center; gap: 10px; inline-size: 185px; font: 800 18px var(--font-ar); color: var(--tasawi-deep); }
+.lockedBadges img { block-size: 108px; inline-size: auto; }
+.lockedBadges li:not([data-earned]) { color: var(--tasawi-muted); }
+.lockedBadges li:not([data-earned]) img { filter: grayscale(1); opacity: 0.45; }

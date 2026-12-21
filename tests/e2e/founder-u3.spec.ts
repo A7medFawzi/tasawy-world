@@ -174,3 +174,54 @@ test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown,
   await expect(page.getByText('أحسنت! وصلت إلى النجمة')).toBeVisible({ timeout: 10_000 });
   await expect(next).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
 });
+
+// Founder (22 Dec): in the routine activity, putting the condition before «أخرج» meant taking down every card
+// after it. A card of the routine can now be picked up and put in a gap.
+test('4.5 s4: a card of the routine can be moved to a gap without taking the others down', async ({ page }) => {
+  await openAt(page, 'L1-U4-4.5', 's4');
+  const tray = page.getByRole('group', { name: 'البطاقات' });
+  const track = page.getByRole('list', { name: 'ابنِ روتين صباح ساوي.' });
+  const nextRound = page.getByRole('button', { name: /الجولة التالية/ });
+  const run = page.getByRole('button', { name: 'شغّل' });
+  for (const t of [/أستيقظ/, /أغسل/, /أنظّف/, /أفطر/, /ألبس ملابسي/, /أخرج/]) await tray.getByRole('button', { name: t }).click();
+  await run.click();
+  await expect(nextRound).toBeVisible({ timeout: 10_000 });
+  await nextRound.click();
+  await tray.getByRole('button', { name: /إذا/ }).click(); // lands after «أخرج»
+  await run.click();
+  await expect(page.getByText('الشرط يأتي قبل الخروج').first()).toBeVisible({ timeout: 10_000 });
+  await track.getByRole('button', { name: /إذا/ }).click(); // pick it up
+  await page.getByRole('button', { name: 'مكان جديد' }).nth(5).click(); // the gap before «أخرج»
+  const names = await track.getByRole('button').allTextContents();
+  expect(names.map((n) => n.trim()).slice(-2)).toEqual([expect.stringContaining('إذا'), expect.stringContaining('أخرج')]);
+  await run.click();
+  // success: the cold line, which a moment later is followed by «الآن غيّر الطقس…»
+  await expect(page.getByText(/لبست المعطف لأن الجو بارد|الآن غيّر الطقس من الزر/).first()).toBeVisible({ timeout: 10_000 });
+});
+
+// Founder (22 Dec): on 4.5 s7 the voice read the first step and then lit the title. A step made of two
+// sentences left the middle sentence without a step, so the title took it.
+test('4.5 s7: every sentence is read along on a step, never on the title', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.2;
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U4-4.5': { lessonVersion: 1, status: 'started', lastSlideId: 's7', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    );
+  });
+  await page.goto('/lesson/L1-U4-4.5');
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  const title = page.locator('h2[data-offscreen] [data-state="now"]');
+  let lit = 0;
+  let seen = 0;
+  for (let t = 0; t < 200; t++) {
+    await page.waitForTimeout(50);
+    lit += await title.count();
+    seen += await page.locator('ol li [data-state="now"]').count();
+    if (await page.locator('[data-line-done="true"]').count()) break;
+  }
+  expect(seen).toBeGreaterThan(0);
+  expect(lit).toBe(0);
+});

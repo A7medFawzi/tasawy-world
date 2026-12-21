@@ -287,7 +287,7 @@ export interface Routine {
   /** The repeat card's counter as a template: «{n} من {times}». */
   counter: string | null;
   /** Short guidance above the cards (L45-04): what to do next. */
-  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null };
+  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null; move?: string | null };
 }
 
 export interface Order {
@@ -471,6 +471,8 @@ export interface Slide {
     title: string | null;
     steps: string[];
     stepAt: number[];
+    /** Last sentence of a step that spans several (4.5 s7); absent when every step is one sentence. */
+    stepTo?: number[];
     parentNote: string | null;
     /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
     moreNotes?: ParentNote[];
@@ -485,7 +487,9 @@ export interface Slide {
   progressLine?: ProgressLine;
   closing?: { summary: string | null };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
-  levelClosing?: { level: number };
+  levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
+  /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
+  lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {

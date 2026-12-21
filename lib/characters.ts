@@ -118,12 +118,17 @@ export function preload(srcs: string[], timeoutMs = LOAD_LIMIT_MS): Promise<void
 }
 
 /**
- * Loads a lesson's images behind the «ابدأ» screen: the first `firstCount` slides first (calls
- * `onFirstReady`), then the rest one slide at a time in the background.
+ * Loads the images of the first `firstCount` slides behind the «ابدأ» screen (founder, 22 Dec: the first
+ * page stays light; the rest of the lesson is fetched slide by slide with `preloadSlide`, or all at once when
+ * the child downloads the unit for offline play).
  */
 export async function preloadLesson(slides: Slide[], startIndex: number, onFirstReady: () => void, firstCount = 2): Promise<void> {
   const order = [...slides.slice(startIndex), ...slides.slice(0, startIndex)];
   await preload(order.slice(0, firstCount).flatMap(slideImages));
   onFirstReady();
-  for (const slide of order.slice(firstCount)) await Promise.all(slideImages(slide).map(loadImage));
+}
+
+/** Loads one slide's images in the background (the next slide while the child is on this one). */
+export function preloadSlide(slide: Slide | undefined): void {
+  if (slide) void Promise.all(slideImages(slide).map(loadImage));
 }
