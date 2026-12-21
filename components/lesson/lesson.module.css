@@ -824,9 +824,9 @@
 }
 .printSheet {
   /* Smaller than the page on purpose: iOS and some printers ignore «@page margin: 0» and add their own
-     margins, which pushed a 296 mm sheet onto a second page. 184 × 260 mm fits any default margin. */
-  --u: calc(184mm / 905);
-  position: relative; box-sizing: border-box; inline-size: 184mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
+     margins, which pushed a 296 mm sheet onto a second page. 160 × 226 mm: iPhone Safari still split 184 × 260 mm sheets over two pages (Dec 2026). */
+  --u: calc(160mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 160mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
   break-inside: avoid; break-after: avoid;
   background: #fff; font-family: var(--font-ar); color: var(--tasawi-ink);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;

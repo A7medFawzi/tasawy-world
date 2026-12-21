@@ -183,7 +183,7 @@ const PAD_ORDER: (Arrow | null)[] = [null, 'up', null, 'left', 'down', 'right'];
 /**
  * L42-03: the direction explainer, now a small task. The board starts with one arrow; the child adds
  * the second one and presses «شغّل»; when Sawi reaches the star `onSolved` fires and Next opens
- * (founder, 20 Dec). A plan that does not reach the star goes back to the starting arrow so the child
+ * (founder, 20 Dec). After a mistake everything goes back to zero (Sawi at the start, the board's one arrow) so the child
  * can try again. Arrows after the star are never carried out, so they are not accepted.
  */
 export function GridExample({
@@ -206,7 +206,6 @@ export function GridExample({
   const [program, setProgram] = useState<Arrow[]>(solved && solution ? solution : start);
   const [moved, setMoved] = useState(solved ? 99 : 0);
   const [running, setRunning] = useState(false);
-  const [ran, setRan] = useState(false); // a run has finished: the next arrow starts again from the board's arrow
   const [bad, setBad] = useState<Cell | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
@@ -218,11 +217,10 @@ export function GridExample({
 
   const add = (a: Arrow) => {
     if (busy) return;
-    if (!ran && plan.end === 'star') return;
+    if (plan.end === 'star') return;
     setBad(null);
     setMoved(0);
-    setProgram((p) => (ran ? [...start, a] : p.length < 12 ? [...p, a] : p));
-    setRan(false);
+    setProgram((p) => (p.length < 12 ? [...p, a] : p));
   };
   const run = () => {
     if (busy || !program.length) return;
@@ -238,13 +236,22 @@ export function GridExample({
             setMoved(i + 1);
             return;
           }
-          setRunning(false);
           if (w.end === 'star') {
+            setRunning(false);
             onSolved();
             return;
           }
-          setRan(true);
+          // A mistake: Sawi stops where he could not go, then everything goes back to zero (one arrow, Sawi at the
+          // start). TODO(content): the scripts have no spoken reaction for this slide, so the answer is visual only.
           if (w.end === 'blocked') setBad(w.bad ?? null);
+          timers.current.push(
+            window.setTimeout(() => {
+              setBad(null);
+              setMoved(0);
+              setProgram(start);
+              setRunning(false);
+            }, scaled(TIMING.gridBack)),
+          );
         }, scaled(TIMING.gridStep) * (i + 1)),
       );
     }
@@ -360,6 +367,13 @@ export function GridActivity({
             setBad(w.end === 'blocked' ? w.bad! : w.cells.at(-1) ?? map.sawi);
             setFails((f) => f + 1);
             onResult({ tone: 'retry', title: RETRY_TITLE, line: grid.retry });
+            // Founder (21 Dec): after a mistake Sawi goes back to the start; the arrows stay so the child can change them.
+            timers.current.push(
+              window.setTimeout(() => {
+                setBad(null);
+                setMoved(0);
+              }, scaled(TIMING.gridBack)),
+            );
           }
         }, scaled(TIMING.gridStep) * (i + 1)),
       );

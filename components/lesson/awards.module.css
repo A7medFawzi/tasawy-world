@@ -10,10 +10,10 @@
      added an empty second page after the sheet. Print pages are as tall as their content. */
   :global(body[data-print]) { min-block-size: 0 !important; block-size: auto !important; margin: 0 !important; padding: 0 !important; }
   /* Belt and braces against a second page: while a sheet is being printed the page is only as tall as the
-     sheet and anything past it is clipped (the sheets are 184 mm wide, 260 mm tall). */
+     sheet and anything past it is clipped (the sheets are 160 mm wide, 226 mm tall). */
   :global(html:has(body[data-print])) { block-size: auto !important; min-block-size: 0 !important; overflow: hidden !important; }
   :global(body[data-print='badge']),
-  :global(body[data-print='card']) { max-block-size: 262mm; overflow: hidden !important; }
+  :global(body[data-print='card']) { max-block-size: 232mm; overflow: hidden !important; }
   :global(body[data-print='badge']),
   :global(body[data-print='certificate']),
   :global(body[data-print='card']) { background: #fff !important; }
@@ -26,9 +26,9 @@
 /* ---------- badge sheet ---------- */
 .badgeSheet {
   /* Smaller than the page on purpose: iOS and some printers ignore «@page margin: 0» and add their own
-     margins, which pushed a 296 mm sheet onto a second page. 184 × 260 mm fits any default margin. */
-  --u: calc(184mm / 905);
-  position: relative; box-sizing: border-box; inline-size: 184mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
+     margins, which pushed a 296 mm sheet onto a second page. 160 × 226 mm: iPhone Safari still split 184 × 260 mm sheets over two pages (Dec 2026). */
+  --u: calc(160mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 160mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
   break-inside: avoid; break-after: avoid;
   background: radial-gradient(circle at 50% 36%, var(--tint) 0%, #FFFDF8 58%);
   font-family: var(--font-ar); color: var(--tasawi-deep);
