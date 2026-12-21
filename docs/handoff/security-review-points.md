@@ -28,3 +28,4 @@ Kept up to date as accounts are built. Each point says what is in place and what
 - No server-side check that a device id belongs to the browser using it (the id is random and stored in local storage).
 - E-mail verification is a Supabase setting, not enforced in SQL: the functions require a signed-in user, and Supabase issues a session only after confirmation when "Confirm email" is on.
 - Rate limits on sign-up and password reset are Supabase's defaults.
+- **Child login screen:** the active child is only a tab-level label (`sessionStorage`); it is not a credential. A child who reloads or opens a new tab must enter the PIN again; a parent who signs out ends everything. The screen never shows how many tries are left.
