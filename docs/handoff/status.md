@@ -16,6 +16,11 @@
 
 Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» splits were added to `lesson-scripts-L1.md`; 4.5 slide 9 now splits Noor's line into three bubbles. Layout tests for Unit 4 pass, except a timing flake on 4.4 s6 («bubble touches a card», appears now and then).
 
+## Founder phone test, 18 Dec (iPhone Safari)
+- Badge/card PDF split over two pages: sheets shrunk to 184 mm wide (commit 6bf54f1). **Not yet confirmed on the phone**; the PDF in the report was made from the older build. The level certificate (A4 landscape, 297 × 209 mm) has the same risk and was not changed.
+- Print button gave a screenshot of the slide on the second tap: the sheet is now kept in the page (not removed on «afterprint», which iOS fires too early or never).
+- 4.2 s3 explainer: arrows and «شغّل» now work (not scored, Next never waits for them).
+
 ## Known / not done
 - No audio files exist for any lesson (text only; the play button is there).
 - Art requests: Sawi acting out the sandwich (4.1 s3) has no pose; the 4.1 s3 retry line is Salma's but Sawi is shown.

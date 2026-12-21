@@ -142,3 +142,35 @@ test('the bubble counter counts only bubble pages, not the steps read in the pan
   await expect(bubble).toBeVisible({ timeout: 15_000 });
   await expect(bubble).not.toContainText('من');
 });
+
+// Founder (18 and 20 Dec): the 4.2 s3 explainer is a small task: one arrow on the board, the child adds the
+// second, presses «شغّل», Sawi reaches the star, and only then does Next open.
+test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown, add a second)', async ({ page }) => {
+  await openAt(page, 'L1-U4-4.2', 's3', 'scene').catch(() => {});
+  const next = page.getByRole('button', { name: 'التالي', exact: true });
+  const pad = page.getByRole('group', { name: 'الأسهم' });
+  const chips = page.locator('ol li[aria-label="يمين"]');
+  await expect(pad).toBeVisible({ timeout: 20_000 });
+  await expect(chips).toHaveCount(1);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  // one arrow is not enough: Sawi stops short and Next stays closed
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('لم أصل إلى النجمة بعد.')).toBeVisible({ timeout: 10_000 }); // Sawi's line for a mistake
+  await page.waitForTimeout(600);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(chips).toHaveCount(2);
+  // a third arrow is accepted (every arrow is carried out): Sawi passes the star and leaves it, so it fails
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(chips).toHaveCount(3);
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('تجاوزت النجمة!')).toBeVisible({ timeout: 10_000 });
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(chips).toHaveCount(1, { timeout: 10_000 }); // back to the board's one arrow
+  // exactly the right number: Sawi finishes on the star, says the success line, and Next opens
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(chips).toHaveCount(2);
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('أحسنت! وصلت إلى النجمة')).toBeVisible({ timeout: 10_000 });
+  await expect(next).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
+});

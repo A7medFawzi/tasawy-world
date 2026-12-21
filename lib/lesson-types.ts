@@ -110,6 +110,12 @@ export interface Panel {
   /** grid (L42-03): how arrows move Sawi, drawn as a still example. */
   grid?: GridMap;
   program?: Arrow[];
+  /** grid explainer (4.2 s3): the plan that reaches the star; Next waits until the child runs it. */
+  solution?: Arrow[];
+  /** grid explainer (4.2 s3): said when Sawi finishes short of the star / walked over it and left / reached it. */
+  retry?: Line | null;
+  retryOver?: Line | null;
+  success?: Line | null;
   /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
   latin?: string;
   imageAlt?: string;
@@ -206,6 +212,8 @@ export interface GridStage extends GridMap {
 export interface Grid {
   stages: GridStage[];
   hintAfter: number;
+  /** Short guidance under the arrows: what to do next (docs «نصوص الشاشة», L42-04). */
+  tips?: { build: string | null; run: string | null; full: string | null; again: string | null };
   /** Said after each stage. */
   success: Line | null;
   retry: Line | null;
@@ -231,6 +239,8 @@ export interface Debug {
   plans?: DebugPlan[];
   /** s4: hints in order, one per failed run; after them the wrong arrow is coloured. */
   hints?: Line[];
+  /** s4: guidance for fixing a plan: tap the wrong arrow, pick the new one, run (L43-04). */
+  tips?: { pick: string | null; replace: string | null; run: string | null };
   success: Line | null;
 }
 
@@ -251,6 +261,10 @@ export interface Routine {
   cards: RoutineCard[];
   /** Said after a good run when it is cold (the condition card ran). */
   success: Line | null;
+  /** Said instead when the weather toggle is on «مشمس» (scripts 4.5 s4). */
+  successSunny?: Line | null;
+  /** Short guidance above the cards (L45-04): what to do next. */
+  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null };
   retry: Line | null;
 }
 

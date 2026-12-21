@@ -638,6 +638,7 @@
 /* ---------- reflection ---------- */
 .reflectionSlot { position: absolute; top: 110px; left: 40px; width: 470px; transition: opacity 0.4s ease, transform 0.4s ease; }
 .reflectionSlot[data-visible='false'] { opacity: 0; transform: translateX(-24px); }
+.reflectionReplay { display: flex; margin-block-start: 16px; }
 .reflection { box-sizing: border-box; background: var(--tasawi-white); border-radius: 30px; padding: 26px 30px; box-shadow: 0 8px 0 var(--tasawi-border); }
 .reflection h2 { margin: 0; font: 800 28px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }
 .reflection p { margin: 10px 0 0; font: 500 18px/1.7 var(--font-ar); color: var(--tasawi-muted); }
@@ -823,10 +824,19 @@
   :global(body[data-print='card']) > .printSheet { display: block; }
 }
 .printSheet {
-  --u: calc(210mm / 905);
-  position: relative; box-sizing: border-box; inline-size: 210mm; block-size: 296mm; overflow: hidden;
+  /* Smaller than the page on purpose: iOS and some printers ignore «@page margin: 0» and add their own
+     margins, which pushed a 296 mm sheet onto a second page. 160 × 226 mm: iPhone Safari still split 184 × 260 mm sheets over two pages (Dec 2026). */
+  --u: calc(160mm / 905);
+  position: relative; box-sizing: border-box; inline-size: 160mm; block-size: calc(1280 * var(--u)); margin-inline: auto; overflow: hidden;
+  break-inside: avoid; break-after: avoid;
   background: #fff; font-family: var(--font-ar); color: var(--tasawi-ink);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media print {
+  /* page-relative size (see awards.module.css): iPhone Safari scales the page, so millimetres are not paper millimetres */
+  @supports (width: 1cqw) {
+    .printSheet { --u: calc(86cqw / 905); inline-size: calc(905 * var(--u)); }
+  }
 }
 .printTop { position: absolute; top: calc(56 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
 .printTop img { block-size: calc(52 * var(--u)); inline-size: auto; }

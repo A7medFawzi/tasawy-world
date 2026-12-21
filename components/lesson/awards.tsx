@@ -32,25 +32,35 @@ function earnedUnits(units: Unit[], also?: string): Set<string> {
   return new Set(units.filter((u) => u.id === also || u.lessons.every((l) => done.has(l.id))).map((u) => u.id));
 }
 
-/** Prints one sheet: it is put in the page only for printing (body[data-print] hides everything else). */
+/**
+ * Prints one sheet. The sheet is put in the page on the first tap and stays there (it only shows in
+ * print: body[data-print] hides everything else inside @media print). It is NOT removed on
+ * «afterprint»: iPhone Safari fires that event, or never fires it, before the preview is made, which
+ * made the second tap print the slide itself instead of the sheet. It goes away when the slide does.
+ */
 function usePrint(kind: 'badge' | 'certificate') {
-  const [printing, setPrinting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [taps, setTaps] = useState(0);
   useEffect(() => {
-    if (!printing) return;
+    if (!taps) return;
     document.body.dataset.print = kind;
-    const done = () => {
-      delete document.body.dataset.print;
-      setPrinting(false);
-    };
-    window.addEventListener('afterprint', done, { once: true });
     // the sheet's images are in the page now; let them load before the dialog opens
     const t = window.setTimeout(() => window.print(), 300);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('afterprint', done);
-    };
-  }, [printing, kind]);
-  return [printing, () => setPrinting(true)] as const;
+    return () => window.clearTimeout(t);
+  }, [taps, kind]);
+  useEffect(
+    () => () => {
+      if (document.body.dataset.print === kind) delete document.body.dataset.print;
+    },
+    [kind],
+  );
+  return [
+    mounted,
+    () => {
+      setMounted(true);
+      setTaps((n) => n + 1);
+    },
+  ] as const;
 }
 
 function PrintIcon() {
@@ -210,8 +220,9 @@ export function CertificateFace({ unit }: { unit: Unit }) {
         <span className={styles.certRule} />
         <div className={styles.certMiddle}>
           <span className={styles.certIntro}>تفخر منصّة عالم تساوي بأن تمنح هذه الشهادة إلى</span>
-          {/* Guest mode: no certificate name yet; the line is left to be written by hand. */}
+          {/* Guest mode (board Cert-Guest): no name is collected; the line is left to be written by hand. */}
           <b className={styles.certName} />
+          <small className={styles.certNameHint}>اكتب اسم الطفل هنا</small>
           <p className={styles.certReason}>{texts.reason}</p>
           <div className={styles.certTag}>
             <span aria-hidden="true">★</span>
@@ -219,8 +230,12 @@ export function CertificateFace({ unit }: { unit: Unit }) {
           </div>
         </div>
         <div className={styles.certFoot}>
-          {/* The certificate ID and QR code need a server-signed record (accounts, step 5). */}
-          <span />
+          {/* Guest memento (board Cert-Guest): no certificate ID or QR code, only this note. Parent-facing wording, to be reviewed. */}
+          <p className={styles.certMemento}>
+            <b>شهادة تذكارية</b>
+            <br />
+            الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.
+          </p>
           <div className={styles.certDate}>
             <b>{today()}</b>
             <span />
