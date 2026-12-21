@@ -1157,6 +1157,13 @@
    "used_in": [
     "L45-04c"
    ]
+  },
+  {
+   "key": "sawi_stretch",
+   "file": "public/art/characters/sawi_stretch.webp",
+   "used_in": [
+    "L45-04d"
+   ]
   }
  ],
  "not_yet_used": [
