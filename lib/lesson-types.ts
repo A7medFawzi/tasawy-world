@@ -487,7 +487,9 @@ export interface Slide {
   progressLine?: ProgressLine;
   closing?: { summary: string | null };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
-  levelClosing?: { level: number };
+  levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
+  /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
+  lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {

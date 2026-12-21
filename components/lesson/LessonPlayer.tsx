@@ -11,17 +11,19 @@ import { splitWords, type Segment } from '@/engine/speech';
 import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
-import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson } from '@/lib/characters';
+import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { GridActivity } from './grid';
 import { DebugActivity } from './debug';
 import { RoutineActivity } from './routine';
-import { CertificatePreview, PrintCertificateButton } from './awards';
+import { CertificatePreview, levelProgress, LockedClosingPanel, PrintCertificateButton } from './awards';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
 import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
+import { OfflinePanel } from '@/components/Offline/OfflinePanel';
+import { useDownloadedUnits, useOnline } from '@/lib/offline';
 import styles from './lesson.module.css';
 
 interface PlayerProps {
@@ -46,6 +48,11 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   /** The first two slides' images are ready: «ابدأ» can be tapped. */
   const [firstReady, setFirstReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  /** Board L45-09b: every Level 1 lesson done on this device (null until known); decides certificate or «شهادتك تنتظرك». */
+  const [levelDone, setLevelDone] = useState<boolean | null>(null);
+  // Board Off-3: connection lost in a lesson that is not on the device. A downloaded unit shows nothing.
+  const online = useOnline();
+  const downloadedUnits = useDownloadedUnits();
 
   useEffect(() => {
     const p = loadProgress();
@@ -53,13 +60,35 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
     const saved = p.lessons[lesson.id];
     setDone(new Set(saved?.status === 'started' ? saved.doneSlides : []));
     setIndex(Math.max(0, slideIds.indexOf(id)));
+    setLevelDone(levelProgress(unit, lesson.id).all);
     // The lesson boards have no sound toggle (it was only a test control on L11-Celebrate), so an
     // earlier mute must not silence the lesson with no way to undo it.
     setMuted(false);
     return () => stopVoice();
-  }, [lesson.id, slideIds]);
+  }, [lesson.id, slideIds, unit]);
 
-  const slide = index === null ? null : lesson.slides[index]!;
+  // the next slide's images are fetched in the background while the child is on this one
+  useEffect(() => {
+    if (index !== null) preloadSlide(lesson.slides[index + 1]);
+  }, [index, lesson.slides]);
+
+  const planned = index === null ? null : lesson.slides[index]!;
+  // Without all 18 lessons done there is no certificate: the level closing shows L45-09b instead (founder, 21 Dec).
+  const slide = useMemo<Slide | null>(() => {
+    const locked = planned?.levelClosing?.locked;
+    if (!planned || !locked || levelDone !== false) return planned;
+    // board L45-09b: Noor 350 px tall; the bubble text is 21 px instead of the board's 23 so it keeps 30 px clear of her head (her line is longer than the certificate's first one)
+    return {
+      ...planned,
+      template: 'closing',
+      levelClosing: undefined,
+      lockedClosing: { title: locked.title, line: locked.line },
+      lines: [locked.noor],
+      moods: undefined,
+      column: planned.column && { ...planned.column, height: 350 },
+      boardBubbles: { '0': { board: 'L45-09b', top: 110, right: 24, width: 356, fontSize: 21, tailRight: 160 } },
+    };
+  }, [planned, levelDone]);
 
   // Load the whole lesson's images behind the «ابدأ» screen: the first two slides first, then the rest.
   const preloading = useRef(false);
@@ -97,7 +126,9 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   };
   const goNext = () => index !== null && goTo(index + 1);
 
-  if (!slide || index === null) {
+  if (!online && !downloadedUnits.includes(unit.id)) return <OfflinePanel mapHref={mapHref} />;
+
+  if (!slide || index === null || (planned?.levelClosing && levelDone === null)) {
     return (
       <main className="tasawi-kids">
         <Stage label={lesson.title}>{null}</Stage>
@@ -152,7 +183,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
             </div>
           ) : (
           <div className={styles.closingButtons}>
-            <button type="button" className={styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
+            <button type="button" className={slide.lockedClosing ? styles.primaryButton : styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
             </button>
             {slide.template === 'closing' && nextLessonHref && (
@@ -513,6 +544,7 @@ function SlideView({
         onReplay={off && off.panelFrom > 0 ? undefined : n.replay}
       />
     );
+  else if (slide.lockedClosing) panel = <LockedClosingPanel unit={unit} title={slide.lockedClosing.title} line={slide.lockedClosing.line} currentLessonId={lesson.id} />;
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
   else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
   else if (slide.unitClosing)
@@ -530,7 +562,7 @@ function SlideView({
       {background}
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
+        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
         data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}

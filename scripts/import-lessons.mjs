@@ -78,7 +78,7 @@ const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 // «‖» (bubble split) is not part of the words.
 const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
-const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d[a-d]?|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
 const screenFixes = [];
@@ -963,7 +963,15 @@ for (const file of stagingFiles) {
 
     if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
     // Board L45-09: the level certificate preview (activities.md §3). Its texts are fixed in the design.
-    if (st.template === 'level-closing') base.levelClosing = { level: 1 };
+    if (st.template === 'level-closing') {
+      base.levelClosing = { level: 1 };
+      // Board L45-09b: shown instead when not all 18 lessons are done on this device (no certificate).
+      const lockedTitle = screenRow(['L45-09b'], 'عنوان اللوحة');
+      const lockedLine = screenRow(['L45-09b'], 'سطر');
+      const noorLine = screenRow(['L45-09b'], 'الجدة نور');
+      if (!lockedTitle || !lockedLine || !noorLine) todos.push(`${lessonId} ${id}: L45-09b texts are missing in «نصوص الشاشة»`);
+      else base.levelClosing.locked = { title: lockedTitle, line: lockedLine, noor: line(lessonId, id, 'locked', 'noor', noorLine) };
+    }
     if (st.template === 'unit-closing')
       base.unitClosing = {
         summary: st.summary ?? null,
@@ -1018,6 +1026,27 @@ for (const file of stagingFiles) {
     fs.writeFileSync(outFile, json);
   }
   written.push(path.relative(root, outFile));
+}
+
+// App UI texts that are not part of a lesson (offline play, install card, account pointer): the doc's
+// «نصوص الشاشة» rows whose board is Off-*, Inst-* or Parents-*. They are written to content/ui/texts.json
+// as { board: { where: [texts in order] } } so the app never hard-codes this Arabic.
+{
+  const ui = {};
+  for (const m of SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| [^|]+ \| ((?:Off|Inst|Parents)-[\w-]+) \| ([^|]+) \| (.+?) \|$/gm)) {
+    ((ui[m[1]] ??= {})[m[2].trim()] ??= []).push(m[3].trim());
+  }
+  const uiFile = path.join(root, 'content', 'ui', 'texts.json');
+  const uiJson = JSON.stringify(ui, null, 2) + '\n';
+  if (check) {
+    if (!fs.existsSync(uiFile) || fs.readFileSync(uiFile, 'utf8') !== uiJson) {
+      console.error('content/ui/texts.json is out of date: run npm run import-lessons');
+      process.exitCode = 1;
+    }
+  } else {
+    fs.mkdirSync(path.dirname(uiFile), { recursive: true });
+    fs.writeFileSync(uiFile, uiJson);
+  }
 }
 
 // Every key in a text-keyed staging table must match a text (a typo or a script change fails here).

@@ -276,3 +276,34 @@ export function PrintCertificateButton({ unit, className, disabled }: { unit: Un
     </>
   );
 }
+
+/* ---------- level closing without a certificate (board L45-09b) ---------- */
+
+/** All Level 1 lesson ids, and whether every one of them is complete on this device (this lesson counts: the child is on its last slide). */
+export function levelProgress(unit: Unit, currentLessonId: string): { all: boolean; earned: Set<string> } {
+  const { units } = levelOf(unit);
+  const done = completedLessonIds(loadProgress());
+  done.add(currentLessonId);
+  const earned = new Set(units.filter((u) => u.lessons.every((l) => done.has(l.id))).map((u) => u.id));
+  return { all: units.every((u) => earned.has(u.id)), earned };
+}
+
+/** «شهادتك تنتظرك»: the four unit badges, the earned ones in colour and the others greyed. No print or share. */
+export function LockedClosingPanel({ unit, title, line, currentLessonId }: { unit: Unit; title: string; line: string; currentLessonId: string }) {
+  const { units } = levelOf(unit);
+  const { earned } = levelProgress(unit, currentLessonId);
+  return (
+    <div className={styles.locked}>
+      <h2>{title}</h2>
+      <p>{line}</p>
+      <ul className={styles.lockedBadges}>
+        {units.map((u) => (
+          <li key={u.id} data-earned={earned.has(u.id) || undefined}>
+            <img src={u.badge.image.src} alt={earned.has(u.id) ? u.badge.name : `${u.badge.name}، لم تُكتسب بعد`} draggable={false} />
+            <span aria-hidden="true">{u.badge.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

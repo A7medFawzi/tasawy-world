@@ -214,3 +214,23 @@
   color: var(--tasawi-deep);
   cursor: pointer;
 }
+
+/* «العب بدون إنترنت»: beside «ركن الأهل» (board Off-1) */
+.offlineButton {
+  position: absolute;
+  top: 22px;
+  left: 182px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--touch-min);
+  background: var(--tasawi-white);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 11px 18px;
+  box-shadow: 0 4px 0 var(--tasawi-border);
+  font: 700 16px var(--font-ar);
+  color: var(--tasawi-deep);
+  cursor: pointer;
+}
+.offlineButton svg { color: var(--tasawi-purple); }

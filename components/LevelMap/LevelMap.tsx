@@ -4,6 +4,7 @@ import type { LevelMapView, StationView } from '@/engine/level-map';
 import { STAGE_WIDTH } from '@/components/Stage/Stage';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { LockIcon, ShieldIcon, StarIcon } from '@/components/icons';
+import { OfflinePill } from '@/components/Offline/OfflineDialog';
 import styles from './LevelMap.module.css';
 
 const STATION_SIZE: Record<StationView['state'], number> = { done: 46, current: 60, locked: 42 };
@@ -23,12 +24,14 @@ interface LevelMapProps {
   view: LevelMapView;
   onOpenLesson?: (lessonId: string) => void;
   onOpenParents?: () => void;
+  /** «العب بدون إنترنت» (board Off-1): opens the download dialog. */
+  onOpenOffline?: () => void;
   /** Lessons that exist as content; others cannot open yet (units 2 and 4 arrive in step 3). */
   isAvailable?: (lessonId: string) => boolean;
 }
 
 /** The level path (board Map-L1): background, unit signs, badges, stations and Sawi. */
-export function LevelMap({ level, view, onOpenLesson, onOpenParents, isAvailable = () => true }: LevelMapProps) {
+export function LevelMap({ level, view, onOpenLesson, onOpenParents, onOpenOffline, isAvailable = () => true }: LevelMapProps) {
   const { map } = level;
   const unitNumber = (unitId: string) => view.units.findIndex((u) => u.unit.id === unitId) + 1;
   const unitById = new Map(view.units.map((u) => [u.unit.id, u]));
@@ -107,6 +110,7 @@ export function LevelMap({ level, view, onOpenLesson, onOpenParents, isAvailable
       <button type="button" className={styles.parentsButton} onClick={onOpenParents}>
         <LockIcon /> ركن الأهل
       </button>
+      {onOpenOffline && <OfflinePill className={styles.offlineButton} onClick={onOpenOffline} />}
     </div>
   );
 }

@@ -7,6 +7,8 @@ import type { Level, Unit } from '@/lib/content-types';
 import { buildLevelMap } from '@/engine/level-map';
 import { Stage } from '@/components/Stage/Stage';
 import { LevelMap } from './LevelMap';
+import { OfflineDialog } from '@/components/Offline/OfflineDialog';
+import { topUpAudio } from '@/lib/offline';
 
 /**
  * The level map screen. Progress comes from guest progress on this device (CLAUDE.md §3 rule 9).
@@ -19,6 +21,9 @@ export function MapScreen({ level, units, available }: { level: Level; units: Un
   const router = useRouter();
   const demo = useSearchParams().get('demo');
   const [saved, setSaved] = useState<string[]>([]);
+  const [offlineOpen, setOfflineOpen] = useState(false);
+  // audio recorded since a unit was downloaded is fetched when the child is online (quietly, nothing is shown)
+  useEffect(() => void topUpAudio(), []);
   useEffect(() => setSaved([...completedLessonIds(loadProgress())]), []);
   const view = useMemo(() => {
     const completed = new Set<string>(demo ? demoCompleted(demo, units) : saved);
@@ -34,7 +39,10 @@ export function MapScreen({ level, units, available }: { level: Level; units: Un
           view={view}
           isAvailable={(id) => lessons.has(id)}
           onOpenLesson={(id) => lessons.has(id) && router.push(`/lesson/${id}`)}
+          onOpenParents={() => router.push('/parents')}
+          onOpenOffline={() => setOfflineOpen(true)}
         />
+        {offlineOpen && <OfflineDialog units={units} onClose={() => setOfflineOpen(false)} />}
       </Stage>
     </main>
   );
