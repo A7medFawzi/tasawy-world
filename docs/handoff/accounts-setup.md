@@ -25,3 +25,10 @@ The service-role key is not used by the app. Never put it in an env var that sta
 ## What the app can and cannot do with these keys
 - The anon key can only reach what RLS and the granted functions allow (see `supabase/tests/rls.sql`, 44 checks).
 - PIN hashes, encrypted names and lock counters have no read grant: they are reachable only through the database functions.
+
+## State of the dev project «Tasawi» (21 Dec 2026)
+- Region ap-northeast-1 (Tokyo). This is a **dev** project with fake data only; the production region is chosen after the legal advice (CLAUDE.md §5).
+- The accounts migration is applied (13 tables, RLS on all). A throw-away smoke run (rolled back) confirmed: certificate name round-trips through encryption, child PIN check works, 5 wrong tries lock for 30 s, `pin_hash` is not readable by the signed-in role.
+- Vault secret `tasawy_enc_key` was created with a random value that was **not saved anywhere else**. Fine for dev; for production decide where the key is backed up before any real data exists.
+- Auth: **Confirm email is on**, minimum password length raised from 6 to 8 (matches the sign-up copy). Site URL is still `http://localhost:3000`: add your preview URL to Redirect URLs before testing the e-mail links.
+- A local `.env.local` (git-ignored) holds the project URL and the anon key for local runs.
