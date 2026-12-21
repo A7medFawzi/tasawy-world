@@ -231,6 +231,8 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - **Permanent pointer:** a small card «تثبيت التطبيق» at the bottom of the account settings page (`Parents-7-Account`): «للتثبيت، افتح عالم تساوي من Chrome أو Edge، أو من الآيفون والآيباد.» Shown to everyone, so a parent can find it without the banner.
 - **App icon (`Icon-1`, DRAFT):** the logomark unchanged on a soft cream-to-lilac square. The mark is 56% of the width so it stays inside the maskable safe zone. Files, ready to use, in `public/art/brand/app-icon/`: `icon-512.png`, `icon-192.png`, `maskable-512.png` (same artwork, for the manifest's `purpose: "maskable"`), `apple-touch-icon.png` (180). The home-screen name is «عالم تساوي».
 
+**Level closing without a certificate (`L45-09b`, DRAFT; founder decision, 21 Dec).** In guest mode, 4.5 slide 9 shows the certificate (`L45-09`) only when all 18 Level 1 lessons are completed on this device. Otherwise it shows `L45-09b`: a panel «شهادتك تنتظرك» with one line and the four unit badges (earned ones in colour, unearned greyed with «لم تُكتسب بعد» in the alt text), Noor's short line, and only «العودة إلى الخريطة». No print or share buttons.
+
 **Stars and badges.**
 - **Stars:** one star per lesson.
 - **Badges:** one badge per unit:
