@@ -277,6 +277,8 @@ function SlideView({
   }, [inputOpen, poke, slide.id]);
   const nudge = () => setPoke((k) => k + 1);
   const [result, setResult] = useState<ActivityResult | null>(null);
+  // 4.5 routine: a pose that replaces the column character while it lasts (Sawi stretching during the repeat card)
+  const [figureOverride, setFigureOverride] = useState<string | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
   // 1.3 s5: Sawi first shows the child's smile on his face, then says his line.
@@ -286,6 +288,14 @@ function SlideView({
     result?.line ? audioUrl(lesson.id, result.line.audio) : null,
     result?.face && !instant ? TIMING.faceBeforeLine : 0,
   );
+  // A result can chain a second one that is said once the first line has been read.
+  useEffect(() => {
+    if (result?.then && fb.done) {
+      setProgressOn(false);
+      setResult(result.then);
+      setResultKey((k) => k + 1);
+    }
+  }, [result, fb.done]);
   const page = linePage(result?.line ?? null, fb.word);
   // Mid-activity line (scripts doc, e.g. «بقيت مهمة واحدة…»): said once, in the column bubble.
   const [progressSaid, setProgressSaid] = useState(false);
@@ -440,7 +450,7 @@ function SlideView({
   }
 
   /* ---------- panel + character column ---------- */
-  const baseColumn = columnCharacter(slide, pose.column, result);
+  const baseColumn = figureOverride ? figure(figureOverride) : columnCharacter(slide, pose.column, result);
   // Sawi's long line in the column (CLAUDE.md §8): when the bubble body would come within 30 px of
   // his full-body head, he talks from his round plate portrait while that line's bubble is shown.
   const sawiPlate =
@@ -482,7 +492,7 @@ function SlideView({
   else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
   else if (slide.grid) panel = <GridActivity grid={slide.grid} {...activityProps} />;
   else if (slide.debug) panel = <DebugActivity debug={slide.debug} {...activityProps} />;
-  else if (slide.routine) panel = <RoutineActivity routine={slide.routine} {...activityProps} />;
+  else if (slide.routine) panel = <RoutineActivity routine={slide.routine} {...activityProps} onFigure={setFigureOverride} />;
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;

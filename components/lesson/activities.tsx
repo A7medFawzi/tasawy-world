@@ -23,6 +23,8 @@ export interface ActivityResult {
   talk?: boolean;
   /** With `talk`: the character asset shown in the column while the line is said (4.5: sawi_coat / sawi_light). */
   figure?: string;
+  /** Said right after this result's line has been read (4.5: «الآن غيّر الطقس…»). */
+  then?: ActivityResult;
   /** 1.3 s5: the grid the child drew, shown on Sawi's face screen before his line. */
   face?: number[][];
 }

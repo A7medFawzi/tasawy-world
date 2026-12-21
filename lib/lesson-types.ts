@@ -255,17 +255,35 @@ export interface RoutineCard {
   role?: 'first' | 'last';
 }
 
-/** routine (4.5 s4): build a routine from step, condition and repeat cards, then run it. */
+/** One round of the routine activity (4.5 s4): steps, then the condition, then the repeat. */
+export interface RoutineRound {
+  /** «الخطوات»: shown with a ✓ when the round is finished. */
+  name: string;
+  /** «1 · الخطوات»: the round strip's label (doc «نصوص الشاشة»). */
+  label: string | null;
+  /** The cards this round adds (ids from `Routine.cards`). */
+  cards: string[];
+  /** Said when the round opens (round 1: the slide's own line). */
+  intro: Line | null;
+  /** Round 2: said after the first run, asking the child to change the weather. */
+  after: Line | null;
+  success: Line | null;
+  /** Round 2: instead of `success` when the weather is sunny. */
+  successSunny: Line | null;
+  retry: Line | null;
+}
+
+/** routine (4.5 s4): build a routine from step, condition and repeat cards in three rounds, then run it. */
 export interface Routine {
   prompt: string | null;
   cards: RoutineCard[];
-  /** Said after a good run when it is cold (the condition card ran). */
-  success: Line | null;
-  /** Said instead when the weather toggle is on «مشمس» (scripts 4.5 s4). */
-  successSunny?: Line | null;
+  rounds: RoutineRound[];
+  /** «الجولة التالية» */
+  nextRound: string | null;
+  /** The repeat card's counter as a template: «{n} من {times}». */
+  counter: string | null;
   /** Short guidance above the cards (L45-04): what to do next. */
   tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null };
-  retry: Line | null;
 }
 
 export interface Order {

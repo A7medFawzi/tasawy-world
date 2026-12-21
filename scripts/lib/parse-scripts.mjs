@@ -184,6 +184,25 @@ export function parseLessonScripts(markdown) {
           const texts = kind === 'step' ? km[2].split('، ').map((t) => t.trim()) : [km[2].trim()];
           for (const text of texts) slide.routineCards.push({ kind, text });
         }
+      } else if (block === 'rounds') {
+        // 4.5 s4, one bullet per field of the current round: «**الصوت (ساوي):** «…»», «**البطاقات (سماوية):** …»
+        const rm = item.match(/^\*\*(.+?)(?:\s*\((.+?)\))?:\*\*\s*(.*)$/);
+        const round = slide.rounds.at(-1);
+        if (rm && round) {
+          const [, name, paren, rest] = rm;
+          const key = name.trim();
+          const cardKind = { 'سماوية': 'step', 'برتقالية': 'condition', 'نعناعية': 'repeat' }[paren ?? ''];
+          if ((key === 'البطاقات' || key === 'البطاقة الجديدة') && cardKind) {
+            // «أستيقظ، …، أخرج إلى النزهة. لا يظهر زر الطقس.»: the cards end at the first full stop
+            const text = rest.split('.')[0].trim();
+            for (const t of cardKind === 'step' ? text.split('،').map((x) => x.trim()).filter(Boolean) : [text]) round.cards.push({ kind: cardKind, text: t });
+          } else if (paren && quoted(rest)) {
+            const field = { 'الصوت': 'intro', 'بعد أول تشغيل': 'after', 'عند النجاح': 'success', 'عند النجاح والجو بارد': 'successCold', 'عند النجاح والجو مشمس': 'successSunny', 'عند الخطأ': 'retry' }[key];
+            if (field) round[field] = { speaker: speakerId(paren), text: quoted(rest) };
+            // round 1's «الصوت» is what the slide says when it opens
+            if (field === 'intro' && round.n === 1) slide.lines.push({ speaker: speakerId(paren), text: quoted(rest) });
+          }
+        }
       } else if (block === 'grid') {
         slide.grid.push(item);
       } else if (block === 'solution') {
@@ -212,6 +231,13 @@ export function parseLessonScripts(markdown) {
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'options') {
       const text = m[2].replace('✅', '').replace(/\.$/, '.').trim();
       slide.options.push({ text: text.replace(/\s+$/, ''), correct: m[2].includes('✅') });
+      continue;
+    }
+
+    // 4.5 s4: «- **الجولة 1: الخطوات.**» opens a round; its fields are the nested bullets below it.
+    if ((m = line.match(/^-\s+\*\*الجولة\s+(\d+):\s*(.+?)\.?\*\*\s*$/))) {
+      (slide.rounds ??= []).push({ n: Number(WESTERN(m[1])), name: m[2].trim(), cards: [] });
+      block = 'rounds';
       continue;
     }
 

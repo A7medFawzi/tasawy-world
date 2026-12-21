@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Routine, RoutineCard } from '@/lib/lesson-types';
+import type { Line, Routine, RoutineCard } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
@@ -94,7 +94,7 @@ export function KeyWords({ text, kind }: { text: string; kind: 'condition' | 're
   );
 }
 
-/* ---------- the activity (board L45-04) ---------- */
+/* ---------- the activity (boards L45-04, 04a, 04b, 04c, 04d) ---------- */
 
 interface Props {
   routine: Routine;
@@ -103,6 +103,8 @@ interface Props {
   solved: boolean;
   onResult: (r: ActivityResult) => void;
   onComplete: () => void;
+  /** A pose for the column character while it lasts (Sawi stretching during the repeat card), or null. */
+  onFigure?: (asset: string | null) => void;
 }
 
 /** A fixed mix for the tray (every second card first), so waking up is never already first. */
@@ -119,13 +121,17 @@ function goodOrder(cards: RoutineCard[]): string[] {
 }
 
 /**
- * The child taps a card in the tray to add it to the routine, and taps a card in the routine to take
- * it back. «شغّل» runs the cards one at a time: the condition card wears the coat only when the
- * weather is cold, the repeat card counts its times. Any order is accepted when waking up comes first
- * and going out comes last (so the condition is before going out): scripts 4.5 s4.
+ * Three rounds on one screen (founder, 21 Dec): round 1 steps only; round 2 adds the condition and the
+ * weather toggle (done after a clean run in both weathers); round 3 adds the repeat. The child taps a
+ * card in the tray to add it to the routine, and taps a card in the routine to take it back. «شغّل» runs the
+ * cards one at a time: the condition card wears the coat only when the weather is cold, the repeat card
+ * counts its times and Sawi stretches once per repetition. Any order is accepted when waking up comes first,
+ * going out comes last (so the condition and the repeat are before it): scripts 4.5 s4.
  */
-export function RoutineActivity({ routine, shown, open, solved, onResult, onComplete }: Props) {
+export function RoutineActivity({ routine, open, solved, onResult, onComplete, onFigure }: Props) {
+  const { rounds } = routine;
   const byId = new Map(routine.cards.map((c) => [c.id, c]));
+  const [round, setRound] = useState(solved ? rounds.length - 1 : 0);
   const [track, setTrack] = useState<string[]>(() => (solved ? goodOrder(routine.cards) : []));
   const [weather, setWeather] = useState<Weather>('cold');
   const [step, setStep] = useState<number | null>(null); // the card running now
@@ -135,13 +141,20 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
   const [done, setDone] = useState(solved);
   // The latest run was clean: Sawi is shown wearing (or not needing) the coat, and the weather toggle updates him.
   const [clean, setClean] = useState(false);
+  const [stepsDone, setStepsDone] = useState(false); // round 1 finished
+  const [weathersRan, setWeathersRan] = useState<Weather[]>([]); // round 2: clean runs so far, per weather
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
-  const tray = trayOrder(routine.cards).filter((id) => !track.includes(id));
+  const available = rounds.slice(0, round + 1).flatMap((r) => r.cards);
+  const tray = trayOrder(routine.cards.filter((c) => available.includes(c.id))).filter((id) => !track.includes(id));
   const running = step !== null;
   const busy = !open || running;
   const ready = tray.length === 0;
+  const has = (kind: RoutineCard['kind']) => available.some((id) => byId.get(id)?.kind === kind);
+  const lastRound = round === rounds.length - 1;
+  const roundDone = round === 0 ? stepsDone : round === 1 ? weathersRan.length >= 2 : done;
+  const nextVisible = !lastRound && (round === 0 ? stepsDone : weathersRan.length > 0);
 
   const reset = () => {
     setRan(-1);
@@ -149,14 +162,20 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
     setCount(0);
     setClean(false);
   };
-  /** Success line and full-body Sawi for the weather (boards L45-04b cold, L45-04c sunny). */
-  const shownSuccess = (w: Weather) =>
+  /** Success line and full-body Sawi for the weather (boards L45-04a/b cold, L45-04c sunny). */
+  const successFor = (w: Weather): Line | null => {
+    const r = rounds[round]!;
+    return w === 'sunny' && r.successSunny ? r.successSunny : r.success;
+  };
+  const shownSuccess = (w: Weather, then?: ActivityResult) =>
     onResult({
       tone: 'ok',
       title: OK_TITLE,
-      line: w === 'cold' ? routine.success : (routine.successSunny ?? null),
+      line: successFor(w),
       talk: true,
-      figure: w === 'cold' ? 'sawi_coat' : 'sawi_light',
+      // round 1 has no condition yet, so Sawi keeps his portrait
+      ...(round >= 1 ? { figure: w === 'cold' ? 'sawi_coat' : 'sawi_light' } : {}),
+      ...(then ? { then } : {}),
     });
   const add = (id: string) => {
     if (busy) return;
@@ -178,6 +197,15 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
     }
     reset();
   };
+  const nextRound = () => {
+    if (busy || !roundDone || lastRound) return;
+    const next = round + 1;
+    setRound(next);
+    reset();
+    onFigure?.(null);
+    const intro = rounds[next]!.intro;
+    if (intro) onResult({ tone: 'ok', title: null, line: intro, talk: true });
+  };
 
   const run = () => {
     if (busy || !ready) return;
@@ -185,7 +213,8 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
     const cards = track.map((id) => byId.get(id)!);
     // Where the run goes wrong: Sawi cannot do anything before waking up, and once he goes out the
     // routine is over (a card after it, e.g. the condition, never runs).
-    const stopAt = cards[0]!.role !== 'first' ? 0 : cards.findIndex((c, i) => c.role === 'last' && i < cards.length - 1);
+    const wakeError = cards[0]!.role !== 'first';
+    const stopAt = wakeError ? 0 : cards.findIndex((c, i) => c.role === 'last' && i < cards.length - 1);
     const ticks: { i: number; n?: number }[] = [];
     cards.forEach((c, i) => {
       if (stopAt >= 0 && i > stopAt) return;
@@ -198,26 +227,44 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
         window.setTimeout(() => {
           setStep(t.i);
           setRan(t.i - 1);
-          if (t.n) setCount(t.n);
+          if (t.n) {
+            setCount(t.n);
+            // Sawi stretches once per repetition (board L45-04d), then goes back to his own pose
+            onFigure?.('sawi_stretch');
+            timers.current.push(window.setTimeout(() => onFigure?.(null), Math.round(tick * 0.7)));
+          }
         }, tick * k),
       ),
     );
     timers.current.push(
       window.setTimeout(() => {
         setStep(null);
+        onFigure?.(null);
         if (stopAt >= 0) {
           setRan(stopAt - 1);
           setBad(stopAt);
-          onResult({ tone: 'retry', title: RETRY_TITLE, line: routine.retry });
+          // not waking up first is round 1's mistake; the other mistakes belong to the current round
+          const line = (wakeError ? rounds[0]!.retry : rounds[round]!.retry) ?? null;
+          onResult({ tone: 'retry', title: RETRY_TITLE, line });
           return;
         }
         setRan(cards.length - 1);
-        // Two lines in the scripts: the coat was put on (cold) or not needed (sunny).
         setClean(true);
-        shownSuccess(weather);
-        if (!done) {
-          setDone(true);
-          onComplete();
+        if (round === 0) {
+          setStepsDone(true);
+          shownSuccess(weather);
+        } else if (round === 1) {
+          const first = weathersRan.length === 0;
+          if (!weathersRan.includes(weather)) setWeathersRan((w) => [...w, weather]);
+          // after the first run Sawi asks the child to change the weather (scripts: «بعد أول تشغيل»)
+          const after = rounds[1]!.after;
+          shownSuccess(weather, first && after ? { tone: 'ok', title: null, line: after, talk: true, figure: weather === 'cold' ? 'sawi_coat' : 'sawi_light' } : undefined);
+        } else {
+          shownSuccess(weather);
+          if (!done) {
+            setDone(true);
+            onComplete();
+          }
         }
       }, tick * ticks.length),
     );
@@ -238,7 +285,7 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
         {c.kind === 'step' ? toArabicDigits(c.text) : <KeyWords text={c.text} kind={c.kind} />}
         {c.kind === 'repeat' && went && count > 0 && (
           <span className={styles.routineCount} aria-label={`المرة ${toArabicDigits(count)}`}>
-            {toArabicDigits(count)}
+            {routine.counter ? routine.counter.replace('{n}', toArabicDigits(count)).replace('{times}', toArabicDigits(c.times ?? 1)) : toArabicDigits(count)}
           </span>
         )}
         {c.kind === 'condition' && went && weather === 'cold' && (
@@ -254,27 +301,50 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
   };
 
   return (
-    <div className={styles.routine} data-shown={shown > 0}>
+    <div className={styles.routine}>
       <div className={styles.routineHead}>
         {routine.prompt && <h2 className={styles.panelTitle}>{routine.prompt}</h2>}
-        <div className={styles.weather} role="group" aria-label="الطقس">
-          <button type="button" aria-pressed={weather === 'cold'} aria-disabled={busy || undefined} onClick={() => pickWeather('cold')}>
-            <CloudIcon />
-            بارد
-          </button>
-          <button type="button" aria-pressed={weather === 'sunny'} aria-disabled={busy || undefined} onClick={() => pickWeather('sunny')}>
-            <SunIcon />
-            مشمس
-          </button>
-        </div>
+        {round >= 1 && (
+          <div className={styles.weather} role="group" aria-label="الطقس">
+            <button type="button" aria-pressed={weather === 'cold'} aria-disabled={busy || undefined} onClick={() => pickWeather('cold')}>
+              <CloudIcon />
+              بارد
+            </button>
+            <button type="button" aria-pressed={weather === 'sunny'} aria-disabled={busy || undefined} onClick={() => pickWeather('sunny')}>
+              <SunIcon />
+              مشمس
+            </button>
+          </div>
+        )}
       </div>
+      <ol className={styles.routineRounds} aria-label="الجولات">
+        {rounds.map((r, k) => {
+          const state = k < round ? 'done' : k === round ? 'current' : 'next';
+          return (
+            <li key={k} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+              {state === 'done' ? (
+                <>
+                  {r.name}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                </>
+              ) : (
+                (r.label ?? r.name)
+              )}
+            </li>
+          );
+        })}
+      </ol>
       {open && !running && (
         <Tip
           text={
             bad !== null
               ? routine.tips?.again
-              : done && ran === track.length - 1 && ran >= 0
-                ? routine.tips?.weather
+              : clean
+                ? round === 1 && weathersRan.length === 1
+                  ? routine.tips?.weather
+                  : null
                 : !track.length
                   ? routine.tips?.start
                   : !ready
@@ -323,11 +393,19 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
           </svg>
           شغّل
         </button>
+        {nextVisible && routine.nextRound && (
+          <button type="button" className={styles.routineNextRound} aria-disabled={busy || !roundDone || undefined} onClick={nextRound}>
+            {routine.nextRound}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+        )}
       </div>
       <ul className={styles.routineLegend} aria-hidden="true">
         <li data-kind="step">خطوة</li>
-        <li data-kind="condition">شرط: هل؟</li>
-        <li data-kind="repeat">تكرار: كم مرة؟</li>
+        {has('condition') && <li data-kind="condition">شرط: هل؟</li>}
+        {has('repeat') && <li data-kind="repeat">تكرار: كم مرة؟</li>}
       </ul>
     </div>
   );

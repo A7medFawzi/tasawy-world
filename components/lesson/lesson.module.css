@@ -1686,7 +1686,15 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
   .routineCard[data-state='running'] { animation: okpop 0.3s ease both; }
   .routineCard[data-state='wrong'] { animation: shakeA 0.45s ease both; }
 }
-.routineCount { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2BB3A3; color: var(--tasawi-white); font: 800 13px var(--font-ar); }
+.routineCount { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 9px; border-radius: 999px; background: #2BB3A3; color: var(--tasawi-white); font: 800 13px var(--font-ar); white-space: nowrap; }
+.routineCard[data-kind='repeat'][data-state='running'] { outline-color: #2BB3A3; box-shadow: 0 0 0 6px rgba(43, 179, 163, 0.2); }
+.routineCard[data-kind='repeat'][data-state='ran'] { box-shadow: 0 0 0 4px rgba(43, 179, 163, 0.14); }
+.routineRounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.routineRounds li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; font: 800 14px var(--font-ar); background: var(--tasawi-lilac); color: var(--tasawi-muted); border: 2px solid var(--tasawi-border); }
+.routineRounds li[data-state='current'] { background: var(--tasawi-purple); border-color: var(--tasawi-purple); color: var(--tasawi-white); }
+.routineRounds li[data-state='done'] { background: var(--feedback-correct-bg); border-color: var(--feedback-correct); color: var(--feedback-correct-text); }
+.routineNextRound { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; box-sizing: border-box; border: 0; background: var(--tasawi-purple); color: var(--tasawi-white); border-radius: 14px; padding: 10px 18px; font: 800 17px var(--font-ar); box-shadow: 0 4px 0 #4A1E8C; cursor: pointer; }
+.routineNextRound[aria-disabled='true'] { background: #D9D3E4; color: var(--tasawi-muted); box-shadow: 0 4px 0 #C4BBD3; cursor: not-allowed; }
 .routineCoat { display: block; }
 .routineCoat img { display: block; height: 26px; }
 .routineCoat[data-skip] img { opacity: 0.35; filter: grayscale(1); }
