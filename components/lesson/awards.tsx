@@ -234,7 +234,7 @@ export function CertificateFace({ unit }: { unit: Unit }) {
           <p className={styles.certMemento}>
             <b>شهادة تذكارية</b>
             <br />
-            الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.
+            للحصول على شهادة موثّقة برمز تحقّق، أنشئوا حسابًا عائليًا.
           </p>
           <div className={styles.certDate}>
             <b>{today()}</b>

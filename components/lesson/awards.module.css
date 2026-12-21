@@ -64,10 +64,19 @@
 
 /* ---------- certificate ---------- */
 .certSheet {
-  --u: calc(297mm / 1280);
+  /* A4 landscape on a desktop printer. iPhone Safari scales the page and ignores mm, so under @supports the
+     sheet is sized from the page width instead (92 %: fits a landscape or a portrait page, one page either way). */
+  --u: calc(270mm / 1280);
   page: certificate;
-  inline-size: 297mm; block-size: 209mm; overflow: hidden;
+  inline-size: 270mm; block-size: calc(905 * var(--u)); margin-inline: auto; overflow: hidden;
+  break-inside: avoid; break-after: avoid;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media print {
+  :global(body[data-print='certificate']) { container-type: inline-size; }
+  @supports (width: 1cqw) {
+    .certSheet { --u: calc(92cqw / 1280); inline-size: calc(1280 * var(--u)); }
+  }
 }
 .certPreview {
   --u: calc(730px / 1280);

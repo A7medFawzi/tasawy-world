@@ -62,6 +62,8 @@ export function slideImages(slide: Slide): string[] {
   slide.cast?.forEach(add);
   add(slide.column);
   for (const change of Object.values(slide.moods ?? {})) Object.values(change).forEach(add);
+  // 4.5 routine: Sawi shows full-body in the column after a run (cold: coat, sunny: no coat)
+  if (slide.routine) ['sawi_coat', 'sawi_light'].forEach((a) => out.add(characterSrc(a)));
   for (const it of slide.panel?.items ?? []) if (it.image?.startsWith('prop_')) out.add(propSrc(it.image));
   if (slide.panel?.image) out.add(slide.panel.image.startsWith('prop_') ? propSrc(slide.panel.image) : characterSrc(slide.panel.image));
   for (const c of slide.sort?.cards ?? []) if (c.image) out.add(propSrc(c.image));

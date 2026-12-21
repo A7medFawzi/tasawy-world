@@ -710,9 +710,12 @@ for (const file of stagingFiles) {
       }
     }
     if (s.kind === 'routine') {
-      // 4.5 s4: cards from the scripts («خطوات / شرط / تكرار»). Any order is accepted when waking up
-      // comes first, going out comes last and the condition comes before going out (scripts note).
-      const cards = s.routineCards ?? [];
+      // 4.5 s4 in three rounds (steps, then the condition, then the repeat): cards and lines from the scripts.
+      // Any order is accepted when waking up comes first, going out comes last, the condition comes before
+      // going out and the repeat sits between waking and going out (scripts note).
+      const rounds = s.rounds ?? [];
+      if (rounds.length !== 3) throw new Error(`${lessonId} ${id}: routine needs three rounds, found ${rounds.length}`);
+      const cards = rounds.flatMap((r) => r.cards);
       const steps = cards.filter((c) => c.kind === 'step');
       if (!steps.length || !cards.some((c) => c.kind === 'condition') || !cards.some((c) => c.kind === 'repeat')) {
         throw new Error(`${lessonId} ${id}: routine needs step, condition and repeat cards`);
@@ -720,18 +723,39 @@ for (const file of stagingFiles) {
       if (!/^استيقظ/.test(stripTashkeel(steps[0].text).replace(/^أ/, 'ا')) || !/اخرج/.test(stripTashkeel(steps.at(-1).text).replace(/أ/g, 'ا'))) {
         throw new Error(`${lessonId} ${id}: routine steps must start with waking up and end with going out`);
       }
+      const cardId = new Map(cards.map((c, i) => [c, `r${i + 1}`]));
+      const rl = (r, key, f) => (f ? line(lessonId, id, `r${r.n}-${key}`, f.speaker, f.text) : null);
+      // the round strip «1 · الخطوات» and the counter «٢ من ٣» come from the doc's «نصوص الشاشة»
+      const stripRows = SCREEN_TEXTS.filter((x) => base.board.includes(x.board) && x.where === 'شريط الجولات');
+      stripRows.forEach((x) => (x.used = true));
+      const counterSample = screenRow(base.board, 'عدّاد بطاقة التكرار');
+      const counter = counterSample ? counterSample.replace(/[٠-٩\d]+/, '{n}').replace(/[٠-٩\d]+/, '{times}') : null;
+      if (!counter || stripRows.length !== 3) todos.push(`${lessonId} ${id}: routine round strip / counter rows are missing in «نصوص الشاشة»`);
       base.activity = 'routine';
       base.routine = {
         prompt: s.prompt ? vocalize(s.prompt) : null,
-        cards: cards.map((c, i) => ({
-          id: `r${i + 1}`,
+        cards: cards.map((c) => ({
+          id: cardId.get(c),
           kind: c.kind,
           text: vocalize(c.text),
           ...(c.kind === 'repeat' ? { times: Number(c.text.match(/\d+/)?.[0] ?? 0) || 3 } : {}),
           ...(c === steps[0] ? { role: 'first' } : c === steps.at(-1) ? { role: 'last' } : {}),
         })),
-        success: ok,
-        successSunny: s.successSunny ? line(lessonId, id, 'ok-sunny', s.successSunny.speaker, s.successSunny.text) : null,
+        rounds: rounds.map((r, k) => ({
+          name: vocalize(r.name),
+          label: stripRows[k]?.text ?? null,
+          cards: r.cards.map((c) => cardId.get(c)),
+          // spoken when the round opens (round 1: the slide's own line)
+          intro: k === 0 ? null : rl(r, 'intro', r.intro),
+          after: rl(r, 'after', r.after),
+          success: rl(r, 'ok', r.success ?? r.successCold),
+          successSunny: rl(r, 'ok-sunny', r.successSunny),
+          retry: rl(r, 'retry', r.retry),
+          retryEarly: rl(r, 'retry-early', r.retryEarly),
+          retryRepeat: rl(r, 'retry-repeat', r.retryRepeat),
+        })),
+        nextRound: screenRow(base.board, 'زر'),
+        counter,
         // short guidance above the cards: what to do next (doc «نصوص الشاشة», L45-04)
         tips: {
           start: screenRow(base.board, 'إرشاد: ابدأ بالبطاقات'),
@@ -740,7 +764,6 @@ for (const file of stagingFiles) {
           again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
           weather: screenRow(base.board, 'إرشاد: جرّب الطقس'),
         },
-        retry,
       };
     }
     if (s.kind === 'typing') {
@@ -841,12 +864,28 @@ for (const file of stagingFiles) {
       // With a reaction («بعد الخطوات») in the bubble, every spoken sentence is read in the panel, so
       // each one is a step: 2.1 and 2.3 lost their first instruction (founder, Dec 2026).
       const ideaInBubble = Boolean(st.ideaFirst) && !s.afterSteps && said.length > 1;
+      // A short sentence that starts with «و» continues the one before it (4.5 s7: «… ألعب في الحديقة.» + «وتكرارًا
+      // واحدًا.»): it is shown as part of that step, not as a numbered step of its own. The step appears when
+      // its last sentence is said.
+      const joined = [];
+      const joinedAt = [];
+      (ideaInBubble ? said.slice(1) : said).forEach((t, k) => {
+        const idx = k + (ideaInBubble ? 1 : 0);
+        if (joined.length && !s.screenSteps?.length && /^و/.test(stripTashkeel(t)) && t.split(/\s+/).length <= 4) {
+          joined[joined.length - 1] += ` ${t}`;
+          joinedAt[joinedAt.length - 1] = idx;
+        } else {
+          joined.push(t);
+          joinedAt.push(idx);
+        }
+      });
       const steps = s.screenSteps?.length
         ? s.screenSteps.map(vocalize)
-        : [...(ideaInBubble ? said.slice(1) : said), ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
+        : [...joined, ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
       const words = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       let from = 0;
-      const stepAt = steps.map((t) => {
+      const stepAt = steps.map((t, stepIndex) => {
+        if (!s.screenSteps?.length && stepIndex < joined.length && joinedAt[stepIndex] !== undefined && joined[stepIndex] !== said[joinedAt[stepIndex]]) return joinedAt[stepIndex];
         // The sentence (from the previous step's on) that shares most words with the step; none = not spoken.
         const w = new Set(words(t));
         let best = -1;
