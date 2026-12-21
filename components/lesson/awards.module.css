@@ -40,7 +40,7 @@
 .badgeBody { position: absolute; inset: calc(36 * var(--u)); display: flex; flex-direction: column; align-items: center; padding: calc(48 * var(--u)) calc(64 * var(--u)) calc(40 * var(--u)); text-align: center; }
 .badgeLogo { block-size: calc(58 * var(--u)); inline-size: auto; }
 .unitPill { margin-block-start: calc(30 * var(--u)); display: inline-flex; background: var(--tint); color: var(--unit); border: calc(1.5 * var(--u)) solid var(--unit); border-radius: 999px; padding: calc(7 * var(--u)) calc(18 * var(--u)); font: 800 calc(16 * var(--u)) var(--font-ar); }
-.badgeStage { position: relative; inline-size: calc(600 * var(--u)); block-size: calc(480 * var(--u)); margin-block-start: calc(14 * var(--u)); }
+.badgeStage { position: relative; inline-size: calc(600 * var(--u)); block-size: calc(430 * var(--u)); margin-block-start: calc(14 * var(--u)); }
 .rays { position: absolute; left: 50%; top: 50%; inline-size: calc(600 * var(--u)); block-size: calc(600 * var(--u)); transform: translate(-50%, -50%); }
 .badgeBig { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); block-size: calc(350 * var(--u)); inline-size: auto; filter: drop-shadow(0 calc(14 * var(--u)) calc(18 * var(--u)) rgba(36, 15, 96, 0.18)); }
 .gotLabel { font: 800 calc(22 * var(--u)) var(--font-kids-heading); color: var(--tasawi-muted); }
@@ -49,8 +49,8 @@
 .heroLine span { inline-size: calc(60 * var(--u)); block-size: calc(2 * var(--u)); background: linear-gradient(90deg, transparent, var(--tasawi-gold)); }
 .heroLine span:last-child { background: linear-gradient(90deg, var(--tasawi-gold), transparent); }
 .heroName { display: block; margin-block-start: calc(6 * var(--u)); min-inline-size: calc(300 * var(--u)); min-block-size: calc(54 * 1.35 * var(--u)); border-block-end: calc(3 * var(--u)) dashed #B9AFCB; font: 800 calc(54 * var(--u))/1.35 var(--font-kids-heading); color: var(--unit); }
-.badgeText { margin: calc(20 * var(--u)) 0 0; max-inline-size: calc(700 * var(--u)); text-wrap: balance; font: 500 calc(22 * var(--u))/1.85 var(--font-ar); color: var(--tasawi-deep); }
-.badgeFoot { margin-block-start: auto; inline-size: 100%; padding-block-start: calc(22 * var(--u)); border-block-start: calc(1.5 * var(--u)) solid #EDE6F9; display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--u)); }
+.badgeText { margin: calc(20 * var(--u)) 0 0; max-inline-size: calc(700 * var(--u)); margin-block-end: calc(32 * var(--u)); text-wrap: balance; font: 500 calc(22 * var(--u))/1.85 var(--font-ar); color: var(--tasawi-deep); }
+.badgeFoot { margin-block-start: auto; inline-size: 100%; padding-block-start: calc(28 * var(--u)); border-block-start: calc(1.5 * var(--u)) solid #EDE6F9; display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u)); }
 .badgeRow { display: flex; justify-content: center; gap: calc(10 * var(--u)); }
 .badgeRow > div { display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); inline-size: calc(120 * var(--u)); }
 .badgeRow img { block-size: calc(66 * var(--u)); inline-size: auto; filter: grayscale(1); opacity: 0.32; }
