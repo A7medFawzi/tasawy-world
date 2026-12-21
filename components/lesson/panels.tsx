@@ -1244,6 +1244,7 @@ export function OffscreenPanel({
   title,
   steps,
   stepAt,
+  stepTo,
   note,
   moreNotes,
   printCard,
@@ -1256,6 +1257,8 @@ export function OffscreenPanel({
   steps: string[];
   /** Sentence of the slide at which each step appears (the step is shown as its sentence is read). */
   stepAt: number[];
+  /** Last sentence of a step that spans several sentences (defaults to `stepAt`). */
+  stepTo?: number[];
   note: string | null;
   /** Further parent notes with a topic (2.2: keyboard language on real devices); folded, opened by the parent. */
   moreNotes?: ParentNote[];
@@ -1273,8 +1276,16 @@ export function OffscreenPanel({
   // highlight position for each step (and the title) for the sentence being read
   const stepState = (i: number): number | 'next' | 'read' => {
     if (!read) return 'read';
-    if (stepAt[i]! < read.sentence) return 'read';
+    const last = stepTo?.[i] ?? stepAt[i]!;
+    if (last < read.sentence) return 'read';
     if (stepAt[i]! > read.sentence) return 'next';
+    if (last > stepAt[i]!) {
+      // a step of several sentences: its text is split at the full stops, one part per sentence
+      const parts = steps[i]!.split(/(?<=[.!؟])\s+/);
+      const j = Math.min(read.sentence - stepAt[i]!, parts.length - 1);
+      const before = parts.slice(0, j).reduce((a, p) => a + count(p), 0);
+      return read.word < 0 ? (j === 0 ? -1 : before) : before + Math.floor((Math.min(read.word, read.length) / Math.max(1, read.length)) * count(parts[j]!));
+    }
     const group = steps.map((_, k) => k).filter((k) => stepAt[k] === read.sentence);
     const total = group.reduce((a, k) => a + count(steps[k]!), 0);
     const pos = read.word < 0 ? -1 : Math.floor((Math.min(read.word, read.length) / Math.max(1, read.length)) * total);
@@ -1287,7 +1298,7 @@ export function OffscreenPanel({
     return 'read';
   };
   const titleState: number | 'read' =
-    read && title && !stepAt.includes(read.sentence) && read.word >= 0 && read.word < read.length
+    read && title && !steps.some((_, k) => stepAt[k]! <= read.sentence && read.sentence <= (stepTo?.[k] ?? stepAt[k]!)) && read.word >= 0 && read.word < read.length
       ? Math.floor((read.word / Math.max(1, read.length)) * count(title))
       : 'read';
   return (

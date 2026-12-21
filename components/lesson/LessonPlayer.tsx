@@ -503,6 +503,7 @@ function SlideView({
         title={slide.offscreen.title}
         steps={slide.offscreen.steps}
         stepAt={slide.offscreen.stepAt}
+        stepTo={slide.offscreen.stepTo}
         note={slide.offscreen.parentNote}
         moreNotes={slide.offscreen.moreNotes}
         printCard={slide.offscreen.printCard ? printCardOf(lesson, slide.offscreen.printCard) : undefined}

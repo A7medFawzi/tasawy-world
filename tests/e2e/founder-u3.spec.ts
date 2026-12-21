@@ -198,3 +198,30 @@ test('4.5 s4: a card of the routine can be moved to a gap without taking the oth
   // success: the cold line, which a moment later is followed by «الآن غيّر الطقس…»
   await expect(page.getByText(/لبست المعطف لأن الجو بارد|الآن غيّر الطقس من الزر/).first()).toBeVisible({ timeout: 10_000 });
 });
+
+// Founder (22 Dec): on 4.5 s7 the voice read the first step and then lit the title. A step made of two
+// sentences left the middle sentence without a step, so the title took it.
+test('4.5 s7: every sentence is read along on a step, never on the title', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __TASAWY_TIME_SCALE__: number }).__TASAWY_TIME_SCALE__ = 0.2;
+    localStorage.setItem(
+      'tasawy.guest.progress',
+      JSON.stringify({ v: 1, lessons: { 'L1-U4-4.5': { lessonVersion: 1, status: 'started', lastSlideId: 's7', doneSlides: [], stars: 0, updatedAt: '' } } }),
+    );
+  });
+  await page.goto('/lesson/L1-U4-4.5');
+  const start = page.getByRole('button', { name: 'ابدأ' });
+  await expect(start).toHaveAttribute('aria-disabled', 'false', { timeout: 15_000 });
+  await start.click({ force: true });
+  const title = page.locator('h2[data-offscreen] [data-state="now"]');
+  let lit = 0;
+  let seen = 0;
+  for (let t = 0; t < 200; t++) {
+    await page.waitForTimeout(50);
+    lit += await title.count();
+    seen += await page.locator('ol li [data-state="now"]').count();
+    if (await page.locator('[data-line-done="true"]').count()) break;
+  }
+  expect(seen).toBeGreaterThan(0);
+  expect(lit).toBe(0);
+});

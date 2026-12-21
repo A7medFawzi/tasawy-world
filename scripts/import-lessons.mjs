@@ -870,6 +870,7 @@ for (const file of stagingFiles) {
       // its last sentence is said.
       const joined = [];
       const joinedAt = [];
+      const joinedFrom = [];
       (ideaInBubble ? said.slice(1) : said).forEach((t, k) => {
         const idx = k + (ideaInBubble ? 1 : 0);
         if (joined.length && !s.screenSteps?.length && /^و/.test(stripTashkeel(t)) && t.split(/\s+/).length <= 4) {
@@ -878,6 +879,7 @@ for (const file of stagingFiles) {
         } else {
           joined.push(t);
           joinedAt.push(idx);
+          joinedFrom.push(idx);
         }
       });
       const steps = s.screenSteps?.length
@@ -886,7 +888,8 @@ for (const file of stagingFiles) {
       const words = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       let from = 0;
       const stepAt = steps.map((t, stepIndex) => {
-        if (!s.screenSteps?.length && stepIndex < joined.length && joinedAt[stepIndex] !== undefined && joined[stepIndex] !== said[joinedAt[stepIndex]]) return joinedAt[stepIndex];
+        // a step that spans several sentences appears with its first one (and is read along until its last: `stepTo`)
+        if (!s.screenSteps?.length && stepIndex < joined.length && joinedFrom[stepIndex] !== undefined && joinedAt[stepIndex] !== joinedFrom[stepIndex]) return joinedFrom[stepIndex];
         // The sentence (from the previous step's on) that shares most words with the step; none = not spoken.
         const w = new Set(words(t));
         let best = -1;
@@ -909,6 +912,8 @@ for (const file of stagingFiles) {
         steps,
         // Sentence index (in the slide) at which each step appears.
         stepAt,
+        // last sentence of each step (differs from `stepAt` only when a short «و» sentence was joined to it)
+        ...(joinedAt.some((v, k) => v !== joinedFrom[k]) && !s.screenSteps?.length ? { stepTo: steps.map((_, k) => (k < joined.length && joinedAt[k] !== undefined ? joinedAt[k] : stepAt[k])) } : {}),
         parentNote: s.parentNote ?? null,
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),

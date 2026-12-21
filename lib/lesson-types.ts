@@ -471,6 +471,8 @@ export interface Slide {
     title: string | null;
     steps: string[];
     stepAt: number[];
+    /** Last sentence of a step that spans several (4.5 s7); absent when every step is one sentence. */
+    stepTo?: number[];
     parentNote: string | null;
     /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
     moreNotes?: ParentNote[];
