@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
+import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
+import { guestHasProgress } from '@/lib/sync';
 import { getDeviceId, getSupabase, setDeviceId } from '@/lib/supabase';
 import { AGES, ALL_AVATARS, AVATARS, GRADES, PIN_PICTURES, POLICY_VERSION, TODO_CONTENT, type PinPictureId } from './data';
 import styles from './Signup.module.css';
@@ -120,6 +122,7 @@ export function SignupFlow() {
   const [pics, setPics] = useState<PinPictureId[]>([]);
   const [digits, setDigits] = useState('');
   const accountCountry = useRef('');
+  const [transfer, setTransfer] = useState<TransferKid[] | null>(null); // guest progress found on this device
 
   /* ---- resume: a parent who confirmed the e-mail (or reloaded) continues where the account stopped ---- */
   useEffect(() => {
@@ -243,7 +246,7 @@ export function SignupFlow() {
     setBusy(true); setProblem(false);
     try {
       const sb = await getSupabase();
-      const { error } = await sb.rpc('create_child', {
+      const { data: newId, error } = await sb.rpc('create_child', {
         p_display_name: childName.trim(), p_avatar_id: avatar, p_age_years: age, p_grade: grade, p_school_id: school?.id ?? null,
         p_cert_name: diffCert ? certName.trim() : null, p_pin_type: pinType, p_pin: pinType === 'pictures' ? pics.join('|') : digits,
       });
@@ -253,6 +256,8 @@ export function SignupFlow() {
         if (e2) throw e2;
         setDeviceId(dev as string);
       }
+      // Progress saved on this device as a guest: offer to move it to the new child (the parent decides).
+      if (guestHasProgress() && typeof newId === 'string') { setTransfer([{ id: newId, name: childName.trim(), avatar }]); setBusy(false); return; }
       router.push('/map/1');
     } catch { setProblem(true); setBusy(false); }
   }
@@ -287,6 +292,7 @@ export function SignupFlow() {
 
   return (
     <main className={`tasawi-parents ${styles.page}`}>
+      {transfer && <TransferSheet kids={transfer} onClose={() => router.push('/map/1')} />}
       <header className={styles.header}>
         <span className={styles.brand}>
           <span className={styles.brandMark}><Image src="/art/characters/sawi_avatar.webp" alt="" width={40} height={40} /></span>

@@ -8,6 +8,8 @@ import { uiText } from '@/lib/ui-texts';
 import { SIGNUP_ENABLED } from '@/lib/features';
 import { getDeviceId, getSupabase, setDeviceId } from '@/lib/supabase';
 import styles from '@/components/Signup/Signup.module.css';
+import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
+import { guestHasProgress } from '@/lib/sync';
 
 /**
  * Parent sign-in, forgot / reset password and the «closed» page (boards A-Signin, A-Signin-Error, A-Forgot,
@@ -64,6 +66,7 @@ function SignIn() {
   const [trust, setTrust] = useState(false); // «هذا جهاز العائلة»: off by default, never on a public device
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [transfer, setTransfer] = useState<TransferKid[] | null>(null);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -81,6 +84,11 @@ function SignIn() {
         }
       }
       const { data: parent } = await sb.from('parents').select('id').maybeSingle();
+      if (parent && guestHasProgress()) {
+        // Progress saved on this device as a guest: offer to move it to one of the children.
+        const { data: kids } = await sb.from('child_profiles').select('id, display_name, avatar_id').order('created_at');
+        if (kids?.length) { setTransfer(kids.map((k) => ({ id: k.id as string, name: k.display_name as string, avatar: k.avatar_id as string }))); return; }
+      }
       router.replace(parent ? '/parents' : '/signup'); // an account that stopped half way continues its sign-up
     } catch { setFailed(true); } finally { setBusy(false); }
   }
@@ -124,6 +132,7 @@ function SignIn() {
 
   return (
     <Shell>
+      {transfer && <TransferSheet kids={transfer} onClose={() => router.replace('/parents')} />}
       <form onSubmit={signIn} style={{ display: 'contents' }}>
         <h1>{tx('A-Signin', 'عنوان')}</h1>
         <p className={styles.lead} style={{ margin: 0 }}>{tx('A-Signin', 'سطر')}</p>

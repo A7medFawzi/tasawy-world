@@ -5,6 +5,7 @@ import './fonts.css';
 import './tokens.css';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { SyncBridge } from '@/components/Sync/SyncBridge';
 
 // The home-screen icon is embedded in the page (a data: URI) instead of linked: iPhone fetches a linked
 // apple-touch-icon in a separate request, which fails on a protected preview URL and then shows a letter.
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <ServiceWorkerRegister />
+        <SyncBridge />
       </body>
     </html>
   );

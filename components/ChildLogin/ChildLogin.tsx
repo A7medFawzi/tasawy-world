@@ -99,7 +99,14 @@ export function ChildLogin() {
       const { data, error } = await sb.rpc('verify_child_pin', { p_child: kid.id, p_pin: pin, p_device: getDeviceId() });
       if (error) { setView('noparent'); return; } // device no longer trusted, or the session ended
       const r = data as { ok: boolean; wait_seconds: number };
-      if (r.ok) { setActiveChild({ id: kid.id, name: kid.display_name, avatar: kid.avatar_id }); router.push('/map/1'); return; }
+      if (r.ok) {
+        setActiveChild({ id: kid.id, name: kid.display_name, avatar: kid.avatar_id });
+        // Bring the child's progress from the server before the map opens (but never wait long: offline still plays).
+        const { syncChild } = await import('@/lib/sync');
+        await Promise.race([syncChild(kid.id), new Promise((res) => setTimeout(res, 4000))]);
+        router.push('/map/1');
+        return;
+      }
       setPics([]); setDigits('');
       if (r.wait_seconds > 0) startWait(r.wait_seconds);
       else { setShake(true); setTimeout(() => setShake(false), 500); }

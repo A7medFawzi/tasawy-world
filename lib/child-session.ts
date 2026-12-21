@@ -11,4 +11,5 @@ export function getActiveChild(): ActiveChild | null {
 }
 export function setActiveChild(c: ActiveChild | null) {
   try { if (c) sessionStorage.setItem(KEY, JSON.stringify(c)); else sessionStorage.removeItem(KEY); } catch { /* private mode */ }
+  try { window.dispatchEvent(new Event('tasawy:child')); } catch { /* ignore */ }
 }
