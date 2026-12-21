@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Arrow, Cell, Grid, GridMap } from '@/lib/lesson-types';
+import type { Arrow, Cell, Grid, GridMap, Line } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
@@ -194,6 +194,8 @@ export function GridExample({
   on,
   solved,
   onSolved,
+  retry,
+  onResult,
 }: {
   title?: string;
   map: GridMap;
@@ -202,6 +204,8 @@ export function GridExample({
   on: boolean;
   solved: boolean;
   onSolved: () => void;
+  retry?: Line | null;
+  onResult?: (r: ActivityResult) => void;
 }) {
   const [program, setProgram] = useState<Arrow[]>(solved && solution ? solution : start);
   const [moved, setMoved] = useState(solved ? 99 : 0);
@@ -241,8 +245,9 @@ export function GridExample({
             onSolved();
             return;
           }
-          // A mistake: Sawi stops where he could not go, then everything goes back to zero (one arrow, Sawi at the
-          // start). TODO(content): the scripts have no spoken reaction for this slide, so the answer is visual only.
+          // A mistake: Sawi stops where he could not go and says the script's line, then everything goes back to
+          // zero (one arrow, Sawi at the start).
+          onResult?.({ tone: 'retry', title: RETRY_TITLE, line: retry ?? null });
           if (w.end === 'blocked') setBad(w.bad ?? null);
           timers.current.push(
             window.setTimeout(() => {

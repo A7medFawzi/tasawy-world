@@ -481,7 +481,7 @@ function SlideView({
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
-  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} onSolved={onComplete} />;
+  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} onSolved={onComplete} onResult={onResult} />;
   else if (slide.offscreen)
     panel = (
       <OffscreenPanel

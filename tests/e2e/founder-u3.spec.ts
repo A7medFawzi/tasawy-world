@@ -155,6 +155,7 @@ test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown,
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   // one arrow is not enough: Sawi stops short and Next stays closed
   await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('لم أصل إلى النجمة بعد.')).toBeVisible({ timeout: 10_000 }); // Sawi's line for a mistake
   await page.waitForTimeout(600);
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   await pad.getByRole('button', { name: 'يمين' }).click();

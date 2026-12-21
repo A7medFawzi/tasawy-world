@@ -6,7 +6,7 @@ import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
-import { PixelGrid } from './activities';
+import { PixelGrid, type ActivityResult } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
 import { GridExample } from './grid';
@@ -16,7 +16,7 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
-export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {} }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void }) {
+export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {}, onResult }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
   switch (panel.layout) {
@@ -388,7 +388,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
         </div>
       );
     case 'grid':
-      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} /> : null;
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} retry={panel.retry ?? null} onResult={onResult} /> : null;
     case 'condition':
       // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
       return (

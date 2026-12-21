@@ -784,6 +784,8 @@ for (const file of stagingFiles) {
       fix(base.panel);
     }
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
+    // 4.2 s3: the explainer is a small task; its «عند الخطأ» line is said when Sawi does not reach the star.
+    if (base.panel?.layout === 'grid' && retry) base.panel.retry = retry;
     // 1.3 s4: each face card gets its lamp pattern from the scripts, by its name.
     if (base.panel?.layout === 'faces') for (const it of base.panel.items) it.grid = faceGrid(it.face ?? it.label);
 
