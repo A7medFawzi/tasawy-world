@@ -114,3 +114,7 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 
 ## Decisions of 13 December 2026
 - **Guest-mode certificate.** In guest mode the certificate prints as a memento (board `Cert-Guest`): a blank line for the parent to write the child's name by hand, no QR and no certificate number, and a note that the verified certificate needs a family account. Reason: guests have no profile and no server record, so a QR could not verify, and a blank name line alone would look like a broken certificate. No data is collected to print it.
+
+## Decisions of 21 December 2026
+- **Sawi wears the coat in the routine activity (4.5).** The founder supplied two new Sawi images: `sawi_coat` (cold) and `sawi_light` (sunny, no coat). After a run, Sawi shows full-body in the column and changes with the weather toggle, so the child sees the condition at work. Boards L45-04b and L45-04c. The in-progress board L45-04 now shows Next disabled.
+- **Open (not decided):** whether to split the routine activity into rounds (steps only, then condition, then repeat) and use numbered slots, to make it easier for the youngest children.
