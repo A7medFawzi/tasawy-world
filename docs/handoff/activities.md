@@ -222,7 +222,12 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
 - **Lost connection inside a lesson that is not downloaded (`Off-3`):** a calm panel with a cloud-off icon, title «لا يوجد إنترنت الآن», one line and the button «العودة إلى الخريطة». Sawi's round plate (`sawi_think`) with a short reassuring bubble. Never shows an error code or a warning colour.
 - **Downloaded lessons:** when the connection drops inside a downloaded lesson, show nothing; the lesson simply continues. Guest progress keeps saving on the device.
 - **Nothing here sends child data.** Download only stores lesson files on the device.
-- Still to design: the parents' «install the app» card and the app icon.
+- **Install card, parents' area only (`Inst-1`, `Inst-2`, DRAFT):**
+  - Never shown to children; it sits under the weekly activity card on «أطفالي».
+  - **Android / Chrome:** a white card with the app icon, a title and one line. Buttons: «تثبيت» (calls the browser's install prompt) and «لاحقًا» (hides the card; remember the choice on the device only).
+  - **iPhone / iPad (no install prompt):** the same card, but the main button reads «كيف أثبّت؟» and opens a dialog (`Inst-2`) with three steps and a «فهمت» button.
+  - Hide the card when the app already runs installed (display-mode standalone).
+- **App icon (`Icon-1`, DRAFT):** the logomark unchanged on a soft cream-to-lilac square. The mark is 56% of the width so it stays inside the maskable safe zone. Files, ready to use, in `public/art/brand/app-icon/`: `icon-512.png`, `icon-192.png`, `maskable-512.png` (same artwork, for the manifest's `purpose: "maskable"`), `apple-touch-icon.png` (180). The home-screen name is «عالم تساوي».
 
 **Stars and badges.**
 - **Stars:** one star per lesson.
