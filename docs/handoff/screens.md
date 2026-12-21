@@ -41,6 +41,7 @@ _الدخول: اختيار الطفل والرقم السرّي_
 | 2 | `Login-2-PicPIN` | الرقم السرّي بالصور (٦–٨) | APPROVED |
 | 3 | `Login-3-NumPIN` | الرقم السرّي بالأرقام (٩–١٢) | APPROVED |
 | 4 | `Login-4-Wait` | استراحة قصيرة بعد ٥ محاولات غلط | APPROVED |
+| 5 | `Login-5-NoParent` | الدخول ٥ — لا يوجد حساب أهل على هذا الجهاز | DRAFT |
 
 > **Founder note (loginNote):** الشاشة دي بتظهر بس على جهاز ولي الأمر مسجّل دخوله فيه. الأسماء ألقاب بيختارها الأهل (مش الاسم الحقيقي). ولي الأمر بيختار طريقة الرقم السرّي لكل طفل: صور (مقترحة لـ٦–٨) أو أرقام (مقترحة لـ٩–١٢). بعد كذا محاولة غلط الطفل يستنى شوية ويظهر له «اطلب المساعدة من أهلك». «ضيف» بيدخل من غير حساب والتقدّم بيتحفظ على الجهاز بس.
 >
@@ -77,6 +78,7 @@ _Phone layout (390 px wide, portrait) of the four sign-up steps. Same texts as `
 | 2 | `M-Signup-2-Consent` | ٢ — موافقة وليّ الأمر (موبايل) | DRAFT |
 | 3 | `M-Signup-3-Child` | ٣ — إضافة طفل (موبايل) | DRAFT |
 | 4 | `M-Signup-4-PIN` | ٤ — الرمز السرّي معًا (موبايل) | DRAFT |
+| 5 | `M-Signup-1-Errors` | ١ — حساب العائلة: رسائل الخطأ (موبايل) | DRAFT |
 
 ## ركن الأهل على الموبايل — `parents-m`
 _Phone layout (390 px wide, portrait) of the parents' area. Same texts as `parents`._
@@ -90,6 +92,7 @@ _Phone layout (390 px wide, portrait) of the parents' area. Same texts as `paren
 | 5 | `M-Parents-5-Certificates` | شهادات الطفل (موبايل) | DRAFT |
 | 6 | `M-Parents-6-Offline` | أنشطة بلا شاشة (موبايل) | DRAFT |
 | 7 | `M-Parents-7-Account` | إعدادات الحساب (موبايل) | DRAFT |
+| 8 | `M-Parents-3-Locked` | إعدادات الطفل: طفل في استراحة (موبايل) | DRAFT |
 
 ## الدرس 1.1 كامل — `lesson-1-1`
 _الدرس 1.1: ما هو الكمبيوتر؟ — 10 شرائح_
@@ -412,3 +415,21 @@ _الدرس 4.5: روتيني خوارزمية — 9 شرائح (ختام الو
 | 4 | `Badge-U4` | ورقة شارة الوحدة 4 (A4 طولي) | APPROVED design |
 
 Behaviour: see `activities.md` §3 «Printable badge sheet».
+
+## الدخول والحالات والتأكيدات على الموبايل — `auth-m`
+_Parent sign-in, forgot / reset password, the «signup closed» page, and the confirmation sheets. Phone layout; on desktop the same card is centered on the page and the sheets become centered dialogs. Texts are in the screen-texts table._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `A-Signin` | تسجيل دخول الأهل (موبايل) | DRAFT |
+| 2 | `A-Signin-Error` | تسجيل دخول الأهل: بيانات غير صحيحة (موبايل) | DRAFT |
+| 3 | `A-Forgot` | نسيت كلمة المرور (موبايل) | DRAFT |
+| 4 | `A-Forgot-Sent` | تحقّق من بريدك (موبايل) | DRAFT |
+| 5 | `A-Reset` | كلمة مرور جديدة (موبايل) | DRAFT |
+| 6 | `A-Reset-Error` | كلمة مرور جديدة: غير متطابقتين (موبايل) | DRAFT |
+| 7 | `A-Closed` | التسجيل مقفول حاليًا (موبايل) | DRAFT |
+| 8 | `D-DeleteChild` | تأكيد حذف ملف الطفل (موبايل) | DRAFT |
+| 9 | `D-DeleteAccount` | تأكيد حذف الحساب (موبايل) | DRAFT |
+| 10 | `D-SignOutAll` | تأكيد الخروج من كل الأجهزة (موبايل) | DRAFT |
+| 11 | `D-Transfer` | نقل تقدّم الجهاز إلى طفل (موبايل) | DRAFT |
+| 12 | `D-Transfer-Done` | تم نقل التقدّم (موبايل) | DRAFT |

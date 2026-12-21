@@ -354,4 +354,15 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
 - **One addition to flag:** child settings (`M-Parents-3-Child`) has a row «الشهادات» that opens the certificates page. The desktop board has no visible entry to it; the word is the page title.
 - **Not designed:** tablet widths and the child login on phones (those boards use the lesson stage and scale like lessons).
 
+**Account states and confirmations (`auth-m/*`, `M-Signup-1-Errors`, `M-Parents-3-Locked`, `Login-5-NoParent`; phone layout, DRAFT).**
+- **Parent sign-in (`A-Signin`):** email and password. The checkbox «هذا جهاز العائلة، ويمكن لأطفالي الدخول منه.» marks the device as trusted (CLAUDE.md §3.8); unchecked, the parent is signed in but child login is not offered on this device. A wrong email or password shows one generic message and never says which of the two was wrong.
+- **Forgot password:** `A-Forgot` asks for the email; `A-Forgot-Sent` is shown for any email, registered or not, so it never reveals who has an account. `A-Reset` and `A-Reset-Error` set the new password; after saving, show «تم تغيير كلمة المرور.» and return to sign-in.
+- **Sign-up errors (`M-Signup-1-Errors`):** the message sits under its field with a red border and an icon; fields are checked when the parent leaves them and again on «التالي». The «email already registered» message points to sign-in.
+- **Signup closed (`A-Closed`):** shown on `/signup`, `/login` and `/parents` while `NEXT_PUBLIC_SIGNUP_ENABLED` is false (CLAUDE.md §3.11). The install card keeps working.
+- **Confirmations (bottom sheets on a phone, centered dialogs on desktop):** deleting a child and deleting the account both ask for the parent's password; sign-out-everywhere asks once. **Decision to confirm:** deleting the account also deletes the certificates' records, so a certificate checked afterwards shows as not found; the account-deletion sheet says so.
+- **Guest progress transfer (`D-Transfer`, `D-Transfer-Done`):** offered once after the parent signs in on a device that holds guest progress, and from child settings through «انقل تقدّم الجهاز». The parent picks the child; the best result per lesson is kept; the device copy is erased only when the parent chooses «امسحه من هذا الجهاز».
+- **Locked child (`M-Parents-3-Locked`):** after five wrong PIN attempts the child's settings show the break notice and «فكّ القفل», which clears the lock.
+- **Child screen without a parent account on the device (`Login-5-NoParent`):** one panel and Sawi, one button «العب كضيف» that opens guest mode. No error colour.
+- **Texts:** all in the screen-texts table. Rows marked «لم تُرسم» are texts for states that were not drawn.
+
 **Off-screen activities content.** The four unit activities and the weekly «روتين الصباح بالبطاقات» on `Parents-6-Offline` were proposed during design and **are not yet in the lesson scripts**. Treat their text as `TODO(content)` until the founder adds them to the scripts doc.
