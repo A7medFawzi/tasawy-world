@@ -834,7 +834,7 @@
 @media print {
   /* page-relative size (see awards.module.css): iPhone Safari scales the page, so millimetres are not paper millimetres */
   @supports (width: 1cqw) {
-    .printSheet { --u: calc(80cqw / 905); inline-size: calc(905 * var(--u)); }
+    .printSheet { --u: calc(86cqw / 905); inline-size: calc(905 * var(--u)); }
   }
 }
 .printTop { position: absolute; top: calc(56 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
