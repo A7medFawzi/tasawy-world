@@ -246,6 +246,11 @@
       "src": "/art/characters/sawi_light.webp",
       "aspect": 0.7798,
       "alt": "ساوي بلا معطف"
+    },
+    "sawi_stretch": {
+      "src": "/art/characters/sawi_stretch.webp",
+      "aspect": 0.6606,
+      "alt": "ساوي يتمطّى"
     }
   }
 }

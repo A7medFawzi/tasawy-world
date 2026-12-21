@@ -173,6 +173,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - **Round 1 (L45-04):** step cards only, no weather toggle. Done: a run without errors (Wake first, Exit last).
   - **Round 2 (L45-04a):** the condition card appears; the weather toggle appears. The condition goes before «أخرج إلى النزهة». Done: the child has run the routine in both weathers. «الجولة التالية» opens then.
   - **Round 3 (L45-04b cold, L45-04c sunny):** the repeat card appears (between waking and leaving). Done: a run without errors; the main Next opens.
+  - **During the run of round 3 (L45-04d):** Sawi shows `sawi_stretch` (founder's image, arms up) once per repetition, three times; the repeat card gets a teal halo and a counter badge «٢ من ٣». After the run he returns to `sawi_coat` or `sawi_light` according to the weather.
   - Between rounds the activity button «الجولة التالية» replaces Next; the main Next stays disabled until round 3 is done.
 - **Weather toggle:** it shows that the condition card runs only when its answer is «نعم». After a run Sawi stands full-body in the column in place of the plate portrait and changes with the weather:
   - **Cold:** `sawi_coat`; the condition card gets a green check and an orange halo.
