@@ -263,6 +263,8 @@ export interface Routine {
   success: Line | null;
   /** Said instead when the weather toggle is on «مشمس» (scripts 4.5 s4). */
   successSunny?: Line | null;
+  /** Short guidance above the cards (L45-04): what to do next. */
+  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null };
   retry: Line | null;
 }
 

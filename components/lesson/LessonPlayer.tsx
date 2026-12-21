@@ -374,7 +374,11 @@ function SlideView({
     const speakerBox = speakerFigures.length ? unionBox(speakerFigures.map(figureBox)) : null;
     // Board L43-07: the lesson message is read along in its quote card, with no bubble.
     const quoteCard = slide.reflection?.quote !== undefined;
-    const quoteRead = quoteCard && seg && n.phase >= 2 && !n.lineDone ? n.word : null;
+    // Board L44-06: when the card shows the very question that is spoken, it is read along in the card and
+    // there is no bubble (the card and the bubble used to say the same words twice).
+    const readInCard =
+      quoteCard || (slide.reflection?.question != null && slide.lines.length === 1 && slide.reflection.question === slide.lines[0]?.text);
+    const quoteRead = readInCard && seg && n.phase >= 2 && !n.lineDone ? n.word : null;
     return shell(
       <>
         {background}
@@ -396,15 +400,16 @@ function SlideView({
           </div>
         )}
         {slide.reflection && (
-          <div className={styles.reflectionSlot} data-visible={n.phase >= (quoteCard ? 2 : 3) || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
+          <div className={styles.reflectionSlot} data-visible={n.phase >= (readInCard ? 2 : 3) || n.lineDone} data-obstacle="" style={slide.reflection.width ? { width: slide.reflection.width } : undefined}>
             <ReflectionCard
               {...slide.reflection}
               read={quoteRead}
-              onReplay={slide.reflection.quote !== undefined ? n.replay : undefined}
+              along={readInCard && !quoteCard}
+              onReplay={readInCard ? n.replay : undefined}
             />
           </div>
         )}
-        {seg && !quoteCard && (
+        {seg && !readInCard && (
           <PlacedBubble
             key={n.seg}
             mode="scene"
@@ -522,7 +527,8 @@ function SlideView({
         onKeyDown={nudge}
         aria-label={slide.name}
         style={{
-          ...(!isClosing && slide.panelHeight ? { height: slide.panelHeight, maxHeight: 'none' } : {}),
+          // the board's height is a minimum: a quiz with a longer question still shows all its options (4.5 s6 was cut off)
+          ...(!isClosing && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
           ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
         }}
       >

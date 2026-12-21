@@ -6,6 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { propSrc } from '@/lib/characters';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
+import { Tip } from './grid';
 import styles from './lesson.module.css';
 
 const OK_TITLE = 'إجابة صحيحة!';
@@ -248,6 +249,21 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
           </button>
         </div>
       </div>
+      {open && !running && (
+        <Tip
+          text={
+            bad !== null
+              ? routine.tips?.again
+              : done && ran === track.length - 1 && ran >= 0
+                ? routine.tips?.weather
+                : !track.length
+                  ? routine.tips?.start
+                  : !ready
+                    ? routine.tips?.more
+                    : routine.tips?.order
+          }
+        />
+      )}
       <ol className={styles.routineTrack} aria-label={routine.prompt ?? undefined}>
         {track.map((id, i) => {
           const c = byId.get(id)!;

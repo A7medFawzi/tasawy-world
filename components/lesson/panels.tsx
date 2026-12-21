@@ -1421,6 +1421,7 @@ export function ReflectionCard({
   icon,
   quote,
   read = null,
+  along = false,
   onReplay,
 }: {
   label?: string;
@@ -1431,6 +1432,8 @@ export function ReflectionCard({
   quote?: string | null;
   /** quote: the word being read (whole line), or null when nothing is read. */
   read?: number | null;
+  /** The question is also the spoken line: it is read along inside the card (no bubble). */
+  along?: boolean;
   onReplay?: () => void;
 }) {
   if (quote !== undefined) {
@@ -1469,7 +1472,16 @@ export function ReflectionCard({
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
-      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>{question}</h2>
+      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>
+        {along ? (
+          <PanelWords
+            text={question ?? ''}
+            current={read === null ? 'read' : read < 0 ? 'next' : read}
+          />
+        ) : (
+          question
+        )}
+      </h2>
       {hint &&
         (label ? (
           // «لا تكتب»: a quiet row with a thinking face (board L31-07)
@@ -1506,6 +1518,14 @@ export function ReflectionCard({
         ) : (
           <p>{hint}</p>
         ))}
+      {along && onReplay && read === null && (
+        <div className={styles.reflectionReplay}>
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        </div>
+      )}
     </div>
   );
 }

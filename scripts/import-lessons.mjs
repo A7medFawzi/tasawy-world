@@ -732,6 +732,14 @@ for (const file of stagingFiles) {
         })),
         success: ok,
         successSunny: s.successSunny ? line(lessonId, id, 'ok-sunny', s.successSunny.speaker, s.successSunny.text) : null,
+        // short guidance above the cards: what to do next (doc «نصوص الشاشة», L45-04)
+        tips: {
+          start: screenRow(base.board, 'إرشاد: ابدأ بالبطاقات'),
+          more: screenRow(base.board, 'إرشاد: ضع باقي البطاقات'),
+          order: screenRow(base.board, 'إرشاد: رتّب ثم شغّل'),
+          again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
+          weather: screenRow(base.board, 'إرشاد: جرّب الطقس'),
+        },
         retry,
       };
     }
