@@ -114,3 +114,6 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 
 ## Decisions of 13 December 2026
 - **Guest-mode certificate.** In guest mode the certificate prints as a memento (board `Cert-Guest`): a blank line for the parent to write the child's name by hand, no QR and no certificate number, and a note that the verified certificate needs a family account. Reason: guests have no profile and no server record, so a QR could not verify, and a blank name line alone would look like a broken certificate. No data is collected to print it.
+
+- **Grid and arrows: every arrow is carried out (21 Dec 2026).** In 4.2 s3, s4 and 4.3 s4 Sawi no longer stops the first time he reaches the star. He follows all the arrows, and the child succeeds only if he finishes on the star. Reason: a program is a list of exact instructions; stopping early taught the opposite. A mistake sends Sawi back to the start; in s3 the arrows also go back to the board's one arrow.
+- **4.2 s3 is a small task (20–21 Dec 2026).** One arrow is on the board, the child adds the second and presses «شغّل». Next opens only after a success. Sawi's lines for success, finishing short and passing the star were written by Claude at the founder's request and need an Arabic review.

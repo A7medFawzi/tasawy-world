@@ -160,8 +160,17 @@ test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown,
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   await pad.getByRole('button', { name: 'يمين' }).click();
   await expect(chips).toHaveCount(2);
-  await pad.getByRole('button', { name: 'يمين' }).click(); // after the star: not accepted
+  // a third arrow is accepted (every arrow is carried out): Sawi passes the star and leaves it, so it fails
+  await pad.getByRole('button', { name: 'يمين' }).click();
+  await expect(chips).toHaveCount(3);
+  await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('تجاوزت النجمة!')).toBeVisible({ timeout: 10_000 });
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(chips).toHaveCount(1, { timeout: 10_000 }); // back to the board's one arrow
+  // exactly the right number: Sawi finishes on the star, says the success line, and Next opens
+  await pad.getByRole('button', { name: 'يمين' }).click();
   await expect(chips).toHaveCount(2);
   await page.getByRole('button', { name: 'شغّل' }).click();
+  await expect(page.getByText('أحسنت! وصلت إلى النجمة')).toBeVisible({ timeout: 10_000 });
   await expect(next).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
 });

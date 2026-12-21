@@ -12,7 +12,8 @@ The scripts give the stage list and the kid-facing lines: lesson 4.2 slide 4 «�
 
 **Run rules:**
 - Sawi stops on the first cell that is a tree, a locked door or off the grid. That cell is marked, and the scripted line «عند الخطأ» plays.
-- Reaching the star plays «عند نجاح كل مرحلة» and unlocks the next stage.
+- Sawi carries out **every** arrow, in order (founder, 21 Dec). Walking over the star does not stop him. The stage is solved only when he **finishes on the star** after the last arrow, then «عند نجاح كل مرحلة» plays and the next stage unlocks. Extra arrows after the star take him away from it: the run fails (the same «عند الخطأ» line).
+- A mistake sends Sawi back to his start cell after a pause; the arrows stay, so the child can change them.
 
 **Stage progress.** Show 6 small dots above the grid: done = gold, current = purple, next = grey. This is a progress indicator only: no stars and no timer.
 

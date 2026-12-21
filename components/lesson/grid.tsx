@@ -31,7 +31,7 @@ const isTree = (map: GridMap, c: Cell) => Boolean(map.trees?.some((t) => same(t,
 export interface Walk {
   /** Cells Sawi stands on after each arrow that he could take (not counting the start). */
   cells: Cell[];
-  /** Where he stopped: reached the star, hit something, or ran out of arrows. */
+  /** Where he stopped: on the star after the last arrow, hit something, or finished somewhere else. */
   end: 'star' | 'blocked' | 'short';
   /** The cell he could not enter (a tree, a locked door, off the grid: his own cell). */
   bad?: Cell;
@@ -39,29 +39,36 @@ export interface Walk {
   at: number;
   /** Index after which he holds the key (-1: never). */
   keyAt: number;
+  /** He walked over the star at some point, whether or not he finished on it. */
+  passed: boolean;
 }
 
-/** Sawi follows the arrows (docs/handoff/grid-stages.md «Run rules»). */
+/**
+ * Sawi follows ALL the arrows, in order (founder, 21 Dec: the program is a list of exact instructions, so
+ * extra arrows after the star take him away from it). Only the last cell counts: the plan succeeds when he
+ * finishes on the star. Passing over the star on the way does not stop him.
+ */
 export function walk(map: GridMap, program: Arrow[]): Walk {
   let pos: Cell = map.sawi;
   let hasKey = false;
   let keyAt = -1;
+  let passed = false;
   const cells: Cell[] = [];
   for (let i = 0; i < program.length; i++) {
     const [dx, dy] = STEP[program[i]!];
     const next: Cell = [pos[0] + dx, pos[1] + dy];
     const off = next[0] < 1 || next[0] > SIZE || next[1] < 1 || next[1] > SIZE;
-    if (off) return { cells, end: 'blocked', bad: pos, at: i, keyAt };
-    if (isTree(map, next) || (same(map.door, next) && !hasKey)) return { cells, end: 'blocked', bad: next, at: i, keyAt };
+    if (off) return { cells, end: 'blocked', bad: pos, at: i, keyAt, passed };
+    if (isTree(map, next) || (same(map.door, next) && !hasKey)) return { cells, end: 'blocked', bad: next, at: i, keyAt, passed };
     pos = next;
     cells.push(pos);
     if (same(map.key, pos) && !hasKey) {
       hasKey = true;
       keyAt = i;
     }
-    if (same(map.star, pos)) return { cells, end: 'star', at: i, keyAt };
+    if (same(map.star, pos)) passed = true;
   }
-  return { cells, end: 'short', at: program.length, keyAt };
+  return { cells, end: same(pos, map.star) ? 'star' : 'short', at: program.length, keyAt, passed };
 }
 
 export function ArrowIcon({ arrow, size = 22 }: { arrow: Arrow; size?: number }) {
@@ -182,9 +189,9 @@ const PAD_ORDER: (Arrow | null)[] = [null, 'up', null, 'left', 'down', 'right'];
 
 /**
  * L42-03: the direction explainer, now a small task. The board starts with one arrow; the child adds
- * the second one and presses «شغّل»; when Sawi reaches the star `onSolved` fires and Next opens
- * (founder, 20 Dec). After a mistake everything goes back to zero (Sawi at the start, the board's one arrow) so the child
- * can try again. Arrows after the star are never carried out, so they are not accepted.
+ * the second one and presses «شغّل»; when Sawi finishes on the star `onSolved` fires and Next opens
+ * (founder, 20 Dec). Every arrow is carried out, so extra arrows after the star take him away from it
+ * (21 Dec). After a mistake everything goes back to zero (Sawi at the start, the board's one arrow).
  */
 export function GridExample({
   title,
@@ -195,6 +202,8 @@ export function GridExample({
   solved,
   onSolved,
   retry,
+  retryOver,
+  success,
   onResult,
 }: {
   title?: string;
@@ -204,7 +213,11 @@ export function GridExample({
   on: boolean;
   solved: boolean;
   onSolved: () => void;
+  /** Sawi finished short of the star, or somewhere else. */
   retry?: Line | null;
+  /** Sawi walked over the star but the extra arrows took him away from it. */
+  retryOver?: Line | null;
+  success?: Line | null;
   onResult?: (r: ActivityResult) => void;
 }) {
   const [program, setProgram] = useState<Arrow[]>(solved && solution ? solution : start);
@@ -221,7 +234,6 @@ export function GridExample({
 
   const add = (a: Arrow) => {
     if (busy) return;
-    if (plan.end === 'star') return;
     setBad(null);
     setMoved(0);
     setProgram((p) => (p.length < 12 ? [...p, a] : p));
@@ -242,12 +254,13 @@ export function GridExample({
           }
           if (w.end === 'star') {
             setRunning(false);
+            onResult?.({ tone: 'ok', title: OK_TITLE, line: success ?? null });
             onSolved();
             return;
           }
           // A mistake: Sawi stops where he could not go and says the script's line, then everything goes back to
           // zero (one arrow, Sawi at the start).
-          onResult?.({ tone: 'retry', title: RETRY_TITLE, line: retry ?? null });
+          onResult?.({ tone: 'retry', title: RETRY_TITLE, line: (w.passed ? retryOver ?? retry : retry) ?? null });
           if (w.end === 'blocked') setBad(w.bad ?? null);
           timers.current.push(
             window.setTimeout(() => {

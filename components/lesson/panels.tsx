@@ -388,7 +388,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
         </div>
       );
     case 'grid':
-      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} retry={panel.retry ?? null} onResult={onResult} /> : null;
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} retry={panel.retry ?? null} retryOver={panel.retryOver ?? null} success={panel.success ?? null} onResult={onResult} /> : null;
     case 'condition':
       // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
       return (

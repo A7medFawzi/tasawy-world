@@ -112,8 +112,10 @@ export interface Panel {
   program?: Arrow[];
   /** grid explainer (4.2 s3): the plan that reaches the star; Next waits until the child runs it. */
   solution?: Arrow[];
-  /** grid explainer (4.2 s3): said when the plan does not reach the star. */
+  /** grid explainer (4.2 s3): said when Sawi finishes short of the star / walked over it and left / reached it. */
   retry?: Line | null;
+  retryOver?: Line | null;
+  success?: Line | null;
   /** term (L43-02): the word's English name beside the title, and the picture's alt text. */
   latin?: string;
   imageAlt?: string;
