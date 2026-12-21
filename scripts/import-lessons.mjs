@@ -751,6 +751,8 @@ for (const file of stagingFiles) {
           success: rl(r, 'ok', r.success ?? r.successCold),
           successSunny: rl(r, 'ok-sunny', r.successSunny),
           retry: rl(r, 'retry', r.retry),
+          retryEarly: rl(r, 'retry-early', r.retryEarly),
+          retryRepeat: rl(r, 'retry-repeat', r.retryRepeat),
         })),
         nextRound: screenRow(base.board, 'زر'),
         counter,
@@ -862,12 +864,28 @@ for (const file of stagingFiles) {
       // With a reaction («بعد الخطوات») in the bubble, every spoken sentence is read in the panel, so
       // each one is a step: 2.1 and 2.3 lost their first instruction (founder, Dec 2026).
       const ideaInBubble = Boolean(st.ideaFirst) && !s.afterSteps && said.length > 1;
+      // A short sentence that starts with «و» continues the one before it (4.5 s7: «… ألعب في الحديقة.» + «وتكرارًا
+      // واحدًا.»): it is shown as part of that step, not as a numbered step of its own. The step appears when
+      // its last sentence is said.
+      const joined = [];
+      const joinedAt = [];
+      (ideaInBubble ? said.slice(1) : said).forEach((t, k) => {
+        const idx = k + (ideaInBubble ? 1 : 0);
+        if (joined.length && !s.screenSteps?.length && /^و/.test(stripTashkeel(t)) && t.split(/\s+/).length <= 4) {
+          joined[joined.length - 1] += ` ${t}`;
+          joinedAt[joinedAt.length - 1] = idx;
+        } else {
+          joined.push(t);
+          joinedAt.push(idx);
+        }
+      });
       const steps = s.screenSteps?.length
         ? s.screenSteps.map(vocalize)
-        : [...(ideaInBubble ? said.slice(1) : said), ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
+        : [...joined, ...(s.screenStep ? [vocalize(s.screenStep)] : [])];
       const words = (t) => stripTashkeel(t).replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
       let from = 0;
-      const stepAt = steps.map((t) => {
+      const stepAt = steps.map((t, stepIndex) => {
+        if (!s.screenSteps?.length && stepIndex < joined.length && joinedAt[stepIndex] !== undefined && joined[stepIndex] !== said[joinedAt[stepIndex]]) return joinedAt[stepIndex];
         // The sentence (from the previous step's on) that shares most words with the step; none = not spoken.
         const w = new Set(words(t));
         let best = -1;

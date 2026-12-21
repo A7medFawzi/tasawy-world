@@ -197,7 +197,7 @@ export function parseLessonScripts(markdown) {
             const text = rest.split('.')[0].trim();
             for (const t of cardKind === 'step' ? text.split('،').map((x) => x.trim()).filter(Boolean) : [text]) round.cards.push({ kind: cardKind, text: t });
           } else if (paren && quoted(rest)) {
-            const field = { 'الصوت': 'intro', 'بعد أول تشغيل': 'after', 'عند النجاح': 'success', 'عند النجاح والجو بارد': 'successCold', 'عند النجاح والجو مشمس': 'successSunny', 'عند الخطأ': 'retry' }[key];
+            const field = { 'الصوت': 'intro', 'بعد أول تشغيل': 'after', 'عند النجاح': 'success', 'عند النجاح والجو بارد': 'successCold', 'عند النجاح والجو مشمس': 'successSunny', 'عند الخطأ': 'retry', 'عند الخطأ، الخروج مبكرًا': 'retryEarly', 'عند الخطأ، التكرار بعد الخروج': 'retryRepeat' }[key];
             if (field) round[field] = { speaker: speakerId(paren), text: quoted(rest) };
             // round 1's «الصوت» is what the slide says when it opens
             if (field === 'intro' && round.n === 1) slide.lines.push({ speaker: speakerId(paren), text: quoted(rest) });

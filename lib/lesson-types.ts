@@ -271,6 +271,10 @@ export interface RoutineRound {
   /** Round 2: instead of `success` when the weather is sunny. */
   successSunny: Line | null;
   retry: Line | null;
+  /** Round 1: going out before the other steps are done. */
+  retryEarly?: Line | null;
+  /** Round 3: the repeat card was put after going out. */
+  retryRepeat?: Line | null;
 }
 
 /** routine (4.5 s4): build a routine from step, condition and repeat cards in three rounds, then run it. */

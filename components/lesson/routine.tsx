@@ -211,13 +211,17 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
     if (busy || !ready) return;
     reset();
     const cards = track.map((id) => byId.get(id)!);
-    // Where the run goes wrong: Sawi cannot do anything before waking up, and once he goes out the
-    // routine is over (a card after it, e.g. the condition, never runs).
+    // Where the run goes wrong. Waking up must come first: if not, nothing runs and the first card is marked.
+    // Going out must come last: the routine ends at «أخرج», and the first card after it, which never ran, is
+    // marked with the line that fits it (a step, the condition or the repeat).
     const wakeError = cards[0]!.role !== 'first';
-    const stopAt = wakeError ? 0 : cards.findIndex((c, i) => c.role === 'last' && i < cards.length - 1);
+    const exitAt = cards.findIndex((c) => c.role === 'last');
+    const lateAt = !wakeError && exitAt >= 0 && exitAt < cards.length - 1 ? exitAt + 1 : -1;
+    const lastRun = wakeError ? -1 : lateAt >= 0 ? exitAt : cards.length - 1;
+    const badAt = wakeError ? 0 : lateAt;
     const ticks: { i: number; n?: number }[] = [];
     cards.forEach((c, i) => {
-      if (stopAt >= 0 && i > stopAt) return;
+      if (i > lastRun) return;
       if (c.kind === 'repeat') for (let n = 1; n <= (c.times ?? 1); n++) ticks.push({ i, n });
       else ticks.push({ i });
     });
@@ -240,12 +244,18 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
       window.setTimeout(() => {
         setStep(null);
         onFigure?.(null);
-        if (stopAt >= 0) {
-          setRan(stopAt - 1);
-          setBad(stopAt);
-          // not waking up first is round 1's mistake; the other mistakes belong to the current round
-          const line = (wakeError ? rounds[0]!.retry : rounds[round]!.retry) ?? null;
-          onResult({ tone: 'retry', title: RETRY_TITLE, line });
+        if (badAt >= 0) {
+          setRan(lastRun);
+          setBad(badAt);
+          const late = cards[lateAt]?.kind;
+          const line = wakeError
+            ? rounds[0]!.retry
+            : late === 'condition'
+              ? rounds[1]!.retry
+              : late === 'repeat'
+                ? (rounds[2]!.retryRepeat ?? rounds[2]!.retry)
+                : (rounds[0]!.retryEarly ?? rounds[0]!.retry);
+          onResult({ tone: 'retry', title: RETRY_TITLE, line: line ?? null });
           return;
         }
         setRan(cards.length - 1);
