@@ -168,9 +168,19 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - **Condition cards:** orange chip, «يسأل: هل…؟», e.g. «هل الجو بارد؟ ألبس معطفي».
   - **Repeat cards:** mint #E3F6F2 / #2BB3A3, «يسأل: كم مرة؟», e.g. «أفرّش أسناني ٣ مرات».
 - **Legend:** «شرط: هل؟» and «تكرار: كم مرة؟». Keep condition and repetition visually distinct everywhere (L45-02, L45-03 and the CONTRAST strip in L45-03).
-- **Weather toggle:** it shows that the condition card runs only when its answer is «نعم».
-- **Done (proposed):** at least one condition and one repeat card used, and a run without errors.
-- **Appears in:** L45-04.
+- **Three rounds (founder decision, 21 Dec 2026).** One activity, three short rounds on the same screen. Each round adds one kind of card; what the child built stays in place.
+  - **Round strip** under the panel title: «١ · الخطوات», «٢ · الشرط», «٣ · التكرار». Current = purple; finished = green with ✓; later = lilac.
+  - **Round 1 (L45-04):** step cards only, no weather toggle. Done: a run without errors (Wake first, Exit last).
+  - **Round 2 (L45-04a):** the condition card appears; the weather toggle appears. The condition goes before «أخرج إلى النزهة». Done: the child has run the routine in both weathers. «الجولة التالية» opens then.
+  - **Round 3 (L45-04b cold, L45-04c sunny):** the repeat card appears (between waking and leaving). Done: a run without errors; the main Next opens.
+  - Between rounds the activity button «الجولة التالية» replaces Next; the main Next stays disabled until round 3 is done.
+- **Weather toggle:** it shows that the condition card runs only when its answer is «نعم». After a run Sawi stands full-body in the column in place of the plate portrait and changes with the weather:
+  - **Cold:** `sawi_coat`; the condition card gets a green check and an orange halo.
+  - **Sunny:** `sawi_light`; the condition card is dimmed to 42% and struck through.
+  - Toggling the weather after a run updates Sawi, the card state and the line.
+- **Guidance tips** (the «إرشاد» rows in «نصوص الشاشة») keep working in every round.
+- **Done:** round 3 finished.
+- **Appears in:** L45-04, L45-04a, L45-04b, L45-04c.
 
 ### `builder` — build a funny pass-sentence (new, lesson 3.3)
 - **Layout (L33-05):** panel with the title, a sentence strip on top (dashed gold) that fills as words are picked, five rows of four cards (animal, verb, thing, place, number or symbol; row label on the inline-start side), and a lock meter column at the inline-end of the panel: a lock icon over five segments that fill green from the bottom, one per row, with «٤/٥» under them. The number or symbol is added at the end of the sentence.
@@ -240,7 +250,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - «عالم تساوي · تعلّم رقمي آمن للأطفال».
   - A grey logomark watermark at 4.5% opacity.
 - **Guest-mode certificate (`Cert-Guest`).** Guests have no child profile and no server record, so the verified certificate is not issued.
-  - Same design as B, but: no printed name (a blank line with «اكتب اسم الطفل هنا» for the parent to write by hand); no QR and no «رقم الشهادة»; in their place a note «شهادة تذكارية — الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.» (parent-facing wording, to be reviewed).
+  - Same design as B, but: no printed name (a blank line with «اكتب اسم الطفل هنا» for the parent to write by hand); no QR and no «رقم الشهادة»; in their place a note «شهادة تذكارية» with «للحصول على شهادة موثّقة برمز تحقّق، أنشئوا حسابًا عائليًا.» (parent-facing wording, to be reviewed).
   - Nothing is collected or stored to print it. The completion date comes from the device.
   - When an account is created the child can get the verified certificate (design B).
 - **Kid screen (L45-09):**
