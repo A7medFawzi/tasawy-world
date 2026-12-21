@@ -68,6 +68,29 @@ _ركن الأهل_
 >
 > ⚠️ The "coming pages" listed here now exist (Parents-4 … Parents-7).
 
+## التسجيل على الموبايل — `signup-m`
+_Phone layout (390 px wide, portrait) of the four sign-up steps. Same texts as `signup`._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `M-Signup-1-Account` | ١ — حساب العائلة (موبايل) | DRAFT |
+| 2 | `M-Signup-2-Consent` | ٢ — موافقة وليّ الأمر (موبايل) | DRAFT |
+| 3 | `M-Signup-3-Child` | ٣ — إضافة طفل (موبايل) | DRAFT |
+| 4 | `M-Signup-4-PIN` | ٤ — الرمز السرّي معًا (موبايل) | DRAFT |
+
+## ركن الأهل على الموبايل — `parents-m`
+_Phone layout (390 px wide, portrait) of the parents' area. Same texts as `parents`._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `M-Parents-1-Gate` | تأكيد الكبار قبل الدخول (موبايل) | DRAFT |
+| 2 | `M-Parents-2-Home` | أطفالي (موبايل) | DRAFT |
+| 3 | `M-Parents-3-Child` | إعدادات طفل واحد (موبايل) | DRAFT |
+| 4 | `M-Parents-4-Privacy` | الخصوصية والبيانات (موبايل) | DRAFT |
+| 5 | `M-Parents-5-Certificates` | شهادات الطفل (موبايل) | DRAFT |
+| 6 | `M-Parents-6-Offline` | أنشطة بلا شاشة (موبايل) | DRAFT |
+| 7 | `M-Parents-7-Account` | إعدادات الحساب (موبايل) | DRAFT |
+
 ## الدرس 1.1 كامل — `lesson-1-1`
 _الدرس 1.1: ما هو الكمبيوتر؟ — 10 شرائح_
 

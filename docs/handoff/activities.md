@@ -347,4 +347,11 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - learning time: break reminder «بعد ٢٠ دقيقة / بعد ٣٠ دقيقة / إيقاف».
 - **Never shown:** anything the child typed, sibling comparisons, streaks or rankings.
 
+**Phone layout of sign-up and the parents' area (`signup-m/*`, `parents-m/*`, 390 px wide, portrait; DRAFT).**
+- **Texts:** exactly those of the desktop boards. No new copy. Boards taller than 844 px are a scrolling page: the header sits at the top and the bottom bar (tab bar or footer) at the end of the board, and both stay fixed on a real phone.
+- **Sign-up:** one column. A stepper under the header: finished steps are green checks, the current step shows its number and name, the next ones show numbers only. The primary button and «رجوع» (step 1: «لديك حساب؟ سجّل الدخول») live in a fixed footer. The welcome line with Sawi (step 1) and the «أمان أطفالك أولًا» card (step 2) sit at the top of the page instead of in a side panel. Step 3 shows the avatar preview and picker first; the school field stays closed as on desktop. Step 4 uses a 3×3 picture grid and shows the three chosen pictures below it.
+- **Parents' area:** the sidebar becomes a bottom tab bar with four tabs: أطفالي، أنشطة بلا شاشة، الخصوصية، إعدادات الحساب. The «العودة للأطفال» button is dropped because the first tab does that. Child pages (settings, certificates) show a back arrow and the breadcrumb in the top bar, with «أطفالي» still active. The gate has no tab bar.
+- **One addition to flag:** child settings (`M-Parents-3-Child`) has a row «الشهادات» that opens the certificates page. The desktop board has no visible entry to it; the word is the page title.
+- **Not designed:** tablet widths and the child login on phones (those boards use the lesson stage and scale like lessons).
+
 **Off-screen activities content.** The four unit activities and the weekly «روتين الصباح بالبطاقات» on `Parents-6-Offline` were proposed during design and **are not yet in the lesson scripts**. Treat their text as `TODO(content)` until the founder adds them to the scripts doc.
