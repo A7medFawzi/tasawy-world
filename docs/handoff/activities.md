@@ -212,6 +212,27 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
 - **Signs:** unit names are written in code on the wooden signs; they are not part of the image.
 - **Avatar:** the top bar shows the child's avatar.
 
+**Offline play (build step 4; boards `Off-1`, `Off-2`, `Off-3`, status DRAFT until the founder approves).**
+- **Entry (`Off-1`):** a pill «العب بدون إنترنت» with a cloud-download icon, in the map's top bar beside «ركن الأهل». It opens the dialog.
+- **Dialog (`Off-2`):** one row per unit, in map order. Row states:
+  - ready = green check and «جاهزة بدون إنترنت»;
+  - downloading = «جارٍ التحميل…» with a progress bar;
+  - not downloaded = purple button «حمّل».
+  Close with the round «إغلاق» button. No sizes or percentages are shown until we measure real sizes.
+- **Lost connection inside a lesson that is not downloaded (`Off-3`):** a calm panel with a cloud-off icon, title «لا يوجد إنترنت الآن», one line and the button «العودة إلى الخريطة». Sawi's round plate (`sawi_think`) with a short reassuring bubble. Never shows an error code or a warning colour.
+- **Downloaded lessons:** when the connection drops inside a downloaded lesson, show nothing; the lesson simply continues. Guest progress keeps saving on the device.
+- **Nothing here sends child data.** Download only stores lesson files on the device.
+- **Install card, parents' area only (`Inst-1`, `Inst-2`, DRAFT):**
+  - Never shown to children; it sits under the weekly activity card on «أطفالي».
+  - **Android / Chrome:** a white card with the app icon, a title and one line. Buttons: «تثبيت» (calls the browser's install prompt) and «لاحقًا» (hides the card; remember the choice on the device only).
+  - **iPhone / iPad (no install prompt):** the same card, but the main button reads «كيف أثبّت؟» and opens a dialog (`Inst-2`) with three steps and a «فهمت» button.
+  - Hide the card when the app already runs installed (display-mode standalone).
+  - **Where the card shows:** «تثبيت» where the browser fires `beforeinstallprompt` (Chrome, Edge, Samsung Internet, Opera; Android and desktop); «كيف أثبّت؟» only on iPhone and iPad; hidden everywhere else (Safari on Mac, Firefox) with no notice.
+  - **Permanent pointer:** a small card «تثبيت التطبيق» at the bottom of the account settings page (`Parents-7-Account`): «للتثبيت، افتح عالم تساوي من Chrome أو Edge، أو من الآيفون والآيباد.» Shown to everyone, so a parent can find it without the banner.
+- **App icon (`Icon-1`, DRAFT):** the logomark unchanged on a soft cream-to-lilac square. The mark is 56% of the width so it stays inside the maskable safe zone. Files, ready to use, in `public/art/brand/app-icon/`: `icon-512.png`, `icon-192.png`, `maskable-512.png` (same artwork, for the manifest's `purpose: "maskable"`), `apple-touch-icon.png` (180). The home-screen name is «عالم تساوي».
+
+**Level closing without a certificate (`L45-09b`, DRAFT; founder decision, 21 Dec).** In guest mode, 4.5 slide 9 shows the certificate (`L45-09`) only when all 18 Level 1 lessons are completed on this device. Otherwise it shows `L45-09b`: a panel «شهادتك تنتظرك» with one line and the four unit badges (earned ones in colour, unearned greyed with «لم تُكتسب بعد» in the alt text), Noor's short line, and only «العودة إلى الخريطة». No print or share buttons.
+
 **Stars and badges.**
 - **Stars:** one star per lesson.
 - **Badges:** one badge per unit:
