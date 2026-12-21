@@ -236,6 +236,16 @@
       "src": "/art/characters/sawi_wave.webp",
       "aspect": 0.6687,
       "alt": "ساوي يلوّح"
+    },
+    "sawi_coat": {
+      "src": "/art/characters/sawi_coat.webp",
+      "aspect": 0.7919,
+      "alt": "ساوي يلبس معطفًا شتويًا"
+    },
+    "sawi_light": {
+      "src": "/art/characters/sawi_light.webp",
+      "aspect": 0.7798,
+      "alt": "ساوي بلا معطف"
     }
   }
 }

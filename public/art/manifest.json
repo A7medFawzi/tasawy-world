@@ -1143,6 +1143,20 @@
     "L11-04",
     "…lesson 1.1–1.2 boards"
    ]
+  },
+  {
+   "key": "sawi_coat",
+   "file": "public/art/characters/sawi_coat.webp",
+   "used_in": [
+    "L45-04b"
+   ]
+  },
+  {
+   "key": "sawi_light",
+   "file": "public/art/characters/sawi_light.webp",
+   "used_in": [
+    "L45-04c"
+   ]
   }
  ],
  "not_yet_used": [

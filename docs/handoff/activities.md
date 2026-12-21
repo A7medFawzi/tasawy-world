@@ -169,8 +169,12 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - **Repeat cards:** mint #E3F6F2 / #2BB3A3, «يسأل: كم مرة؟», e.g. «أفرّش أسناني ٣ مرات».
 - **Legend:** «شرط: هل؟» and «تكرار: كم مرة؟». Keep condition and repetition visually distinct everywhere (L45-02, L45-03 and the CONTRAST strip in L45-03).
 - **Weather toggle:** it shows that the condition card runs only when its answer is «نعم».
+- **After the run (L45-04b cold, L45-04c sunny):** Sawi stands full-body in the character column (320px, feet on the footer line) in place of the plate portrait, and the weather toggle swaps him:
+  - **Cold:** `sawi_coat`; the condition card gets a green check and an orange halo; success line «روتين رائع! وانظر: لبست المعطف لأن الجو بارد.»
+  - **Sunny:** `sawi_light`; the condition card is dimmed to 42% and struck through; success line «روتين رائع! وانظر: الجو مشمس، فلم ألبس المعطف.»
+  - Toggling the weather after a run updates Sawi, the card state and the line. Next enables once the routine has run without errors.
 - **Done (proposed):** at least one condition and one repeat card used, and a run without errors.
-- **Appears in:** L45-04.
+- **Appears in:** L45-04, L45-04b, L45-04c.
 
 ### `builder` — build a funny pass-sentence (new, lesson 3.3)
 - **Layout (L33-05):** panel with the title, a sentence strip on top (dashed gold) that fills as words are picked, five rows of four cards (animal, verb, thing, place, number or symbol; row label on the inline-start side), and a lock meter column at the inline-end of the panel: a lock icon over five segments that fill green from the bottom, one per row, with «٤/٥» under them. The number or symbol is added at the end of the sentence.
@@ -240,7 +244,7 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - «عالم تساوي · تعلّم رقمي آمن للأطفال».
   - A grey logomark watermark at 4.5% opacity.
 - **Guest-mode certificate (`Cert-Guest`).** Guests have no child profile and no server record, so the verified certificate is not issued.
-  - Same design as B, but: no printed name (a blank line with «اكتب اسم الطفل هنا» for the parent to write by hand); no QR and no «رقم الشهادة»; in their place a note «شهادة تذكارية — الشهادة الموثّقة برمز تحقّق ورقم تحتاج حسابًا عائليًا.» (parent-facing wording, to be reviewed).
+  - Same design as B, but: no printed name (a blank line with «اكتب اسم الطفل هنا» for the parent to write by hand); no QR and no «رقم الشهادة»; in their place a note «شهادة تذكارية» with «للحصول على شهادة موثّقة برمز تحقّق، أنشئوا حسابًا عائليًا.» (parent-facing wording, to be reviewed).
   - Nothing is collected or stored to print it. The completion date comes from the device.
   - When an account is created the child can get the verified certificate (design B).
 - **Kid screen (L45-09):**
