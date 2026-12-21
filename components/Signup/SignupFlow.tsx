@@ -122,6 +122,7 @@ export function SignupFlow() {
   const [pics, setPics] = useState<PinPictureId[]>([]);
   const [digits, setDigits] = useState('');
   const accountCountry = useRef('');
+  const addingRef = useRef(false);
   const [transfer, setTransfer] = useState<TransferKid[] | null>(null); // guest progress found on this device
 
   /* ---- resume: a parent who confirmed the e-mail (or reloaded) continues where the account stopped ---- */
@@ -145,7 +146,10 @@ export function SignupFlow() {
         const { data: fam } = await sb.from('families').select('consent_at').maybeSingle();
         const { count } = await sb.from('child_profiles').select('id', { count: 'exact', head: true });
         if (!alive) return;
-        if ((count ?? 0) > 0) router.replace('/parents');
+        // «إضافة طفل» from the parents' area (/signup?add=1) goes straight to step 3
+        const adding = new URLSearchParams(window.location.search).get('add') === '1';
+        addingRef.current = adding;
+        if ((count ?? 0) > 0 && !adding) router.replace('/parents');
         else setStep(fam?.consent_at ? 3 : 2);
       } catch {
         /* not configured or offline: the form simply starts at step 1 */
@@ -258,7 +262,7 @@ export function SignupFlow() {
       }
       // Progress saved on this device as a guest: offer to move it to the new child (the parent decides).
       if (guestHasProgress() && typeof newId === 'string') { setTransfer([{ id: newId, name: childName.trim(), avatar }]); setBusy(false); return; }
-      router.push('/map/1');
+      router.push(addingRef.current ? '/parents' : '/map/1');
     } catch { setProblem(true); setBusy(false); }
   }
 
@@ -292,7 +296,7 @@ export function SignupFlow() {
 
   return (
     <main className={`tasawi-parents ${styles.page}`}>
-      {transfer && <TransferSheet kids={transfer} onClose={() => router.push('/map/1')} />}
+      {transfer && <TransferSheet kids={transfer} onClose={() => router.push(addingRef.current ? '/parents' : '/map/1')} />}
       <header className={styles.header}>
         <span className={styles.brand}>
           <span className={styles.brandMark}><Image src="/art/characters/sawi_avatar.webp" alt="" width={40} height={40} /></span>

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { ParentsApp } from '@/components/ParentsArea/ParentsApp';
+import { SIGNUP_ENABLED } from '@/lib/features';
 import { uiText } from '@/lib/ui-texts';
 import styles from '@/components/Parents/Parents.module.css';
 
@@ -7,6 +10,13 @@ export const metadata: Metadata = { title: 'ركن الأهل · عالم تَس
 
 /** The account settings page shell: for now only the small «تثبيت التطبيق» pointer (board Parents-7-Account), shown to everyone. */
 export default function ParentsAccountPage() {
+  if (SIGNUP_ENABLED) {
+    return (
+      <Suspense>
+        <ParentsApp initial="account" />
+      </Suspense>
+    );
+  }
   return (
     <main className={`tasawi-parents ${styles.page}`}>
       <div className={styles.inner}>

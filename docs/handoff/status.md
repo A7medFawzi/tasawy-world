@@ -84,3 +84,16 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - **Not synced (needs your OK):** the list of finished slides (`doneSlides`). The §10 `progress` table has no column for it, so on another device a lesson resumes at the saved slide but earlier slides count as not done. Proposed fix: one column `done_slides text[]` (slide ids only, no privacy impact). I did **not** change the data model.
 - **Not synced either:** badges (they are derived from completed lessons, as in guest mode) and attempts.
 - **Open:** a child's device copy stays on the device after the child switches (it is only progress and slide ids); the parents' area should offer «مسح بيانات هذا الجهاز» later.
+
+## Build step 5, part 5 (21 Dec 2026): done_slides and the parents' area
+- **Approved and added:** `progress.done_slides` (slide ids only); sync now carries it.
+- **Parents' area** (`/parents`, switch on only; desktop sidebar, phone bottom tab bar): gate with the account password (board Parents-1), أطفالي, child settings (certificate name, age, grade, school, PIN type and new code, name on verification, locked notice with «فكّ القفل», move guest progress, delete child with password), certificates page (progress, four badges, name, show/hide name), off-screen activities with «جرّبناه؟», privacy (lists, consent log, download of family data, delete account with password), account (data, password reset link, sign out everywhere, weekly email / level notice switches, break reminder, install card). «إضافة طفل» opens sign-up at step 3.
+- **Database:** `export_family`, `delete_child`, `delete_my_account`, `revoke_all_devices`; deleting needs a password sign-in within 5 minutes (checked in the database). Applied to the dev project.
+- **Checked against the real dev project** (real browser): gate wrong/right password, settings changes reach the database, new code, unlock, «جرّبناه؟», export (no pin hashes), delete child (wrong password refused), add child, phone layout without sideways scroll, sign out everywhere, delete account leaves 0 rows. Full e2e (235) passes with the switch off.
+- **Needs the founder:**
+  1. **Gate:** board Parents-1 asks for the account password; `activities.md` and the decisions log say an arithmetic question or a 4-digit code. I built the password (the approved board, and stronger). The «سؤال الكبار» and «رمز ركن الأهل» rows of account settings are not shown.
+  2. **Child settings on the board but not built:** «القراءة بصوت عالٍ» and «المؤثرات الصوتية» (no columns in §10, and §3.12 says audio never autoplays); the age-band switch (the band comes from the age); «تعديل البيانات» and the «تعديل» buttons of account data (no edit boards).
+  3. **Certificates:** no certificate, QR, verification page, print or share yet. They need server signing and a QR library (ask before adding it).
+  4. **Texts:** copied from boards Parents-1..7 into «نصوص الشاشة»; «٣ شارات» / «منذ ٣ أيام» forms follow the board's pattern. The off-screen activities and the home page's weekly card stay TODO(content).
+  5. «جرّبناه؟» is recorded for all children of the family (the board has no child picker).
+- **Not built:** consent receipt and weekly / level emails (production email provider waits for the legal review), break reminder behaviour in lessons, admin queue for new schools, inactive-account deletion job.
