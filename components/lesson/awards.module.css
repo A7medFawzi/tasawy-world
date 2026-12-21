@@ -9,14 +9,12 @@
   /* body has min-block-size: 100dvh on screen; in print on iPhone that is taller than the page, which
      added an empty second page after the sheet. Print pages are as tall as their content. */
   :global(body[data-print]) { min-block-size: 0 !important; block-size: auto !important; margin: 0 !important; padding: 0 !important; }
-  /* Belt and braces against a second page: while a sheet is being printed the page is only as tall as the
-     sheet and anything past it is clipped (the sheets are 160 mm wide, 226 mm tall). */
-  :global(html:has(body[data-print])) { block-size: auto !important; min-block-size: 0 !important; overflow: hidden !important; }
+  /* iPhone Safari lays the page out at a width of its own choosing and scales it to the paper, so millimetres
+     are not paper millimetres there: a 160 mm sheet came out 1.4× larger and spilled onto a second page.
+     The sheets are sized relative to the page width instead (80 %; see .badgeSheet and .printSheet). */
+  :global(html:has(body[data-print])) { block-size: auto !important; min-block-size: 0 !important; }
   :global(body[data-print='badge']),
-  :global(body[data-print='card']) { max-block-size: 232mm; overflow: hidden !important; }
-  :global(body[data-print='badge']),
-  :global(body[data-print='certificate']),
-  :global(body[data-print='card']) { background: #fff !important; }
+  :global(body[data-print='card']) { container-type: inline-size; }
   :global(body[data-print='badge']) > *:not(.badgeSheet) { display: none !important; }
   :global(body[data-print='certificate']) > *:not(.certSheet) { display: none !important; }
   :global(body[data-print='badge']) > .badgeSheet { display: block; }
@@ -33,6 +31,12 @@
   background: radial-gradient(circle at 50% 36%, var(--tint) 0%, #FFFDF8 58%);
   font-family: var(--font-ar); color: var(--tasawi-deep);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media print {
+  /* page-relative size, after the base rule so it wins: see the note in the first print block */
+  @supports (width: 1cqw) {
+    .badgeSheet { --u: calc(80cqw / 905); inline-size: calc(905 * var(--u)); }
+  }
 }
 .frameOuter { position: absolute; inset: calc(26 * var(--u)); border: calc(3 * var(--u)) solid var(--tasawi-gold); border-radius: calc(26 * var(--u)); }
 .frameInner { position: absolute; inset: calc(36 * var(--u)); border: calc(1.5 * var(--u)) solid var(--unit); border-radius: calc(20 * var(--u)); opacity: 0.55; }

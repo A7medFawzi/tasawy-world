@@ -831,6 +831,12 @@
   background: #fff; font-family: var(--font-ar); color: var(--tasawi-ink);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
+@media print {
+  /* page-relative size (see awards.module.css): iPhone Safari scales the page, so millimetres are not paper millimetres */
+  @supports (width: 1cqw) {
+    .printSheet { --u: calc(80cqw / 905); inline-size: calc(905 * var(--u)); }
+  }
+}
 .printTop { position: absolute; top: calc(56 * var(--u)); inset-inline: calc(60 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
 .printTop img { block-size: calc(52 * var(--u)); inline-size: auto; }
 .printTop span { font: 500 calc(18 * var(--u)) var(--font-ar); color: var(--tasawi-muted); }
