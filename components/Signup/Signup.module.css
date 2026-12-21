@@ -23,6 +23,8 @@
 .input { inline-size: 100%; box-sizing: border-box; block-size: 50px; border: 2px solid var(--tasawi-border); border-radius: 14px; padding: 0 14px; background: #fff; font: 500 16px var(--font-ar); color: var(--tasawi-deep); }
 .input:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 2px; border-color: var(--tasawi-purple); }
 .input[dir='ltr'] { text-align: right; }
+.fieldError { display: flex; align-items: center; gap: 6px; margin-block-start: 6px; font: 700 13px/1.6 var(--font-ar); color: var(--feedback-retry-text); }
+.input[aria-invalid='true'] { border-color: var(--feedback-retry); background: var(--feedback-retry-bg); }
 .hint { display: block; margin-block-start: 6px; font: 500 13px/1.6 var(--font-ar); color: var(--tasawi-muted); }
 .checkRow { display: flex; align-items: flex-start; gap: 12px; margin-block-start: 18px; font: 500 15px/1.65 var(--font-ar); color: var(--tasawi-deep); }
 .checkRow input { inline-size: 24px; block-size: 24px; flex: none; accent-color: var(--tasawi-purple); margin: 0; }
@@ -113,3 +115,22 @@
   .pinWork { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .page * { transition: none !important; animation: none !important; } }
+
+/* Parent sign-in, forgot / reset password, closed page (boards A-*, phone layout; centred card on desktop) */
+.authPage { min-block-size: 100dvh; background: var(--tasawi-cream); color: var(--tasawi-deep); font-family: var(--font-ar); display: flex; flex-direction: column; }
+.authHeader { background: #fff; border-block-end: 2px solid var(--tasawi-border); padding: 14px 20px; display: flex; }
+.authBody { flex: 1; display: flex; justify-content: center; padding: 24px 16px 40px; }
+.authCard { inline-size: 100%; max-inline-size: 460px; display: flex; flex-direction: column; gap: 16px; }
+.authCard h1 { margin: 0; font: 800 28px/1.4 var(--font-kids-heading); }
+.authCard .lead { margin: 0; }
+.authNote { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--tasawi-lilac); }
+.authNote input { inline-size: 24px; block-size: 24px; flex: none; accent-color: var(--tasawi-purple); margin: 0; }
+.authNote b { display: block; font: 700 15px/1.6 var(--font-ar); }
+.authNote small { display: block; margin-block-start: 2px; font: 500 13px/1.6 var(--font-ar); color: var(--tasawi-muted); }
+.authLink { align-self: center; font: 800 16px var(--font-ar); color: var(--tasawi-purple); text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center; }
+.authLinkStart { align-self: flex-start; }
+.authError { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid var(--feedback-retry); border-radius: 14px; background: var(--feedback-retry-bg); color: var(--feedback-retry-text); font: 700 15px/1.6 var(--font-ar); }
+.authOk { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--feedback-correct-bg); color: var(--feedback-correct-text); font: 700 15px/1.6 var(--font-ar); }
+.authIcon { inline-size: 72px; block-size: 72px; border-radius: 50%; background: var(--tasawi-lilac); color: var(--tasawi-purple); display: grid; place-items: center; align-self: center; }
+.authCard .primary { justify-content: center; inline-size: 100%; }
+@media (min-width: 861px) { .authBody { align-items: center; } .authCard { background: #fff; border-radius: 28px; padding: 32px 34px; box-shadow: 0 1px 0 var(--tasawi-border), 0 14px 30px rgba(36, 15, 96, 0.06); } }

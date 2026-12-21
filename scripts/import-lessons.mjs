@@ -1033,7 +1033,7 @@ for (const file of stagingFiles) {
 // as { board: { where: [texts in order] } } so the app never hard-codes this Arabic.
 {
   const ui = {};
-  for (const m of SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| [^|]+ \| ((?:Off|Inst|Parents|Signup|Login)-[\w-]+) \| ([^|]+) \| (.+?) \|$/gm)) {
+  for (const m of SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| [^|]+ \| ((?:Off|Inst|Parents|Signup|Login|A|D|M-Signup)-[\w-]+) \| ([^|]+) \| (.+?) \|$/gm)) {
     ((ui[m[1]] ??= {})[m[2].trim()] ??= []).push(m[3].trim());
   }
   const uiFile = path.join(root, 'content', 'ui', 'texts.json');

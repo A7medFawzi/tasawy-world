@@ -19,6 +19,8 @@ const B1 = 'Signup-1-Account';
 const B2 = 'Signup-2-Consent';
 const B3 = 'Signup-3-Child';
 const B4 = 'Signup-4-PIN';
+const BE = 'M-Signup-1-Errors';
+const BA = 'A-Signin';
 const AR_DIGITS = ['١', '٢', '٣', '٤'];
 const t = (b: string, w: string, i = 0) => uiText(b, w, i);
 
@@ -35,14 +37,21 @@ function Icon({ d, size = 16, stroke = 3 }: { d: string; size?: number; stroke?:
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 const CROSS = 'M6 6l12 12M18 6L6 18';
 
-function Field({ label, optional, hint, children }: { label: string; optional?: boolean; hint?: string; children: React.ReactNode }) {
+function Field({ label, optional, hint, error, children }: { label: string; optional?: boolean; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <label className={styles.field}>
       <span className={styles.label}>
         {label} {optional && <span className={styles.optional}>{t(B1, 'كلمة اختياري')}</span>}
       </span>
       {children}
-      {hint && <span className={styles.hint}>{hint}</span>}
+      {error ? (
+        <span className={styles.fieldError} role="alert">
+          <Icon d="M12 8v5M12 16.5v.01" size={16} stroke={2.6} />
+          {error}
+        </span>
+      ) : (
+        hint && <span className={styles.hint}>{hint}</span>
+      )}
     </label>
   );
 }
@@ -84,7 +93,9 @@ export function SignupFlow() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [country, setCountry] = useState(t(B1, 'خيار البلد'));
+  const [country, setCountry] = useState('');
+  const [attempted, setAttempted] = useState(false);
+  const [emailTaken, setEmailTaken] = useState(false);
   const [city, setCity] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [waOptIn, setWaOptIn] = useState(false);
@@ -108,7 +119,7 @@ export function SignupFlow() {
   const [pinType, setPinType] = useState<'pictures' | 'digits'>('pictures');
   const [pics, setPics] = useState<PinPictureId[]>([]);
   const [digits, setDigits] = useState('');
-  const accountCountry = useRef(country);
+  const accountCountry = useRef('');
 
   /* ---- resume: a parent who confirmed the e-mail (or reloaded) continues where the account stopped ---- */
   useEffect(() => {
@@ -163,13 +174,23 @@ export function SignupFlow() {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const pwOk = password.length >= 8 && /[0-9٠-٩]/.test(password);
   const waOk = !waOptIn || /^\+?[0-9 ]{7,20}$/.test(whatsapp.trim());
+  const errName = attempted && fullName.trim().length < 2 ? t(BE, 'خطأ الاسم') : undefined;
+  const errEmail = emailTaken ? t(BE, 'خطأ البريد (مسجّل من قبل)') : attempted && !emailOk ? t(BE, 'خطأ البريد (غير صحيح، لم يُرسم)') : undefined;
+  const errPw = attempted && !pwOk ? t(BE, 'خطأ كلمة المرور') : undefined;
+  const errCountry = attempted && !country ? t(BE, 'خطأ البلد') : undefined;
+  const errWa = attempted && !waOk ? t(BE, 'خطأ واتساب') : undefined;
   const step1Ok = fullName.trim().length >= 2 && emailOk && pwOk && !!country && waOk;
   const step2Ok = c18 && cPrivacy && cCert;
   const step3Ok = childName.trim().length >= 1 && age !== null && grade !== null && (!diffCert || certName.trim().length >= 2);
   const pinOk = pinType === 'pictures' ? pics.length === 3 : digits.length === 4;
 
   async function submitStep1() {
-    if (!step1Ok || busy) return;
+    if (busy) return;
+    setAttempted(true); setEmailTaken(false);
+    if (!step1Ok) {
+      requestAnimationFrame(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus());
+      return;
+    }
     setBusy(true); setProblem(false);
     try {
       const sb = await getSupabase();
@@ -177,7 +198,12 @@ export function SignupFlow() {
         email: email.trim(), password,
         options: { data: { full_name: fullName.trim(), country, city: city.trim() }, emailRedirectTo: `${window.location.origin}/signup` },
       });
-      if (error) throw error;
+      if (error) {
+        if (/already|registered|exists/i.test(error.message)) { setEmailTaken(true); return; }
+        throw error;
+      }
+      // E-mail confirmation on + address already used: Supabase answers with a user that has no identities.
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setEmailTaken(true); return; }
       if (!data.session) { setAwaitingEmail(true); return; } // e-mail confirmation is on: the link brings the parent back here
       const { error: e2 } = await sb.rpc('create_family_account', {
         p_full_name: fullName.trim(), p_country: country, p_city: city.trim() || null,
@@ -276,25 +302,26 @@ export function SignupFlow() {
               <h1>{t(B1, 'عنوان الصفحة')}</h1>
               <p className={styles.lead}>{t(B1, 'سطر تحت العنوان')}</p>
               <div className={styles.grid2}>
-                <Field label={t(B1, 'عنوان حقل الاسم')}>
-                  <input className={styles.input} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" maxLength={120} required />
+                <Field label={t(B1, 'عنوان حقل الاسم')} error={errName}>
+                  <input className={styles.input} aria-invalid={!!errName} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" maxLength={120} required />
                 </Field>
-                <Field label={t(B1, 'عنوان حقل البريد')}>
-                  <input className={styles.input} type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
+                <Field label={t(B1, 'عنوان حقل البريد')} error={errEmail}>
+                  <input className={styles.input} aria-invalid={!!errEmail} type="email" dir="ltr" value={email} onChange={(e) => { setEmail(e.target.value); setEmailTaken(false); }} autoComplete="email" inputMode="email" required />
                 </Field>
-                <Field label={t(B1, 'عنوان حقل كلمة المرور')} hint={t(B1, 'تلميح كلمة المرور')}>
-                  <input className={styles.input} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                <Field label={t(B1, 'عنوان حقل كلمة المرور')} hint={t(B1, 'تلميح كلمة المرور')} error={errPw}>
+                  <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
                 </Field>
-                <Field label={t(B1, 'عنوان حقل البلد')}>
-                  <select className={styles.input} value={country} onChange={(e) => setCountry(e.target.value)} required>
+                <Field label={t(B1, 'عنوان حقل البلد')} error={errCountry}>
+                  <select className={styles.input} aria-invalid={!!errCountry} value={country} onChange={(e) => setCountry(e.target.value)} required>
+                    <option value="">{t(BE, 'نص حقل البلد قبل الاختيار')}</option>
                     {texts_options(B1, 'خيار البلد').map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </Field>
                 <Field label={t(B1, 'عنوان حقل المدينة')} optional>
                   <input className={styles.input} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level1" maxLength={80} />
                 </Field>
-                <Field label={t(B1, 'عنوان حقل واتساب')} optional>
-                  <input className={styles.input} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel" inputMode="tel" />
+                <Field label={t(B1, 'عنوان حقل واتساب')} optional error={errWa}>
+                  <input className={styles.input} aria-invalid={!!errWa} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel" inputMode="tel" />
                 </Field>
               </div>
               <label className={styles.checkRow}>
@@ -304,7 +331,7 @@ export function SignupFlow() {
               {alert}
               <div className={styles.footer}>
                 <Link href="/login" className={styles.link}>{t(B1, 'رابط')}</Link>
-                {primary(t(B1, 'زر'), step1Ok, submitStep1)}
+                {primary(t(B1, 'زر'), true, submitStep1)}
               </div>
             </form>
             <aside className={styles.side} data-step="1">
