@@ -676,6 +676,13 @@ for (const file of stagingFiles) {
       base.grid = {
         stages: s.stages.map((x, i) => ({ name: vocalize(x.name), ...layouts[i] })),
         hintAfter: 2,
+        // short guidance under the arrows (doc «نصوص الشاشة», L42-04)
+        tips: {
+          build: screenRow(base.board, 'إرشاد: ابدأ ببناء الخطة'),
+          run: screenRow(base.board, 'إرشاد: شغّل الخطة'),
+          full: screenRow(base.board, 'إرشاد: الخطة ممتلئة'),
+          again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
+        },
         success: ok,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -684,6 +691,14 @@ for (const file of stagingFiles) {
       // 4.3: s3 steps from the scripts with fixes; s4 plans from docs/handoff/grid-stages.md (staging).
       base.activity = 'debug';
       base.debug = { title: st.debugTitle ? screenText(base.board, st.debugTitle, `${lessonId} ${id} title`) : vocalize(s.name), success: ok };
+      if (st.debugPlans) {
+        // how to fix the plan: tap the wrong arrow, then pick the new one (doc «نصوص الشاشة», L43-04)
+        base.debug.tips = {
+          pick: screenRow(base.board, 'إرشاد: اختر السهم الخطأ'),
+          replace: screenRow(base.board, 'إرشاد: اختر السهم الجديد'),
+          run: screenRow(base.board, 'إرشاد: شغّل بعد التصحيح'),
+        };
+      }
       if (st.debugPlans) {
         base.debug.plans = st.debugPlans;
         base.debug.hints = (s.hints ?? []).map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text));

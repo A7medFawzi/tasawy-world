@@ -212,6 +212,8 @@ export interface GridStage extends GridMap {
 export interface Grid {
   stages: GridStage[];
   hintAfter: number;
+  /** Short guidance under the arrows: what to do next (docs «نصوص الشاشة», L42-04). */
+  tips?: { build: string | null; run: string | null; full: string | null; again: string | null };
   /** Said after each stage. */
   success: Line | null;
   retry: Line | null;
@@ -237,6 +239,8 @@ export interface Debug {
   plans?: DebugPlan[];
   /** s4: hints in order, one per failed run; after them the wrong arrow is coloured. */
   hints?: Line[];
+  /** s4: guidance for fixing a plan: tap the wrong arrow, pick the new one, run (L43-04). */
+  tips?: { pick: string | null; replace: string | null; run: string | null };
   success: Line | null;
 }
 

@@ -177,6 +177,19 @@ function ProgramBar({ program, ghost, running }: { program: Arrow[]; ghost?: Arr
   );
 }
 
+/** A one-line tip under the arrows: what the child can do next. */
+export function Tip({ text }: { text: string | null | undefined }) {
+  if (!text) return null;
+  return (
+    <p className={styles.debugHint} data-testid="grid-tip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z" />
+      </svg>
+      {text}
+    </p>
+  );
+}
+
 function PlayIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -418,6 +431,13 @@ export function GridActivity({
         </div>
         <h2 className={styles.gridTitle}>{title}</h2>
         <ProgramBar program={program} ghost={fails >= grid.hintAfter ? map.hint : null} running={step} />
+        {!busy && (
+          <Tip
+            text={
+              !program.length ? grid.tips?.build : program.length >= 12 ? grid.tips?.full : fails > 0 ? grid.tips?.again : grid.tips?.run
+            }
+          />
+        )}
         <div className={styles.gridControls}>
           <div className={styles.gridPad} role="group" aria-label="الأسهم">
             {PAD_ORDER.map((a, i) =>

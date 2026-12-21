@@ -5,7 +5,7 @@ import type { Arrow, Cell, Debug } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
-import { ArrowIcon, GridBoard, walk } from './grid';
+import { ArrowIcon, GridBoard, Tip, walk } from './grid';
 import styles from './lesson.module.css';
 
 const OK_TITLE = 'إجابة صحيحة!';
@@ -284,6 +284,17 @@ function DebugPlans({ debug, open, solved, onResult, onComplete }: Props) {
             </svg>
             {hints[1].text}
           </p>
+        )}
+        {!busy && !(fails >= 2 && hints[1]) && (
+          <Tip
+            text={
+              selected !== null
+                ? debug.tips?.replace
+                : program.some((x, k) => x !== plan.program[k])
+                  ? debug.tips?.run
+                  : debug.tips?.pick
+            }
+          />
         )}
         <div className={styles.gridControls}>
           <div className={styles.gridPad} role="group" aria-label="الأسهم">
