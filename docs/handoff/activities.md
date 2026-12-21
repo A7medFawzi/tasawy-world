@@ -227,6 +227,8 @@ For each type: what the kid does, what counts as done, how errors behave, and wh
   - **Android / Chrome:** a white card with the app icon, a title and one line. Buttons: «تثبيت» (calls the browser's install prompt) and «لاحقًا» (hides the card; remember the choice on the device only).
   - **iPhone / iPad (no install prompt):** the same card, but the main button reads «كيف أثبّت؟» and opens a dialog (`Inst-2`) with three steps and a «فهمت» button.
   - Hide the card when the app already runs installed (display-mode standalone).
+  - **Where the card shows:** «تثبيت» where the browser fires `beforeinstallprompt` (Chrome, Edge, Samsung Internet, Opera; Android and desktop); «كيف أثبّت؟» only on iPhone and iPad; hidden everywhere else (Safari on Mac, Firefox) with no notice.
+  - **Permanent pointer:** a small card «تثبيت التطبيق» at the bottom of the account settings page (`Parents-7-Account`): «للتثبيت، افتح عالم تساوي من Chrome أو Edge، أو من الآيفون والآيباد.» Shown to everyone, so a parent can find it without the banner.
 - **App icon (`Icon-1`, DRAFT):** the logomark unchanged on a soft cream-to-lilac square. The mark is 56% of the width so it stays inside the maskable safe zone. Files, ready to use, in `public/art/brand/app-icon/`: `icon-512.png`, `icon-192.png`, `maskable-512.png` (same artwork, for the manifest's `purpose: "maskable"`), `apple-touch-icon.png` (180). The home-screen name is «عالم تساوي».
 
 **Stars and badges.**
