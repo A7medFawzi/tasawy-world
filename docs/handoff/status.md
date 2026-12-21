@@ -1,4 +1,4 @@
-# Build status (12 Dec 2026)
+# Build status (22 Dec 2026)
 
 > Read this first in a new session, then CLAUDE.md. Short and current; update it at the end of each work session.
 
@@ -38,3 +38,11 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - One task per session. Start a new session after each merge; the new session learns the state from this file, CLAUDE.md and `docs/handoff`.
 - Decisions made in chat are lost unless written in `decisions-log.md`.
 - Per CLAUDE.md §13: only related tests while working, full e2e once before "ready to merge", no board-comparison pages unless asked.
+
+## Level 1 review, 22 Dec 2026
+- **Checks:** `tsc`, 61 unit tests, `validate-content`, full e2e (226) pass. axe (WCAG 2.2 AA, 4 tags) was run on **every slide of all 18 lessons** in its opening state: no violations after fixing 5 colour-contrast cases (green «شغّل» buttons, language chip, kind chips, round strip). States after an answer (feedback cards, success screens) were not swept.
+- **Privacy:** opened all 18 lessons, the home page and the map: no request leaves our own origin, no cookies, local storage holds only `tasawy.guest.progress` and `tasawy.sound`. No retired names, no external links, no remote fonts, no camera/mic calls in the code.
+- **Content:** every lesson has an off-screen slide and a parent note; every image used exists in `/public/art`; every character asset used is in `map.json`. The importer reports no TODO(content). Two rows of «نصوص الشاشة» are not shown anywhere (3.3: «ضعيف / قوي جدًا» and the builder row names).
+- **Printing (iPhone):** badge sheet, 2.4 card and the level certificate are sized from the page width, which Chrome prints on one page even when scaled 1.4×. **Still to be confirmed on a real iPhone** (certificate and badge).
+- **Open for the founder:** (1) no audio files at all; (2) a lesson preloads all its images (about 1.6 MB for 1.1) against the CLAUDE.md §11 target of 300 KB for the first page: decide whether to load only the next two slides; (3) Arabic review of the lines and tips written in Dec (4.2 s3, L42-04, L43-04, L45-04 tips, 4.5 order-mistake lines); (4) the certificate preview shows on 4.5 s9 even if the 18 lessons are not all done on this device.
+- **Flaky tests (not caused by app code):** layout 4.4 s6, progress dots (phone-landscape), founder-u2 2.4 s5.
