@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Line, Routine, RoutineCard } from '@/lib/lesson-types';
 import { toArabicDigits } from '@/lib/arabic';
 import { TIMING, scaled } from '@/engine/timing';
@@ -143,6 +143,8 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
   const [clean, setClean] = useState(false);
   const [stepsDone, setStepsDone] = useState(false); // round 1 finished
   const [weathersRan, setWeathersRan] = useState<Weather[]>([]); // round 2: clean runs so far, per weather
+  // A card of the routine picked up to be moved: the next tap on a gap puts it there; a second tap on it takes it back.
+  const [selected, setSelected] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
@@ -180,12 +182,29 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
   const add = (id: string) => {
     if (busy) return;
     reset();
+    setSelected(null);
     setTrack((t) => [...t, id]);
   };
-  const remove = (id: string) => {
+  // Tapping a card of the routine picks it up (founder, 22 Dec: moving one card used to mean taking down every
+  // card after it); tapping it again returns it to the tray.
+  const tapTrackCard = (id: string) => {
     if (busy) return;
+    if (selected === id) {
+      reset();
+      setSelected(null);
+      setTrack((t) => t.filter((x) => x !== id));
+    } else setSelected(id);
+  };
+  const moveTo = (gap: number) => {
+    if (busy || selected === null) return;
     reset();
-    setTrack((t) => t.filter((x) => x !== id));
+    setTrack((t) => {
+      const from = t.indexOf(selected);
+      const rest = t.filter((x) => x !== selected);
+      rest.splice(gap > from ? gap - 1 : gap, 0, selected);
+      return rest;
+    });
+    setSelected(null);
   };
   const pickWeather = (w: Weather) => {
     if (busy || w === weather) return;
@@ -210,6 +229,7 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
   const run = () => {
     if (busy || !ready) return;
     reset();
+    setSelected(null);
     const cards = track.map((id) => byId.get(id)!);
     // Where the run goes wrong. Waking up must come first: if not, nothing runs and the first card is marked.
     // Going out must come last: the routine ends at «أخرج», and the first card after it, which never ran, is
@@ -349,7 +369,9 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
       {open && !running && (
         <Tip
           text={
-            bad !== null
+            selected !== null
+              ? routine.tips?.move
+              : bad !== null
               ? routine.tips?.again
               : clean
                 ? round === 1 && weathersRan.length === 1
@@ -366,22 +388,38 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
       <ol className={styles.routineTrack} aria-label={routine.prompt ?? undefined}>
         {track.map((id, i) => {
           const c = byId.get(id)!;
+          const from = selected === null ? -1 : track.indexOf(selected);
+          // a gap is offered at every place except the two that leave the picked card where it is
+          const gap = (k: number) =>
+            selected !== null && k !== from && k !== from + 1 ? (
+              <li key={`gap${k}`} className={styles.routineGapItem}>
+                <button type="button" className={styles.routineGap} aria-label="مكان جديد" onClick={() => moveTo(k)}>
+                  <span aria-hidden="true">+</span>
+                </button>
+              </li>
+            ) : null;
           return (
-            <li key={id}>
-              <button
-                type="button"
-                className={styles.routineCard}
-                data-kind={c.kind}
-                data-state={stateOf(i)}
-                data-skip={(c.kind === 'condition' && weather === 'sunny' && (stateOf(i) === 'ran' || stateOf(i) === 'running')) || undefined}
-                data-weather={c.kind === 'condition' ? weather : undefined}
-                aria-disabled={busy || undefined}
-                onClick={() => remove(id)}
-              >
-                {cardBody(c, i)}
-              </button>
-              {(i < track.length - 1 || !ready) && <FlowArrow />}
-            </li>
+            <Fragment key={id}>
+              {i === 0 && gap(0)}
+              <li>
+                <button
+                  type="button"
+                  className={styles.routineCard}
+                  data-kind={c.kind}
+                  data-state={stateOf(i)}
+                  data-selected={selected === id || undefined}
+                  data-skip={(c.kind === 'condition' && weather === 'sunny' && (stateOf(i) === 'ran' || stateOf(i) === 'running')) || undefined}
+                  data-weather={c.kind === 'condition' ? weather : undefined}
+                  aria-disabled={busy || undefined}
+                  aria-pressed={selected === id}
+                  onClick={() => tapTrackCard(id)}
+                >
+                  {cardBody(c, i)}
+                </button>
+                {(i < track.length - 1 || !ready) && <FlowArrow />}
+              </li>
+              {gap(i + 1)}
+            </Fragment>
           );
         })}
         {!ready && <li className={styles.routineSlot} aria-hidden="true" />}

@@ -174,3 +174,27 @@ test('4.2 s3: Next waits until the child gets Sawi to the star (one arrow shown,
   await expect(page.getByText('أحسنت! وصلت إلى النجمة')).toBeVisible({ timeout: 10_000 });
   await expect(next).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 });
 });
+
+// Founder (22 Dec): in the routine activity, putting the condition before «أخرج» meant taking down every card
+// after it. A card of the routine can now be picked up and put in a gap.
+test('4.5 s4: a card of the routine can be moved to a gap without taking the others down', async ({ page }) => {
+  await openAt(page, 'L1-U4-4.5', 's4');
+  const tray = page.getByRole('group', { name: 'البطاقات' });
+  const track = page.getByRole('list', { name: 'ابنِ روتين صباح ساوي.' });
+  const nextRound = page.getByRole('button', { name: /الجولة التالية/ });
+  const run = page.getByRole('button', { name: 'شغّل' });
+  for (const t of [/أستيقظ/, /أغسل/, /أنظّف/, /أفطر/, /ألبس ملابسي/, /أخرج/]) await tray.getByRole('button', { name: t }).click();
+  await run.click();
+  await expect(nextRound).toBeVisible({ timeout: 10_000 });
+  await nextRound.click();
+  await tray.getByRole('button', { name: /إذا/ }).click(); // lands after «أخرج»
+  await run.click();
+  await expect(page.getByText('الشرط يأتي قبل الخروج').first()).toBeVisible({ timeout: 10_000 });
+  await track.getByRole('button', { name: /إذا/ }).click(); // pick it up
+  await page.getByRole('button', { name: 'مكان جديد' }).nth(5).click(); // the gap before «أخرج»
+  const names = await track.getByRole('button').allTextContents();
+  expect(names.map((n) => n.trim()).slice(-2)).toEqual([expect.stringContaining('إذا'), expect.stringContaining('أخرج')]);
+  await run.click();
+  // success: the cold line, which a moment later is followed by «الآن غيّر الطقس…»
+  await expect(page.getByText(/لبست المعطف لأن الجو بارد|الآن غيّر الطقس من الزر/).first()).toBeVisible({ timeout: 10_000 });
+});

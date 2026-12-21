@@ -1677,6 +1677,9 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .routineCard[data-kind='condition'] { background: var(--tasawi-soft-orange); border: 3px solid var(--tasawi-orange); }
 .routineCard[data-kind='repeat'] { background: #E3F6F2; border: 3px solid #2BB3A3; }
 .routineCard[aria-disabled='true'] { cursor: default; }
+.routineCard[data-selected] { outline: 4px solid var(--tasawi-purple); outline-offset: 2px; }
+.routineGapItem { display: flex; align-items: center; }
+.routineGap { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; box-sizing: border-box; border: 3px dashed var(--tasawi-purple); border-radius: 14px; background: var(--tasawi-white); color: var(--tasawi-purple); font: 800 22px var(--font-ar); cursor: pointer; padding: 0; }
 .routineCard[data-state='running'] { outline: 4px solid var(--tasawi-gold); outline-offset: 2px; }
 .routineCard[data-state='wrong'] { background: var(--feedback-retry-bg); border-color: var(--feedback-retry); color: var(--feedback-retry-text); }
 .routineCard[data-skip] { opacity: 0.42; text-decoration: line-through; }

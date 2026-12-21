@@ -287,7 +287,7 @@ export interface Routine {
   /** The repeat card's counter as a template: «{n} من {times}». */
   counter: string | null;
   /** Short guidance above the cards (L45-04): what to do next. */
-  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null };
+  tips?: { start: string | null; more: string | null; order: string | null; again: string | null; weather: string | null; move?: string | null };
 }
 
 export interface Order {

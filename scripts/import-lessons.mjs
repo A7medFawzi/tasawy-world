@@ -763,6 +763,7 @@ for (const file of stagingFiles) {
           order: screenRow(base.board, 'إرشاد: رتّب ثم شغّل'),
           again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
           weather: screenRow(base.board, 'إرشاد: جرّب الطقس'),
+          move: screenRow(base.board, 'إرشاد: اختر المكان الجديد'),
         },
       };
     }
