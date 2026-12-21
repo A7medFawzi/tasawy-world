@@ -676,6 +676,13 @@ for (const file of stagingFiles) {
       base.grid = {
         stages: s.stages.map((x, i) => ({ name: vocalize(x.name), ...layouts[i] })),
         hintAfter: 2,
+        // short guidance under the arrows (doc «نصوص الشاشة», L42-04)
+        tips: {
+          build: screenRow(base.board, 'إرشاد: ابدأ ببناء الخطة'),
+          run: screenRow(base.board, 'إرشاد: شغّل الخطة'),
+          full: screenRow(base.board, 'إرشاد: الخطة ممتلئة'),
+          again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
+        },
         success: ok,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
       };
@@ -684,6 +691,14 @@ for (const file of stagingFiles) {
       // 4.3: s3 steps from the scripts with fixes; s4 plans from docs/handoff/grid-stages.md (staging).
       base.activity = 'debug';
       base.debug = { title: st.debugTitle ? screenText(base.board, st.debugTitle, `${lessonId} ${id} title`) : vocalize(s.name), success: ok };
+      if (st.debugPlans) {
+        // how to fix the plan: tap the wrong arrow, then pick the new one (doc «نصوص الشاشة», L43-04)
+        base.debug.tips = {
+          pick: screenRow(base.board, 'إرشاد: اختر السهم الخطأ'),
+          replace: screenRow(base.board, 'إرشاد: اختر السهم الجديد'),
+          run: screenRow(base.board, 'إرشاد: شغّل بعد التصحيح'),
+        };
+      }
       if (st.debugPlans) {
         base.debug.plans = st.debugPlans;
         base.debug.hints = (s.hints ?? []).map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text));
@@ -716,6 +731,15 @@ for (const file of stagingFiles) {
           ...(c === steps[0] ? { role: 'first' } : c === steps.at(-1) ? { role: 'last' } : {}),
         })),
         success: ok,
+        successSunny: s.successSunny ? line(lessonId, id, 'ok-sunny', s.successSunny.speaker, s.successSunny.text) : null,
+        // short guidance above the cards: what to do next (doc «نصوص الشاشة», L45-04)
+        tips: {
+          start: screenRow(base.board, 'إرشاد: ابدأ بالبطاقات'),
+          more: screenRow(base.board, 'إرشاد: ضع باقي البطاقات'),
+          order: screenRow(base.board, 'إرشاد: رتّب ثم شغّل'),
+          again: screenRow(base.board, 'إرشاد: بعد الخطأ'),
+          weather: screenRow(base.board, 'إرشاد: جرّب الطقس'),
+        },
         retry,
       };
     }
@@ -783,6 +807,12 @@ for (const file of stagingFiles) {
       fix(base.panel);
     }
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
+    // 4.2 s3: the explainer is a small task; its «عند الخطأ» line is said when Sawi does not reach the star.
+    if (base.panel?.layout === 'grid') {
+      if (retry) base.panel.retry = retry;
+      if (s.retryOver) base.panel.retryOver = line(lessonId, id, 'retry-over', s.retryOver.speaker, s.retryOver.text);
+      if (ok) base.panel.success = ok;
+    }
     // 1.3 s4: each face card gets its lamp pattern from the scripts, by its name.
     if (base.panel?.layout === 'faces') for (const it of base.panel.items) it.grid = faceGrid(it.face ?? it.label);
 
@@ -833,7 +863,7 @@ for (const file of stagingFiles) {
         return best;
       });
       // «الشاشة» in the slide, else the table's «عنوان نشاط البيت» for this board.
-      const offTitle = s.prompt ?? screenRow(base.board, 'عنوان نشاط البيت');
+      const offTitle = s.prompt ?? (screenRow(base.board, 'عنوان نشاط البيت') ?? screenRow(base.board, 'عنوان اللوحة'));
       base.offscreen = {
         title: offTitle,
         steps,

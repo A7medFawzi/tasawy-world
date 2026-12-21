@@ -6,6 +6,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { propSrc } from '@/lib/characters';
 import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
+import { Tip } from './grid';
 import styles from './lesson.module.css';
 
 const OK_TITLE = 'إجابة صحيحة!';
@@ -195,8 +196,8 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
           return;
         }
         setRan(cards.length - 1);
-        // The scripts' line says «لبست المعطف لأن الجو بارد»: it is said only when the coat was put on.
-        onResult({ tone: 'ok', title: OK_TITLE, line: weather === 'cold' ? routine.success : null });
+        // Two lines in the scripts: the coat was put on (cold) or not needed (sunny).
+        onResult({ tone: 'ok', title: OK_TITLE, line: weather === 'cold' ? routine.success : (routine.successSunny ?? null) });
         if (!done) {
           setDone(true);
           onComplete();
@@ -248,6 +249,21 @@ export function RoutineActivity({ routine, shown, open, solved, onResult, onComp
           </button>
         </div>
       </div>
+      {open && !running && (
+        <Tip
+          text={
+            bad !== null
+              ? routine.tips?.again
+              : done && ran === track.length - 1 && ran >= 0
+                ? routine.tips?.weather
+                : !track.length
+                  ? routine.tips?.start
+                  : !ready
+                    ? routine.tips?.more
+                    : routine.tips?.order
+          }
+        />
+      )}
       <ol className={styles.routineTrack} aria-label={routine.prompt ?? undefined}>
         {track.map((id, i) => {
           const c = byId.get(id)!;

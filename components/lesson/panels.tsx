@@ -6,7 +6,7 @@ import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
-import { PixelGrid } from './activities';
+import { PixelGrid, type ActivityResult } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
 import { GridExample } from './grid';
@@ -16,7 +16,7 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
-export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: number; all: boolean }) {
+export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {}, onResult }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
   switch (panel.layout) {
@@ -388,7 +388,7 @@ export function ExplainPanel({ panel, reached, all }: { panel: Panel; reached: n
         </div>
       );
     case 'grid':
-      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} on={all || reached >= 0} /> : null;
+      return panel.grid ? <GridExample title={panel.title} map={panel.grid} program={panel.program ?? []} solution={panel.solution} on={all || reached >= 0} solved={solved} onSolved={onSolved} retry={panel.retry ?? null} retryOver={panel.retryOver ?? null} success={panel.success ?? null} onResult={onResult} /> : null;
     case 'condition':
       // Board L45-02: the orange condition card, then «cold → coat» and «sunny → no coat».
       return (
@@ -1421,6 +1421,7 @@ export function ReflectionCard({
   icon,
   quote,
   read = null,
+  along = false,
   onReplay,
 }: {
   label?: string;
@@ -1431,6 +1432,8 @@ export function ReflectionCard({
   quote?: string | null;
   /** quote: the word being read (whole line), or null when nothing is read. */
   read?: number | null;
+  /** The question is also the spoken line: it is read along inside the card (no bubble). */
+  along?: boolean;
   onReplay?: () => void;
 }) {
   if (quote !== undefined) {
@@ -1469,7 +1472,16 @@ export function ReflectionCard({
   return (
     <div className={styles.reflection} data-labelled={Boolean(label) || undefined}>
       {label && <span className={styles.reflectionLabel}>{label}</span>}
-      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>{question}</h2>
+      <h2 style={titleSize ? { fontSize: titleSize } : undefined}>
+        {along ? (
+          <PanelWords
+            text={question ?? ''}
+            current={read === null ? 'read' : read < 0 ? 'next' : read}
+          />
+        ) : (
+          question
+        )}
+      </h2>
       {hint &&
         (label ? (
           // «لا تكتب»: a quiet row with a thinking face (board L31-07)
@@ -1506,6 +1518,14 @@ export function ReflectionCard({
         ) : (
           <p>{hint}</p>
         ))}
+      {along && onReplay && read === null && (
+        <div className={styles.reflectionReplay}>
+          <button type="button" className={styles.panelReplay} onClick={onReplay}>
+            <ReplayIcon />
+            اسمع مرة أخرى
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1554,14 +1574,16 @@ function PrintCardButton({ texts, cardText, fromLabel }: { texts: PrintTexts; ca
   useEffect(() => setCard(savedCard()), []);
   const print = () => {
     if (!card) return;
+    // Not removed on «afterprint» (iPhone Safari fires it too early or never); it goes with the slide.
     document.body.dataset.print = 'card';
-    const done = () => {
-      delete document.body.dataset.print;
-      window.removeEventListener('afterprint', done);
-    };
-    window.addEventListener('afterprint', done);
     window.print();
   };
+  useEffect(
+    () => () => {
+      if (document.body.dataset.print === 'card') delete document.body.dataset.print;
+    },
+    [],
+  );
   return (
     <>
       <button type="button" className={styles.printChip} data-step-button="" aria-disabled={!card || undefined} onClick={print} data-missing={texts.button ? undefined : 'TODO(content)'}>

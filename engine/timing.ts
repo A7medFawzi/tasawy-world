@@ -10,6 +10,8 @@ export const TIMING = {
   gridStep: 450,
   /** grid: the next stage appears this long after a stage is solved. */
   gridNextStage: 2200,
+  /** grid: after a mistake Sawi stays where he stopped this long, then goes back to the start (the arrows stay). */
+  gridBack: 1500,
   /** 2. The speaking character enters. */
   characterIn: 300,
   /** 3. The speech bubble pops in and the line starts. */
