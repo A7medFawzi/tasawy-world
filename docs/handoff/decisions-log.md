@@ -178,3 +178,8 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - Programs in the workspace are scaled to fit above the result card (5.4 slide 5, 5.5 slides 3–4).
 - Opening scenes: the tree (5.4, 5.5) and Sawi (5.2) no longer overlap the «التالي» button.
 - 5.4 slide 3: the sensing blocks are larger so the panel is not empty.
+- Second pass (23 Dec): speech bubbles in opening scenes start at y 96 so they never touch the lesson-title pill. In 5.2 the fountain is centred in the stage with Sawi beside it (no overlap), and the «انتهى العرض!» sign has a clear gap from the fountain and from Salma's bubble. Opening scenes of 5.4 and 5.5 spread the three characters apart.
+- Quiz question state: Sawi now stands full-body pointing at the question with the «اسمع مرة أخرى» pill above him, instead of a lone half-cut portrait in the round plate. The plate stays for the try-again and answered states.
+- Screen-free slides: Adam (`adam_point`) is mirrored so he points toward the content, not away from it.
+- 5.5 stage: the score and lives monitors sit in a free strip at the top of the stage; the props are scaled to 84% from the ground line so nothing sits under them.
+
