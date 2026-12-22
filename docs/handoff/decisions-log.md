@@ -164,8 +164,17 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 
 ### Lesson 5.4 boards (22 Dec 2026)
 - 17 boards (`L54-01`…`17`). New founder art in `public/art/props/`: `prop_tree_fruit`, `prop_basket_wicker`, `prop_fruit_apple`, `prop_fruit_orange`, `prop_fruit_pear`, `prop_stone_round`, `prop_stone_flat` (baked ground shadows removed when cutting).
-- Added to the scripts doc with the founder's approval: slide-5 hint «ضع «إذا» داخل «كرّر دائماً». اسأل عن الفاكهة أولاً، وفي «وإلا» اسأل عن الحجر.» and the sensing block «هل تلمس [الحجر]؟».
+- Added to the scripts doc with the founder's approval: slide-5 hint «ضع «إذا» داخل «كرّر دائماً»: اسأل عن الفاكهة، وفي «وإلا» عن الحجر.» (shortened to two lines so the card stays inside the panel) and the sensing block «هل تلمس [الحجر]؟».
 
 ### Lesson 5.5 boards (22 Dec 2026)
 - 16 boards (`L55-01`…`16`). New founder art in `public/art/props/`: `prop_box_empty`, `prop_bag_cloth` (baked ground shadows removed). The box label and number, and the bag label, are drawn in code. `adam_count_fingers` is used in the opening scene.
 - No text was added: the script for 5.5 was complete.
+
+## Layout audit of Level 2 boards 5.1–5.5 (22 Dec 2026)
+Every board was checked with an automated DOM audit (elements outside their panel, overlaps, wrapped labels) and then by eye. 26 boards changed:
+- Block labels never wrap: «اجعل [الحياة ▾] = 3» and «درجة يميناً» stay on one line; palette blocks are wider and scaled so every palette fits inside its panel (5.2 mazes, 5.5).
+- Hint and result cards are anchored to the bottom of the workspace column, so a two-line card no longer pokes out of the panel.
+- Long task bars use 20px (two lines allowed) instead of 17px. The «تحدٍّ إضافي» pill now sits inside the task bar instead of straddling the panel edge.
+- Programs in the workspace are scaled to fit above the result card (5.4 slide 5, 5.5 slides 3–4).
+- Opening scenes: the tree (5.4, 5.5) and Sawi (5.2) no longer overlap the «التالي» button.
+- 5.4 slide 3: the sensing blocks are larger so the panel is not empty.
