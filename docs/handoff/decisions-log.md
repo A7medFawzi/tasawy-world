@@ -184,3 +184,4 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - 5.5 stage: the score and lives monitors sit in a free strip at the top of the stage; the props are scaled to 84% from the ground line so nothing sits under them.
 
 - 23 Dec: زر «اسمع مرة أخرى» في سلايدات الأسئلة (5.1–5.5) صار معلّقاً على حافة لوحة السؤال (السفلية اليسرى) كما في الوحدة الأولى، وساوي واقف بجسمه كاملاً بدون الزر فوق رأسه.
+- 23 Dec: درس 5.6 (الأحداث): 16 لوحة. خلفيتا الحلبة bg_l2_track_dark/lit من أحمد؛ العربية prop_car_front للافتتاح وprop_car_top للقيادة؛ أسهم الموبايل بالكود على المسرح. نشاط الجرس بدون شاشة بجرس prop_bell.
