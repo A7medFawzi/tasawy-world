@@ -452,3 +452,15 @@ _Block-editor direction for Level 2, draft: waiting for the founder's reaction b
 | 4 | `L51-05` | بعد التشغيل | DRAFT |
 | 5 | `L51-05b` | بعد التشغيل: المحاولة الثانية | DRAFT |
 | 6 | `L51-05c` | بعد التشغيل: الخاتمة | DRAFT |
+| 7 | `L51-S01` | 1 — قصة الافتتاح: المدينة مظلمة عند البوّابة | DRAFT |
+| 8 | `L51-S02` | 2 — الشرح: ما هو البرنامج؟ (ساوي يحمل بلوكاً) | DRAFT |
+| 9 | `L51-S03` | 2ب — الشرح: نبدأ ببلوك أصفر | DRAFT |
+| 10 | `L51-S04` | 3 — الشرح: كيف نستخدم المحرر | DRAFT |
+| 11 | `L51-S05` | 6 — تجربة حرة (التالي متاح دائماً) | DRAFT |
+| 12 | `L51-S06` | 7 — اختبار سريع: السؤال | DRAFT |
+| 13 | `L51-S07` | 7ب — اختبار: حاول مرة أخرى | DRAFT |
+| 14 | `L51-S08` | 7ج — اختبار: إجابة صحيحة | DRAFT |
+| 15 | `L51-S09` | 8 — نشاط بلا شاشة | DRAFT |
+| 16 | `L51-S10` | 9 — الختام: تضيء المدينة | DRAFT |
+
+Notes (22 Dec): `L51-S01`…`S10` complete the lesson. Slides 4–5 are `L51-04`…`05c`. Backgrounds: `bg_l2_soft` for explain, question, off-screen and editor slides; `bg_l2_gate_dark` for slide 1; `bg_l2_celebrate` for the closing. The closing card text is taken from Sawi's script line (title and subtitle), with the same star chip and buttons as L11-10.

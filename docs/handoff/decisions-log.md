@@ -146,3 +146,10 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - **Lesson 5.1 block editor redesigned (22 Dec).** The founder asked for a more modern look, buttons that match the text, and a clearer world. Changes on boards L51-04…L51-05c: a large stage (500×300) with the real swing (frame plus tilting seat layer) and Sawi on a tiled floor; the run buttons are now labelled «تشغيل» and «إيقاف» in the same pressable style as «التالي»; blocks have a category icon, snap tabs and one size in the palette and the workspace (hat block wraps to two lines); the page background is a plain soft gradient so the stage stands out. All texts are unchanged from the scripts doc.
 - **Stage scene for the block editor (22 Dec).** The plaza background was too similar in colour to the swing, so the founder generated a dedicated pair, `bg_l2_stage_dark` (stormy) and `bg_l2_stage_lit` (sunny), with identical layouts: an empty tiled ground strip a child can count steps on, and a calm pale backdrop. A successful run switches dark to lit and the swing glows. Intended for the Unit 5 lessons that happen in the plaza.
 
+
+### Lesson 5.1 completed, new backgrounds and Sawi poses (22 Dec 2026, evening)
+- Lesson 5.1 now has all 9 slides (boards `L51-04`…`05c` and `L51-S01`…`S10`). All kid-facing text comes from the Level 2 scripts doc; the invented slide-5 hint and the invented slide-4 success text were removed.
+- Block labels follow the dictionary: «تحرّك [10] خطوات», «انتظر [1] ثانية».
+- Founder-made backgrounds: `bg_l2_celebrate` (closing), `bg_l2_soft` (all explain, question, off-screen and editor slides), `bg_l2_stage2_lit/dark` (neutral block-editor stage for lessons 5.2 onward; 5.1 keeps the swing stage).
+- New Sawi poses: `sawi_hold_block` (explain), `sawi_point_editor` (points to the panel side), `sawi_think_screen` (ready for Unit 6).
+- Slide 3 shows a miniature of the real editor scaled to fill the panel.
