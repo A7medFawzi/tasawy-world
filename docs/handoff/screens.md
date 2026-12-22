@@ -485,3 +485,22 @@ _Draft. Same template as 5.1. Backgrounds: `bg_l2_stage2_lit` (fountain scene), 
 | 16 | `L52-M4` | تلميح بعد محاولتين | DRAFT |
 
 Notes: the maze task text «المدينة مظلمة! وصّل ساوي إلى المصباح وأشعل النور.» was added to the Level 2 scripts doc (founder chose it, 22 Dec). The lamp stands beside the last tile on the same ground line, so Sawi never hides it. The block «رشّ الماء» is a purple (looks) block specific to this activity.
+
+## الدرس ٥.٣: التكرار — `lesson-5-3` (added 22 Dec 2026)
+_Draft. Same template as 5.1 and 5.2. The glowing shapes on the floor are drawn in code over `bg_l2_stage2_lit`; no new art._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L53-01` | 1 — قصة الافتتاح: مربع باهت وبرنامج طويل | DRAFT |
+| 2 | `L53-02` | 2 — الشرح: برنامج طويل وبرنامج قصير بنفس النتيجة | DRAFT |
+| 3 | `L53-03` | 3 — الشرح: بلوكات القلم | DRAFT |
+| 4–6 | `L53-04`…`06` | 4 — المربع المضيء: المهمة / تلميح / النجاح | DRAFT |
+| 7, 18 | `L53-07`, `L53-18` | 5 — مثلث / تلميح | DRAFT |
+| 8, 19 | `L53-08`, `L53-19` | 5 — نجمة / تلميح | DRAFT |
+| 9, 20 | `L53-09`, `L53-20` | 5 — زهرة (تكرار داخل تكرار) / تلميح | DRAFT |
+| 10–12 | `L53-10`…`12` | 6 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 13, 14, 21, 15 | `L53-13`, `14`, `21`, `15` | 7 — اختبار: السؤال / «لا ينتهي أبداً» / «أسرع دائماً» / صحيح | DRAFT |
+| 16 | `L53-16` | 8 — نشاط بلا شاشة | DRAFT |
+| 17 | `L53-17` | 9 — الختام | DRAFT |
+
+Notes: the «كرّر» block is a C-shaped orange control block (nestable). Pen blocks (ضع القلم، ارفع القلم، امسح الرسم) are light green. The three challenge hints and the quiz-7 «أسرع دائماً» feedback were missing from the script; the founder approved wording written by Claude, and it was added to the Level 2 scripts doc.

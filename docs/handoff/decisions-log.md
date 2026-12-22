@@ -157,3 +157,7 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 ### Lesson 5.2 boards (22 Dec 2026)
 - 16 boards (`L52-01`…`12`, `L52-M1`…`M4`). New founder art: `prop_lamp_off` / `prop_lamp_on` (shared silhouette; the glow is drawn in code).
 - Maze task text chosen by the founder: «المدينة مظلمة! وصّل ساوي إلى المصباح وأشعل النور.» (added to the scripts doc).
+
+### Lesson 5.3 boards (22 Dec 2026)
+- 21 boards (`L53-01`…`21`). Floor shapes (square, triangle, star, flower) and the glowing pen line are drawn in code; no new art.
+- Text added to the scripts doc with the founder's approval: challenge hints (triangle: «كم ضلعاً للمثلث؟ كرّر بعددها، واستدر 120 درجة.»; star: «عدّ رؤوس النجمة، وكرّر بعددها، واستدر 144 درجة.»; flower: «ضع «كرّر» داخل «كرّر»: مربع صغير، ثم استدر 60 درجة. وكرّر ذلك 6 مرات.») and the quiz-7 feedback for «يجعل الكمبيوتر أسرع دائماً» («كرّر» يختصر كتابة البرنامج، لكنه لا يغيّر سرعة الكمبيوتر.).
