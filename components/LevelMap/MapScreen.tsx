@@ -24,7 +24,12 @@ export function MapScreen({ level, units, available }: { level: Level; units: Un
   const [offlineOpen, setOfflineOpen] = useState(false);
   // audio recorded since a unit was downloaded is fetched when the child is online (quietly, nothing is shown)
   useEffect(() => void topUpAudio(), []);
-  useEffect(() => setSaved([...completedLessonIds(loadProgress())]), []);
+  useEffect(() => {
+    const read = () => setSaved([...completedLessonIds(loadProgress())]);
+    read();
+    window.addEventListener('tasawy:progress', read); // a signed-in child's progress arrived from the server
+    return () => window.removeEventListener('tasawy:progress', read);
+  }, []);
   const view = useMemo(() => {
     const completed = new Set<string>(demo ? demoCompleted(demo, units) : saved);
     return buildLevelMap(level, units, completed);

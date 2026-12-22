@@ -1,13 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata, Viewport } from 'next';
 import './fonts.css';
 import './tokens.css';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { SyncBridge } from '@/components/Sync/SyncBridge';
+
+// The home-screen icon is embedded in the page (a data: URI) instead of linked: iPhone fetches a linked
+// apple-touch-icon in a separate request, which fails on a protected preview URL and then shows a letter.
+const touchIcon = `data:image/png;base64,${fs.readFileSync(path.join(process.cwd(), 'public/art/brand/app-icon/apple-touch-icon.png')).toString('base64')}`;
 
 export const metadata: Metadata = {
   title: 'عالم تَسَاوِي',
   description: 'منصة تَسَاوِي المجانية لتعليم الأطفال من ٦ إلى ١٢ سنة.',
-  icons: { icon: '/art/brand/logomark.webp', apple: '/art/brand/app-icon/apple-touch-icon.png' },
+  icons: { icon: '/art/brand/logomark.webp', apple: touchIcon },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'عالم تساوي', statusBarStyle: 'default' },
   // No indexing of kids' pages by search engines until launch.
@@ -26,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <ServiceWorkerRegister />
+        <SyncBridge />
       </body>
     </html>
   );
