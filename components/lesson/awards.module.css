@@ -128,3 +128,12 @@
 .lockedBadges img { block-size: 108px; inline-size: auto; }
 .lockedBadges li:not([data-earned]) { color: var(--tasawi-muted); }
 .lockedBadges li:not([data-earned]) img { filter: grayscale(1); opacity: 0.45; }
+
+/* Issued certificate (board Cert-B): printed name, id and QR; scaled to the container in the parents' area. */
+.certNameIssued { border-block-end: 0; min-inline-size: 0; }
+.certVerify { display: flex; align-items: center; gap: calc(14 * var(--u)); }
+.certVerify img { inline-size: calc(116 * var(--u)); block-size: calc(116 * var(--u)); box-sizing: border-box; padding: calc(6 * var(--u)); background: #fff; border: calc(1.5 * var(--u)) solid var(--tasawi-border); border-radius: calc(12 * var(--u)); }
+.certVerify div { display: flex; flex-direction: column; gap: calc(3 * var(--u)); font: 500 calc(13 * var(--u))/1.5 var(--font-ar); color: var(--tasawi-muted); }
+.certVerify b { font: 700 calc(16 * var(--u)) monospace; color: var(--tasawi-deep); }
+.certScaled { container-type: inline-size; inline-size: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(36, 15, 96, 0.14); }
+.certScaled > * { --u: calc(100cqw / 1280); }

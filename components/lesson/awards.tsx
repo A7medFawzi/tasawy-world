@@ -6,13 +6,16 @@ import type { Level, Unit } from '@/lib/content-types';
 import { getLevel, getUnitsForLevel } from '@/lib/content';
 import { toArabicDigits } from '@/lib/arabic';
 import { completedLessonIds, loadProgress } from '@/engine/progress';
+import { uiText } from '@/lib/ui-texts';
+import { certificateDate } from '@/lib/certificate-date';
 import styles from './awards.module.css';
 
 /*
  * Unit badge sheets (boards Badge-U1…U4, A4 portrait) and the level certificate (board Cert-B,
  * A4 landscape): activities.md §3. Both print with the browser's own dialog, from this device only;
  * nothing is sent. Guest mode has no name and no server record, so the name line stays empty (to be
- * written by hand), and the certificate has no ID or QR code: those come with accounts (step 5).
+ * written by hand), and the certificate has no ID or QR code. A verified certificate (parents' area and
+ * verification page) is passed in as `issued`: the server's record, with the printed name, id and QR code.
  */
 
 const LEVEL_NAMES: Record<number, string> = { 1: 'المستوى الأول' };
@@ -38,7 +41,7 @@ function earnedUnits(units: Unit[], also?: string): Set<string> {
  * «afterprint»: iPhone Safari fires that event, or never fires it, before the preview is made, which
  * made the second tap print the slide itself instead of the sheet. It goes away when the slide does.
  */
-function usePrint(kind: 'badge' | 'certificate') {
+export function usePrint(kind: 'badge' | 'certificate') {
   const [mounted, setMounted] = useState(false);
   const [taps, setTaps] = useState(0);
   useEffect(() => {
@@ -185,8 +188,11 @@ function Seal() {
   );
 }
 
+/** A certificate issued and signed by the server. */
+export interface IssuedCertificate { id: string; name: string; issuedAt: string }
+
 /** The certificate face, 1280 × 905 design px; `--u` (one design px) is set by the container. */
-export function CertificateFace({ unit }: { unit: Unit }) {
+export function CertificateFace({ unit, issued }: { unit: Unit; issued?: IssuedCertificate }) {
   const { level, units } = levelOf(unit);
   const texts = CERT_TEXTS[level.level]!;
   return (
@@ -220,9 +226,15 @@ export function CertificateFace({ unit }: { unit: Unit }) {
         <span className={styles.certRule} />
         <div className={styles.certMiddle}>
           <span className={styles.certIntro}>تفخر منصّة عالم تساوي بأن تمنح هذه الشهادة إلى</span>
-          {/* Guest mode (board Cert-Guest): no name is collected; the line is left to be written by hand. */}
-          <b className={styles.certName} />
-          <small className={styles.certNameHint}>اكتب اسم الطفل هنا</small>
+          {issued ? (
+            <b className={`${styles.certName} ${styles.certNameIssued}`}>{issued.name}</b>
+          ) : (
+            <>
+              {/* Guest mode (board Cert-Guest): no name is collected; the line is left to be written by hand. */}
+              <b className={styles.certName} />
+              <small className={styles.certNameHint}>اكتب اسم الطفل هنا</small>
+            </>
+          )}
           <p className={styles.certReason}>{texts.reason}</p>
           <div className={styles.certTag}>
             <span aria-hidden="true">★</span>
@@ -230,14 +242,28 @@ export function CertificateFace({ unit }: { unit: Unit }) {
           </div>
         </div>
         <div className={styles.certFoot}>
+          {issued ? (
+            <div className={styles.certVerify}>
+              {/* the QR code is drawn by our own server (/verify/<id>/qr) */}
+              <img src={`/verify/${issued.id}/qr`} alt="" />
+              <div>
+                <span>{uiText('Cert-B', 'رقم')}</span>
+                <b dir="ltr">{issued.id}</b>
+                <span>{uiText('Cert-B', 'امسح')}<br />{uiText('Cert-B', 'امسح سطر ثان')}</span>
+              </div>
+            </div>
+          ) : (
+            <>
           {/* Guest memento (board Cert-Guest): no certificate ID or QR code, only this note. Parent-facing wording, to be reviewed. */}
           <p className={styles.certMemento}>
             <b>شهادة تذكارية</b>
             <br />
             للحصول على شهادة موثّقة برمز تحقّق، أنشئوا حسابًا عائليًا.
           </p>
+            </>
+          )}
           <div className={styles.certDate}>
-            <b>{today()}</b>
+            <b>{issued ? certificateDate(issued.issuedAt) : today()}</b>
             <span />
             <small>تاريخ الإتمام</small>
           </div>
@@ -245,6 +271,39 @@ export function CertificateFace({ unit }: { unit: Unit }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const firstUnit = (level: number) => getUnitsForLevel(getLevel(level)!)[0]!;
+
+/** An issued certificate scaled to its container's width (parents' area and verification page). */
+export function IssuedCertificatePreview({ level, issued }: { level: number; issued: IssuedCertificate }) {
+  return (
+    <div className={styles.certScaled} role="img" aria-label={`${uiText('Cert-B', 'رقم')} ${issued.id}`}>
+      <CertificateFace unit={firstUnit(level)} issued={issued} />
+    </div>
+  );
+}
+
+/**
+ * The parent's «print» and «save as PDF» buttons: both open the browser's print dialog for the issued certificate
+ * alone, A4 landscape (one sheet in the page, shared by the two buttons).
+ */
+export function PrintIssuedButtons({ level, issued, buttons }: { level: number; issued: IssuedCertificate; buttons: { label: string; className?: string }[] }) {
+  const [printing, print] = usePrint('certificate');
+  return (
+    <>
+      {buttons.map((b) => (
+        <button key={b.label} type="button" className={b.className} onClick={print}>{b.label}</button>
+      ))}
+      {printing &&
+        createPortal(
+          <div className={styles.certSheet} data-testid="print-certificate" aria-hidden="true">
+            <CertificateFace unit={firstUnit(level)} issued={issued} />
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 

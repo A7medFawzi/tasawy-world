@@ -12,6 +12,8 @@ import { getSupabase } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import { Dialog, PasswordConfirm } from './Dialog';
 import { PinDialog } from './PinDialog';
+import { IssuedCertificatePreview, PrintIssuedButtons, type IssuedCertificate } from '@/components/lesson/awards';
+import { certificateDate } from '@/lib/certificate-date';
 import { ar, arDate, arDigits, badgesOf, closeGate, currentUnit, daysAgo, LEVEL_LESSONS, UNITS, type Child, type Family } from './data';
 import type { View } from './ParentsApp';
 import sheet from '@/components/Sync/Sync.module.css';
@@ -210,6 +212,24 @@ export function Certificates({ go, reload, child }: Props & { child: Child }) {
     return () => { alive = false; };
   }, [child.id]);
   const earned = new Set(badgesOf(child).map((u) => u.id));
+  // every lesson done: ask the server for the certificate (it checks again and issues it once)
+  const complete = LEVEL_LESSONS.every((id) => child.completed.has(id));
+  const [cert, setCert] = useState<IssuedCertificate | 'failed' | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setCert(null);
+    if (!complete) return;
+    void (async () => {
+      try {
+        const sb = await getSupabase();
+        const { data, error } = await sb.rpc('issue_certificate', { p_child: child.id, p_level: 1 });
+        if (error) throw error;
+        const d = data as { id: string; name: string; issued_at: string };
+        if (alive) setCert({ id: d.id, name: d.name, issuedAt: d.issued_at });
+      } catch { if (alive) setCert('failed'); }
+    })();
+    return () => { alive = false; };
+  }, [child.id, complete]);
   return (
     <>
       <Crumbs child={child} go={go} last={t(K, 'عنوان')} />
@@ -225,10 +245,10 @@ export function Certificates({ go, reload, child }: Props & { child: Child }) {
             </figure>
           ))}
         </div>
-        {/* The certificate itself, its QR code and the download / share buttons need server-signed records and a
-            verification page, which are not built yet. */}
         <p className={styles.muted}>{t(K, 'المستوى الثاني')}</p>
       </section>
+      {cert === 'failed' && <p role="alert" className={styles.error}>TODO(content)</p>}
+      {cert && cert !== 'failed' && <CertificateCard cert={cert} />}
       <section className={styles.card}>
         <div className={styles.switch}><span><b>{t(K, 'الاسم')}</b><small>{certName}</small></span></div>
         <label className={styles.switch}>
@@ -240,6 +260,35 @@ export function Certificates({ go, reload, child }: Props & { child: Child }) {
         <p className={styles.muted}>{t(K, 'كيف سطر')}</p>
       </section>
     </>
+  );
+}
+
+/** The issued certificate with the parent's own print, save and share actions (board Parents-5). Kids get none. */
+function CertificateCard({ cert }: { cert: IssuedCertificate }) {
+  const [copied, setCopied] = useState(false);
+  const link = () => `${window.location.origin}/verify/${cert.id}`;
+  const share = async () => {
+    // the device's own share sheet; without one, the link is copied
+    if (typeof navigator.share === 'function') await navigator.share({ url: link() }).catch(() => {});
+    else await copy();
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(link()); setCopied(true); } catch { setCopied(false); } };
+  return (
+    <section className={styles.card}>
+      <IssuedCertificatePreview level={1} issued={cert} />
+      <ul className={styles.list}>
+        <li><b>{uiText('Cert-B', 'رقم')}:</b> <bdi dir="ltr">{cert.id}</bdi></li>
+        <li><b>{t(K, 'صدرت')}:</b> {certificateDate(cert.issuedAt)}</li>
+      </ul>
+      <h2>{t(K, 'فرحة')}</h2>
+      <p className={styles.muted}>{t(K, 'فرحة سطر')}</p>
+      <div className={styles.row} style={{ justifyContent: 'flex-start' }}>
+        <PrintIssuedButtons level={1} issued={cert} buttons={[{ label: t(K, 'طباعة'), className: styles.primary }, { label: t(K, 'PDF'), className: styles.outline }]} />
+        <button type="button" className={styles.outline} onClick={share}>{t(K, 'مشاركة')}</button>
+        <button type="button" className={styles.outline} onClick={copy}>{copied ? `✓ ${t(K, 'رابط')}` : t(K, 'رابط')}</button>
+      </div>
+      <p className={styles.muted}>{t(K, 'مشاركة سطر')}</p>
+    </section>
   );
 }
 
