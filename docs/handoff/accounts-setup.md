@@ -32,3 +32,8 @@ The service-role key is not used by the app. Never put it in an env var that sta
 - Vault secret `tasawy_enc_key` was created with a random value that was **not saved anywhere else**. Fine for dev; for production decide where the key is backed up before any real data exists.
 - Auth: **Confirm email is on**, minimum password length raised from 6 to 8 (matches the sign-up copy). Site URL is still `http://localhost:3000`: add your preview URL to Redirect URLs before testing the e-mail links.
 - A local `.env.local` (git-ignored) holds the project URL and the anon key for local runs.
+
+## Certificates (22 Dec 2026)
+- **Signing key:** `select vault.create_secret('<a long random value, 32+ characters>', 'tasawy_sign_key');` Done on the dev project with a random value that was not saved elsewhere. **In production, back it up:** if it is lost or changed, every issued certificate stops verifying.
+- **`SITE_URL`** (server environment variable, not public): the address printed inside the QR code. Set `https://tasawy.org` in production **before** the first certificate is printed.
+- The verification page (`/verify/<id>`) needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`; it works even if sign-up is switched off again.

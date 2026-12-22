@@ -46,7 +46,7 @@ npm run import-lessons
 Every pull request gets a preview link from Vercel (see the PR's checks). Rules for this project:
 - Keep **Web Analytics** and **Speed Insights** off, and the **Vercel Toolbar** off for previews (CLAUDE.md §3: no trackers or third-party scripts). Our CSP blocks third-party scripts anyway.
 - Keep **Deployment Protection** on, so previews open only for signed-in team members until the security review (CLAUDE.md §3 rule 11).
-- The app runs in guest mode only and stores nothing on a server.
+- By default the app runs in guest mode only and stores nothing on a server. Accounts open only when `NEXT_PUBLIC_SIGNUP_ENABLED=true` (see `docs/handoff/accounts-setup.md`): never on the public deployment before the security and legal reviews.
 
 ## Checks
 

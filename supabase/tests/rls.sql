@@ -3,6 +3,7 @@
 -- Every line of output must read "PASS"; any "FAIL" makes the script exit with an error.
 \o /dev/null
 set app.enc_key = 'test-only-key-0123456789abcdefghij';
+set app.sign_key = 'test-only-signing-key-0123456789abcdefghij';
 create schema tst;
 create table tst.results(name text, ok boolean);
 grant all on tst.results to authenticated, anon;
@@ -81,7 +82,7 @@ select tst.expect('parent code locks after 5 wrong', (select max((public.verify_
 reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;
 select tst.expect('anon reads no child', tst.fails('select 1 from public.child_profiles'));
 select tst.expect('anon cannot call any public function', not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')));
+  where n.nspname = 'public' and p.proname <> 'verify_certificate' and has_function_privilege('anon', p.oid, 'execute')));
 select tst.expect('anon cannot call functions', tst.fails($q$select public.verify_parent_code('1234')$q$));
 select tst.expect('anon cannot read schools', tst.fails('select 1 from public.schools'));
 reset role;
@@ -89,6 +90,28 @@ reset role;
 select tst.expect('cert name is ciphertext', (select position('ليلى'::bytea in cert_name_enc) = 0 and cert_name_enc is not null from public.child_profiles where display_name = 'لولو'));
 select tst.expect('pin hash is bcrypt', (select bool_and(pin_hash like '$2a$10$%') from public.child_profiles));
 select tst.expect('whatsapp is ciphertext', (select position('0000'::bytea in whatsapp_enc) = 0 and whatsapp_enc is not null from public.parent_settings where whatsapp_opt_in));
+-- certificates: only when the level is complete, only for the own family, signed, and publicly verifiable
+set role authenticated; select tst.as_user('00000000-0000-0000-0000-00000000000a');
+select tst.expect('no certificate before the level is complete', tst.fails(format($q$select public.issue_certificate('%s',1)$q$, :'kid')));
+reset role;
+insert into public.progress (profile_id, lesson_id, status, stars) select :'kid', x, 'completed', 1 from unnest(private.level_lessons(1)) x
+  on conflict (profile_id, lesson_id) do update set status = 'completed';
+set role authenticated; select tst.as_user('00000000-0000-0000-0000-00000000000b');
+select tst.expect('B cannot issue a certificate for A child', tst.fails(format($q$select public.issue_certificate('%s',1)$q$, :'kid')));
+select tst.as_user('00000000-0000-0000-0000-00000000000a');
+select public.issue_certificate(:'kid', 1) ->> 'id' as cert \gset
+select tst.expect('certificate id has the expected shape', :'cert' ~ '^TSW-L1-[2-9A-Z]{4}-[2-9A-Z]{4}$');
+select tst.expect('issuing again returns the same certificate', public.issue_certificate(:'kid', 1) ->> 'id' = :'cert');
+select tst.expect('signature is not readable', tst.fails('select signature from public.certificates'));
+reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;
+select tst.expect('anyone verifies: valid with the certificate name', public.verify_certificate(lower(:'cert')) ->> 'name' = 'ليلى تجريبية' and (public.verify_certificate(:'cert') ->> 'valid')::boolean);
+select tst.expect('an unknown id is not found', not (public.verify_certificate('TSW-L1-AAAA-AAAA') ->> 'valid')::boolean);
+select tst.expect('verification shows only validity, id, level, date and name', (select array_agg(k order by k) from jsonb_object_keys(public.verify_certificate(:'cert')) k) = array['id','issued_at','level','name','valid']);
+reset role; update public.child_profiles set cert_name_on_verify = false where id = :'kid';
+select tst.expect('a hidden name is not returned', public.verify_certificate(:'cert') ->> 'name' is null and (public.verify_certificate(:'cert') ->> 'valid')::boolean);
+update public.certificates set issued_at = issued_at - interval '1 day' where id = :'cert';
+select tst.expect('an altered record no longer verifies', not (public.verify_certificate(:'cert') ->> 'valid')::boolean);
+update public.certificates set issued_at = issued_at + interval '1 day' where id = :'cert';
 -- deleting the auth user removes the whole family
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select tst.expect('deleting the account removes the family and its children', (select count(*) = 0 from public.families where id not in (select family_id from public.parents)) and (select count(*) = 1 from public.child_profiles));

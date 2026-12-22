@@ -97,3 +97,15 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
   4. **Texts:** copied from boards Parents-1..7 into «نصوص الشاشة»; «٣ شارات» / «منذ ٣ أيام» forms follow the board's pattern. The off-screen activities and the home page's weekly card stay TODO(content).
   5. «جرّبناه؟» is recorded for all children of the family (the board has no child picker).
 - **Not built:** consent receipt and weekly / level emails (production email provider waits for the legal review), break reminder behaviour in lessons, admin queue for new schools, inactive-account deletion job.
+
+## Founder decisions, 22 Dec 2026
+- The parents' gate keeps the account password (board Parents-1); the arithmetic question and parent code are not built. The designer will update `activities.md` and `decisions-log.md`.
+- Left out for now: read-aloud and sound-effects switches, age-band switch, edit buttons (no boards yet). «جرّبناه؟» per family is fine.
+- The data download now asks for the password too (same 5-minute window as deletion).
+- **Next, after the parents' area is merged:** the certificate. QR library approved (pinned version, generated on the server, no network calls), record signed on the server with HMAC; list the library and its licence in that PR.
+
+## Level 1 certificate with QR (22 Dec 2026)
+- **Done:** `issue_certificate` (only when all 18 lessons are complete on the server; one per child and level; id `TSW-L1-XXXX-XXXX`; signed with HMAC-SHA256; printed name encrypted) and `verify_certificate` (public). QR drawn on our server with `qrcode-generator` 2.0.4 (MIT, no dependencies). Parents' certificates page: preview, print, «تنزيل PDF» (the print dialog), share the link, copy the link. Verification pages `/verify/<id>` and `/verify` (boards Verify-1..3).
+- **Not built:** «تنزيل صورة» (needs an image-rendering library: ask first) and «تعديل» of the certificate name (no board). The kid's screen is unchanged (memento with a blank name line; no share button).
+- **Note:** a certificate keeps the name as printed when it was issued.
+- **Checked against the dev project** (real browser): issue, one-page PDF, public verification, unknown id, hidden name (name not in the page), no third-party requests. `rls.sql` now has 54 checks. Scanning the QR with a real phone and printing from an iPhone are **not** tested.
