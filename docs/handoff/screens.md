@@ -504,3 +504,20 @@ _Draft. Same template as 5.1 and 5.2. The glowing shapes on the floor are drawn 
 | 17 | `L53-17` | 9 — الختام | DRAFT |
 
 Notes: the «كرّر» block is a C-shaped orange control block (nestable). Pen blocks (ضع القلم، ارفع القلم، امسح الرسم) are light green. The three challenge hints and the quiz-7 «أسرع دائماً» feedback were missing from the script; the founder approved wording written by Claude, and it was added to the Level 2 scripts doc.
+
+## الدرس ٥.٤: الشروط — `lesson-5-4` (added 22 Dec 2026)
+_Draft. Same template as 5.1–5.3. New founder art: fruit tree, wicker basket, apple, orange, pear, two stones. The tree glow and sparkles are drawn in code over `bg_l2_stage2_lit`._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L54-01` | 1 — قصة الافتتاح: لعبة قطف الفاكهة | DRAFT |
+| 2 | `L54-02` | 2 — الشرح: «إذا» والمساران (نعم / لا) | DRAFT |
+| 3 | `L54-03` | 3 — الشرح: بلوكات الاستشعار | DRAFT |
+| 4–6 | `L54-04`…`06` | 4 — الارتداد عن الحافة: المهمة / تلميح / النجاح | DRAFT |
+| 7–9 | `L54-07`…`09` | 5 — لعبة القطف: المهمة / تلميح / النجاح (تضيء الشجرة) | DRAFT |
+| 10–12 | `L54-10`…`12` | 6 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 13–15 | `L54-13`…`15` | 7 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 16 | `L54-16` | 8 — نشاط بلا شاشة | DRAFT |
+| 17 | `L54-17` | 9 — الختام | DRAFT |
+
+Notes: the «إذا» block is a nestable C-shaped orange block with a sky-blue hexagonal condition slot and a «وإلا» arm. The «هل تلمس [الحجر]؟» block and the slide-5 hint were added by Claude with the founder's approval and written into the Level 2 scripts doc.

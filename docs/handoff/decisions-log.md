@@ -161,3 +161,7 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 ### Lesson 5.3 boards (22 Dec 2026)
 - 21 boards (`L53-01`…`21`). Floor shapes (square, triangle, star, flower) and the glowing pen line are drawn in code; no new art.
 - Text added to the scripts doc with the founder's approval: challenge hints (triangle: «كم ضلعاً للمثلث؟ كرّر بعددها، واستدر 120 درجة.»; star: «عدّ رؤوس النجمة، وكرّر بعددها، واستدر 144 درجة.»; flower: «ضع «كرّر» داخل «كرّر»: مربع صغير، ثم استدر 60 درجة. وكرّر ذلك 6 مرات.») and the quiz-7 feedback for «يجعل الكمبيوتر أسرع دائماً» («كرّر» يختصر كتابة البرنامج، لكنه لا يغيّر سرعة الكمبيوتر.).
+
+### Lesson 5.4 boards (22 Dec 2026)
+- 17 boards (`L54-01`…`17`). New founder art in `public/art/props/`: `prop_tree_fruit`, `prop_basket_wicker`, `prop_fruit_apple`, `prop_fruit_orange`, `prop_fruit_pear`, `prop_stone_round`, `prop_stone_flat` (baked ground shadows removed when cutting).
+- Added to the scripts doc with the founder's approval: slide-5 hint «ضع «إذا» داخل «كرّر دائماً». اسأل عن الفاكهة أولاً، وفي «وإلا» اسأل عن الحجر.» and the sensing block «هل تلمس [الحجر]؟».
