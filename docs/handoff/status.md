@@ -109,3 +109,9 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - **Not built:** «تنزيل صورة» (needs an image-rendering library: ask first) and «تعديل» of the certificate name (no board). The kid's screen is unchanged (memento with a blank name line; no share button).
 - **Note:** a certificate keeps the name as printed when it was issued.
 - **Checked against the dev project** (real browser): issue, one-page PDF, public verification, unknown id, hidden name (name not in the page), no third-party requests. `rls.sql` now has 54 checks. Scanning the QR with a real phone and printing from an iPhone are **not** tested.
+
+## Preview testing of accounts (22 Dec 2026)
+- Vercel: `NEXT_PUBLIC_SIGNUP_ENABLED`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key) are set for **Preview only**. The sign-up switch must **never** be set for Production before the security and legal reviews.
+- Dev Supabase project: **«Confirm email» is switched off** for preview testing with fake addresses. **Switch it back on before launch.**
+- The Supabase integration in Vercel also added `POSTGRES_*` (and possibly secret keys) for Production. The app needs none of them: remove them before launch.
+- «تعديل الاسم على الشهادة» stays on the not-built list: the designer will draw its board.
