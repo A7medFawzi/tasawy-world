@@ -95,11 +95,13 @@ export function SignupFlow() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
   const [country, setCountry] = useState('');
   const [attempted, setAttempted] = useState(false);
   const [emailTaken, setEmailTaken] = useState(false);
   const [city, setCity] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [dialPick, setDialPick] = useState<string | null>(null); // null: follows the chosen country
   const [waOptIn, setWaOptIn] = useState(false);
   // step 2
   const [c18, setC18] = useState(false);
@@ -180,13 +182,21 @@ export function SignupFlow() {
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const pwOk = password.length >= 8 && /[0-9٠-٩]/.test(password);
-  const waOk = !waOptIn || /^\+?[0-9 ]{7,20}$/.test(whatsapp.trim());
+  const countries = texts_options(B1, 'خيار البلد');
+  const dialCodes = texts_options(B1, 'كود البلد'); // same order as the countries
+  const dial = dialPick ?? dialCodes[Math.max(0, countries.indexOf(country))]!;
+  // the number as saved: country code + local number (Arabic digits accepted, the leading zero dropped)
+  const localNumber = whatsapp.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[\s()-]/g, '').replace(/^0+/, '');
+  const fullWhatsapp = `${dial} ${localNumber}`;
+  const waOk = !waOptIn || /^[0-9]{6,14}$/.test(localNumber);
+  const pw2Ok = password2 === password;
   const errName = attempted && fullName.trim().length < 2 ? t(BE, 'خطأ الاسم') : undefined;
   const errEmail = emailTaken ? t(BE, 'خطأ البريد (مسجّل من قبل)') : attempted && !emailOk ? t(BE, 'خطأ البريد (غير صحيح، لم يُرسم)') : undefined;
   const errPw = attempted && !pwOk ? t(BE, 'خطأ كلمة المرور') : undefined;
+  const errPw2 = attempted && pwOk && !pw2Ok ? t('A-Reset-Error', 'رسالة خطأ') : undefined;
   const errCountry = attempted && !country ? t(BE, 'خطأ البلد') : undefined;
   const errWa = attempted && !waOk ? t(BE, 'خطأ واتساب') : undefined;
-  const step1Ok = fullName.trim().length >= 2 && emailOk && pwOk && !!country && waOk;
+  const step1Ok = fullName.trim().length >= 2 && emailOk && pwOk && pw2Ok && !!country && waOk;
   const step2Ok = c18 && cPrivacy && cCert;
   const step3Ok = childName.trim().length >= 1 && age !== null && grade !== null && (!diffCert || certName.trim().length >= 2);
   const pinOk = pinType === 'pictures' ? pics.length === 3 : digits.length === 4;
@@ -214,7 +224,7 @@ export function SignupFlow() {
       if (!data.session) { setAwaitingEmail(true); return; } // e-mail confirmation is on: the link brings the parent back here
       const { error: e2 } = await sb.rpc('create_family_account', {
         p_full_name: fullName.trim(), p_country: country, p_city: city.trim() || null,
-        p_whatsapp: waOptIn ? whatsapp.trim() : null, p_whatsapp_opt_in: waOptIn,
+        p_whatsapp: waOptIn ? fullWhatsapp : null, p_whatsapp_opt_in: waOptIn,
       });
       if (e2) throw e2;
       accountCountry.current = country;
@@ -321,6 +331,9 @@ export function SignupFlow() {
                 <Field label={t(B1, 'عنوان حقل كلمة المرور')} hint={t(B1, 'تلميح كلمة المرور')} error={errPw}>
                   <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
                 </Field>
+                <Field label={t('A-Reset', 'حقل', 1)} error={errPw2}>
+                  <input className={styles.input} aria-invalid={!!errPw2} type="password" dir="ltr" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
+                </Field>
                 <Field label={t(B1, 'عنوان حقل البلد')} error={errCountry}>
                   <select className={styles.input} aria-invalid={!!errCountry} value={country} onChange={(e) => setCountry(e.target.value)} required>
                     <option value="">{t(BE, 'نص حقل البلد قبل الاختيار')}</option>
@@ -331,7 +344,12 @@ export function SignupFlow() {
                   <input className={styles.input} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level1" maxLength={80} />
                 </Field>
                 <Field label={t(B1, 'عنوان حقل واتساب')} optional error={errWa}>
-                  <input className={styles.input} aria-invalid={!!errWa} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel" inputMode="tel" />
+                  <span className={styles.phone}>
+                    <select className={styles.input} aria-label={t(B1, 'وصف خانة كود الدولة (صوتي)')} value={dial} onChange={(e) => setDialPick(e.target.value)}>
+                      {countries.map((c, i) => <option key={c} value={dialCodes[i]}>{`${dialCodes[i]} ${c}`}</option>)}
+                    </select>
+                    <input className={styles.input} aria-label={t(B1, 'عنوان حقل واتساب')} aria-invalid={!!errWa} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel-national" inputMode="tel" />
+                  </span>
                 </Field>
               </div>
               <label className={styles.checkRow}>

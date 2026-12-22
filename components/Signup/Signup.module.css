@@ -23,6 +23,10 @@
 .input { inline-size: 100%; box-sizing: border-box; block-size: 50px; border: 2px solid var(--tasawi-border); border-radius: 14px; padding: 0 14px; background: #fff; font: 500 16px var(--font-ar); color: var(--tasawi-deep); }
 .input:focus-visible { outline: 3px solid var(--tasawi-purple); outline-offset: 2px; border-color: var(--tasawi-purple); }
 .input[dir='ltr'] { text-align: right; }
+.phone { display: flex; direction: ltr; gap: 8px; }
+.phone select { inline-size: 54%; flex: none; direction: rtl; padding-inline: 8px; font-size: 15px; }
+.phone input { flex: 1; min-inline-size: 0; }
+.phone input[dir='ltr'] { text-align: left; }
 .fieldError { display: flex; align-items: center; gap: 6px; margin-block-start: 6px; font: 700 13px/1.6 var(--font-ar); color: var(--feedback-retry-text); }
 .input[aria-invalid='true'] { border-color: var(--feedback-retry); background: var(--feedback-retry-bg); }
 .hint { display: block; margin-block-start: 6px; font: 500 13px/1.6 var(--font-ar); color: var(--tasawi-muted); }

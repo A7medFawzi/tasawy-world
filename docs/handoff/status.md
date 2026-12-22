@@ -115,3 +115,9 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - Dev Supabase project: **«Confirm email» is switched off** for preview testing with fake addresses. **Switch it back on before launch.**
 - The Supabase integration in Vercel also added `POSTGRES_*` (and possibly secret keys) for Production. The app needs none of them: remove them before launch.
 - «تعديل الاسم على الشهادة» stays on the not-built list: the designer will draw its board.
+
+## Founder feedback on the preview, 22 Dec 2026 (sign-up step 1)
+- New platform description (sign-up welcome panel, verification page, page description).
+- Second password field («أعد كتابة كلمة المرور»).
+- All 22 Arab countries, and a country-code list beside the WhatsApp number (follows the chosen country; saved as «+code number»).
+- **For the designer:** the boards `Signup-1-Account` / `M-Signup-1-Account` do not show the second password field or the country code yet.

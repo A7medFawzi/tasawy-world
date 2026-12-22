@@ -13,7 +13,7 @@ const touchIcon = `data:image/png;base64,${fs.readFileSync(path.join(process.cwd
 
 export const metadata: Metadata = {
   title: 'عالم تَسَاوِي',
-  description: 'منصة تَسَاوِي المجانية لتعليم الأطفال من ٦ إلى ١٢ سنة.',
+  description: 'مغامرة كبيرة مع ساوي وأصدقائه! يكتشف طفلك أسرار الكمبيوتر، ويبرمج ألعابه الخاصة، ويفهم الذكاء الاصطناعي، ويكبر واعيًا بالتكنولوجيا لا مجرد مستخدم لها.',
   icons: { icon: '/art/brand/logomark.webp', apple: touchIcon },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'عالم تساوي', statusBarStyle: 'default' },
