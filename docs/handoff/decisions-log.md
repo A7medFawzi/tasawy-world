@@ -183,3 +183,4 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - Screen-free slides: Adam (`adam_point`) is mirrored so he points toward the content, not away from it.
 - 5.5 stage: the score and lives monitors sit in a free strip at the top of the stage; the props are scaled to 84% from the ground line so nothing sits under them.
 
+- 23 Dec: زر «اسمع مرة أخرى» في سلايدات الأسئلة (5.1–5.5) صار معلّقاً على حافة لوحة السؤال (السفلية اليسرى) كما في الوحدة الأولى، وساوي واقف بجسمه كاملاً بدون الزر فوق رأسه.
