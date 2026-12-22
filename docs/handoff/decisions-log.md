@@ -165,3 +165,7 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 ### Lesson 5.4 boards (22 Dec 2026)
 - 17 boards (`L54-01`…`17`). New founder art in `public/art/props/`: `prop_tree_fruit`, `prop_basket_wicker`, `prop_fruit_apple`, `prop_fruit_orange`, `prop_fruit_pear`, `prop_stone_round`, `prop_stone_flat` (baked ground shadows removed when cutting).
 - Added to the scripts doc with the founder's approval: slide-5 hint «ضع «إذا» داخل «كرّر دائماً». اسأل عن الفاكهة أولاً، وفي «وإلا» اسأل عن الحجر.» and the sensing block «هل تلمس [الحجر]؟».
+
+### Lesson 5.5 boards (22 Dec 2026)
+- 16 boards (`L55-01`…`16`). New founder art in `public/art/props/`: `prop_box_empty`, `prop_bag_cloth` (baked ground shadows removed). The box label and number, and the bag label, are drawn in code. `adam_count_fingers` is used in the opening scene.
+- No text was added: the script for 5.5 was complete.

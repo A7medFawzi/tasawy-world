@@ -521,3 +521,19 @@ _Draft. Same template as 5.1–5.3. New founder art: fruit tree, wicker basket, 
 | 17 | `L54-17` | 9 — الختام | DRAFT |
 
 Notes: the «إذا» block is a nestable C-shaped orange block with a sky-blue hexagonal condition slot and a «وإلا» arm. The «هل تلمس [الحجر]؟» block and the slide-5 hint were added by Claude with the founder's approval and written into the Level 2 scripts doc.
+
+## الدرس ٥.٥: المتغيرات — `lesson-5-5` (added 22 Dec 2026)
+_Draft. Same template as 5.1–5.4. New founder art: empty wooden box (the variable) and cloth bag (screen-free activity). Score and lives monitors are drawn in code over the fruit-game stage._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L55-01` | 1 — قصة الافتتاح: آدم ينسى العدد | DRAFT |
+| 2 | `L55-02` | 2 — الشرح: المتغير صندوق له اسم (0 ← 1 ← 2 ← 3) | DRAFT |
+| 3–6 | `L55-03`…`06` | 3 — عدّاد النقاط: المهمة / تلميح ١ / تلميح ٢ / النجاح | DRAFT |
+| 7–8 | `L55-07`, `08` | 4 — تحدٍّ إضافي: متغير الحياة / الحل | DRAFT |
+| 9–11 | `L55-09`…`11` | 5 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 12–14 | `L55-12`…`14` | 6 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 15 | `L55-15` | 7 — نشاط بلا شاشة: كيس النقاط | DRAFT |
+| 16 | `L55-16` | 8 — الختام | DRAFT |
+
+Notes: variable blocks are dark orange (`#D9480F`). The script has no success text for the lives challenge, and «التالي» is enabled from the start (the challenge is optional). Numbers in the game and the box use Western digits as written in the script.
