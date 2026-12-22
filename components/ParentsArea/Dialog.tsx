@@ -30,8 +30,11 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   );
 }
 
-/** Confirm with the account password (boards D-DeleteChild and D-DeleteAccount): a fresh sign-in, then `run`. */
-export function PasswordConfirm({ board, title, email, run, onClose }: { board: 'D-DeleteChild' | 'D-DeleteAccount'; title: string; email: string; run: () => Promise<void>; onClose: () => void }) {
+/**
+ * Confirm with the account password: a fresh sign-in, then `run` (the database checks that the sign-in is recent).
+ * Used for deleting a child or the account (boards D-DeleteChild, D-DeleteAccount) and for the data download.
+ */
+export function PasswordConfirm({ title, line, submit, danger = false, email, run, onClose }: { title: string; line: string; submit: string; danger?: boolean; email: string; run: () => Promise<void>; onClose: () => void }) {
   const [pw, setPw] = useState('');
   const [wrong, setWrong] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -49,16 +52,16 @@ export function PasswordConfirm({ board, title, email, run, onClose }: { board: 
   }
   return (
     <Dialog title={title} onClose={onClose}>
-      <p>{uiText(board, 'سطر')}</p>
+      <p>{line}</p>
       <form onSubmit={confirm} style={{ display: 'contents' }}>
         <label className={styles.field}>
-          <span>{uiText(board, 'حقل')}</span>
+          <span>{uiText('D-DeleteChild', 'حقل')}</span>
           <input type="password" dir="ltr" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus aria-invalid={wrong} />
         </label>
         {wrong && <p role="alert" className={styles.error}>{uiText('D-DeleteChild', 'خطأ كلمة المرور (لم يُرسم)')}</p>}
         {failed && <p role="alert" className={styles.error}>TODO(content)</p>}
-        <button type="submit" className={styles.dangerFill} aria-disabled={busy || !pw}>{uiText(board, 'زر')}</button>
-        <button type="button" className={sheet.secondary} onClick={onClose}>{uiText(board, 'زر ثانوي')}</button>
+        <button type="submit" className={danger ? styles.dangerFill : sheet.primary} aria-disabled={busy || !pw}>{submit}</button>
+        <button type="button" className={sheet.secondary} onClick={onClose}>{uiText('D-DeleteChild', 'زر ثانوي')}</button>
       </form>
     </Dialog>
   );

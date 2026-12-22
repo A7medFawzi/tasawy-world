@@ -186,7 +186,7 @@ export function ChildSettings({ family, reload, go, child }: Props & { child: Ch
       {dialog === 'pin' && <PinDialog child={{ id: child.id, name: child.display_name }} type={pinType} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); void reload(); }} />}
       {dialog === 'transfer' && <TransferSheet kids={family.children.map((k) => ({ id: k.id, name: k.display_name, avatar: k.avatar_id }))} defaultId={child.id} onClose={() => { setDialog(null); void reload(); }} />}
       {dialog === 'delete' && (
-        <PasswordConfirm board="D-DeleteChild" email={family.email} title={t('D-DeleteChild', 'عنوان (الاسم يتغيّر)').replace('لولو', () => child.display_name)}
+        <PasswordConfirm danger line={t('D-DeleteChild', 'سطر')} submit={t('D-DeleteChild', 'زر')} email={family.email} title={t('D-DeleteChild', 'عنوان (الاسم يتغيّر)').replace('لولو', () => child.display_name)}
           onClose={() => setDialog(null)}
           run={async () => {
             const sb = await getSupabase();
@@ -250,22 +250,25 @@ const CONSENT_LABEL: Record<string, () => string> = {
   certificate_name: () => t(K, 'الاسم'),
 };
 
-export function Privacy({ family, reload }: Props) {
+export function Privacy({ family }: Props) {
   const router = useRouter();
-  const { act, alert } = useAction(reload);
   const [confirming, setConfirming] = useState(false);
   const list = (where: string) => {
     const out: string[] = [];
     for (let i = 0; ; i++) { try { out.push(t(P, where, i)); } catch { return out; } }
   };
-  const download = () => act(async (sb) => {
+  const [exporting, setExporting] = useState(false);
+  // the database gives the file only after a password sign-in in the last 5 minutes
+  const download = async () => {
+    const sb = await getSupabase();
     const { data, error } = await sb.rpc('export_family');
-    if (error) return { error };
+    if (error) throw error;
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url; a.download = 'tasawy-family.json'; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+    setExporting(false);
+  };
   return (
     <>
       <Head title={t(P, 'عنوان')} line={t(P, 'سطر')} />
@@ -288,12 +291,12 @@ export function Privacy({ family, reload }: Props) {
       </section>
       <section className={styles.card}>
         <h2>{t(P, 'تحكم')}</h2>
-        <div className={styles.switch}><span><b>{t(P, 'تنزيل')}</b><small>{t(P, 'تنزيل سطر')}</small></span><button type="button" className={styles.outline} onClick={download}>{t(P, 'تنزيل زر')}</button></div>
+        <div className={styles.switch}><span><b>{t(P, 'تنزيل')}</b><small>{t(P, 'تنزيل سطر')}</small></span><button type="button" className={styles.outline} onClick={() => setExporting(true)}>{t(P, 'تنزيل زر')}</button></div>
         <div className={styles.switch}><span><b>{t(P, 'حذف')}</b><small>{t(P, 'حذف سطر')}</small></span><button type="button" className={styles.danger} onClick={() => setConfirming(true)}>{t(P, 'حذف زر')}</button></div>
-        {alert}
       </section>
+      {exporting && <PasswordConfirm title={t(P, 'تنزيل')} line={t(P, 'تنزيل سطر')} submit={t(P, 'تنزيل زر')} email={family.email} run={download} onClose={() => setExporting(false)} />}
       {confirming && (
-        <PasswordConfirm board="D-DeleteAccount" email={family.email} title={t('D-DeleteAccount', 'عنوان')} onClose={() => setConfirming(false)}
+        <PasswordConfirm danger line={t('D-DeleteAccount', 'سطر')} submit={t('D-DeleteAccount', 'زر')} email={family.email} title={t('D-DeleteAccount', 'عنوان')} onClose={() => setConfirming(false)}
           run={async () => {
             const sb = await getSupabase();
             const { error } = await sb.rpc('delete_my_account');

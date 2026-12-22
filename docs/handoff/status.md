@@ -97,3 +97,9 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
   4. **Texts:** copied from boards Parents-1..7 into «نصوص الشاشة»; «٣ شارات» / «منذ ٣ أيام» forms follow the board's pattern. The off-screen activities and the home page's weekly card stay TODO(content).
   5. «جرّبناه؟» is recorded for all children of the family (the board has no child picker).
 - **Not built:** consent receipt and weekly / level emails (production email provider waits for the legal review), break reminder behaviour in lessons, admin queue for new schools, inactive-account deletion job.
+
+## Founder decisions, 22 Dec 2026
+- The parents' gate keeps the account password (board Parents-1); the arithmetic question and parent code are not built. The designer will update `activities.md` and `decisions-log.md`.
+- Left out for now: read-aloud and sound-effects switches, age-band switch, edit buttons (no boards yet). «جرّبناه؟» per family is fine.
+- The data download now asks for the password too (same 5-minute window as deletion).
+- **Next, after the parents' area is merged:** the certificate. QR library approved (pinned version, generated on the server, no network calls), record signed on the server with HMAC; list the library and its licence in that PR.
