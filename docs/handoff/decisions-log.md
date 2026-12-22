@@ -153,3 +153,7 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - Founder-made backgrounds: `bg_l2_celebrate` (closing), `bg_l2_soft` (all explain, question, off-screen and editor slides), `bg_l2_stage2_lit/dark` (neutral block-editor stage for lessons 5.2 onward; 5.1 keeps the swing stage).
 - New Sawi poses: `sawi_hold_block` (explain), `sawi_point_editor` (points to the panel side), `sawi_think_screen` (ready for Unit 6).
 - Slide 3 shows a miniature of the real editor scaled to fill the panel.
+
+### Lesson 5.2 boards (22 Dec 2026)
+- 16 boards (`L52-01`…`12`, `L52-M1`…`M4`). New founder art: `prop_lamp_off` / `prop_lamp_on` (shared silhouette; the glow is drawn in code).
+- Maze task text chosen by the founder: «المدينة مظلمة! وصّل ساوي إلى المصباح وأشعل النور.» (added to the scripts doc).

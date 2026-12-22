@@ -464,3 +464,24 @@ _Block-editor direction for Level 2, draft: waiting for the founder's reaction b
 | 16 | `L51-S10` | 9 — الختام: تضيء المدينة | DRAFT |
 
 Notes (22 Dec): `L51-S01`…`S10` complete the lesson. Slides 4–5 are `L51-04`…`05c`. Backgrounds: `bg_l2_soft` for explain, question, off-screen and editor slides; `bg_l2_gate_dark` for slide 1; `bg_l2_celebrate` for the closing. The closing card text is taken from Sawi's script line (title and subtitle), with the same star chip and buttons as L11-10.
+
+
+## الدرس ٥.٢: التتابع — `lesson-5-2` (added 22 Dec 2026)
+_Draft. Same template as 5.1. Backgrounds: `bg_l2_stage2_lit` (fountain scene), `bg_l2_soft`, `bg_l2_celebrate`._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L52-01` | 1 — قصة الافتتاح: النافورة تقول «انتهى العرض!» | DRAFT |
+| 2 | `L52-02` | 2 — الشرح: برنامجان بترتيبين مختلفين | DRAFT |
+| 3 | `L52-03` | 3 — أصلح النافورة: ترتيب خاطئ | DRAFT |
+| 4 | `L52-04` | 3ب — أصلح النافورة: النجاح | DRAFT |
+| 5–7 | `L52-05`…`07` | 5 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 8–10 | `L52-08`…`10` | 6 — اختبار: السؤال / حاول مرة أخرى / صحيح | DRAFT |
+| 11 | `L52-11` | 7 — نشاط بلا شاشة (متاهة وأسهم) | DRAFT |
+| 12 | `L52-12` | 8 — الختام | DRAFT |
+| 13 | `L52-M1` | شريحة ٤، متاهة ١: خط مستقيم | DRAFT |
+| 14 | `L52-M2` | متاهة ٣: برنامج جزئي | DRAFT |
+| 15 | `L52-M3` | النجاح: يضيء المصباح، عدد البلوكات، «هل تستطيع حلها ببلوكات أقل؟» | DRAFT |
+| 16 | `L52-M4` | تلميح بعد محاولتين | DRAFT |
+
+Notes: the maze task text «المدينة مظلمة! وصّل ساوي إلى المصباح وأشعل النور.» was added to the Level 2 scripts doc (founder chose it, 22 Dec). The lamp stands beside the last tile on the same ground line, so Sawi never hides it. The block «رشّ الماء» is a purple (looks) block specific to this activity.
