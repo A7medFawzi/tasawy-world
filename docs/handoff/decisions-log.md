@@ -198,5 +198,5 @@ Every board was checked with an automated DOM audit (elements outside their pane
 
 ## 23 Dec 2026 — Unit 5 review before closing
 - Checked all 8 lessons against the scripts: titles, task and hint texts, closing buttons, board/source/screenshot counts (5.1–5.8 = 16/16/21/17/16/16/15/12).
-- Fixed 5.7 slides 2–3 to the exact script wording («مجموعة من البلوكات», «رقصة من اختيارك»); removed the extra headings above the definition and use groups on the 5.7 success boards.
+- Fixed 5.7 slides 2–3 to the exact script wording («مجموعة من البلوكات», «رقصة من اختيارك»); 5.7 slide 5 success line simplified to «يا هوو! كتبتُ الرقصة مرة واحدة، واستخدمتها ثلاث مرات!» (founder choice, also updated in the scripts doc).
 - Added to the Level 2 scripts doc the lines that boards already used: 5.6 hints (slides 3 and 4) and 5.8 success texts (slides 3–5). 5.8 slide 5 success now reads «ساوي يحتفل ويقول «فزت!»».
