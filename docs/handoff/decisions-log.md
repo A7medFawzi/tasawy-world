@@ -200,3 +200,7 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - Checked all 8 lessons against the scripts: titles, task and hint texts, closing buttons, board/source/screenshot counts (5.1–5.8 = 16/16/21/17/16/16/15/12).
 - Fixed 5.7 slides 2–3 to the exact script wording («مجموعة من البلوكات», «رقصة من اختيارك»); 5.7 slide 5 success line simplified to «يا هوو! كتبتُ الرقصة مرة واحدة، واستخدمتها ثلاث مرات!» (founder choice, also updated in the scripts doc).
 - Added to the Level 2 scripts doc the lines that boards already used: 5.6 hints (slides 3 and 4) and 5.8 success texts (slides 3–5). 5.8 slide 5 success now reads «ساوي يحتفل ويقول «فزت!»».
+
+## 23 Dec 2026 — 5.7 hint and success glow (founder approved)
+- New first hint on slide 3 (`L57-03b`): «ابدأ بإنشاء البلوك فقط، ثم فكّر أين تستخدمه.» The existing hint (`L57-04`) is now the second one. Both are in the Level 2 scripts doc.
+- Success board `L57-05`: the three «احتفل» blocks in the program have a gold halo. Build note for the live activity: after a successful run, each «احتفل» block glows in turn (about 0.6 s apart, in step with the dance) so the child sees the same block run the same dance three times. Respect `prefers-reduced-motion` (all three glow together, no movement).
