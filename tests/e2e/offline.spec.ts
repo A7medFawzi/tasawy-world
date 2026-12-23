@@ -100,6 +100,10 @@ test('install card on iPhone: «كيف أثبّت؟» opens the three steps; the
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'تثبيت عالم تساوي على الآيفون والآيباد' })).toBeVisible();
   await expect(dialog.getByRole('listitem')).toHaveCount(3);
+  await page.setViewportSize({ width: 390, height: 844 }); // held upright, the window stays inside the screen
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
   await dialog.getByRole('button', { name: 'فهمت' }).click();
   await expect(dialog).toHaveCount(0);
   await page.goto('/parents/account');

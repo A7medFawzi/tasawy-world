@@ -134,3 +134,10 @@ Deliberately still different:
 - **TODO(content):** off-screen activities and the weekly-activity card.
 - **Built, not on the boards:** second password field, country codes, new platform description, trusted-device list with «إزالة», password prompt for export, the certificates button on the child page.
 - «العودة للأطفال» uses deep text on orange, not white (CLAUDE.md §8).
+
+## Founder feedback on the preview, 23 Dec 2026
+- Activities page on the phone: the unit filter now sits under the title.
+- The iPhone install steps window no longer runs off a narrow screen (all parents).
+- Sign-up step 4 note no longer assumes a girl, and has its own line for a digit PIN (texts proposed).
+- Parent password: after 5 wrong tries, wait 30 s, then 1 min, then 5 min (gate, sign-in, confirm dialogs). The words are the child waiting screen's. Browser-side only (security review list).
+- Parent gate: tapping «الحساب» opens an email field, to enter with another account. **Not on a board.**

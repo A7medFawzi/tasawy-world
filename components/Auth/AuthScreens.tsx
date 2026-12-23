@@ -1,5 +1,7 @@
 'use client';
 
+import { PasswordWait, WAITING } from '@/components/PasswordWait';
+import { usePasswordWait } from '@/lib/password-wait';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -72,15 +74,17 @@ function SignIn() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [transfer, setTransfer] = useState<TransferKid[] | null>(null);
+  const wait = usePasswordWait();
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || wait.left) return;
     setBusy(true); setFailed(false);
     try {
       const sb = await getSupabase();
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-      if (error || !data.session) { setFailed(true); return; }
+      if (error || !data.session) { setFailed(true); wait.failed(error?.status); return; }
+      wait.passed();
       if (trust) {
         const { data: own } = await sb.from('parents').select('id').maybeSingle();
         if (own) await ensureTrustedDevice(sb).catch(() => {});
@@ -146,6 +150,7 @@ function SignIn() {
             {tx('A-Signin-Error', 'رسالة خطأ')}
           </p>
         )}
+        <PasswordWait left={wait.left} className={styles.authError} />
         <Input label={tx('A-Signin', 'حقل', 0)} type="email" dir="ltr" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={failed} required />
         <Input label={tx('A-Signin', 'حقل', 1)} type="password" dir="ltr" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={failed} required />
         <button type="button" className={`${styles.authLink} ${styles.authLinkStart}`} style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }} onClick={() => setView('forgot')}>
@@ -155,7 +160,7 @@ function SignIn() {
           <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} />
           <span><b>{tx('A-Signin', 'مربع اختيار')}</b><small>{tx('A-Signin', 'ملاحظة المربع')}</small></span>
         </label>
-        <button type="submit" className={styles.primary} aria-disabled={busy}>{tx('A-Signin', 'زر')}</button>
+        <button type="submit" className={styles.primary} aria-disabled={busy || wait.left > 0} style={wait.left ? WAITING : undefined}>{tx('A-Signin', 'زر')}</button>
         <Link href="/signup" className={styles.authLink}>{tx('A-Signin', 'رابط', 1)}</Link>
       </form>
     </Shell>

@@ -299,7 +299,7 @@ export function SignupFlow() {
       <Image className={styles.hero} src="/art/characters/sawi_celebrate.webp" alt="" width={250} height={250} />
       <div>
         <h2>{t(B4, 'عنوان اللوحة الجانبية')}</h2>
-        <p>{fill(t(B4, 'سطر اللوحة الجانبية'))}</p>
+        <p>{fill(t(B4, 'سطر اللوحة الجانبية', pinType === 'pictures' ? 0 : 1))}</p>
       </div>
     </aside>
   );

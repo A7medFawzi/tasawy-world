@@ -1,5 +1,7 @@
 'use client';
 
+import { PasswordWait, WAITING } from '@/components/PasswordWait';
+import { usePasswordWait } from '@/lib/password-wait';
 import { useEffect, useState, type ReactNode } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
@@ -46,14 +48,16 @@ export function PasswordConfirm({ title, line, submit, danger = false, email, ru
   const [wrong, setWrong] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const wait = usePasswordWait();
   async function confirm(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || !pw) return;
+    if (busy || !pw || wait.left) return;
     setBusy(true); setWrong(false); setFailed(false);
     try {
       const sb = await getSupabase();
       const { error } = await sb.auth.signInWithPassword({ email, password: pw });
-      if (error) { setWrong(true); return; }
+      if (error) { setWrong(true); wait.failed(error.status); return; }
+      wait.passed();
       await run();
     } catch { setFailed(true); } finally { setBusy(false); }
   }
@@ -69,8 +73,9 @@ export function PasswordConfirm({ title, line, submit, danger = false, email, ru
           </span>
         </label>
         {wrong && <p role="alert" className={styles.error}>{uiText('D-DeleteChild', 'خطأ كلمة المرور (لم يُرسم)')}</p>}
+        <PasswordWait left={wait.left} className={styles.error} />
         {failed && <p role="alert" className={styles.error}>TODO(content)</p>}
-        <button type="submit" className={danger ? styles.dangerFill : sheet.primary} aria-disabled={busy || !pw}>{submit}</button>
+        <button type="submit" className={danger ? styles.dangerFill : sheet.primary} aria-disabled={busy || !pw || wait.left > 0} style={wait.left ? WAITING : undefined}>{submit}</button>
         <button type="button" className={sheet.secondary} onClick={onClose}>{uiText('D-DeleteChild', 'زر ثانوي')}</button>
       </form>
     </Dialog>
