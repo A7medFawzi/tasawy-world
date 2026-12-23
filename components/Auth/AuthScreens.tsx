@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
 import { SIGNUP_ENABLED } from '@/lib/features';
-import { getDeviceId, getSupabase, setDeviceId } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
+import { ensureTrustedDevice } from '@/lib/device';
 import styles from '@/components/Signup/Signup.module.css';
 import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
 import { guestHasProgress } from '@/lib/sync';
@@ -76,12 +77,9 @@ function SignIn() {
       const sb = await getSupabase();
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
       if (error || !data.session) { setFailed(true); return; }
-      if (trust && !getDeviceId()) {
-        const { data: parent } = await sb.from('parents').select('id').maybeSingle();
-        if (parent) {
-          const { data: dev } = await sb.rpc('register_trusted_device', { p_label: null });
-          if (typeof dev === 'string') setDeviceId(dev);
-        }
+      if (trust) {
+        const { data: own } = await sb.from('parents').select('id').maybeSingle();
+        if (own) await ensureTrustedDevice(sb).catch(() => {});
       }
       const { data: parent } = await sb.from('parents').select('id').maybeSingle();
       if (parent && guestHasProgress()) {

@@ -18,7 +18,7 @@ export interface Family {
   email: string; fullName: string; country: string; city: string | null;
   settings: { weekly_email: boolean; level_notice: boolean; break_reminder: 'off' | '20' | '30'; whatsapp_opt_in: boolean };
   consents: { type: string; version: string; at: string }[];
-  devices: number;
+  devices: { id: string; label: string | null; last_seen_at: string }[];
   children: Child[];
   tried: Set<string>; // unit ids the family marked «جرّبناه»
 }
@@ -33,7 +33,7 @@ export async function loadFamily(): Promise<Family> {
     sb.from('child_profiles').select('id, display_name, avatar_id, age_years, grade, age_band, pin_type, pin_locked_until, cert_name_on_verify, school_id').order('created_at'),
     sb.from('progress').select('profile_id, lesson_id, status, updated_at'),
     sb.from('consents').select('type, version, at').order('at'),
-    sb.from('trusted_devices').select('id').is('revoked_at', null),
+    sb.from('trusted_devices').select('id, label, last_seen_at').is('revoked_at', null).order('last_seen_at', { ascending: false }),
     sb.from('schools').select('id, name'),
     sb.from('offscreen_tries').select('unit_id'),
   ]);
@@ -55,7 +55,7 @@ export async function loadFamily(): Promise<Family> {
     fullName: parent.data.full_name as string, country: parent.data.country as string, city: parent.data.city as string | null,
     settings: settings.data as Family['settings'],
     consents: (consents.data ?? []) as Family['consents'],
-    devices: devices.data?.length ?? 0,
+    devices: (devices.data ?? []) as Family['devices'],
     children,
     tried: new Set((tries.data ?? []).map((t) => t.unit_id as string)),
   };

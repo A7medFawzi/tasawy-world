@@ -64,7 +64,11 @@ export function ChildLogin() {
       try {
         const sb = await getSupabase();
         const { data: sess } = await sb.auth.getSession();
-        if (!sess.session || !getDeviceId()) { if (alive) setView('noparent'); return; }
+        const device = getDeviceId();
+        if (!sess.session || !device) { if (alive) setView('noparent'); return; }
+        // a device removed in the parents' area shows no children
+        const { data: trusted } = await sb.from('trusted_devices').select('id').eq('id', device).is('revoked_at', null).maybeSingle();
+        if (!trusted) { if (alive) setView('noparent'); return; }
         const { data, error } = await sb.from('child_profiles').select('id, display_name, avatar_id, pin_type, pin_locked_until').order('created_at');
         if (error) throw error;
         if (!alive) return;

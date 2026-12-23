@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
 import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
 import { guestHasProgress } from '@/lib/sync';
-import { getDeviceId, getSupabase, setDeviceId } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
+import { ensureTrustedDevice } from '@/lib/device';
 import { AGES, ALL_AVATARS, AVATARS, GRADES, PIN_PICTURES, POLICY_VERSION, TODO_CONTENT, type PinPictureId } from './data';
 import styles from './Signup.module.css';
 
@@ -265,11 +266,7 @@ export function SignupFlow() {
         p_cert_name: diffCert ? certName.trim() : null, p_pin_type: pinType, p_pin: pinType === 'pictures' ? pics.join('|') : digits,
       });
       if (error) throw error;
-      if (!getDeviceId()) {
-        const { data: dev, error: e2 } = await sb.rpc('register_trusted_device', { p_label: null });
-        if (e2) throw e2;
-        setDeviceId(dev as string);
-      }
+      await ensureTrustedDevice(sb);
       // Progress saved on this device as a guest: offer to move it to the new child (the parent decides).
       if (guestHasProgress() && typeof newId === 'string') { setTransfer([{ id: newId, name: childName.trim(), avatar }]); setBusy(false); return; }
       router.push(addingRef.current ? '/parents' : '/map/1');

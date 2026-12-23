@@ -8,7 +8,7 @@ import install from '@/components/Parents/Parents.module.css';
 import { TransferSheet } from '@/components/Sync/TransferSheet';
 import { setActiveChild } from '@/lib/child-session';
 import { guestHasProgress } from '@/lib/sync';
-import { getSupabase } from '@/lib/supabase';
+import { getDeviceId, getSupabase } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import { Dialog, PasswordConfirm } from './Dialog';
 import { PinDialog } from './PinDialog';
@@ -418,6 +418,7 @@ export function Account({ family, reload }: Props) {
   const { act, alert } = useAction(reload);
   const [sent, setSent] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
   const set = (patch: Partial<Family['settings']>) => act(async (sb) => {
     const { data } = await sb.auth.getUser();
     return sb.from('parent_settings').update(patch).eq('parent_id', data.user?.id ?? '');
@@ -443,9 +444,18 @@ export function Account({ family, reload }: Props) {
       <section className={styles.card}>
         <h2>{t(A, 'أمان')}</h2>
         <div className={styles.switch}>
-          <span><b>{t(A, 'أجهزة')}</b>{family.devices === 2 && <small>{t(A, 'أجهزة سطر')}</small>}</span>
+          <span><b>{t(A, 'أجهزة')}</b></span>
           <button type="button" className={styles.outline} onClick={() => setSigningOut(true)}>{t(A, 'خروج')}</button>
         </div>
+        {family.devices.map((d) => (
+          <div key={d.id} className={styles.switch}>
+            <span>
+              <b>{t(A, 'نوع الجهاز', d.label === 'mobile' ? 0 : d.label === 'desktop' ? 1 : 2)}{d.id === getDeviceId() && ` · ${t(A, 'هذا الجهاز')}`}</b>
+              <small>{t(A, 'آخر استخدام')} {arDate(d.last_seen_at)}</small>
+            </span>
+            <button type="button" className={styles.danger} onClick={() => setRemoving(d.id)}>{t(A, 'إزالة')}</button>
+          </div>
+        ))}
       </section>
       <section className={styles.card}>
         <h2>{t(A, 'تواصل')}</h2>
@@ -463,6 +473,13 @@ export function Account({ family, reload }: Props) {
       </section>
       <InstallCard />
       <div className={install.pointerCard}><h2>{t(A, 'عنوان البطاقة')}</h2><p>{t(A, 'سطر البطاقة')}</p></div>
+      {removing && (
+        <Dialog title={t(A, 'تأكيد الإزالة')} onClose={() => setRemoving(null)}>
+          <p>{t(A, 'تأكيد الإزالة سطر')}</p>
+          <button type="button" className={sheet.primary} onClick={() => { const id = removing; setRemoving(null); void act((sb) => sb.rpc('revoke_device', { p_device: id })); }}>{t(A, 'إزالة')}</button>
+          <button type="button" className={sheet.secondary} autoFocus onClick={() => setRemoving(null)}>{t('D-SignOutAll', 'زر ثانوي')}</button>
+        </Dialog>
+      )}
       {signingOut && (
         <Dialog title={t('D-SignOutAll', 'عنوان')} onClose={() => setSigningOut(false)}>
           <p>{t('D-SignOutAll', 'سطر')}</p>

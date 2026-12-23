@@ -121,3 +121,8 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - Second password field («أعد كتابة كلمة المرور»).
 - All 22 Arab countries, and a country-code list beside the WhatsApp number (follows the chosen country; saved as «+code number»).
 - **For the designer:** the boards `Signup-1-Account` / `M-Signup-1-Account` do not show the second password field or the country code yet.
+
+## Home button and trusted devices, 23 Dec 2026
+- The home page's start button opens `/who` on a family device (accounts open), otherwise the map as a guest. Temporary until the home page is designed with its own sign-in.
+- Account settings list the trusted devices (kind «موبايل أو تابلت / كمبيوتر», last used) with «إزالة». A removed device shows no children until a parent signs in on it again. No IP or browser string is kept by the app. **Not on any board: the designer should draw it; its texts are proposed (table rows marked).** Removing a device stops children's login there; it does not sign the parent's session out (use «خروج من الكلّ»).
+- Privacy policy: Supabase Auth itself records IP and browser with each sign-in session.
