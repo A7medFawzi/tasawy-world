@@ -211,3 +211,11 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - **Text review:** a full review of Level 1 and Level 2 texts happens after Level 2 is finished and before both are closed.
 - Full plan: «خريطة طريق منصة تساوي» (Docs).
 - **Teacher guide PDFs (23 Dec 2026):** moved out of the first release; they ship with the schools launch (after the first release). This changes CLAUDE.md §4 (v1 scope) and §12 step 9, so Claude Code should not build them until asked.
+
+## Unit 6 «المبرمج المحقق» (23 Dec 2026, draft)
+- Boards drawn for 6.1–6.4 (`lesson-6-1` … `lesson-6-4`), same Level 2 template. New art: `badge_detective_coder`, `sawi_magnifier`, plus `bg_l2_clock_dark/lit`, `sawi/salma/adam_cover_ears`, `sawi_oops`, `city_child_screen`, `prop_bug`.
+- The clock tower art has no hands: the hands are drawn in code (so they can turn backwards in the live opening and the 6.2 task).
+- The 6.3 city child is a **boy** («طفل») to match `city_child_screen`; script wording changed in the Level 2 scripts doc.
+- Missing script texts were written by the doc maintainer: wrong-option feedback (6.1 s4, 6.2 s6, 6.4 s3) and staged hints (6.2 s4, s5; 6.4 s4). Founder delegated the wording.
+- 6.3 s3 checklist results stay on the child's device only; 6.3 s4 and 6.4 s5 have no success condition (Next is enabled).
+- Unit closing (6.4 s7) uses the unit-closing buttons: «العودة إلى الخريطة» + «الوحدة التالية».
