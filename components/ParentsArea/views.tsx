@@ -42,6 +42,19 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) =>
   return <input type="checkbox" checked={on} onChange={async (e) => { setOn(e.target.checked); await onChange(e.target.checked); }} />;
 }
 
+/** The break-reminder choice: the tap shows at once; the save and the reload follow. */
+function BreakChoice({ value, onChange }: { value: Family['settings']['break_reminder']; onChange: (v: Family['settings']['break_reminder']) => unknown }) {
+  const [on, setOn] = useState(value);
+  useEffect(() => setOn(value), [value]);
+  return (
+    <span className={styles.segment}>
+      {(['20', '30', 'off'] as const).map((v, i) => (
+        <button key={v} type="button" aria-pressed={on === v} onClick={async () => { setOn(v); await onChange(v); }}>{t(A, 'خيار', i)}</button>
+      ))}
+    </span>
+  );
+}
+
 function Avatar({ id }: { id: string }) {
   return <span className={styles.avatar} style={{ background: ALL_AVATARS.find((a) => a.id === id)?.bg }}><img src={`/art/avatars/${id}.webp`} alt="" /></span>;
 }
@@ -444,9 +457,7 @@ export function Account({ family, reload }: Props) {
         <h2>{t(A, 'وقت')}</h2>
         <div className={styles.switch}>
           <span><b>{t(A, 'استراحة')}</b><small>{t(A, 'استراحة سطر')}</small></span>
-          <span className={styles.segment}>
-            {(['20', '30', 'off'] as const).map((v, i) => <button key={v} type="button" aria-pressed={family.settings.break_reminder === v} onClick={() => set({ break_reminder: v })}>{t(A, 'خيار', i)}</button>)}
-          </span>
+          <BreakChoice value={family.settings.break_reminder} onChange={(v) => set({ break_reminder: v })} />
         </div>
         {alert}
       </section>
