@@ -204,3 +204,9 @@ Every board was checked with an automated DOM audit (elements outside their pane
 ## 23 Dec 2026 — 5.7 hint and success glow (founder approved)
 - New first hint on slide 3 (`L57-03b`): «ابدأ بإنشاء البلوك فقط، ثم فكّر أين تستخدمه.» The existing hint (`L57-04`) is now the second one. Both are in the Level 2 scripts doc.
 - Success board `L57-05`: the three «احتفل» blocks in the program have a gold halo. Build note for the live activity: after a successful run, each «احتفل» block glows in turn (about 0.6 s apart, in step with the dance) so the child sees the same block run the same dance three times. Respect `prefers-reduced-motion` (all three glow together, no movement).
+
+## 23 Dec 2026 — Founder decisions on platform shape (not built yet)
+- **Gender field:** a required «ولد/بنت» field on the child profile, filled by the parent, used only for aggregate statistics (never shown next to a child). This changes CLAUDE.md §3.5 and the §10 data model, so it needs legal review per launch country before Claude Code builds it.
+- **World journey:** one connected world, not three separate maps. Entry: landing page → «ادخل عالم تساوي» → world gate → who → world map (one road: حي المستكشفين → مدينة البلوكات → برج الأفكار; بيت الجدة نور is the return point). Each level map gets a «خريطة العالم» button. A short travel scene (a small train on the same road, started by the child, never automatic) follows each level certificate. Badges collect with Sawi and stamps in a «جواز الرحلة». No free roam. Boards and texts not designed yet.
+- **Text review:** a full review of Level 1 and Level 2 texts happens after Level 2 is finished and before both are closed.
+- Full plan: «خريطة طريق منصة تساوي» (Docs).
