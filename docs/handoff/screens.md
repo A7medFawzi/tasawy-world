@@ -433,3 +433,22 @@ _Parent sign-in, forgot / reset password, the «signup closed» page, and the co
 | 10 | `D-SignOutAll` | تأكيد الخروج من كل الأجهزة (موبايل) | DRAFT |
 | 11 | `D-Transfer` | نقل تقدّم الجهاز إلى طفل (موبايل) | DRAFT |
 | 12 | `D-Transfer-Done` | تم نقل التقدّم (موبايل) | DRAFT |
+
+## خريطة المستوى الثاني — `map-l2` (added 22 Dec 2026)
+_مدينة البلوكات: أربع حارات وأربع ساحات، حارة وساحة لكل وحدة. Behaviour: see `decisions-log.md`, 22 Dec 2026._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `Map-L2` | خريطة المستوى الثاني (الوحدة ٥ مكتملة، الدرس ٦-١ هو الحالي) | APPROVED design |
+
+## الدرس ٥.١: أول برنامج — `lesson-5-1` (added 22 Dec 2026)
+_Block-editor direction for Level 2, draft: waiting for the founder's reaction before lessons 5.2–5.8 and Units 6–8 are drawn in the same template._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L51-04` | نشاط أول برنامج: المهمة (مساحة بناء فارغة) | DRAFT |
+| 2 | `L51-04b` | البرنامج جاهز قبل التشغيل | DRAFT |
+| 3 | `L51-04c` | تشغيل البرنامج | DRAFT |
+| 4 | `L51-05` | بعد التشغيل | DRAFT |
+| 5 | `L51-05b` | بعد التشغيل: المحاولة الثانية | DRAFT |
+| 6 | `L51-05c` | بعد التشغيل: الخاتمة | DRAFT |

@@ -1,0 +1,19 @@
+{
+ "frame": {
+  "file": "prop_swing_frame.webp",
+  "w": 900,
+  "h": 651
+ },
+ "seat": {
+  "file": "prop_swing_seat.webp",
+  "x": 313,
+  "y": 96,
+  "w": 297,
+  "h": 404
+ },
+ "pivot": {
+  "x": 460,
+  "y": 81
+ },
+ "note": "Rotate the seat layer about the pivot (bar centre). Coordinates are in frame-image pixels."
+}
