@@ -195,3 +195,8 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - 23 Dec: 5.8، تعديل الافتتاح والختام: الافتتاح والختام في نفس الساحة (bg_l2_plaza_dark ثم bg_l2_plaza_lit) واللوحة في نفس المكان بظل تحتها (وتوهج عند الإضاءة). ختام الوحدة بنفس تخطيط ختام الوحدة 4 (كارت «حصلت على شارة» + «اطبع شارتك»، سلمى وآدم يحتفلان، ساوي بالبالونات). الجدة نور لا تظهر هنا: مكانها شهادة نهاية المستوى (بعد الوحدة 8).
 
 - 23 Dec: 5.8، آخر لوحة (L58-12) فيها أزرار ختام الوحدة حسب `activities.md` (unit-closing): «العودة إلى الخريطة» و«الوحدة التالية» بدل «التالي». سلمى وآدم نُقلا يميناً حتى لا تغطيهما الأزرار.
+
+## 23 Dec 2026 — Unit 5 review before closing
+- Checked all 8 lessons against the scripts: titles, task and hint texts, closing buttons, board/source/screenshot counts (5.1–5.8 = 16/16/21/17/16/16/15/12).
+- Fixed 5.7 slides 2–3 to the exact script wording («مجموعة من البلوكات», «رقصة من اختيارك»); removed the extra headings above the definition and use groups on the 5.7 success boards.
+- Added to the Level 2 scripts doc the lines that boards already used: 5.6 hints (slides 3 and 4) and 5.8 success texts (slides 3–5). 5.8 slide 5 success now reads «ساوي يحتفل ويقول «فزت!»».

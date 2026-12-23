@@ -537,3 +537,67 @@ _Draft. Same template as 5.1–5.4. New founder art: empty wooden box (the varia
 | 16 | `L55-16` | 8 — الختام | DRAFT |
 
 Notes: variable blocks are dark orange (`#D9480F`). The script has no success text for the lives challenge, and «التالي» is enabled from the start (the challenge is optional). Numbers in the game and the box use Western digits as written in the script.
+
+
+## الدرس ٥.٦: الأحداث — `lesson-5-6` (added 23 Dec 2026)
+_Draft. Racing track: oval track for the story, rectangular top-down track for driving and jumping. Event blocks are yellow; on-screen arrows replace the keyboard on phones. The hint texts on slides 3 and 4 were added to the scripts doc (not in the original script)._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L56-01` | 1 — قصة الافتتاح: السيارة لا تتحرك | DRAFT |
+| 2 | `L56-02` | 2 — الشرح: بلوكات الأحداث | DRAFT |
+| 3 | `L56-03` | 3 — قيادة السيارة: المهمة | DRAFT |
+| 4 | `L56-04` | 3ب — تلميح | DRAFT |
+| 5 | `L56-05` | 3ج — النجاح: آدم يقود | DRAFT |
+| 6 | `L56-06` | 4 — القفز بالمسافة: المهمة | DRAFT |
+| 7 | `L56-07` | 4ب — تلميح | DRAFT |
+| 8 | `L56-08` | 4ج — النجاح: تضيء الحلبة | DRAFT |
+| 9 | `L56-09` | 5 — اختبار: السؤال | DRAFT |
+| 10 | `L56-10` | 5ب — حاول مرة أخرى | DRAFT |
+| 11 | `L56-11` | 5ج — إجابة صحيحة | DRAFT |
+| 12 | `L56-12` | 6 — اختبار: السؤال | DRAFT |
+| 13 | `L56-13` | 6ب — حاول مرة أخرى | DRAFT |
+| 14 | `L56-14` | 6ج — إجابة صحيحة | DRAFT |
+| 15 | `L56-15` | 7 — نشاط بلا شاشة: لعبة الجرس | DRAFT |
+| 16 | `L56-16` | 8 — الختام | DRAFT |
+
+
+## الدرس ٥.٧: الدوال — `lesson-5-7` (added 23 Dec 2026)
+_Draft. New pink «بلوكاتي» (my blocks) category: «أنشئ بلوكاً خاصاً», the definition hat «عرّف», and the call block «احتفل». Opening uses `sawi_dance`. No new backgrounds._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L57-01` | 1 — قصة الافتتاح: الرقصة مكررة في كل مكان | DRAFT |
+| 2 | `L57-02` | 2 — الشرح: الدالة | DRAFT |
+| 3 | `L57-03` | 3 — اصنع بلوك «احتفل»: المهمة | DRAFT |
+| 4 | `L57-04` | 3ب — تلميح | DRAFT |
+| 5 | `L57-05` | 3ج — النجاح | DRAFT |
+| 6 | `L57-06` | 4 — عدّل مرة واحدة: المهمة | DRAFT |
+| 7 | `L57-07` | 4ب — النجاح | DRAFT |
+| 8 | `L57-08` | 5 — اختبار: السؤال | DRAFT |
+| 9 | `L57-09` | 5ب — حاول مرة أخرى | DRAFT |
+| 10 | `L57-10` | 5ج — إجابة صحيحة | DRAFT |
+| 11 | `L57-11` | 6 — اختبار: السؤال | DRAFT |
+| 12 | `L57-12` | 6ب — حاول مرة أخرى | DRAFT |
+| 13 | `L57-13` | 6ج — إجابة صحيحة | DRAFT |
+| 14 | `L57-14` | 7 — نشاط بلا شاشة: تحية الأبطال | DRAFT |
+| 15 | `L57-15` | 8 — الختام | DRAFT |
+
+
+## الدرس ٥.٨: لعبة قطف النجوم (مشروع الوحدة) — `lesson-5-8` (added 23 Dec 2026)
+_Draft. Unit 5 project. New art: `badge_blocks_coder`. The big sign is `prop_board_off/on` with the title drawn in code. Opening and closing use the same plaza (`bg_l2_plaza_dark` then `_lit`). The last board uses the unit-closing buttons. Success texts for slides 3–5 were added to the scripts doc._
+
+| # | Board id | Title | Status |
+|---|---|---|---|
+| 1 | `L58-01` | 1 — قصة الافتتاح: لوحة الساحة مطفأة | DRAFT |
+| 2 | `L58-02` | 2 — خطة اللعبة | DRAFT |
+| 3 | `L58-03` | 3 — البناء 1: الحركة | DRAFT |
+| 4 | `L58-04` | 3ب — النجاح | DRAFT |
+| 5 | `L58-05` | 4 — البناء 2: النجوم والنقاط | DRAFT |
+| 6 | `L58-06` | 4ب — النجاح | DRAFT |
+| 7 | `L58-07` | 5 — البناء 3: الاحتفال والفوز | DRAFT |
+| 8 | `L58-08` | 5ب — النجاح | DRAFT |
+| 9 | `L58-09` | 6 — قائمة التحقق | DRAFT |
+| 10 | `L58-10` | 7 — اجعلها لعبتك | DRAFT |
+| 11 | `L58-11` | 8 — ختام الوحدة: الساحة مضيئة | DRAFT |
+| 12 | `L58-12` | 8ب — الشارة | DRAFT |
