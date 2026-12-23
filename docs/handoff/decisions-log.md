@@ -219,3 +219,5 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - Missing script texts were written by the doc maintainer: wrong-option feedback (6.1 s4, 6.2 s6, 6.4 s3) and staged hints (6.2 s4, s5; 6.4 s4). Founder delegated the wording.
 - 6.3 s3 checklist results stay on the child's device only; 6.3 s4 and 6.4 s5 have no success condition (Next is enabled).
 - Unit closing (6.4 s7) uses the unit-closing buttons: «العودة إلى الخريطة» + «الوحدة التالية».
+- **Unit 6 review fixes (23 Dec 2026):** 6.3 opening shows the star-game screen (Sawi gone) instead of the seated child; 6.4 opening/closing and 6.4 quiz/task layouts de-overlapped (no clipped or overflowing block stacks); lit tower art (`prop_tower_lit`) now used after each fix and in the unit closing, with a soft golden glow.
+- **Canvas page limit:** the design canvas holds 40 pages. 6.4 boards live on the page `lesson-6-3` (under the 6.3 boards, y ≥ 2520). Unit 7 onward goes on a new canvas.
