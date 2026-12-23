@@ -80,12 +80,27 @@ export function ParentsApp({ initial = 'home' }: { initial?: View }) {
           <nav className={styles.nav}>
             {tabs.map((v, i) => (
               <button key={v} type="button" className={styles.tab} aria-current={tab === v ? 'page' : undefined} onClick={() => go(v)}>
-                <Icon d={ICONS[v as keyof typeof ICONS]} />{t('Parents-2-Home', 'تبويب', i)}
+                <span className={styles.tabIcon}><Icon d={ICONS[v as keyof typeof ICONS]} /></span>{t('Parents-2-Home', 'تبويب', i)}
               </button>
             ))}
           </nav>
           <button type="button" className={styles.kidsBtn} onClick={leave}>{t('Parents-2-Home', 'زر العودة')}</button>
         </aside>
+        {view === 'child' || view === 'certificates' ? (
+          <header className={styles.topbar}>
+            <button type="button" className={styles.topBack} aria-label={t('Parents-2-Home', 'عنوان')} onClick={() => (view === 'certificates' && child ? go('child', child.id) : go('home'))}>
+              <Icon d="M9 5l7 7-7 7" />
+            </button>
+            <span>{t('Parents-2-Home', 'عنوان')}</span>
+            <span aria-hidden="true">‹</span>
+            {view === 'certificates' ? <><span>{child?.display_name}</span><span aria-hidden="true">‹</span><b>{t('Parents-5-Certificates', 'عنوان')}</b></> : <b>{child?.display_name}</b>}
+          </header>
+        ) : (
+          <header className={styles.topbar}>
+            <span className={styles.brandIcon}><Icon d={ICONS.privacy} /></span>
+            <span className={styles.topBrand}><b>{t('Parents-1-Gate', 'عنوان')}</b><small>{t('Parents-2-Home', 'اسم المنصة')}</small></span>
+          </header>
+        )}
         <div className={styles.main}>
           {view === 'home' && <Home {...common} />}
           {view === 'child' && child && <ChildSettings {...common} child={child} />}
@@ -126,21 +141,24 @@ function Gate({ email, onOpen, onBack }: { email: string; onOpen: () => void; on
 
   return (
     <main className={`tasawi-parents ${styles.page} ${styles.gate}`}>
-      <button type="button" className={`${styles.outline} ${styles.gateBack}`} onClick={onBack}>{t(G, 'رجوع')}</button>
+      <button type="button" className={`${styles.outline} ${styles.gateBack}`} onClick={onBack}><Icon d="M9 5l7 7-7 7" size={16} />{t(G, 'رجوع')}</button>
       <form className={styles.gateCard} onSubmit={enter}>
         <span className={styles.lockIcon}><Icon d="M6 11V8a6 6 0 0112 0v3M5 11h14v9H5z" size={32} /></span>
         <h1>{t(G, 'عنوان')}</h1>
         <p className={styles.muted} style={{ fontSize: 17 }}>{t(G, 'سطر')}<br />{t(G, 'سطر ثان')}</p>
-        <p className={styles.muted}><span className={styles.chip}>{t(G, 'الحساب')} <bdi dir="ltr">{masked}</bdi></span></p>
+        <p className={styles.muted}><span className={styles.chip}><span>{t(G, 'الحساب')}</span> <bdi dir="ltr">{masked}</bdi></span></p>
         <label className={styles.field} style={{ textAlign: 'start' }}>
           <span style={{ position: 'absolute', inlineSize: 1, blockSize: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{uiText('A-Signin', 'حقل', 1)}</span>
-          <input type="password" dir="ltr" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={wrong} />
+          <span className={styles.locked_}>
+            <input type="password" dir="ltr" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={wrong} />
+            <Icon d="M5 11h14v10H5zM8 11V8a4 4 0 018 0v3" size={18} />
+          </span>
         </label>
         {wrong && <p role="alert" className={styles.error}>{uiText('A-Signin-Error', 'رسالة خطأ')}</p>}
         <button type="submit" className={styles.primary} aria-disabled={busy}>{t(G, 'زر')}</button>
         {sent
           ? <p className={styles.muted} role="status">{uiText('A-Forgot-Sent', 'سطر')}</p>
-          : <button type="button" className={styles.crumbs} style={{ border: 0, background: 'transparent', justifyContent: 'center', cursor: 'pointer', font: 'inherit', minBlockSize: 44 }} onClick={forgot}>{t(G, 'نسيت')}</button>}
+          : <button type="button" className={styles.crumbs} style={{ border: 0, background: 'transparent', justifyContent: 'center', cursor: 'pointer', fontFamily: 'inherit', minBlockSize: 44 }} onClick={forgot}>{t(G, 'نسيت')}</button>}
       </form>
     </main>
   );

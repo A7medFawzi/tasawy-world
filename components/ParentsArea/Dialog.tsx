@@ -7,7 +7,7 @@ import sheet from '@/components/Sync/Sync.module.css';
 import styles from './ParentsArea.module.css';
 
 /** A bottom sheet on the phone, a centred dialog on desktop; Escape closes it and Tab stays inside. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, onClose, children, icon }: { title: string; onClose: () => void; children: ReactNode; icon?: 'trash' | 'leave' }) {
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     return () => prev?.focus?.();
@@ -23,6 +23,13 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
     <div className={sheet.overlay} onKeyDown={keydown}>
       <div className={sheet.sheet} role="dialog" aria-modal="true" aria-label={title}>
         <span className={sheet.grip} aria-hidden="true" />
+        {icon && (
+          <span className={`${sheet.icon} ${icon === 'trash' ? sheet.iconDanger : ''}`} aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d={icon === 'trash' ? 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5' : 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9'} />
+            </svg>
+          </span>
+        )}
         <h2>{title}</h2>
         {children}
       </div>
@@ -51,12 +58,15 @@ export function PasswordConfirm({ title, line, submit, danger = false, email, ru
     } catch { setFailed(true); } finally { setBusy(false); }
   }
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} icon={danger ? 'trash' : undefined}>
       <p>{line}</p>
       <form onSubmit={confirm} style={{ display: 'contents' }}>
         <label className={styles.field}>
           <span>{uiText('D-DeleteChild', 'حقل')}</span>
-          <input type="password" dir="ltr" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus aria-invalid={wrong} />
+          <span className={styles.locked_}>
+            <input type="password" dir="ltr" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus aria-invalid={wrong} />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V8a4 4 0 018 0v3" /></svg>
+          </span>
         </label>
         {wrong && <p role="alert" className={styles.error}>{uiText('D-DeleteChild', 'خطأ كلمة المرور (لم يُرسم)')}</p>}
         {failed && <p role="alert" className={styles.error}>TODO(content)</p>}

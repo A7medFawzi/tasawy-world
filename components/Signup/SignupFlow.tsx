@@ -39,6 +39,21 @@ function Icon({ d, size = 16, stroke = 3 }: { d: string; size?: number; stroke?:
 }
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 const CROSS = 'M6 6l12 12M18 6L6 18';
+const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5';
+const LOCK = 'M5 11h14v10H5zM8 11V8a4 4 0 018 0v3';
+
+/** «أمان أطفالك أولًا» (board Signup-2): beside the form on desktop, under the lead line on the phone. */
+function SafetyCard({ className, items, phone }: { className: string; items: string[]; phone?: boolean }) {
+  return (
+    <aside className={className} data-step="2">
+      <span className={phone ? styles.shieldSmall : styles.shield} aria-hidden="true"><Icon d={SHIELD} size={phone ? 24 : 52} stroke={2.2} /></span>
+      <h2>{t(B2, 'عنوان اللوحة الجانبية')}</h2>
+      <ul className={styles.safeList}>
+        {items.map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}
+      </ul>
+    </aside>
+  );
+}
 
 function Field({ label, optional, hint, error, children }: { label: string; optional?: boolean; hint?: string; error?: string; children: React.ReactNode }) {
   return (
@@ -279,6 +294,42 @@ export function SignupFlow() {
   const fill = (s: string) => s.replace('{name}', () => name).replace('{grade}', () => gradeShort).replace('{age}', () => ageLabel);
   const alert = problem && <p className={styles.alert} role="alert">{TODO_CONTENT}</p>;
 
+  const pinNote = (className: string) => (
+    <aside className={className} data-step="4">
+      <Image className={styles.hero} src="/art/characters/sawi_celebrate.webp" alt="" width={250} height={250} />
+      <div>
+        <h2>{t(B4, 'عنوان اللوحة الجانبية')}</h2>
+        <p>{fill(t(B4, 'سطر اللوحة الجانبية'))}</p>
+      </div>
+    </aside>
+  );
+  const avatarCard = (className: string) => (
+    <aside className={className} data-step="3">
+      <span className={styles.avatarBig}><Avatar id={avatar} size={128} /></span>
+      <b className={styles.sideName}>{name}</b>
+      {age !== null && grade !== null && <span className={styles.chip}>{fill(t(B3, 'ملخص الطفل'))}</span>}
+      <div className={styles.pickerBox}>
+        <span className={styles.pickerHead}>
+          {t(B3, 'عنوان اختيار الأفاتار')}
+          <span className={styles.segment}>
+            {(['young', 'older'] as const).map((k, i) => (
+              <button key={k} type="button" aria-pressed={avatarSet === k} onClick={() => { setAvatarSet(k); setAvatar(AVATARS[k][Math.max(0, AVATARS[avatarSet].findIndex((a) => a.id === avatar))]!.id); }}>
+                {t(B3, 'تبويب الأفاتار', i)}
+              </button>
+            ))}
+          </span>
+        </span>
+        <div className={styles.avatarGrid}>
+          {AVATARS[avatarSet].map((a) => (
+            <button key={a.id} type="button" className={styles.avatarBtn} aria-pressed={avatar === a.id} aria-label={a.id.replace('av_', '').replace('_cool', '')} onClick={() => setAvatar(a.id)}>
+              <Avatar id={a.id} size={58} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+
   if (!ready) return <main className={`tasawi-parents ${styles.page}`} aria-busy="true" />;
 
   if (awaitingEmail) {
@@ -326,7 +377,10 @@ export function SignupFlow() {
                   <input className={styles.input} aria-invalid={!!errEmail} type="email" dir="ltr" value={email} onChange={(e) => { setEmail(e.target.value); setEmailTaken(false); }} autoComplete="email" inputMode="email" required />
                 </Field>
                 <Field label={t(B1, 'عنوان حقل كلمة المرور')} hint={t(B1, 'تلميح كلمة المرور')} error={errPw}>
-                  <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                  <span className={styles.withIcon}>
+                    <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                    <Icon d={LOCK} size={18} stroke={2.2} />
+                  </span>
                 </Field>
                 <Field label={t('A-Reset', 'حقل', 1)} error={errPw2}>
                   <input className={styles.input} aria-invalid={!!errPw2} type="password" dir="ltr" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
@@ -374,14 +428,15 @@ export function SignupFlow() {
             <form className={styles.card} onSubmit={(e) => e.preventDefault()}>
               <h1>{t(B2, 'عنوان الصفحة')}</h1>
               <p className={styles.lead}>{t(B2, 'سطر تحت العنوان')}</p>
+              <SafetyCard phone className={`${styles.side} ${styles.phoneOnly}`} items={texts_options(B2, 'بنود اللوحة الجانبية')} />
               <div className={styles.twoCols}>
                 <section className={styles.panel}>
                   <h3>{t(B2, 'عنوان بطاقة', 0)}</h3>
-                  <ul>{texts_options(B2, 'ما نحفظه').map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}</ul>
+                  <ul>{texts_options(B2, 'ما نحفظه').map((x) => <li key={x}><span className={styles.yes}><Icon d={CHECK} size={16} /></span>{x}</li>)}</ul>
                 </section>
-                <section className={`${styles.panel} ${styles.panelNo}`}>
+                <section className={styles.panel}>
                   <h3>{t(B2, 'عنوان بطاقة', 1)}</h3>
-                  <ul>{texts_options(B2, 'ما لا نجمعه').map((x) => <li key={x}><span className={styles.cross}><Icon d={CROSS} size={12} /></span>{x}</li>)}</ul>
+                  <ul>{texts_options(B2, 'ما لا نجمعه').map((x) => <li key={x}><span className={styles.no}><Icon d={CROSS} size={15} /></span>{x}</li>)}</ul>
                 </section>
               </div>
               <label className={styles.checkRow} style={{ marginBlockStart: 0 }}><input type="checkbox" checked={c18} onChange={(e) => setC18(e.target.checked)} /><span>{t(B2, 'موافقة ١')}</span></label>
@@ -395,12 +450,7 @@ export function SignupFlow() {
               {alert}
               <div className={styles.footer}>{backBtn(1)}{primary(t(B2, 'زر'), step2Ok, submitStep2)}</div>
             </form>
-            <aside className={styles.side} data-step="2">
-              <h2>{t(B2, 'عنوان اللوحة الجانبية')}</h2>
-              <ul className={styles.safeList}>
-                {texts_options(B2, 'بنود اللوحة الجانبية').map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}
-              </ul>
-            </aside>
+            <SafetyCard className={`${styles.side} ${styles.deskOnly}`} items={texts_options(B2, 'بنود اللوحة الجانبية')} />
           </>
         )}
 
@@ -409,6 +459,7 @@ export function SignupFlow() {
             <form className={styles.card} onSubmit={(e) => e.preventDefault()} noValidate>
               <h1>{t(B3, 'عنوان الصفحة')}</h1>
               <p className={styles.lead}>{t(B3, 'سطر تحت العنوان')}</p>
+              {avatarCard(`${styles.side} ${styles.phoneOnly} ${styles.picker}`)}
               <div className={styles.grid2}>
                 <Field label={t(B3, 'عنوان حقل الاسم')} hint={t(B3, 'تلميح الاسم')}>
                   <input className={styles.input} value={childName} onChange={(e) => setChildName(e.target.value)} maxLength={40} autoComplete="off" required />
@@ -426,7 +477,8 @@ export function SignupFlow() {
                   </select>
                 </Field>
                 <Field label={t(B3, 'عنوان حقل المدرسة')} optional hint={t(B3, 'تلميح المدرسة')}>
-                  <span className={styles.typeahead}>
+                  <span className={`${styles.typeahead} ${styles.withIcon}`}>
+                    <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" size={18} stroke={2.2} />
                     <input className={styles.input} role="combobox" aria-expanded={schoolOpen} aria-autocomplete="list" autoComplete="off" value={schoolQuery} maxLength={120}
                       onChange={(e) => { setSchoolQuery(e.target.value); setSchool(null); setSchoolOpen(true); }}
                       onBlur={() => setTimeout(() => setSchoolOpen(false), 150)} />
@@ -449,41 +501,23 @@ export function SignupFlow() {
                   </span>
                 </Field>
               </div>
-              <label className={styles.checkRow}><input type="checkbox" checked={diffCert} onChange={(e) => setDiffCert(e.target.checked)} /><span>{t(B3, 'خانة الاسم على الشهادة')}</span></label>
-              {diffCert && (
-                <div style={{ marginBlockStart: 14 }}>
-                  <Field label={t(B3, 'عنوان حقل الاسم على الشهادة')} hint={t(B3, 'تلميح الاسم على الشهادة')}>
-                    <input className={styles.input} value={certName} onChange={(e) => setCertName(e.target.value)} maxLength={120} autoComplete="off" />
-                  </Field>
-                </div>
-              )}
+              <div className={styles.certBox} data-open={diffCert}>
+                <label className={styles.checkRow}><input type="checkbox" checked={diffCert} onChange={(e) => setDiffCert(e.target.checked)} /><span><b>{t(B3, 'خانة الاسم على الشهادة')}</b></span></label>
+                {diffCert && (
+                  <div>
+                    <Field label={t(B3, 'عنوان حقل الاسم على الشهادة')} hint={t(B3, 'تلميح الاسم على الشهادة')}>
+                      <span className={styles.withIcon}>
+                        <input className={styles.input} value={certName} onChange={(e) => setCertName(e.target.value)} maxLength={120} autoComplete="off" />
+                        <Icon d={LOCK} size={18} stroke={2.2} />
+                      </span>
+                    </Field>
+                  </div>
+                )}
+              </div>
               {alert}
               <div className={styles.footer}>{backBtn(2)}{primary(t(B3, 'زر'), step3Ok, () => { setPinType(age !== null && age <= 8 ? 'pictures' : 'digits'); next(4); })}</div>
             </form>
-            <aside className={styles.side} data-step="3">
-              <span className={styles.avatarBig}><Avatar id={avatar} size={128} /></span>
-              <b className={styles.sideName}>{name}</b>
-              {age !== null && grade !== null && <span className={styles.chip}>{fill(t(B3, 'ملخص الطفل'))}</span>}
-              <div className={styles.pickerBox}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center', font: '800 15px var(--font-ar)' }}>
-                  {t(B3, 'عنوان اختيار الأفاتار')}
-                  <span className={styles.segment}>
-                    {(['young', 'older'] as const).map((k, i) => (
-                      <button key={k} type="button" aria-pressed={avatarSet === k} onClick={() => { setAvatarSet(k); setAvatar(AVATARS[k][Math.max(0, AVATARS[avatarSet].findIndex((a) => a.id === avatar))]!.id); }}>
-                        {t(B3, 'تبويب الأفاتار', i)}
-                      </button>
-                    ))}
-                  </span>
-                </span>
-                <div className={styles.avatarGrid}>
-                  {AVATARS[avatarSet].map((a) => (
-                    <button key={a.id} type="button" className={styles.avatarBtn} aria-pressed={avatar === a.id} aria-label={a.id.replace('av_', '').replace('_cool', '')} onClick={() => setAvatar(a.id)}>
-                      <Avatar id={a.id} size={58} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </aside>
+            {avatarCard(`${styles.side} ${styles.deskOnly}`)}
           </>
         )}
 
@@ -538,16 +572,11 @@ export function SignupFlow() {
                   </div>
                 )}
               </div>
+              {pinNote(`${styles.side} ${styles.phoneOnly}`)}
               {alert}
               <div className={styles.footer}>{backBtn(3)}{primary(fill(t(B4, 'زر')), pinOk, finish)}</div>
             </form>
-            <aside className={styles.side} data-step="4">
-              <Image className={styles.hero} src="/art/characters/sawi_celebrate.webp" alt="" width={250} height={250} />
-              <div>
-                <h2>{t(B4, 'عنوان اللوحة الجانبية')}</h2>
-                <p>{fill(t(B4, 'سطر اللوحة الجانبية'))}</p>
-              </div>
-            </aside>
+            {pinNote(`${styles.side} ${styles.deskOnly}`)}
           </>
         )}
       </div>

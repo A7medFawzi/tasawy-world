@@ -126,3 +126,11 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - The home page's start button opens `/who` on a family device (accounts open), otherwise the map as a guest. Temporary until the home page is designed with its own sign-in.
 - Account settings list the trusted devices (kind «موبايل أو تابلت / كمبيوتر», last used) with «إزالة». A removed device shows no children until a parent signs in on it again. No IP or browser string is kept by the app. **Not on any board: the designer should draw it; its texts are proposed (table rows marked).** Removing a device stops children's login there; it does not sign the parent's session out (use «خروج من الكلّ»).
 - Privacy policy: Supabase Auth itself records IP and browser with each sign-in session.
+
+## Account screens matched to the boards, 23 Dec 2026
+Sign-up, child login, auth, dialogs and the parents' area were compared with their boards (desktop and phone) and brought to match.
+Deliberately still different:
+- **On the boards, not built:** read-aloud and sound toggles, age-band switch, «تعديل» / «تعديل البيانات», «تنزيل صورة», «قراءة سياسة الخصوصية» (no page yet), «سؤال الكبار» and «رمز ركن الأهل», the masked WhatsApp number and its toggle, the school/city dropdown (city is free text).
+- **TODO(content):** off-screen activities and the weekly-activity card.
+- **Built, not on the boards:** second password field, country codes, new platform description, trusted-device list with «إزالة», password prompt for export, the certificates button on the child page.
+- «العودة للأطفال» uses deep text on orange, not white (CLAUDE.md §8).
