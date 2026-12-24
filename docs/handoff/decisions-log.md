@@ -222,3 +222,13 @@ Every board was checked with an automated DOM audit (elements outside their pane
 - **Unit 6 review fixes (23 Dec 2026):** 6.3 opening shows the star-game screen (Sawi gone) instead of the seated child; 6.4 opening/closing and 6.4 quiz/task layouts de-overlapped (no clipped or overflowing block stacks); lit tower art (`prop_tower_lit`) now used after each fix and in the unit closing, with a soft golden glow.
 - **Canvas page limit:** the design canvas holds 40 pages. 6.4 boards live on the page `lesson-6-3` (under the 6.3 boards, y ≥ 2520). Unit 7 onward goes on a new canvas.
 - **Unit 6 second review (23 Dec 2026):** palette hat blocks no longer stick out of the palette; hat blocks in programs no longer wrap; the 6.4 task program is drawn as two repeats plus «⋮ وتتكرر مرتين أخريين» so it fits the workspace (the live activity scrolls); 6.4 closing characters no longer overlap.
+
+## Unit 7 «أولى على الويب» (24 Dec 2026, draft)
+- Boards drawn for 7.1–7.6 (`lesson-7-1` … `lesson-7-6`) on a **new canvas** «المستوى الثاني — الوحدات 7 و8», same Level 2 template. New art: `badge_web_designer`, `badge_data_researcher`, plus library/web props.
+- **Code editor pattern (7.2 onward):** tabs «الكود» / «النتيجة», live preview, «نزّل صفحتي» (7.3: «نزّل صفحاتي»). Long code scrolls inside the code pane; the pane never grows.
+- **Images in kids' pages (7.3, 7.5):** only from the ready «مكتبة صور تساوي» (three ready images). Children cannot upload photos (founder decision). Links only between the child's own pages; no external links.
+- **7.5 «اسأل ساوي»:** shows pre-written explanations per tag/property and common mistakes. It is not a free AI and nothing typed is sent anywhere.
+- **7.5 planning slide:** one activity with two states (empty paper wireframe, then designed).
+- **7.6:** device preview (desktop / tablet / phone) and family feedback. Publishing is «محفوظة في عالم تساوي، ويراها أهلي»; putting it on the internet is the family's decision only.
+- Extra on-screen labels and hints written by the doc maintainer were added to the Level 2 scripts doc («نصوص الشاشة الإضافية للوحدة 7»); founder delegated the wording. One Sawi sentence added to 7.3 slide 2 about alt text.
+- Unit closing (7.6 s14) uses the unit-closing buttons and the badge «مصمم الويب الصغير».
