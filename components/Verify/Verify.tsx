@@ -18,11 +18,12 @@ export function VerifyView({ result, typed }: { result: Verification | null; typ
   return (
     <main className={`tasawi-parents ${styles.page}`}>
       <header className={styles.header}><img src="/art/brand/logo_h.webp" alt="عالم تساوي" /></header>
-      <div className={styles.body}>
+      <div className={`${styles.body} ${(result?.status === 'valid' && result.name) || result?.status === 'notfound' ? styles.wide : ''}`}>
         {result?.status === 'valid' && <Valid result={result} />}
         {result?.status === 'unavailable' && <section className={styles.card}><p role="alert">TODO(content)</p></section>}
         {(!result || result.status === 'notfound') && (
           <>
+            <div className={styles.column}>
             {result && (
               <section className={styles.card}>
                 <span className={`${styles.icon} ${styles.iconNo}`}><Mark d="M12 7v6M12 17v.01" /></span>
@@ -36,6 +37,7 @@ export function VerifyView({ result, typed }: { result: Verification | null; typ
               <p>{uiText(N, 'تلميح')}</p>
               <button type="submit">{uiText(N, 'زر')}</button>
             </form>
+            </div>
             {result && (
               <section className={`${styles.card} ${styles.why}`}>
                 <b>{uiText(N, 'لماذا')}</b>
@@ -44,8 +46,10 @@ export function VerifyView({ result, typed }: { result: Verification | null; typ
             )}
           </>
         )}
-        <Link href="/" className={styles.more}>{uiText(V, 'زر')}</Link>
-        <p className={styles.note}>{uiText(V, 'سطر المنصة')}</p>
+        <div className={styles.foot}>
+          <Link href="/" className={styles.more}>{uiText(V, 'زر')}</Link>
+          <p className={styles.note}>{uiText(V, 'سطر المنصة')}</p>
+        </div>
       </div>
     </main>
   );
@@ -60,6 +64,7 @@ function Valid({ result }: { result: Extract<Verification, { status: 'valid' }> 
   ];
   return (
     <>
+      <div className={styles.column}>
       <section className={`${styles.card} ${styles.ok}`}>
         <span className={styles.icon}><Mark d="M5 12.5l4.5 4.5L19 7.5" /></span>
         <h1>{uiText(V, 'عنوان')}</h1>
@@ -68,6 +73,8 @@ function Valid({ result }: { result: Extract<Verification, { status: 'valid' }> 
       <dl className={`${styles.card} ${styles.rows}`}>
         {rows.map(([k, v], i) => <div key={k}><dt>{k}</dt><dd><bdi dir={i === 3 ? 'ltr' : undefined}>{v}</bdi></dd></div>)}
       </dl>
+      </div>
+      <div className={styles.column}>
       {result.name ? (
         <>
           <b>{uiText(V, 'صورة')}</b>
@@ -77,6 +84,7 @@ function Valid({ result }: { result: Extract<Verification, { status: 'valid' }> 
       ) : (
         <p className={styles.note}>{uiText(H, 'سطر')}</p>
       )}
+      </div>
     </>
   );
 }

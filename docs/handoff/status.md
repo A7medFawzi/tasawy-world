@@ -148,3 +148,7 @@ Deliberately still different:
 - On a family device with no child chosen, the map (where the installed app opens) goes to «مَن سيتعلّم»; «ضيف» keeps the map until the tab closes. Offline the map opens as before.
 - Without «هذا جهاز العائلة», the session is kept in sessionStorage and ends when the tab is closed.
 - Account settings: «اجعل هذا جهاز العائلة» (when the device is not registered) and «تسجيل الخروج من هذا الجهاز». **Not on a board; texts proposed.**
+
+## Founder notes, 26 Dec 2026
+- «العودة للأطفال» in the parents' area has white text, as on the boards (founder's call; contrast 2.8:1, an exception to CLAUDE.md §8).
+- Verification page on desktop: two columns (result and details; the certificate picture). A hidden name stays one column. **No desktop board yet.**

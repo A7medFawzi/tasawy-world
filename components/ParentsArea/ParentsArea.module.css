@@ -8,7 +8,7 @@
 .nav { display: flex; flex-direction: column; gap: 6px; }
 .tab { display: flex; align-items: center; gap: 12px; min-block-size: 46px; padding: 8px 14px; border: 0; border-radius: 14px; background: transparent; color: var(--tasawi-deep); font: 500 16px var(--font-ar); cursor: pointer; text-align: start; }
 .tab[aria-current='page'] { background: var(--tasawi-lilac); color: var(--tasawi-purple); font-weight: 800; }
-.kidsBtn { margin-block-start: auto; min-block-size: 50px; border: 0; border-radius: 14px; background: var(--tasawi-orange); color: var(--tasawi-deep); font: 800 17px var(--font-ar); box-shadow: 0 4px 0 #C45700; cursor: pointer; }
+.kidsBtn { margin-block-start: auto; min-block-size: 50px; border: 0; border-radius: 14px; background: var(--tasawi-orange); color: #fff; font: 800 17px var(--font-ar); box-shadow: 0 4px 0 #C45700; cursor: pointer; } /* white: founder, 26 Dec, as the boards */
 .main { min-inline-size: 0; display: flex; flex-direction: column; gap: 18px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .head h1 { margin: 0; font: 800 30px/1.4 var(--font-kids-heading); } .head p { margin: 4px 0 0; color: var(--tasawi-muted); font-size: 15px; line-height: 1.7; }
