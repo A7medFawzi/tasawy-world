@@ -1,0 +1,32 @@
+[
+  {
+    "id": "star_gold",
+    "file": "/art/stickers/star_gold.svg",
+    "alt": "نجمة ذهبية"
+  },
+  {
+    "id": "rocket",
+    "file": "/art/stickers/rocket.svg",
+    "alt": "صاروخ"
+  },
+  {
+    "id": "idea_bulb",
+    "file": "/art/stickers/idea_bulb.svg",
+    "alt": "مصباح فكرة"
+  },
+  {
+    "id": "magnifier",
+    "file": "/art/stickers/magnifier.svg",
+    "alt": "عدسة مكبّرة"
+  },
+  {
+    "id": "heart",
+    "file": "/art/stickers/heart.svg",
+    "alt": "قلب"
+  },
+  {
+    "id": "flower",
+    "file": "/art/stickers/flower.svg",
+    "alt": "زهرة"
+  }
+]
