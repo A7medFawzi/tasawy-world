@@ -394,3 +394,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - The old hand-washing order activity was removed (used in 4.1); the old fading-arrow hint is now hint 3 of 3; grid stage 6 became the independent task.
 - Next: 4.3 «الأخطاء ليست نهاية العالم» (old text, opens with Sawi hanging the balloons on the ground).
 
+## 26 Dec 2026 — Lesson 4.3 approved
+- Founder answered «توكل على الله» (~05:56). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.2 hook: Sawi followed Salma's list literally, and Salma admits she wrote the wrong step (the bug is in the list, not in Sawi).
+- New kid-facing lines approved: explore question «ماذا تفعل حين تخطئ في رسمة؟», Bug definition line, worked example (fixing an arrow plan), detective question «لماذا نبحث عن الخطوة الخاطئة ولا نمسح كل شيء؟», third quiz, the milk-cup independent task, per-option feedback lines, and the hook to 4.4 (Adam: «بقي الطعام والألعاب ودعوة الجيران.» / Salma: «كل هذا في يوم واحد؟ لا أعرف من أين نبدأ.» / Sawi: «لا تقلقا! عندي فكرة لتقسيم المهمة الكبيرة.»).
+- Noor's line «الخطأ ليس فشلاً…» moved from slide 7 to the closing.
+- Next: 4.4 «أقسّم المشكلة الكبيرة» (opening edited to continue the 4.3 hook).
+
