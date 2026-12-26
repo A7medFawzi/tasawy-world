@@ -129,4 +129,5 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 ## Design handoff (26 Dec 2026)
 - Slide templates `T1`..`T6` approved (see `screens.md`). Art for Level 1 is complete in `/public/art`.
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
-- **Open for the founder:** read the new lines listed in `screens.md`; sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
+- New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
+- **Open for the founder:** sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
