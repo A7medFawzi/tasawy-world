@@ -1,4 +1,4 @@
-# Build status (23 Dec 2026)
+# Build status (26 Dec 2026)
 
 > Read this first in a new session, then CLAUDE.md. Short and current; update it at the end of each work session.
 > Then read `docs/handoff/master-reference.md`: the consolidated vision, decisions, open questions and working rules (snapshot of the Docs doc «الوثيقة المرجعية الموحّدة لعالم تساوي»; nothing in it is built yet).
@@ -8,6 +8,11 @@
 - Unit 4 (4.1–4.5) was added with the `grid`, `debug` and `routine` activities.
 - Lesson 4.5 closes the unit (badge card, slide 8) and the level (certificate preview, slide 9). Unit badge sheet (A4 portrait) and certificate (A4 landscape) print from `components/lesson/awards.tsx`. No share button for kids.
 - Checks at the last run (12 Dec): `tsc`, `npm test` (61), `validate-content` pass. Full e2e: 224 pass.
+
+## Content rewrite, 26 Dec 2026 (Level 1 scripts)
+- Lessons 1.1 to 1.4 are rewritten to the seven-station template and approved (see `decisions-log.md`); all are in `lesson-scripts-L1.md` and the live scripts doc, on branch `claude/lesson-1-1-new-opening` (PR 40, open). The built lesson JSON, boards and audio are NOT rebuilt yet.
+- **Lesson 1.5 «البَرامِج» is a draft awaiting the founder's approval** (14 slides; it also carries the unit-1 project and badge, and introduces a library keeper). Do not build 1.1–1.5 from the old content files before approval.
+- Next content steps: approve 1.5, then 2.1 opening from the keeper's request; question bank, family card, teacher guide and level-plan rows for 1.4 and 1.5.
 
 ## Open: needs the founder
 1. **Guest-mode printing (confirm).** The certificate and the badge sheets print with an empty name line (written by hand) and no certificate ID or QR until accounts and server-signed records exist (build step 5). Is this acceptable for the closed pilot?
