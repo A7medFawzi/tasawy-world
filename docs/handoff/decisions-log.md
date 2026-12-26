@@ -355,3 +355,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 3.3 approved, Unit 3 renumbered
 - Founder approved the 3.3 draft «أبحث وأتحقق» as written, including the new second stranger message «أنا صديقك القديم! أنا أعرفك جيداً.» (~05:08). 13 slides.
 - **Renumbered in the scripts** (headings only; text still the OLD scripts, to be rewritten in order): old 3.3 كلمة السر القوية → **3.4**, old 3.4 الغرباء والرسائل الغريبة → **3.5**, old 3.5 وقتي أمام الشاشة → **3.6**; **3.7 أكون لطيفًا** is still to be written. Board ids in `screens.md` (e.g. `lesson-3-2`) keep the old numbers until the boards are redesigned.
+
+## 26 Dec 2026 — Lesson 3.4 «كلمة السر القوية» draft (awaiting approval)
+- Rewrite of the old 3.3 (now numbered 3.4). In the live scripts doc only (section «مسودة الدرس 3.4 الجديدة», above the old 3.4 heading). 14 slides (builder and sort both kept).
+- Opens from the 3.3 hook (Adam: what if someone enters my account?). Old content kept: key analogy, easy-to-guess words, mixing letters/numbers/symbols, builder, strong/weak sort, prize quiz. New: explore question, «رموز» definition, worked example, 3 builder hints, «سؤال المحقق», quiz «عرف صديقك كلمة سر لعبتك», independent sort with new cards, «تحدّي التخمين» family game (no real passwords), parent warning. Hook (new line, needs yes): Salma «والغريب ما زال يكتب لي. ماذا أفعل؟» → Noor: next lesson.
