@@ -1839,3 +1839,8 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .offscreen[data-dense] .steps { gap: 4px; font-size: 18px; line-height: 1.5; }
 .offscreen[data-dense] .stepNumber { width: 32px; height: 32px; font-size: 17px; }
 .offscreen[data-dense] .parentNote { padding: 8px 14px; font-size: 14.5px; line-height: 1.6; border-radius: 16px; }
+
+/* three bins (1.1 s7): inputs yellow, processing sky, outputs mint */
+.sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(1) { border-color: #D4A017; background: #FFFBEA; }
+.sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(2) { border-color: #5BB6E8; background: #EAF6FD; }
+.sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(3) { border-color: #3FAE79; background: #F2FBF6; }

@@ -68,11 +68,13 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
               </span>
             )}
             <div>
-              <p className={styles.detectiveStatement}>{panel.lines?.[0]}</p>
-              <p className={styles.detectiveQuestion}>
-                <span aria-hidden="true">؟</span>
-                {panel.lines?.[1]}
-              </p>
+              {panel.lines?.[0] && <p className={styles.detectiveStatement}>{panel.lines[0]}</p>}
+              {panel.lines?.[1] && (
+                <p className={styles.detectiveQuestion}>
+                  <span aria-hidden="true">؟</span>
+                  {panel.lines[1]}
+                </p>
+              )}
             </div>
           </div>
           {panel.button && !solved && !thought && (

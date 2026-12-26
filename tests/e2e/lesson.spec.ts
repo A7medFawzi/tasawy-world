@@ -58,26 +58,26 @@ test('a scene slide enables Next only after its line has been read', async ({ pa
 });
 
 test('quiz: options appear after the question; wrong answers explain, the right one enables Next', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.1', 's6');
-  // slide 6: «أي جملة تصف الكمبيوتر؟»
+  await openAt(page, 'L1-U1-1.1', 's9');
+  // slide 9: «أي جملة تصف الكمبيوتر؟»
   await expect(page.getByRole('heading', { name: 'أيّ جملة تصف الكمبيوتر؟' })).toBeVisible();
   await expect(inputOpen(page)).toHaveCount(0);
   await finishSlide(page);
   await expect(inputOpen(page)).toHaveCount(1);
 
-  await page.getByRole('button', { name: /آلة تفكّر وتشعر/ }).click();
+  await page.getByRole('button', { name: /آلة تشعر وتفهم/ }).click();
   await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
-  await expect(page.getByRole('status')).toContainText('الكمبيوتر لا يشعر مثلنا');
+  await expect(page.getByRole('status')).toContainText('الكمبيوتر لا يشعر');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
 
   await page.getByRole('button', { name: /آلة تستقبل معلومات/ }).click();
   await expect(page.getByRole('status')).toContainText('إجابة صحيحة!');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
-  await expect(page.getByRole('button', { name: /آلة تفكّر وتشعر/ })).toHaveAttribute('data-state', 'dim');
+  await expect(page.getByRole('button', { name: /آلة تشعر وتفهم/ })).toHaveAttribute('data-state', 'dim');
 });
 
 test('sort works with the keyboard (tap a card, then a box)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.1', 's5');
+  await openAt(page, 'L1-U1-1.1', 's6');
   await finishSlide(page);
   const card = page.getByRole('button', { name: 'الكرة' });
   await card.focus();
@@ -248,7 +248,7 @@ test('slow network: «ابدأ» waits for the first slides; the background show
 test('slow background: the slide waits for it and shows a loading indicator after 0.6 s', async ({ page }) => {
   let release: () => void = () => {};
   const gate = new Promise<void>((r) => (release = r));
-  await page.route('**/art/backgrounds/bg_salma_home.webp', async (route) => {
+  await page.route('**/art/backgrounds/bg_street_d.webp', async (route) => {
     await gate;
     await route.continue();
   });
@@ -256,11 +256,11 @@ test('slow background: the slide waits for it and shows a loading indicator afte
   await page.evaluate(() =>
     localStorage.setItem(
       'tasawy.guest.progress',
-      JSON.stringify({ v: 1, lessons: { 'L1-U1-1.1': { lessonVersion: 1, status: 'started', lastSlideId: 's8', doneSlides: [], stars: 0, updatedAt: '' } } }),
+      JSON.stringify({ v: 1, lessons: { 'L1-U1-1.1': { lessonVersion: 1, status: 'started', lastSlideId: 's1', doneSlides: [], stars: 0, updatedAt: '' } } }),
     ),
   );
   await page.reload({ waitUntil: 'domcontentloaded' }); // «load» would wait for the held-back picture
-  // s8's background is held back: the slide stays hidden and, after 0.6 s, the indicator shows.
+  // s1's background is held back: the slide stays hidden and, after 0.6 s, the indicator shows.
   await expect(page.getByRole('status').filter({ hasText: 'جارٍ التحميل' })).toBeVisible();
   await expect(page.locator('[data-template][data-ready="true"]')).toHaveCount(0);
   release();

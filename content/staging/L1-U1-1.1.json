@@ -47,14 +47,13 @@
           "adam": "adam_wave"
         },
         "2": {
-          "sawi": "sawi_point"
+          "sawi": "sawi_confused"
         },
         "3": {
           "adam": "adam_ask"
         },
         "4": {
-          "sawi": "sawi_celebrate",
-          "adam": "adam_wave"
+          "sawi": "sawi_point"
         }
       }
     },
@@ -81,11 +80,11 @@
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "sawi_point",
-        "alt": "ساوي يشرح",
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
         "plate": false,
-        "height": 320,
-        "right": 85
+        "height": 350,
+        "right": 110
       },
       "panel": {
         "layout": "flow",
@@ -110,70 +109,131 @@
             "sub": "يعطي النتيجة",
             "image": "prop_output",
             "tone": "mint",
-            "at": 3
+            "at": 4
           }
         ]
       }
     },
     {
       "n": 4,
-      "board": "L11-04",
+      "board": "L11-s04",
       "template": "explain",
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "adam_point",
+        "asset": "adam_idle",
         "alt": "آدم",
         "plate": false,
         "height": 350,
         "right": 121
       },
+      "moods": {
+        "0": {
+          "column": "adam_idle"
+        },
+        "1": {
+          "column": "salma_idea"
+        },
+        "2": {
+          "column": "adam_ask"
+        },
+        "3": {
+          "column": "sawi_point"
+        }
+      },
       "panel": {
-        "layout": "flow",
+        "layout": "cards",
+        "title": "الكمبيوتر يختبئ!",
         "items": [
           {
-            "label": "مُدخَلات",
-            "sub": "تضغط زرّ التشغيل",
-            "image": "prop_input",
-            "tone": "gold",
-            "at": 2
+            "label": "الهاتف",
+            "image": "prop_phone",
+            "at": 1
           },
           {
-            "label": "مُعالَجة",
-            "sub": "تختار البرنامج",
-            "image": "prop_process",
-            "tone": "sky",
-            "at": 3
+            "label": "الساعة",
+            "image": "prop_watch",
+            "at": 1
           },
           {
-            "label": "مُخرَجات",
-            "sub": "تدور وتغسل",
-            "image": "prop_output",
-            "tone": "mint",
-            "at": 4
+            "label": "التلفاز",
+            "image": "prop_tv",
+            "at": 1
           }
-        ],
-        "footer": {
-          "text": "الغسّالة فيها كمبيوتر صغير!",
-          "image": "prop_washer",
-          "at": 5
-        }
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "board": "L11-s05",
+      "template": "explain",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "salma_idea",
+        "alt": "سلمى لديها فكرة",
+        "plate": false,
+        "height": 350,
+        "right": 110
       },
       "moods": {
         "0": {
           "column": "adam_ask"
         },
         "1": {
-          "column": "sawi_point"
-        },
-        "2": {
           "column": "salma_idea"
+        },
+        "3": {
+          "column": "adam_point"
+        },
+        "4": {
+          "column": "salma_celebrate"
         }
-      }
+      },
+      "panel": {
+        "layout": "worked",
+        "badge": "مثال محلول",
+        "groups": [
+          {
+            "label": "نُدخل",
+            "tone": "gold",
+            "at": 2,
+            "items": [
+              {
+                "label": "ضغطة على الرقم 5",
+                "at": 2
+              }
+            ]
+          },
+          {
+            "label": "يفكر",
+            "tone": "sky",
+            "at": 3,
+            "items": [
+              {
+                "label": "أين القناة 5؟",
+                "at": 3
+              }
+            ]
+          },
+          {
+            "label": "يُخرج",
+            "tone": "mint",
+            "at": 4,
+            "items": [
+              {
+                "label": "صورة القناة وصوتها",
+                "at": 4
+              }
+            ]
+          }
+        ]
+      },
+      "panelHeight": 480
     },
     {
-      "n": 5,
-      "board": "L11-05",
+      "n": 6,
+      "board": "L11-s06",
       "template": "activity",
       "background": "bg_street_d",
       "blur": 7,
@@ -193,57 +253,110 @@
         "الكتاب الورقي": "prop_book",
         "الملعقة": "prop_spoon",
         "الوسادة": "prop_pillow"
-      }
-    },
-    {
-      "n": 6,
-      "board": "L11-06",
-      "template": "question",
-      "background": "bg_street_d",
-      "blur": 7,
-      "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "plate": false,
-        "height": 320,
-        "right": 81
-      }
+      },
+      "sortLook": true,
+      "hintFigure": "sawi_thinking",
+      "panelHeight": 480
     },
     {
       "n": 7,
-      "board": "L11-07",
+      "board": "L11-s07",
+      "template": "activity",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "sortLook": true,
+      "panelHeight": 480
+    },
+    {
+      "n": 8,
+      "board": "L11-s88",
+      "template": "explain",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_magnifier",
+        "alt": "ساوي بعدسة مكبّرة",
+        "plate": false,
+        "height": 320,
+        "right": 100
+      },
+      "panel": {
+        "layout": "detective",
+        "badge": "سؤال المحقق",
+        "title": "ما الدليل؟",
+        "button": "فكّرتُ!"
+      },
+      "panelHeight": 480
+    },
+    {
+      "n": 9,
+      "board": "L11-s09",
       "template": "question",
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "sawi_encourage",
-        "alt": "ساوي يشجّع",
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
         "plate": true,
         "height": 238
       }
     },
     {
-      "n": 8,
-      "board": "L11-08",
-      "template": "reflection",
-      "background": "bg_salma_home",
-      "blur": 1.5,
-      "cast": [
-        {
-          "asset": "salma_sitting",
-          "alt": "سلمى جالسة تفكّر",
-          "right": 140,
-          "bottom": 40,
-          "height": 360
-        }
-      ],
-      "reflection": {
-        "hint": "فكّر قليلًا، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا."
+      "n": 10,
+      "board": "L11-s10",
+      "template": "question",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
       }
     },
     {
-      "n": 9,
-      "board": "L11-09",
+      "n": 11,
+      "board": "L11-s11",
+      "template": "question",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 12,
+      "board": "L11-s12",
+      "template": "activity",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_idle",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "sortLook": true,
+      "solo": {
+        "badge": "مهمتك وحدك",
+        "note": "بلا تلميحات"
+      },
+      "panelHeight": 480
+    },
+    {
+      "n": 13,
+      "board": "L11-s13",
       "template": "offscreen",
       "background": "bg_street_d",
       "blur": 7,
@@ -257,20 +370,37 @@
       "ideaFirst": true
     },
     {
-      "n": 10,
-      "board": "L11-10",
+      "n": 14,
+      "board": "L11-s14",
       "template": "closing",
       "background": "bg_street_d",
-      "blur": 2,
+      "blur": 7,
       "column": {
-        "asset": "sawi_balloons",
-        "alt": "ساوي يحمل بالونات",
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
         "plate": false,
         "height": 320,
-        "right": 85
+        "right": 81
       },
-      "summary": "الآن تعرف سرّ الكمبيوتر المختبئ."
+      "closing2": {
+        "nextFrom": 2,
+        "column": {
+          "asset": "sawi_curious",
+          "alt": "ساوي يتساءل",
+          "plate": true,
+          "height": 238
+        },
+        "moods": {
+          "0": {
+            "column": "salma_celebrate"
+          },
+          "1": {
+            "column": "sawi_celebrate"
+          }
+        }
+      },
+      "panelHeight": 480
     }
   ],
-  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+  "_source": "Seven-station script (26 Dec 2026) on the templates T1..T5; layout only, all text comes from the lesson scripts and «نصوص الشاشة»."
 }

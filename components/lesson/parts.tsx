@@ -165,6 +165,7 @@ export function Bubble({
   large,
   size = 0,
   fontSize,
+  tight,
   ref,
 }: {
   speaker: Line['speaker'];
@@ -182,9 +183,11 @@ export function Bubble({
   size?: number;
   /** Text size from the board (overrides `size`). */
   fontSize?: number | null;
+  /** Tighter line spacing: a long column bubble over a tall character. */
+  tight?: boolean;
   ref?: Ref<HTMLDivElement>;
 }) {
-  const textStyle = fontSize ? { fontSize, lineHeight: 1.85 } : bubbleTextStyle(size, Boolean(large));
+  const textStyle = fontSize ? { fontSize, lineHeight: tight ? 1.65 : 1.85 } : bubbleTextStyle(size, Boolean(large));
   return (
     <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>

@@ -194,6 +194,8 @@ export interface Sort {
   cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
   success: Line | null;
   retry: Line | null;
+  /** Said after `success`, by another character (1.1 «لحظة الاكتشاف»). */
+  after?: Line;
   /** The cards and bins as drawn on templates T3 and T5. */
   look?: 'board';
   /** T3 «مهمتك وحدك»: a chip beside the title and «بلا تلميحات» beside Next. */

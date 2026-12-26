@@ -327,7 +327,13 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
       });
       if (Object.keys(next).length === sort.cards.length) {
         playChime();
-        onResult({ tone: 'ok', title: OK_TITLE, line: sort.success, burst: el ? stagePoint(el) : undefined });
+        onResult({
+          tone: 'ok',
+          title: OK_TITLE,
+          line: sort.success,
+          burst: el ? stagePoint(el) : undefined,
+          ...(sort.after ? { then: { tone: 'ok' as const, title: null, line: sort.after, talk: true } } : {}),
+        });
         onComplete();
       }
     } else {

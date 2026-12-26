@@ -510,10 +510,13 @@ function SlideView({
   const sawiPlate =
     plateSeg === n.seg && !result && !progressOn && seg?.speaker === 'sawi' && baseColumn.asset.startsWith('sawi_') && !baseColumn.plate;
   const column = sawiPlate ? figure('sawi_happy') : baseColumn;
+  // A child's or Noor's three-line bubble misses the 30 px above their head by a few px: it gets tighter lines.
+  const [tightSeg, setTightSeg] = useState<number | null>(null);
   const fullTop = baseColumn.plate ? null : figureBox({ ...baseColumn, ...columnPlacement(baseColumn) }).top;
   const onColumnHeight = (h: number) => {
     const long = seg?.speaker === 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop;
     setPlateSeg((p) => (long ? n.seg : p === n.seg ? null : p));
+    if (seg && seg.speaker !== 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop) setTightSeg(n.seg);
   };
   const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
 
@@ -739,6 +742,7 @@ function SlideView({
               <Bubble
                 ref={ref}
                 speaker={speaker}
+                tight={tightSeg === n.seg}
                 words={seg.words}
                 word={n.word}
                 count={bubbleSegs.indexOf(seg) + 1}

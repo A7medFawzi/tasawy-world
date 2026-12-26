@@ -162,7 +162,19 @@ export function parseLessonScripts(markdown) {
 
     if (nested) {
       const item = line.replace(/^\s*-\s+/, '');
-      if (block === 'voice') {
+      if (block === 'discovery') {
+        // 1.1 s7: the lines said on success, then «على الشاشة بعد ذلك» opens a detective slide of its own
+        const dm = item.match(/^\*\*(.+?):\*\*\s*(.*)$/);
+        if (!dm) continue;
+        const [, key, rest] = dm;
+        const who = key.replace(/\(.*\)/, '').trim();
+        if (key === 'على الشاشة بعد ذلك') slide.detective = { screen: rest, lines: [] };
+        else if (/^زر /.test(key)) continue;
+        else if (/بعد الضغط/.test(key) && slide.detective) slide.detective.answer = { speaker: speakerId(who.replace(/^الصوت$/, '') || key.match(/\(([^،]+)،/)[1]), text: quoted(rest) };
+        else if (slide.detective) slide.detective.lines.push({ speaker: speakerId(who), text: quoted(rest) });
+        else if (!slide.success) slide.success = { speaker: speakerId(who), text: quoted(rest) };
+        else slide.after = { speaker: speakerId(who), text: quoted(rest) };
+      } else if (block === 'voice') {
         const vm = item.match(/^\*\*(.+?):\*\*\s*(.+)$/);
         if (vm && !isSpeaker(vm[1])) (slide.unread ??= []).push(vm[1]); // a new form the importer does not read yet
         else if (vm) {
@@ -467,6 +479,10 @@ export function parseLessonScripts(markdown) {
       continue;
     }
     // «عند النجاح (لحظة الاكتشاف)» names a moment, not a speaker: its nested lines are not read yet.
+    if (key === 'عند النجاح (لحظة الاكتشاف)') {
+      block = 'discovery';
+      continue;
+    }
     if (((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) && isSpeaker(m[1])) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
@@ -495,6 +511,16 @@ export function parseLessonScripts(markdown) {
   finishSlide();
 
   for (const l of lessons) {
+    if (l.slides.some((s) => s.detective)) {
+      l.slides = l.slides.flatMap((s) => {
+        if (!s.detective) return [s];
+        const { screen, lines, answer } = s.detective;
+        const extra = { ...s, name: 'سؤال المحقق', kind: 'info', screen, prompt: quoted(screen) ?? screen.replace(/^«|»\.?$/g, ''), lines, answer, options: [] };
+        for (const k of ['detective', 'buckets', 'cards', 'hints', 'success', 'after', 'retry']) delete extra[k];
+        return [s, extra];
+      });
+      l.slides.forEach((s, i) => (s.number = i + 1));
+    }
     for (const s of l.slides) {
       if (s.grid) s.grid = gridRows(s.grid);
       if (s.solution) s.solution = gridRows(s.solution);

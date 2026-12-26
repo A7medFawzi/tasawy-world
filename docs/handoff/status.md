@@ -193,3 +193,10 @@ Deliberately still different:
 - Homework stickers: the child's page in the parents' area lists finished lessons whose parent note mentions «حللناه معًا» (rebuilt lessons only, `content/ui/homework.json`); `T6` saves to `homework_stickers` (checked on the dev project with a fake account, then deleted). **Not on a board:** that list on the child's page and the «رجوع» button on T6. The T6 checklist has no script text, so it is not shown.
 - `TODO(content)`: the badge linking line and the six sticker labels.
 - **Not done:** printing a sticker in guest mode (no board for where a guest picks one).
+
+## Lesson 1.1 rebuilt, 26 Dec 2026 (second of 21)
+- `REBUILT` = 1.1, 1.2. 1.1 has 15 slides: s7 (three bins) and its detective question are two slides; the closing is two.
+- A child's or Noor's three-line column bubble uses tighter line spacing instead of being split.
+- **No art** for the 1.1 s12 cards (game console, digital camera, robot vacuum, shoe, cup, scissors, notebook) and the tablet is not used: they are word cards.
+- **Left:** 1.3, 1.4, 1.5, 2.1–2.4, 3.1–3.7, 4.1–4.5. 1.4 and 1.5 go together (the Unit 1 badge moves to 1.5).
+- **Needs the founder before 1.5, 3.6, 3.7:** where their three stations go on the map (18 are drawn). They also move the certificate to 21 lessons (text on the certificate and one database function).

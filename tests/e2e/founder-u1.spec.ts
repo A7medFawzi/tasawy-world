@@ -63,7 +63,7 @@ test('picture options carry the short name under the picture, as on the board (1
 });
 
 for (const [id, slide, idea, step, name] of [
-  ['L1-U1-1.1', 's9', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة'],
+  ['L1-U1-1.1', 's13', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة والواجب، صياد الكمبيوتر'],
   ['L1-U1-1.2', 's13', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة والواجب، أنا الكمبيوتر'],
   ['L1-U1-1.3', 's9', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة'],
   ['L1-U1-1.4', 's9', 'حان وقت المشروع!', 'خذ ورقة وارسم', 'مشروع الوحدة'],
@@ -100,7 +100,7 @@ test('sort cards carry icon tiles (1.4)', async ({ page }) => {
 });
 
 test('sort cards come mixed, not grouped by bucket (1.1)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.1', 's5');
+  await openAt(page, 'L1-U1-1.1', 's6');
   const withComputer = ['الهاتف الذكي', 'التلفاز الذكي', 'الساعة الذكية', 'الغسّالة الحديثة'];
   const tray = await page.getByRole('group', { name: 'البطاقات' }).getByRole('button').allInnerTexts();
   const inB1 = tray.map((t) => withComputer.includes(t.trim()));
@@ -110,7 +110,7 @@ test('sort cards come mixed, not grouped by bucket (1.1)', async ({ page }) => {
 });
 
 test('a card dropped in the wrong bin follows the finger again on the second drag (1.1)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.1', 's5');
+  await openAt(page, 'L1-U1-1.1', 's6');
   const card = page.getByRole('group', { name: 'البطاقات' }).getByRole('button', { name: 'الكرة' });
   const wrong = page.locator('[data-bucket="b1"]');
   const right = page.locator('[data-bucket="b2"]');

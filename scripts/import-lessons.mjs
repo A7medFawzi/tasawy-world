@@ -23,7 +23,7 @@ const check = process.argv.includes('--check');
 // Lessons already rebuilt from the seven-station scripts (founder, 26 Dec 2026: one at a time, each checked
 // on the preview). The others keep their JSON as it is: their scripts are not on boards or staging yet, so
 // they are neither rewritten nor checked.
-const REBUILT = new Set(['1.2']);
+const REBUILT = new Set(['1.1', '1.2']);
 const LESSON_VERSION = 2;
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e'];
 const CORRECT_TITLES = ['إجابة صحيحة!', 'أحسنت!', 'صحيح!', 'رائع!', 'ممتاز!'];
@@ -197,7 +197,7 @@ function vocalizeSlide(s) {
   if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
-  for (const x of [c.ack, c.success, c.retry, c.answer, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
+  for (const x of [c.ack, c.success, c.retry, c.answer, c.after, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
   if (c.buckets) c.buckets = c.buckets.map(vocalize);
   if (c.cards) for (const g of c.cards) { g.bucket = vocalize(g.bucket); g.items = g.items.map(vocalize); }
   if (c.order) c.order = c.order.map(vocalize);
@@ -359,7 +359,7 @@ for (const file of stagingFiles) {
   const slides = script.slides.flatMap((raw) => {
     let st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
-    st = checkScreenTexts(st, st.boards ?? [st.board], `${lessonId} s${raw.number}`);
+    st = checkScreenTexts(st, [...(st.boards ?? [st.board]), 'L00-s01'], `${lessonId} s${raw.number}`);
     const s = vocalizeSlide(applyFounder(raw, st));
     const ad = st.activityData ? { ...st.activityData } : undefined;
     // An activity's panel title must be the scripts' words: kept only if every word is in this
@@ -559,9 +559,9 @@ for (const file of stagingFiles) {
       const hints = s.hints?.length
         ? {
             lines: s.hints.map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text)),
-            button: screenRow(base.board, 'زر التلميح'),
-            title: screenRow(base.board, 'عنوان بطاقة التلميح'),
-            left: screenRow(base.board, 'عداد التلميحات'),
+            button: screenRow(['L00-s01'], 'زر التلميح'),
+            title: screenRow(['L00-s01'], 'عنوان بطاقة التلميح'),
+            left: screenRow(['L00-s01'], 'عداد التلميحات'),
             ...(st.hintFigure ? { figure: st.hintFigure } : {}),
           }
         : null;
@@ -593,8 +593,9 @@ for (const file of stagingFiles) {
         )),
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
         retry: s.retry ? line(lessonId, id, 'retry', s.retry.speaker, s.retry.text) : null,
+        ...(s.after ? { after: line(lessonId, id, 'after', s.after.speaker, s.after.text) } : {}),
       };
-      if (!s.retry) todos.push(`${lessonId} ${id}: sort has no «عند الخطأ» line`);
+      if (!s.retry && !solo) todos.push(`${lessonId} ${id}: sort has no «عند الخطأ» line`);
     }
 
     if (s.kind === 'order') {
@@ -1043,7 +1044,7 @@ for (const file of stagingFiles) {
       lines: base.lines.slice(cut).map((l, k) => ({ ...l, audio: `${lessonId}-${nextId}-${pad(k + 1)}-${l.speaker}.mp3` })),
       column: figure(st.closing2.column),
       moods: undefined,
-      closing: { summary: null, next: { title: s.prompt, why: said(st.closing2.nextFrom, -1), label: rows('فوق سؤال الدرس القادم')[0], teaser: said(-1) } },
+      closing: { summary: null, next: { title: s.prompt, why: said(st.closing2.nextFrom, st.closing2.nextFrom + 1), label: rows('فوق سؤال الدرس القادم')[0], teaser: said(st.closing2.nextFrom + 1, st.closing2.nextFrom + 2) } },
     };
     return [celebrate, next];
   });
