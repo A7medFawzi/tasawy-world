@@ -338,3 +338,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 3.1 approved
 - Founder approved the 3.1 draft as written («اعتمد», ~04:55). Replaced the old 3.1 in the live scripts doc and in `lesson-scripts-L1.md`; heading is now «الدرس 3.1: ما هو الإنترنت؟». 13 slides.
 - Next: 3.2 must open from 3.1's closing (Noor: «لا تردّي الآن. أولاً نتعلّم: ما المعلومات الخاصة؟») and show the stranger's message text.
+
+## 26 Dec 2026 — Unit 3 order and lesson 3.2 draft (awaiting approval)
+- **Founder decision (~05:00):** Unit 3 order is 3.2 «معلوماتي الخاصة» (rewritten from the old 3.2), then **3.3 «أبحث وأتحقق»** (the new lesson from the 25–26 Dec blueprint), then the old 3.3 (strong password), 3.4, 3.5 move down one number each, and 3.7 «أكون لطيفًا» comes last. The 3.1 closing stays as approved.
+- Lesson 3.2 draft is in the live scripts doc only (section «مسودة الدرس 3.2 الجديدة», above the old 3.2). 13 slides. Opens with Noor and Salma reading the stranger's message together (text shown as in the old script); «غريب» is defined; new: worked example «كيف أقرّر؟», 3-hint sorting, «سؤال المحقق», quiz «اللعبة الجديدة»، independent sort with 6 new cards, real treasure-box game with family, hook to 3.3 (what if he says he is an old friend?).
