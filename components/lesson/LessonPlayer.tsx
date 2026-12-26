@@ -224,6 +224,19 @@ function BulbIcon() {
   );
 }
 
+/**
+ * Detective pictures (T2-Detective-L11): while the answer is read, one more lights up at each new clause
+ * (after each «،»); all are lit when it ends.
+ */
+function litSteps(slide: Slide, result: ActivityResult | null, fb: { word: number; done: boolean }): number {
+  const total = slide.panel?.steps?.length;
+  if (!total || result?.tone !== 'ok' || !result.line) return 0;
+  if (fb.done) return total;
+  if (fb.word < 0) return 0;
+  const before = splitWords(result.line.text).slice(0, fb.word);
+  return Math.min(total, 1 + before.filter((w) => w.endsWith('،')).length);
+}
+
 /** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
 function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
   const c = lesson.slides.find((x) => x.canvas?.task === 'card')?.canvas;
@@ -389,7 +402,8 @@ function SlideView({
   useEffect(() => {
     if (!(isClosing || slide.template === 'celebrate') || !celebrate || instant) return;
     playMelody();
-    if (!reducedMotion) {
+    // the celebration slide has its own paper, which falls and stays
+    if (!reducedMotion && slide.template !== 'celebrate') {
       setRain(true);
       const t = window.setTimeout(() => setRain(false), 3200);
       return () => window.clearTimeout(t);
@@ -553,7 +567,7 @@ function SlideView({
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
-  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} onSolved={onComplete} onResult={onResult} />;
+  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} lit={litSteps(slide, result, fb)} onSolved={onComplete} onResult={onResult} />;
   else if (slide.offscreen)
     panel = (
       <OffscreenPanel

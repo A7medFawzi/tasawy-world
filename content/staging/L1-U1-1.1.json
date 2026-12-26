@@ -291,7 +291,21 @@
         "layout": "detective",
         "badge": "سؤال المحقق",
         "title": "ما الدليل؟",
-        "button": "فكّرتُ!"
+        "button": "فكّرتُ!",
+        "steps": [
+          {
+            "image": "prop_input",
+            "alt": "مُدخَل"
+          },
+          {
+            "image": "prop_process",
+            "alt": "مُعالَجة"
+          },
+          {
+            "image": "prop_output",
+            "alt": "مُخرَج"
+          }
+        ]
       },
       "panelHeight": 480
     },
@@ -352,7 +366,17 @@
         "badge": "مهمتك وحدك",
         "note": "بلا تلميحات"
       },
-      "panelHeight": 480
+      "panelHeight": 480,
+      "cardImages": {
+        "التابلت": "prop_tablet_apps",
+        "جهاز الألعاب": "prop_console",
+        "الكاميرا الرقمية": "prop_camera",
+        "المكنسة الذكية": "prop_vacuum_smart",
+        "الحذاء": "prop_shoe",
+        "الكوب": "prop_cup",
+        "المقص": "prop_scissors",
+        "الدفتر": "prop_notebook"
+      }
     },
     {
       "n": 13,

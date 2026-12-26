@@ -193,6 +193,10 @@ for (const file of lessonFiles) {
       if (it.image && !it.image.includes(':') && it.image !== 'pixels' && it.image !== 'sheet' && !fs.existsSync(path.join(root, 'public/art/props', `${it.image}.webp`)))
         fail(file, `${at}: panel image not found ${it.image}`);
     }
+    for (const step of s.panel?.steps ?? []) {
+      if (!ARABIC.test(step.alt ?? '')) fail(file, `${at}: picture ${step.image} needs Arabic alt text`);
+      if (!fs.existsSync(path.join(root, 'public/art/props', `${step.image}.webp`))) fail(file, `${at}: panel image not found ${step.image}`);
+    }
   }
 }
 

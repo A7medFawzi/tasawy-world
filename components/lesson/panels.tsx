@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
@@ -16,7 +16,7 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
-export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {}, onResult }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
+export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onSolved = () => {}, onResult }: { lit?: number; panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
   const [thought, setThought] = useState(false); // detective: «فكّرتُ!» was pressed
@@ -61,7 +61,19 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
             {panel.badge}
           </span>
           <h2>{panel.title}</h2>
-          <div className={styles.detectiveBody}>
+          <div className={styles.detectiveBody} data-steps={panel.steps ? '' : undefined}>
+            {panel.steps?.map((step, i) => (
+              <Fragment key={step.image}>
+                {i > 0 && (
+                  <svg width="44" height="30" viewBox="0 0 44 30" fill="none" stroke="#A998D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M40 15H6M16 5L6 15l10 10" />
+                  </svg>
+                )}
+                <span className={styles.stepPicture} data-lit={solved || i < lit || undefined}>
+                  <img src={propSrc(step.image)} alt={step.alt} draggable={false} />
+                </span>
+              </Fragment>
+            ))}
             {panel.image && (
               <span className={styles.crossedOut} aria-hidden="true">
                 <img src={propSrc(panel.image)} alt="" draggable={false} />

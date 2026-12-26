@@ -76,6 +76,8 @@ export interface Panel {
   /** detective (T2): «فكّرتُ!» and Sawi's answer after it. */
   button?: string;
   answer?: Line;
+  /** detective (T2-Detective-L11): faded pictures that light up one by one while the answer is read. */
+  steps?: { image: string; alt: string }[];
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];

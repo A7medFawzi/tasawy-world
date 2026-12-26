@@ -917,6 +917,20 @@
         "badge": "سؤال المحقق",
         "title": "ما الدليل؟",
         "button": "فكّرتُ!",
+        "steps": [
+          {
+            "image": "prop_input",
+            "alt": "مُدخَل"
+          },
+          {
+            "image": "prop_process",
+            "alt": "مُعالَجة"
+          },
+          {
+            "image": "prop_output",
+            "alt": "مُخرَج"
+          }
+        ],
         "answer": {
           "speaker": "sawi",
           "text": "لأنني أستقبل صوتكم، وأفكر، وأعطي النتيجة.",
@@ -1217,42 +1231,50 @@
           {
             "id": "c1",
             "text": "التابلت",
-            "bucket": "b1"
+            "bucket": "b1",
+            "image": "prop_tablet_apps"
           },
           {
             "id": "c2",
             "text": "جهاز الألعاب",
-            "bucket": "b1"
+            "bucket": "b1",
+            "image": "prop_console"
           },
           {
             "id": "c3",
             "text": "الكاميرا الرقمية",
-            "bucket": "b1"
+            "bucket": "b1",
+            "image": "prop_camera"
           },
           {
             "id": "c4",
             "text": "المكنسة الذكية",
-            "bucket": "b1"
+            "bucket": "b1",
+            "image": "prop_vacuum_smart"
           },
           {
             "id": "c5",
             "text": "الحذاء",
-            "bucket": "b2"
+            "bucket": "b2",
+            "image": "prop_shoe"
           },
           {
             "id": "c6",
             "text": "الكوب",
-            "bucket": "b2"
+            "bucket": "b2",
+            "image": "prop_cup"
           },
           {
             "id": "c7",
             "text": "المقص",
-            "bucket": "b2"
+            "bucket": "b2",
+            "image": "prop_scissors"
           },
           {
             "id": "c8",
             "text": "الدفتر",
-            "bucket": "b2"
+            "bucket": "b2",
+            "image": "prop_notebook"
           }
         ],
         "success": {
