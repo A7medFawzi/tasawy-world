@@ -400,3 +400,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Noor's line «الخطأ ليس فشلاً…» moved from slide 7 to the closing.
 - Next: 4.4 «أقسّم المشكلة الكبيرة» (opening edited to continue the 4.3 hook).
 
+## 26 Dec 2026 — Lesson 4.4 approved
+- Founder answered «اعتمد» (~05:59). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.3 hook (Sawi: «عندي فكرة لتقسيم المهمة الكبيرة») with a narrator line and the «تنظيم النزهة» board (opening edit from the blueprint). Last lesson of «يوم التجهيز».
+- New kid-facing lines approved: explore question «هل شعرت مرة أن المهمة كبيرة جداً؟», definition «التقسيم: نجعل المهمة الكبيرة أجزاءً صغيرة.», worked example (splitting «الألعاب»), three sort hints, «أكمل شجرة الطعام» task, detective question «لماذا يصبح الحل أسهل حين نقسّم المهمة الكبيرة؟», third quiz, independent sort (حفلة عيد ميلاد / كتابة قصة), per-option feedback lines, and the hook to 4.5 (Salma: «كل شيء جاهز للنزهة غداً صباحاً!» / Adam: «وأنا سأكون أول الواصلين. روتيني جاهز في رأسي!» / Sawi: «سنرى غداً يا آدم!»).
+- The old reflection slide moved into the off-screen activity. Off-screen screen title stays «طاولة العشاء» (as on the board).
+- Next: 4.5 «روتيني خوارزمية» (opens on the morning of the picnic; ends Unit 4 and Level 1; add the train message from the blocks city).
+
