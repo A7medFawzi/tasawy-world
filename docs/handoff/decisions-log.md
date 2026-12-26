@@ -309,3 +309,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 2.2 approved
 - Approved by the founder (chat, 26 Dec, ~04:37: «تمام اعتمد»). The old 2.2 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text. Bank 2.2 q2 now points to Adam's stuck sentence (it said Salma's).
 - Still open: family card 2.1 and 2.2, teacher guide (1.4, 1.5, 2.1, 2.2), level-plan rows, boards, audio, `2.1.json` and `2.2.json`. Next lesson to review: 2.3 (opens from «أين نحفظها؟»).
+
+## 26 Dec 2026 — Lesson 2.3 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.3 الجديدة», above the old 2.3). The old 2.3 stays in the repo until approval. 14 slides, seven-station template.
+- Opens from 2.2's hook (where did we save the greeting sentence?). The file «بطاقة ساوي» carries the greeting and is the file 2.4 will decorate. Old games kept (sorting files, creating a folder, rescuing the rose). Spoken text says «الشاشة الرئيسية» instead of «سطح المكتب».
+- New: worked example «أحفظ عملي في مكانه» (4 steps), guided sort with 3 hints, detective question about naming everything «جديد», a quiz on file vs folder, per-option feedback, a warning that emptying the trash may not be reversible, and an off-screen game with labelled drawers where a parent asks for an item.
+- Hook to 2.4: the card is in its folder, but it is blank and needs decoration.
