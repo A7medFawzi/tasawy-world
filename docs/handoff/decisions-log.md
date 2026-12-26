@@ -334,3 +334,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Changed an approved lesson (2.4 slide 14)** on the founder's instruction «ترابط القصة زي ما حددنا», following the story plan note «من 2 إلى 3»: the closing no longer ends with Sawi's generic hook. Now: Narrator «وفي تلك اللحظة اهتزّ جهاز سلمى برسالة.» · Salma «رسالة من شخص لا أعرفه! هل رأى بطاقتنا؟» · Sawi «لا نفتحها الآن. هيا نسأل الجدة نور!». The hook line in the lesson summary was updated to match. Live doc and `lesson-scripts-L1.md` both changed.
 - Lesson 3.1 draft is in the live scripts doc only (section «مسودة الدرس 3.1 الجديدة», above the old 3.1); the old 3.1 stays in the repo until approval. 13 slides. Opens at Grandma Noor's house with Salma holding her device; Noor says the child will never be blamed for telling. New: fishing-net image for «شبكة», «ينسخ» explained, worked example (a message's journey), guided order with 3 hints (a drawing to Grandma), detective question (can a friend forward my drawing?), quiz «ما الإنترنت؟», independent task (thank-you message to the library keeper), family whisper game.
 - The strange message appears only as a notification in 3.1; its text stays in 3.2 as already written.
+
+## 26 Dec 2026 — Lesson 3.1 approved
+- Founder approved the 3.1 draft as written («اعتمد», ~04:55). Replaced the old 3.1 in the live scripts doc and in `lesson-scripts-L1.md`; heading is now «الدرس 3.1: ما هو الإنترنت؟». 13 slides.
+- Next: 3.2 must open from 3.1's closing (Noor: «لا تردّي الآن. أولاً نتعلّم: ما المعلومات الخاصة؟») and show the stranger's message text.
