@@ -289,3 +289,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Simplification on purpose: no mention of RAM or of apps vs system software.
 - Still to do after approval: question bank 1.5, family card note, teacher guide 1.5, level-plan row 1.5, new boards, audio, `1.5.json`, and rewrite the opening of 2.1 so it starts from the librarian's request.
 - Done in the same turn: question bank 1.5 (5 questions) and the family card (vocabulary line, «اسأل طفلك» item, activity «مفتّش البَرامِج»). Still to do: teacher guide 1.4 and 1.5, level-plan rows 1.4 and 1.5, boards, audio, `1.5.json`, opening of 2.1.
+
+## 26 Dec 2026 — Lesson 2.1 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.1 الجديدة», above the old 2.1). The old 2.1 stays in the repo until approval. 14 slides, seven-station template.
+- Opening starts from the library keeper's request (end of 1.5) and moves to Salma's house. Worked example: opening the drawing program (move, one click, two clicks, blank sheet). Guided practice: drag-the-shape with 3 hints. Independent tasks: key matching and the bubble game. Off-screen: cardboard keyboard (with «مسح» and «إدخال» pieces), homework through the family board.
+- **Deliberate change:** the **space key and the language key move to 2.2**, so the hook (Adam's welcome sentence comes out as «أهلابكياساوي») follows naturally. 2.1 teaches three keys only: letter, delete, enter.
+- Still to do after approval: replace the old 2.1 in the repo, bank 2.1, family card 2.1, teacher guide, level-plan row; boards (new slides 1, 5 and 14 at least); `2.1.json`.
