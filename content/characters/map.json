@@ -251,6 +251,63 @@
       "src": "/art/characters/sawi_stretch.webp",
       "aspect": 0.6606,
       "alt": "ساوي يتمطّى"
+    },
+    "sawi_sandwich": {
+      "src": "/art/characters/720/sawi_sandwich.webp",
+      "aspect": 0.552,
+      "alt": "ساوي يضع علبة الجبن فوق كيس الخبز"
+    },
+    "sawi_letter": {
+      "src": "/art/characters/720/sawi_letter.webp",
+      "aspect": 0.521,
+      "alt": "ساوي يقرأ رسالة"
+    },
+    "noor_tablet": {
+      "src": "/art/characters/720/noor_tablet.webp",
+      "aspect": 0.415,
+      "alt": "الجدة نور تحمل جهازًا لوحيًا مطفأً"
+    },
+    "adam_hurt": {
+      "src": "/art/characters/720/adam_hurt.webp",
+      "aspect": 0.706,
+      "plate": true,
+      "alt": "آدم حزين ومتضايق"
+    },
+    "salma_coat": {
+      "src": "/art/characters/720/salma_coat.webp",
+      "aspect": 0.35,
+      "alt": "سلمى بمعطف شتوي"
+    },
+    "neighbors_cheer": {
+      "src": "/art/characters/720/neighbors_cheer.webp",
+      "aspect": 1.072,
+      "alt": "أهل الحي يصفّقون"
+    },
+    "keeper_portrait_happy": {
+      "src": "/art/characters/720/keeper_portrait_happy.webp",
+      "aspect": 0.829,
+      "plate": true,
+      "alt": "العم فهيم سعيد"
+    },
+    "keeper_happy": {
+      "src": "/art/characters/720/keeper_happy.webp",
+      "aspect": 0.385,
+      "alt": "العم فهيم سعيد ومعجب"
+    },
+    "keeper_point": {
+      "src": "/art/characters/720/keeper_point.webp",
+      "aspect": 0.652,
+      "alt": "العم فهيم يشير بيده"
+    },
+    "keeper_idle": {
+      "src": "/art/characters/720/keeper_idle.webp",
+      "aspect": 0.399,
+      "alt": "العم فهيم يحمل الكتب"
+    },
+    "keeper_welcome": {
+      "src": "/art/characters/720/keeper_welcome.webp",
+      "aspect": 0.614,
+      "alt": "العم فهيم يلوّح مرحبًا"
     }
   }
 }
