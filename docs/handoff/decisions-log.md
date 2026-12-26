@@ -260,3 +260,11 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **1.1 worked example:** the washing machine is replaced by a smart TV with its remote (press channel 5 → the TV finds it → channel shown). The washing machine stays as a sort card (slide 6). Changed: slide 5 (screen and lines), slide 9 question and feedback, slide 13 Salma's line, teacher guide 1.1, level-plan row 1.1. Board `Seq-Quiz` («سؤال الغسّالة») stays only as the reveal-sequence motion reference. The slide-5 and slide-9 boards were not drawn yet.
 - **Family cards:** one printable card per unit (as now) plus a per-lesson micro-card generated in the parents' area from the lesson's off-screen parent note and one «اسأل طفلك» question. No 21 separate printed cards.
 - **1.3 draft (not approved):** progression bulb → row of 5 → 3×3 «+» worked example → 5×5 smile with 3 hints → «سؤال المحقق» → 3 questions → independent «انسخ الوردة» → homework → hook (will the flower stay if Sawi turns off?). No 25-number grid is shown. `bits` activity needs a size parameter (1×1, 1×5, 3×3, 5×5).
+
+## 26 Dec 2026 — Lessons 1.2 and 1.3 approved (seven-station template)
+
+- 1.2 (parts of the computer) and the simplified 1.3 (zero and one) replace the old scripts in `lesson-scripts-L1.md` and in the live scripts doc. 14 slides each.
+- 1.2: worked example is a parent's phone; investigator question about removing Sawi's microphone; hook to 1.3 is that the microphone does not send words as they are.
+- 1.3: progression is switch bulb, row of 5 bulbs, "+" on a 3x3 grid, 5x5 smile with 3 hints, three quizzes, independent "copy the rose"; only new word is pixel (بكسل). Hook to 1.4: will the rose stay if Sawi is switched off.
+- Claude Code follow-up (not done here): `bits` activity needs a size parameter (1x1, 1x5, 3x3, 5x5); parent micro-card and investigator-question rendering.
+- Updated in the same turn: question bank 1.2 (tashkeel), teacher guide 1.2 and 1.3, level plan rows 1.2 and 1.3. Still to do: bank 1.3 extra question for the "+" grid, family card 1.2/1.3 notes.
