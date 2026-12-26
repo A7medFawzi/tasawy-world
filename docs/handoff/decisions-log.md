@@ -346,3 +346,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 3.2 approved
 - Founder approved the 3.2 draft as written («اعتمد», ~05:04). Replaced the old 3.2 in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides.
 - Next: the new lesson 3.3 «أبحث وأتحقق» must open from 3.2's closing hook (what if the stranger says he is an old friend? how do we check?). The old 3.3 (strong password) becomes 3.4 after it; headings in the scripts doc still carry the old numbers until each is rewritten.
+
+## 26 Dec 2026 — Lesson 3.3 «أبحث وأتحقق» draft (awaiting approval)
+- New lesson from the 25–26 Dec blueprint, written from scratch. In the live scripts doc only (section «مسودة الدرس 3.3 الجديدة», above the old 3.3 «كلمة السر القوية», which becomes 3.4 after approval). 13 slides.
+- Opens from the 3.2 hook: a second message from the stranger. **New kid-facing text needing the founder's yes:** «أنا صديقك القديم! أنا أعرفك جيداً.»
+- Teaches «دليل» and «نتحقق», the three detective questions (من قال؟ كيف عرف؟ هل أجده عند من أثق به؟), a library-closing worked example, a guided order with 3 hints, «سؤال المحقق», three quizzes, an independent order task (old-friend message), and a family «محقق العائلة» activity (parent note suggests a family secret word). Hook to the password lesson (Adam: what if someone enters my account?).
