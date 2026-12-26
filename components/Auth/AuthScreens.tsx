@@ -8,8 +8,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
 import { SIGNUP_ENABLED } from '@/lib/features';
-import { getSupabase } from '@/lib/supabase';
-import { ensureTrustedDevice } from '@/lib/device';
+import { getSupabase, keepSession } from '@/lib/supabase';
+import { ensureTrustedDevice, isTrustedDevice } from '@/lib/device';
+import { openGate } from '@/components/ParentsArea/data';
 import styles from '@/components/Signup/Signup.module.css';
 import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
 import { guestHasProgress } from '@/lib/sync';
@@ -85,11 +86,10 @@ function SignIn() {
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
       if (error || !data.session) { setFailed(true); wait.failed(error?.status); return; }
       wait.passed();
-      if (trust) {
-        const { data: own } = await sb.from('parents').select('id').maybeSingle();
-        if (own) await ensureTrustedDevice(sb).catch(() => {});
-      }
       const { data: parent } = await sb.from('parents').select('id').maybeSingle();
+      if (trust && parent) await ensureTrustedDevice(sb).catch(() => {});
+      keepSession(!parent || trust || (await isTrustedDevice(sb))); // a half-finished sign-up stays, to be completed
+      if (parent) openGate(); // the password was just typed: the parents' area does not ask for it again
       if (parent && guestHasProgress()) {
         // Progress saved on this device as a guest: offer to move it to one of the children.
         const { data: kids } = await sb.from('child_profiles').select('id, display_name, avatar_id').order('created_at');

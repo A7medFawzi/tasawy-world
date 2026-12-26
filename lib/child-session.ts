@@ -6,6 +6,11 @@
 export interface ActiveChild { id: string; name: string; avatar: string }
 const KEY = 'tasawy.activeChild';
 
+/** «ضيف» was chosen on a family device: the map opens without asking again, until the tab is closed. */
+const GUEST = 'tasawy.guestChosen';
+export const guestChosen = () => { try { return sessionStorage.getItem(GUEST) === '1'; } catch { return false; } };
+export const chooseGuest = () => { try { sessionStorage.setItem(GUEST, '1'); } catch { /* private mode */ } };
+
 export function getActiveChild(): ActiveChild | null {
   try { const v = sessionStorage.getItem(KEY); return v ? (JSON.parse(v) as ActiveChild) : null; } catch { return null; }
 }

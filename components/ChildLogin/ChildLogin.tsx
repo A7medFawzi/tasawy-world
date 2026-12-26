@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stage } from '@/components/Stage/Stage';
 import { PIN_PICTURES, ALL_AVATARS, type PinPictureId } from '@/components/Signup/data';
 import { SIGNUP_ENABLED } from '@/lib/features';
-import { setActiveChild } from '@/lib/child-session';
+import { chooseGuest, setActiveChild } from '@/lib/child-session';
 import { getDeviceId, getSupabase } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import styles from './ChildLogin.module.css';
@@ -158,7 +158,7 @@ export function ChildLogin() {
                 {k.display_name}
               </button>
             ))}
-            <Link href="/map/1" className={`${styles.card} ${styles.guest}`}>
+            <Link href="/map/1" onClick={chooseGuest} className={`${styles.card} ${styles.guest}`}>
               <span className={styles.guestDisc}><Icon d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" size={64} stroke={2.4} /></span>
               {t(L1, 'بطاقة الضيف')}
             </Link>
@@ -255,12 +255,12 @@ export function ChildLogin() {
 
       {view === 'noparent' && (
         <>
-          <div className={styles.topCorner}><Link href="/map/1" className={styles.round} aria-label={uiText('Off-2', 'زر (وصف صوتي)')}><Icon d="M6 6l12 12M18 6L6 18" size={26} /></Link></div>
+          <div className={styles.topCorner}><Link href="/map/1" onClick={chooseGuest} className={styles.round} aria-label={uiText('Off-2', 'زر (وصف صوتي)')}><Icon d="M6 6l12 12M18 6L6 18" size={26} /></Link></div>
           <section className={styles.noParent}>
             <span className={styles.bigIcon}><Icon d={PEOPLE} size={84} stroke={2.2} /></span>
             <h1>{t(L5, 'عنوان اللوحة')}</h1>
             <p>{t(L5, 'سطر')}</p>
-            <Link href="/map/1" className={styles.big}>{t(L5, 'زر')}</Link>
+            <Link href="/map/1" onClick={chooseGuest} className={styles.big}>{t(L5, 'زر')}</Link>
           </section>
           <Bubble line={t(L5, 'فقاعة ساوي')} replay={false} />
           <div className={styles.plate}><img src="/art/characters/sawi_thinking.webp" alt="" /></div>

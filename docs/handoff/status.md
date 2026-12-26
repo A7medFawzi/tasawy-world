@@ -141,3 +141,10 @@ Deliberately still different:
 - Sign-up step 4 note no longer assumes a girl, and has its own line for a digit PIN (texts proposed).
 - Parent password: after 5 wrong tries, wait 30 s, then 1 min, then 5 min (gate, sign-in, confirm dialogs). The words are the child waiting screen's. Browser-side only (security review list).
 - Parent gate: tapping «الحساب» opens an email field, to enter with another account. **Not on a board.**
+
+## Login cycle, 26 Dec 2026 (founder approved)
+- Sign-up ends at «مَن سيتعلّم اليوم؟» (it went to the map as a guest).
+- Signing in opens the parents' area without asking for the password again.
+- On a family device with no child chosen, the map (where the installed app opens) goes to «مَن سيتعلّم»; «ضيف» keeps the map until the tab closes. Offline the map opens as before.
+- Without «هذا جهاز العائلة», the session is kept in sessionStorage and ends when the tab is closed.
+- Account settings: «اجعل هذا جهاز العائلة» (when the device is not registered) and «تسجيل الخروج من هذا الجهاز». **Not on a board; texts proposed.**

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
 import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
 import { guestHasProgress } from '@/lib/sync';
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase, keepSession, sessionIsTemporary } from '@/lib/supabase';
 import { ensureTrustedDevice } from '@/lib/device';
 import { AGES, ALL_AVATARS, AVATARS, GRADES, PIN_PICTURES, POLICY_VERSION, TODO_CONTENT, type PinPictureId } from './data';
 import styles from './Signup.module.css';
@@ -227,6 +227,7 @@ export function SignupFlow() {
     setBusy(true); setProblem(false);
     try {
       const sb = await getSupabase();
+      keepSession(true); // a new family signs up on its own device (step 4 registers it)
       const { data, error } = await sb.auth.signUp({
         email: email.trim(), password,
         options: { data: { full_name: fullName.trim(), country, city: city.trim() }, emailRedirectTo: `${window.location.origin}/signup` },
@@ -281,10 +282,11 @@ export function SignupFlow() {
         p_cert_name: diffCert ? certName.trim() : null, p_pin_type: pinType, p_pin: pinType === 'pictures' ? pics.join('|') : digits,
       });
       if (error) throw error;
-      await ensureTrustedDevice(sb);
+      // «إضافة طفل» from a device that is not the family's must not turn it into one.
+      if (!sessionIsTemporary()) await ensureTrustedDevice(sb);
       // Progress saved on this device as a guest: offer to move it to the new child (the parent decides).
       if (guestHasProgress() && typeof newId === 'string') { setTransfer([{ id: newId, name: childName.trim(), avatar }]); setBusy(false); return; }
-      router.push(addingRef.current ? '/parents' : '/map/1');
+      router.push(addingRef.current ? '/parents' : '/who');
     } catch { setProblem(true); setBusy(false); }
   }
 
@@ -354,7 +356,7 @@ export function SignupFlow() {
 
   return (
     <main className={`tasawi-parents ${styles.page}`}>
-      {transfer && <TransferSheet kids={transfer} onClose={() => router.push(addingRef.current ? '/parents' : '/map/1')} />}
+      {transfer && <TransferSheet kids={transfer} onClose={() => router.push(addingRef.current ? '/parents' : '/who')} />}
       <header className={styles.header}>
         <span className={styles.brand}>
           <span className={styles.brandMark}><Image src="/art/characters/sawi_avatar.webp" alt="" width={40} height={40} /></span>

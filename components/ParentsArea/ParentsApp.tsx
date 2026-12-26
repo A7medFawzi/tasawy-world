@@ -3,7 +3,8 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { setActiveChild } from '@/lib/child-session';
-import { getSupabase } from '@/lib/supabase';
+import { isTrustedDevice } from '@/lib/device';
+import { getSupabase, keepSession } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import { PasswordWait, WAITING } from '@/components/PasswordWait';
 import { usePasswordWait } from '@/lib/password-wait';
@@ -139,7 +140,10 @@ function Gate({ email, onOpen, onBack }: { email: string; onOpen: () => void; on
       if (error) { setWrong(true); wait.failed(error.status); return; }
       wait.passed();
       // Another account: the one open here is left, and this one's own page loads from the start.
-      if (address.toLowerCase() !== email.toLowerCase()) { openGate(); setActiveChild(null); window.location.assign('/parents'); return; }
+      if (address.toLowerCase() !== email.toLowerCase()) {
+        keepSession(await isTrustedDevice(sb));
+        openGate(); setActiveChild(null); window.location.assign('/parents'); return;
+      }
       onOpen();
     } catch { setWrong(true); } finally { setBusy(false); }
   }

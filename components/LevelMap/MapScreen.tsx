@@ -1,5 +1,8 @@
 'use client';
 
+import { getActiveChild, guestChosen } from '@/lib/child-session';
+import { SIGNUP_ENABLED } from '@/lib/features';
+import { getDeviceId } from '@/lib/supabase';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { completedLessonIds, loadProgress } from '@/engine/progress';
@@ -24,6 +27,10 @@ export function MapScreen({ level, units, available }: { level: Level; units: Un
   const [offlineOpen, setOfflineOpen] = useState(false);
   // audio recorded since a unit was downloaded is fetched when the child is online (quietly, nothing is shown)
   useEffect(() => void topUpAudio(), []);
+  // A family device with nobody chosen (the installed app opens here): ask who is learning. Offline, the map stays.
+  useEffect(() => {
+    if (SIGNUP_ENABLED && !demo && navigator.onLine && getDeviceId() && !getActiveChild() && !guestChosen()) router.replace('/who');
+  }, [demo, router]);
   useEffect(() => {
     const read = () => setSaved([...completedLessonIds(loadProgress())]);
     read();

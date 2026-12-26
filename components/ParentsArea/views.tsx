@@ -6,8 +6,9 @@ import { ALL_AVATARS } from '@/components/Signup/data';
 import { InstallCard } from '@/components/Parents/InstallCard';
 import { TransferSheet } from '@/components/Sync/TransferSheet';
 import { setActiveChild } from '@/lib/child-session';
-import { guestHasProgress } from '@/lib/sync';
-import { getDeviceId, getSupabase } from '@/lib/supabase';
+import { ensureTrustedDevice } from '@/lib/device';
+import { guestHasProgress, syncChild } from '@/lib/sync';
+import { getDeviceId, getSupabase, keepSession } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import { Dialog, PasswordConfirm } from './Dialog';
 import { PinDialog } from './PinDialog';
@@ -406,13 +407,14 @@ export function Privacy({ family }: Props) {
 }
 
 /** After leaving the account: no session, no trusted-device id, no child copies on this device. */
-async function forgetDevice(family: Family) {
+async function forgetDevice(family: Family, sent: (string | null)[] = family.children.map((c) => c.id)) {
   setActiveChild(null); closeGate();
   const sb = await getSupabase();
   await sb.auth.signOut({ scope: 'local' }).catch(() => {});
   try {
     localStorage.removeItem('tasawy.device');
-    for (const c of family.children) localStorage.removeItem(`tasawy.child.${c.id}.progress`);
+    for (const c of family.children) if (sent.includes(c.id)) localStorage.removeItem(`tasawy.child.${c.id}.progress`);
+    keepSession(true);
   } catch { /* storage blocked */ }
 }
 
@@ -472,6 +474,16 @@ export function Account({ family, reload }: Props) {
     try { const sb = await getSupabase(); await sb.auth.resetPasswordForEmail(family.email, { redirectTo: `${window.location.origin}/login/reset` }); } catch { /* same answer */ }
     setSent(true);
   };
+  /** Leaves the account on this device only. A child's copy that could not be sent to the server is kept. */
+  const signOutHere = async () => {
+    const sent = await Promise.all(family.children.map(async (c) => ((await syncChild(c.id)) ? c.id : null)));
+    const id = getDeviceId();
+    if (id && family.devices.some((d) => d.id === id)) {
+      try { const sb = await getSupabase(); await sb.rpc('revoke_device', { p_device: id }); } catch { /* signing out still happens */ }
+    }
+    await forgetDevice(family, sent);
+    router.replace('/login');
+  };
   return (
     <>
       <Head title={t(A, 'عنوان')} line={t(A, 'سطر الصفحة')} />
@@ -501,6 +513,14 @@ export function Account({ family, reload }: Props) {
                 <button type="button" className={styles.outline} onClick={() => setRemoving(d.id)}>{t(A, 'إزالة')}</button>
               </div>
             ))}
+            {!family.devices.some((d) => d.id === getDeviceId()) && (
+              <button type="button" className={styles.outline} onClick={() => void act(async (sb) => {
+                await ensureTrustedDevice(sb);
+                keepSession(true);
+                return { error: null };
+              })}>{t(A, 'جهاز العائلة')}</button>
+            )}
+            <button type="button" className={styles.outline} onClick={signOutHere}>{t(A, 'خروج من هذا الجهاز')}</button>
           </section>
         </div>
         <div className={styles.column}>
