@@ -406,3 +406,10 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - The old reflection slide moved into the off-screen activity. Off-screen screen title stays «طاولة العشاء» (as on the board).
 - Next: 4.5 «روتيني خوارزمية» (opens on the morning of the picnic; ends Unit 4 and Level 1; add the train message from the blocks city).
 
+## 26 Dec 2026 — Lesson 4.5 approved (Unit 4 and Level 1 scripts complete)
+- Founder answered «اعتمد» (~06:03). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides. It opens from the 4.4 hook (Adam: «روتيني جاهز في رأسي!» / Sawi: «سنرى غداً يا آدم!») and is the only lesson of «صباح النزهة».
+- Kept as approved on 22 Dec: the three-round «ابنِ روتين صباح ساوي» activity with all its messages (including the sunny-weather success line), both old quizzes, the «خوارزمية يومي» project, the badge slide and the certificate slide.
+- New kid-facing lines approved: explore question «هل تلبس شيئاً مختلفاً حين يتغير الجو؟», definitions of «الشرط» and «التكرار», worked example (Salma's night routine), three hints for the routine activity, detective question «لماذا يتغير روتيني حين يتغير الطقس؟», third quiz «أي جملة فيها تكرار؟», independent sort (خطوة عادية / شرط / تكرار), Adam's «ولبست معطفي هذه المرة!», Noor's unit summary, and the train scene (narrator line + a letter with no sender: «ننتظر المستكشفين في مدينة البلوكات. هنا نبني البرامج قطعة قطعة، مثل البلوكات!»). The letter opens only by the child's tap («اقرأ الرسالة»).
+- Open: the full train journey after the certificate (decision «World journey») is a separate scene, not designed yet. Level 1 now has 21 lessons, so the code's certificate condition (was 18 lessons) must be reviewed.
+- All 21 Level 1 lessons now have approved scripts. Remaining work is on the open list in `status.md`.
+
