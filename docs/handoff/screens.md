@@ -812,7 +812,9 @@ Rendered boards in `/design/screens/templates/<id>.webp`, source in `/design/sou
 | `T2-Detective` | سؤال المحقق | 1.2 slide 8 | `info`; Sawi asks, no options and no wrong answer; button «فكّرتُ!» under the question, Next disabled until pressed |
 | `T2b-DetectiveAnswer` | سؤال المحقق، بعد الضغط | 1.2 slide 8 | the button is gone, Sawi's bubble shows the short answer (read aloud with the highlight), Next enabled |
 | `T3-Solo` | مهمتك وحدك | 1.2 slide 12 | `sort`, no hints, retry allowed; Next disabled until all cards are placed; label «بلا تلميحات» |
-| `T4-Hook` | الختام (الخطاف) | 1.1 slide 13 | star pops with confetti, «أحسنت يا مستكشف!», chip «حصلت على نجمة الدرس N», «لماذا يهمني هذا؟» card, teaser for the next lesson, buttons «العودة إلى الخريطة» and «الدرس التالي»; no autoplay. In the last lesson of a unit the badge appears here with «اطبع شارتك» (old board `L11-10` and `Badge-U*` boards) |
+| `T4-Hook` | الختام ١: الاحتفال | 1.1 slide 13 | star pops with confetti, «أحسنت يا مستكشف!», chip «حصلت على نجمة الدرس N», Sawi's praise in the bubble, one button «التالي». Nothing else on the panel |
+| `T4b-Next` | الختام ٢: لماذا يهمني + الدرس القادم | 1.1 slide 14 | «لماذا يهمني هذا؟» card, «في الدرس القادم» teaser, Sawi `sawi_curious` in the round plate, buttons «العودة إلى الخريطة» and «الدرس التالي»; no autoplay |
+| `T4c-Badge` | الختام ١ في آخر درس بالوحدة | 1.5 slide 14 (also 2.4, 3.5, 4.5) | replaces `T4-Hook` in the last lesson of a unit: badge art with pop and confetti, «أحسنت يا مستكشف!», «حصلت على شارة …», star chip, button «اطبع شارتك», then «التالي» to `T4b-Next`. Badge art per unit from `public/art/props/badge_*` |
 | `T5-Hint` | زر التلميح | 1.2 slide 7 | hint card (yellow) replaces the speech bubble in the character column; counter «N متبقية» on the button; Sawi in the round plate |
 | `T6-Together` | حللناه معًا | 1.1 parent note | parents' area: button «حللناه معًا», then a sticker choice |
 
