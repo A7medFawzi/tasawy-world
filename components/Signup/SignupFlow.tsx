@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { uiText } from '@/lib/ui-texts';
 import { TransferSheet, type TransferKid } from '@/components/Sync/TransferSheet';
 import { guestHasProgress } from '@/lib/sync';
-import { getDeviceId, getSupabase, setDeviceId } from '@/lib/supabase';
+import { getSupabase, keepSession, sessionIsTemporary } from '@/lib/supabase';
+import { ensureTrustedDevice } from '@/lib/device';
 import { AGES, ALL_AVATARS, AVATARS, GRADES, PIN_PICTURES, POLICY_VERSION, TODO_CONTENT, type PinPictureId } from './data';
 import styles from './Signup.module.css';
 
@@ -38,6 +39,21 @@ function Icon({ d, size = 16, stroke = 3 }: { d: string; size?: number; stroke?:
 }
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 const CROSS = 'M6 6l12 12M18 6L6 18';
+const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5';
+const LOCK = 'M5 11h14v10H5zM8 11V8a4 4 0 018 0v3';
+
+/** «أمان أطفالك أولًا» (board Signup-2): beside the form on desktop, under the lead line on the phone. */
+function SafetyCard({ className, items, phone }: { className: string; items: string[]; phone?: boolean }) {
+  return (
+    <aside className={className} data-step="2">
+      <span className={phone ? styles.shieldSmall : styles.shield} aria-hidden="true"><Icon d={SHIELD} size={phone ? 24 : 52} stroke={2.2} /></span>
+      <h2>{t(B2, 'عنوان اللوحة الجانبية')}</h2>
+      <ul className={styles.safeList}>
+        {items.map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}
+      </ul>
+    </aside>
+  );
+}
 
 function Field({ label, optional, hint, error, children }: { label: string; optional?: boolean; hint?: string; error?: string; children: React.ReactNode }) {
   return (
@@ -95,11 +111,13 @@ export function SignupFlow() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
   const [country, setCountry] = useState('');
   const [attempted, setAttempted] = useState(false);
   const [emailTaken, setEmailTaken] = useState(false);
   const [city, setCity] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [dialPick, setDialPick] = useState<string | null>(null); // null: follows the chosen country
   const [waOptIn, setWaOptIn] = useState(false);
   // step 2
   const [c18, setC18] = useState(false);
@@ -180,13 +198,21 @@ export function SignupFlow() {
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const pwOk = password.length >= 8 && /[0-9٠-٩]/.test(password);
-  const waOk = !waOptIn || /^\+?[0-9 ]{7,20}$/.test(whatsapp.trim());
+  const countries = texts_options(B1, 'خيار البلد');
+  const dialCodes = texts_options(B1, 'كود البلد'); // same order as the countries
+  const dial = dialPick ?? dialCodes[Math.max(0, countries.indexOf(country))]!;
+  // the number as saved: country code + local number (Arabic digits accepted, the leading zero dropped)
+  const localNumber = whatsapp.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[\s()-]/g, '').replace(/^0+/, '');
+  const fullWhatsapp = `${dial} ${localNumber}`;
+  const waOk = !waOptIn || /^[0-9]{6,14}$/.test(localNumber);
+  const pw2Ok = password2 === password;
   const errName = attempted && fullName.trim().length < 2 ? t(BE, 'خطأ الاسم') : undefined;
   const errEmail = emailTaken ? t(BE, 'خطأ البريد (مسجّل من قبل)') : attempted && !emailOk ? t(BE, 'خطأ البريد (غير صحيح، لم يُرسم)') : undefined;
   const errPw = attempted && !pwOk ? t(BE, 'خطأ كلمة المرور') : undefined;
+  const errPw2 = attempted && pwOk && !pw2Ok ? t('A-Reset-Error', 'رسالة خطأ') : undefined;
   const errCountry = attempted && !country ? t(BE, 'خطأ البلد') : undefined;
   const errWa = attempted && !waOk ? t(BE, 'خطأ واتساب') : undefined;
-  const step1Ok = fullName.trim().length >= 2 && emailOk && pwOk && !!country && waOk;
+  const step1Ok = fullName.trim().length >= 2 && emailOk && pwOk && pw2Ok && !!country && waOk;
   const step2Ok = c18 && cPrivacy && cCert;
   const step3Ok = childName.trim().length >= 1 && age !== null && grade !== null && (!diffCert || certName.trim().length >= 2);
   const pinOk = pinType === 'pictures' ? pics.length === 3 : digits.length === 4;
@@ -201,6 +227,7 @@ export function SignupFlow() {
     setBusy(true); setProblem(false);
     try {
       const sb = await getSupabase();
+      keepSession(true); // a new family signs up on its own device (step 4 registers it)
       const { data, error } = await sb.auth.signUp({
         email: email.trim(), password,
         options: { data: { full_name: fullName.trim(), country, city: city.trim() }, emailRedirectTo: `${window.location.origin}/signup` },
@@ -214,7 +241,7 @@ export function SignupFlow() {
       if (!data.session) { setAwaitingEmail(true); return; } // e-mail confirmation is on: the link brings the parent back here
       const { error: e2 } = await sb.rpc('create_family_account', {
         p_full_name: fullName.trim(), p_country: country, p_city: city.trim() || null,
-        p_whatsapp: waOptIn ? whatsapp.trim() : null, p_whatsapp_opt_in: waOptIn,
+        p_whatsapp: waOptIn ? fullWhatsapp : null, p_whatsapp_opt_in: waOptIn,
       });
       if (e2) throw e2;
       accountCountry.current = country;
@@ -255,14 +282,11 @@ export function SignupFlow() {
         p_cert_name: diffCert ? certName.trim() : null, p_pin_type: pinType, p_pin: pinType === 'pictures' ? pics.join('|') : digits,
       });
       if (error) throw error;
-      if (!getDeviceId()) {
-        const { data: dev, error: e2 } = await sb.rpc('register_trusted_device', { p_label: null });
-        if (e2) throw e2;
-        setDeviceId(dev as string);
-      }
+      // «إضافة طفل» from a device that is not the family's must not turn it into one.
+      if (!sessionIsTemporary()) await ensureTrustedDevice(sb);
       // Progress saved on this device as a guest: offer to move it to the new child (the parent decides).
       if (guestHasProgress() && typeof newId === 'string') { setTransfer([{ id: newId, name: childName.trim(), avatar }]); setBusy(false); return; }
-      router.push(addingRef.current ? '/parents' : '/map/1');
+      router.push(addingRef.current ? '/parents' : '/who');
     } catch { setProblem(true); setBusy(false); }
   }
 
@@ -271,6 +295,42 @@ export function SignupFlow() {
   const name = childName.trim();
   const fill = (s: string) => s.replace('{name}', () => name).replace('{grade}', () => gradeShort).replace('{age}', () => ageLabel);
   const alert = problem && <p className={styles.alert} role="alert">{TODO_CONTENT}</p>;
+
+  const pinNote = (className: string) => (
+    <aside className={className} data-step="4">
+      <Image className={styles.hero} src="/art/characters/sawi_celebrate.webp" alt="" width={250} height={250} />
+      <div>
+        <h2>{t(B4, 'عنوان اللوحة الجانبية')}</h2>
+        <p>{fill(t(B4, 'سطر اللوحة الجانبية', pinType === 'pictures' ? 0 : 1))}</p>
+      </div>
+    </aside>
+  );
+  const avatarCard = (className: string) => (
+    <aside className={className} data-step="3">
+      <span className={styles.avatarBig}><Avatar id={avatar} size={128} /></span>
+      <b className={styles.sideName}>{name}</b>
+      {age !== null && grade !== null && <span className={styles.chip}>{fill(t(B3, 'ملخص الطفل'))}</span>}
+      <div className={styles.pickerBox}>
+        <span className={styles.pickerHead}>
+          {t(B3, 'عنوان اختيار الأفاتار')}
+          <span className={styles.segment}>
+            {(['young', 'older'] as const).map((k, i) => (
+              <button key={k} type="button" aria-pressed={avatarSet === k} onClick={() => { setAvatarSet(k); setAvatar(AVATARS[k][Math.max(0, AVATARS[avatarSet].findIndex((a) => a.id === avatar))]!.id); }}>
+                {t(B3, 'تبويب الأفاتار', i)}
+              </button>
+            ))}
+          </span>
+        </span>
+        <div className={styles.avatarGrid}>
+          {AVATARS[avatarSet].map((a) => (
+            <button key={a.id} type="button" className={styles.avatarBtn} aria-pressed={avatar === a.id} aria-label={a.id.replace('av_', '').replace('_cool', '')} onClick={() => setAvatar(a.id)}>
+              <Avatar id={a.id} size={58} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
 
   if (!ready) return <main className={`tasawi-parents ${styles.page}`} aria-busy="true" />;
 
@@ -296,7 +356,7 @@ export function SignupFlow() {
 
   return (
     <main className={`tasawi-parents ${styles.page}`}>
-      {transfer && <TransferSheet kids={transfer} onClose={() => router.push(addingRef.current ? '/parents' : '/map/1')} />}
+      {transfer && <TransferSheet kids={transfer} onClose={() => router.push(addingRef.current ? '/parents' : '/who')} />}
       <header className={styles.header}>
         <span className={styles.brand}>
           <span className={styles.brandMark}><Image src="/art/characters/sawi_avatar.webp" alt="" width={40} height={40} /></span>
@@ -319,7 +379,13 @@ export function SignupFlow() {
                   <input className={styles.input} aria-invalid={!!errEmail} type="email" dir="ltr" value={email} onChange={(e) => { setEmail(e.target.value); setEmailTaken(false); }} autoComplete="email" inputMode="email" required />
                 </Field>
                 <Field label={t(B1, 'عنوان حقل كلمة المرور')} hint={t(B1, 'تلميح كلمة المرور')} error={errPw}>
-                  <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                  <span className={styles.withIcon}>
+                    <input className={styles.input} aria-invalid={!!errPw} type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                    <Icon d={LOCK} size={18} stroke={2.2} />
+                  </span>
+                </Field>
+                <Field label={t('A-Reset', 'حقل', 1)} error={errPw2}>
+                  <input className={styles.input} aria-invalid={!!errPw2} type="password" dir="ltr" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" required />
                 </Field>
                 <Field label={t(B1, 'عنوان حقل البلد')} error={errCountry}>
                   <select className={styles.input} aria-invalid={!!errCountry} value={country} onChange={(e) => setCountry(e.target.value)} required>
@@ -331,7 +397,12 @@ export function SignupFlow() {
                   <input className={styles.input} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level1" maxLength={80} />
                 </Field>
                 <Field label={t(B1, 'عنوان حقل واتساب')} optional error={errWa}>
-                  <input className={styles.input} aria-invalid={!!errWa} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel" inputMode="tel" />
+                  <span className={styles.phone}>
+                    <select className={styles.input} aria-label={t(B1, 'وصف خانة كود الدولة (صوتي)')} value={dial} onChange={(e) => setDialPick(e.target.value)}>
+                      {countries.map((c, i) => <option key={c} value={dialCodes[i]}>{`${dialCodes[i]} ${c}`}</option>)}
+                    </select>
+                    <input className={styles.input} aria-label={t(B1, 'عنوان حقل واتساب')} aria-invalid={!!errWa} type="tel" dir="ltr" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); if (!e.target.value.trim()) setWaOptIn(false); }} autoComplete="tel-national" inputMode="tel" />
+                  </span>
                 </Field>
               </div>
               <label className={styles.checkRow}>
@@ -359,14 +430,15 @@ export function SignupFlow() {
             <form className={styles.card} onSubmit={(e) => e.preventDefault()}>
               <h1>{t(B2, 'عنوان الصفحة')}</h1>
               <p className={styles.lead}>{t(B2, 'سطر تحت العنوان')}</p>
+              <SafetyCard phone className={`${styles.side} ${styles.phoneOnly}`} items={texts_options(B2, 'بنود اللوحة الجانبية')} />
               <div className={styles.twoCols}>
                 <section className={styles.panel}>
                   <h3>{t(B2, 'عنوان بطاقة', 0)}</h3>
-                  <ul>{texts_options(B2, 'ما نحفظه').map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}</ul>
+                  <ul>{texts_options(B2, 'ما نحفظه').map((x) => <li key={x}><span className={styles.yes}><Icon d={CHECK} size={16} /></span>{x}</li>)}</ul>
                 </section>
-                <section className={`${styles.panel} ${styles.panelNo}`}>
+                <section className={styles.panel}>
                   <h3>{t(B2, 'عنوان بطاقة', 1)}</h3>
-                  <ul>{texts_options(B2, 'ما لا نجمعه').map((x) => <li key={x}><span className={styles.cross}><Icon d={CROSS} size={12} /></span>{x}</li>)}</ul>
+                  <ul>{texts_options(B2, 'ما لا نجمعه').map((x) => <li key={x}><span className={styles.no}><Icon d={CROSS} size={15} /></span>{x}</li>)}</ul>
                 </section>
               </div>
               <label className={styles.checkRow} style={{ marginBlockStart: 0 }}><input type="checkbox" checked={c18} onChange={(e) => setC18(e.target.checked)} /><span>{t(B2, 'موافقة ١')}</span></label>
@@ -380,12 +452,7 @@ export function SignupFlow() {
               {alert}
               <div className={styles.footer}>{backBtn(1)}{primary(t(B2, 'زر'), step2Ok, submitStep2)}</div>
             </form>
-            <aside className={styles.side} data-step="2">
-              <h2>{t(B2, 'عنوان اللوحة الجانبية')}</h2>
-              <ul className={styles.safeList}>
-                {texts_options(B2, 'بنود اللوحة الجانبية').map((x) => <li key={x}><span className={styles.tick}><Icon d={CHECK} size={14} /></span>{x}</li>)}
-              </ul>
-            </aside>
+            <SafetyCard className={`${styles.side} ${styles.deskOnly}`} items={texts_options(B2, 'بنود اللوحة الجانبية')} />
           </>
         )}
 
@@ -394,6 +461,7 @@ export function SignupFlow() {
             <form className={styles.card} onSubmit={(e) => e.preventDefault()} noValidate>
               <h1>{t(B3, 'عنوان الصفحة')}</h1>
               <p className={styles.lead}>{t(B3, 'سطر تحت العنوان')}</p>
+              {avatarCard(`${styles.side} ${styles.phoneOnly} ${styles.picker}`)}
               <div className={styles.grid2}>
                 <Field label={t(B3, 'عنوان حقل الاسم')} hint={t(B3, 'تلميح الاسم')}>
                   <input className={styles.input} value={childName} onChange={(e) => setChildName(e.target.value)} maxLength={40} autoComplete="off" required />
@@ -411,7 +479,8 @@ export function SignupFlow() {
                   </select>
                 </Field>
                 <Field label={t(B3, 'عنوان حقل المدرسة')} optional hint={t(B3, 'تلميح المدرسة')}>
-                  <span className={styles.typeahead}>
+                  <span className={`${styles.typeahead} ${styles.withIcon}`}>
+                    <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" size={18} stroke={2.2} />
                     <input className={styles.input} role="combobox" aria-expanded={schoolOpen} aria-autocomplete="list" autoComplete="off" value={schoolQuery} maxLength={120}
                       onChange={(e) => { setSchoolQuery(e.target.value); setSchool(null); setSchoolOpen(true); }}
                       onBlur={() => setTimeout(() => setSchoolOpen(false), 150)} />
@@ -434,41 +503,23 @@ export function SignupFlow() {
                   </span>
                 </Field>
               </div>
-              <label className={styles.checkRow}><input type="checkbox" checked={diffCert} onChange={(e) => setDiffCert(e.target.checked)} /><span>{t(B3, 'خانة الاسم على الشهادة')}</span></label>
-              {diffCert && (
-                <div style={{ marginBlockStart: 14 }}>
-                  <Field label={t(B3, 'عنوان حقل الاسم على الشهادة')} hint={t(B3, 'تلميح الاسم على الشهادة')}>
-                    <input className={styles.input} value={certName} onChange={(e) => setCertName(e.target.value)} maxLength={120} autoComplete="off" />
-                  </Field>
-                </div>
-              )}
+              <div className={styles.certBox} data-open={diffCert}>
+                <label className={styles.checkRow}><input type="checkbox" checked={diffCert} onChange={(e) => setDiffCert(e.target.checked)} /><span><b>{t(B3, 'خانة الاسم على الشهادة')}</b></span></label>
+                {diffCert && (
+                  <div>
+                    <Field label={t(B3, 'عنوان حقل الاسم على الشهادة')} hint={t(B3, 'تلميح الاسم على الشهادة')}>
+                      <span className={styles.withIcon}>
+                        <input className={styles.input} value={certName} onChange={(e) => setCertName(e.target.value)} maxLength={120} autoComplete="off" />
+                        <Icon d={LOCK} size={18} stroke={2.2} />
+                      </span>
+                    </Field>
+                  </div>
+                )}
+              </div>
               {alert}
               <div className={styles.footer}>{backBtn(2)}{primary(t(B3, 'زر'), step3Ok, () => { setPinType(age !== null && age <= 8 ? 'pictures' : 'digits'); next(4); })}</div>
             </form>
-            <aside className={styles.side} data-step="3">
-              <span className={styles.avatarBig}><Avatar id={avatar} size={128} /></span>
-              <b className={styles.sideName}>{name}</b>
-              {age !== null && grade !== null && <span className={styles.chip}>{fill(t(B3, 'ملخص الطفل'))}</span>}
-              <div className={styles.pickerBox}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center', font: '800 15px var(--font-ar)' }}>
-                  {t(B3, 'عنوان اختيار الأفاتار')}
-                  <span className={styles.segment}>
-                    {(['young', 'older'] as const).map((k, i) => (
-                      <button key={k} type="button" aria-pressed={avatarSet === k} onClick={() => { setAvatarSet(k); setAvatar(AVATARS[k][Math.max(0, AVATARS[avatarSet].findIndex((a) => a.id === avatar))]!.id); }}>
-                        {t(B3, 'تبويب الأفاتار', i)}
-                      </button>
-                    ))}
-                  </span>
-                </span>
-                <div className={styles.avatarGrid}>
-                  {AVATARS[avatarSet].map((a) => (
-                    <button key={a.id} type="button" className={styles.avatarBtn} aria-pressed={avatar === a.id} aria-label={a.id.replace('av_', '').replace('_cool', '')} onClick={() => setAvatar(a.id)}>
-                      <Avatar id={a.id} size={58} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </aside>
+            {avatarCard(`${styles.side} ${styles.deskOnly}`)}
           </>
         )}
 
@@ -523,16 +574,11 @@ export function SignupFlow() {
                   </div>
                 )}
               </div>
+              {pinNote(`${styles.side} ${styles.phoneOnly}`)}
               {alert}
               <div className={styles.footer}>{backBtn(3)}{primary(fill(t(B4, 'زر')), pinOk, finish)}</div>
             </form>
-            <aside className={styles.side} data-step="4">
-              <Image className={styles.hero} src="/art/characters/sawi_celebrate.webp" alt="" width={250} height={250} />
-              <div>
-                <h2>{t(B4, 'عنوان اللوحة الجانبية')}</h2>
-                <p>{fill(t(B4, 'سطر اللوحة الجانبية'))}</p>
-              </div>
-            </aside>
+            {pinNote(`${styles.side} ${styles.deskOnly}`)}
           </>
         )}
       </div>

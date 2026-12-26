@@ -126,6 +126,48 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - **Note:** a certificate keeps the name as printed when it was issued.
 - **Checked against the dev project** (real browser): issue, one-page PDF, public verification, unknown id, hidden name (name not in the page), no third-party requests. `rls.sql` now has 54 checks. Scanning the QR with a real phone and printing from an iPhone are **not** tested.
 
+## Preview testing of accounts (22 Dec 2026)
+- Vercel: `NEXT_PUBLIC_SIGNUP_ENABLED`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key) are set for **Preview only**. The sign-up switch must **never** be set for Production before the security and legal reviews.
+- Dev Supabase project: **«Confirm email» is switched off** for preview testing with fake addresses. **Switch it back on before launch.**
+- The Supabase integration in Vercel also added `POSTGRES_*` (and possibly secret keys) for Production. The app needs none of them: remove them before launch.
+- «تعديل الاسم على الشهادة» stays on the not-built list: the designer will draw its board.
+
+## Founder feedback on the preview, 22 Dec 2026 (sign-up step 1)
+- New platform description (sign-up welcome panel, verification page, page description).
+- Second password field («أعد كتابة كلمة المرور»).
+- All 22 Arab countries, and a country-code list beside the WhatsApp number (follows the chosen country; saved as «+code number»).
+- **For the designer:** the boards `Signup-1-Account` / `M-Signup-1-Account` do not show the second password field or the country code yet.
+
+## Home button and trusted devices, 23 Dec 2026
+- The home page's start button opens `/who` on a family device (accounts open), otherwise the map as a guest. Temporary until the home page is designed with its own sign-in.
+- Account settings list the trusted devices (kind «موبايل أو تابلت / كمبيوتر», last used) with «إزالة». A removed device shows no children until a parent signs in on it again. No IP or browser string is kept by the app. **Not on any board: the designer should draw it; its texts are proposed (table rows marked).** Removing a device stops children's login there; it does not sign the parent's session out (use «خروج من الكلّ»).
+- Privacy policy: Supabase Auth itself records IP and browser with each sign-in session.
+
+## Account screens matched to the boards, 23 Dec 2026
+Sign-up, child login, auth, dialogs and the parents' area were compared with their boards (desktop and phone) and brought to match.
+Deliberately still different:
+- **On the boards, not built:** read-aloud and sound toggles, age-band switch, «تعديل» / «تعديل البيانات», «تنزيل صورة», «قراءة سياسة الخصوصية» (no page yet), «سؤال الكبار» and «رمز ركن الأهل», the masked WhatsApp number and its toggle, the school/city dropdown (city is free text).
+- **TODO(content):** off-screen activities and the weekly-activity card.
+- **Built, not on the boards:** second password field, country codes, new platform description, trusted-device list with «إزالة», password prompt for export, the certificates button on the child page.
+- «العودة للأطفال» uses deep text on orange, not white (CLAUDE.md §8).
+
+## Founder feedback on the preview, 23 Dec 2026
+- Activities page on the phone: the unit filter now sits under the title.
+- The iPhone install steps window no longer runs off a narrow screen (all parents).
+- Sign-up step 4 note no longer assumes a girl, and has its own line for a digit PIN (texts proposed).
+- Parent password: after 5 wrong tries, wait 30 s, then 1 min, then 5 min (gate, sign-in, confirm dialogs). The words are the child waiting screen's. Browser-side only (security review list).
+- Parent gate: tapping «الحساب» opens an email field, to enter with another account. **Not on a board.**
+
+## Login cycle, 26 Dec 2026 (founder approved)
+- Sign-up ends at «مَن سيتعلّم اليوم؟» (it went to the map as a guest).
+- Signing in opens the parents' area without asking for the password again.
+- On a family device with no child chosen, the map (where the installed app opens) goes to «مَن سيتعلّم»; «ضيف» keeps the map until the tab closes. Offline the map opens as before.
+- Without «هذا جهاز العائلة», the session is kept in sessionStorage and ends when the tab is closed.
+- Account settings: «اجعل هذا جهاز العائلة» (when the device is not registered) and «تسجيل الخروج من هذا الجهاز». **Not on a board; texts proposed.**
+
+## Founder notes, 26 Dec 2026
+- «العودة للأطفال» in the parents' area has white text, as on the boards (founder's call; contrast 2.8:1, an exception to CLAUDE.md §8).
+- Verification page on desktop: two columns (result and details; the certificate picture). A hidden name stays one column. **No desktop board yet.**
 ## Design handoff (26 Dec 2026)
 - Slide templates `T1`..`T6` approved (see `screens.md`). Art for Level 1 is complete in `/public/art`.
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.

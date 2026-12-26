@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stage } from '@/components/Stage/Stage';
 import { PIN_PICTURES, ALL_AVATARS, type PinPictureId } from '@/components/Signup/data';
 import { SIGNUP_ENABLED } from '@/lib/features';
-import { setActiveChild } from '@/lib/child-session';
+import { chooseGuest, setActiveChild } from '@/lib/child-session';
 import { getDeviceId, getSupabase } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import styles from './ChildLogin.module.css';
@@ -33,12 +33,20 @@ const Icon = ({ d, size = 24, stroke = 2.6 }: { d: string; size?: number; stroke
 );
 const PEOPLE = 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 9a2.8 2.8 0 100-5.6M18.5 14.3c2 .6 3.2 2.3 3.2 4.7';
 
-function Bubble({ line }: { line?: string }) {
+/** Sawi's bubble with its tail and, where the board has it, «اسمع مرة أخرى» (silent until the audio exists). */
+function Bubble({ line, replay = true }: { line?: string; replay?: boolean }) {
   if (!line) return null;
   return (
     <div className={styles.bubble}>
       <span className={styles.who}>ساوي</span>
       <p className={styles.line}>{line}</p>
+      <svg className={styles.tail} width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M0 0H40L14 24Z" fill="#fff" /></svg>
+      {replay && (
+        <button type="button" className={styles.replay}>
+          <Icon d="M11 5L6 9H3v6h3l5 4zM15.5 9a4 4 0 010 6" size={20} stroke={2.4} />
+          اسمع مرة أخرى
+        </button>
+      )}
     </div>
   );
 }
@@ -64,7 +72,11 @@ export function ChildLogin() {
       try {
         const sb = await getSupabase();
         const { data: sess } = await sb.auth.getSession();
-        if (!sess.session || !getDeviceId()) { if (alive) setView('noparent'); return; }
+        const device = getDeviceId();
+        if (!sess.session || !device) { if (alive) setView('noparent'); return; }
+        // a device removed in the parents' area shows no children
+        const { data: trusted } = await sb.from('trusted_devices').select('id').eq('id', device).is('revoked_at', null).maybeSingle();
+        if (!trusted) { if (alive) setView('noparent'); return; }
         const { data, error } = await sb.from('child_profiles').select('id, display_name, avatar_id, pin_type, pin_locked_until').order('created_at');
         if (error) throw error;
         if (!alive) return;
@@ -134,6 +146,7 @@ export function ChildLogin() {
   return (
     <Stage label="الدخول">
       <img src={view === 'noparent' ? '/art/backgrounds/bg_park.webp' : '/art/backgrounds/bg_map_l1_v2.webp'} alt="" className={`${styles.bg} ${view === 'noparent' ? styles.bgPark : ''}`} />
+      <div className={styles.veil} />
 
       {view === 'who' && (
         <>
@@ -145,7 +158,7 @@ export function ChildLogin() {
                 {k.display_name}
               </button>
             ))}
-            <Link href="/map/1" className={`${styles.card} ${styles.guest}`}>
+            <Link href="/map/1" onClick={chooseGuest} className={`${styles.card} ${styles.guest}`}>
               <span className={styles.guestDisc}><Icon d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" size={64} stroke={2.4} /></span>
               {t(L1, 'بطاقة الضيف')}
             </Link>
@@ -164,10 +177,10 @@ export function ChildLogin() {
       {(view === 'pin' || view === 'wait') && kid && (
         <>
           <div className={styles.topCorner}>
-            <button type="button" className={`${styles.pill} ${styles.back}`} onClick={() => { setView('who'); setKid(null); }}>
-              {t(L2, 'زر الرجوع')}
-              <Icon d="M9 5l7 7-7 7" size={20} />
+            <button type="button" className={styles.round} aria-label={t(L2, 'زر الرجوع')} onClick={() => { setView('who'); setKid(null); }}>
+              <Icon d="M9 5l7 7-7 7" size={26} stroke={2.4} />
             </button>
+            <span className={styles.backName}>{t(L2, 'زر الرجوع')}</span>
           </div>
           <section className={styles.panel} aria-label={kid.display_name}>
             {view === 'pin' && (
@@ -175,9 +188,13 @@ export function ChildLogin() {
                 <div className={styles.me}>
                   <Avatar id={kid.avatar_id} size={150} />
                   <b className={styles.meName}>{kid.display_name}</b>
-                  {pictures && <p className={styles.meHint}>{t(L2, 'سطر تحت الاسم')}</p>}
+                  <p className={styles.meHint}>
+                    {pictures
+                      ? <>{t(L2, 'سطر تحت الاسم').split(' الثلاث')[0]}<br />الثلاث{t(L2, 'سطر تحت الاسم').split(' الثلاث')[1]}</>
+                      : <>{t(L3, 'عنوان الأرقام')}<br />{t(L3, 'سطر تحت العنوان')}</>}
+                  </p>
                 </div>
-                <div className={shake ? styles.shake : undefined}>
+                <div className={`${styles.work} ${pictures ? '' : styles.digitsWork} ${shake ? styles.shake : ''}`}>
                   {pictures ? (
                     <>
                       <div className={styles.slots} aria-hidden="true">
@@ -196,12 +213,12 @@ export function ChildLogin() {
                     </>
                   ) : (
                     <>
-                      <p className={styles.meHint} style={{ textAlign: 'center', maxInlineSize: 'none', marginBlockEnd: 14 }}>{t(L3, 'عنوان الأرقام')} <small>{t(L3, 'سطر تحت العنوان')}</small></p>
                       <div className={styles.dots} aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i} className={styles.dot} data-filled={i < digits.length} />)}</div>
                       <div className={styles.pad}>
                         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d, i) => <button key={d} type="button" className={styles.key} onClick={() => pickDigit(d)}>{ar(i + 1)}</button>)}
-                        <button type="button" className={styles.key} aria-label={t(L3, 'وصف زر المسح (صوتي)')} onClick={() => setDigits((c) => c.slice(0, -1))}><Icon d="M6 6l12 12M18 6L6 18" size={28} /></button>
+                        <span />
                         <button type="button" className={styles.key} onClick={() => pickDigit('0')}>{ar(0)}</button>
+                        <button type="button" className={`${styles.key} ${styles.erase}`} aria-label={t(L3, 'وصف زر المسح (صوتي)')} onClick={() => setDigits((c) => c.slice(0, -1))}><Icon d="M21 5H9l-6 7 6 7h12zM16 9.5l-5 5M11 9.5l5 5" size={34} stroke={2.4} /></button>
                       </div>
                     </>
                   )}
@@ -215,11 +232,11 @@ export function ChildLogin() {
                   <b className={styles.meName}>{kid.display_name}</b>
                 </div>
                 <div className={styles.waitWrap}>
-                  <h1 style={{ margin: 0, font: "800 34px var(--font-kids-heading)", color: 'var(--tasawi-deep)' }}>{t(L4, 'عنوان')}</h1>
+                  <h1 className={styles.waitTitle}>{t(L4, 'عنوان')}</h1>
                   <div className={styles.ring} role="timer" aria-label={`${ar(secs)} ${t(L4, 'وحدة العدّ')}`}>
-                    <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
-                      <circle cx="100" cy="100" r="90" fill="none" stroke="#EFEAF8" strokeWidth="16" />
-                      <circle cx="100" cy="100" r="90" fill="none" stroke="#FFBE21" strokeWidth="16" strokeLinecap="round" strokeDasharray={2 * Math.PI * 90} strokeDashoffset={2 * Math.PI * 90 * (1 - secs / total)} transform="rotate(-90 100 100)" />
+                    <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true" style={{ transform: 'rotate(-90deg)' }}>
+                      <circle cx="110" cy="110" r="92" fill="#FFF8E6" stroke="#F3EDF9" strokeWidth="18" />
+                      <circle cx="110" cy="110" r="92" fill="none" stroke="#FFBE21" strokeWidth="18" strokeLinecap="round" strokeDasharray={`${(2 * Math.PI * 92 * secs) / total} ${2 * Math.PI * 92}`} />
                     </svg>
                     <span className={styles.ringNum}>{ar(secs)}<small>{t(L4, 'وحدة العدّ')}</small></span>
                   </div>
@@ -238,14 +255,14 @@ export function ChildLogin() {
 
       {view === 'noparent' && (
         <>
-          <div className={styles.topCorner}><Link href="/map/1" className={styles.round} aria-label={uiText('Off-2', 'زر (وصف صوتي)')}><Icon d="M6 6l12 12M18 6L6 18" size={26} /></Link></div>
+          <div className={styles.topCorner}><Link href="/map/1" onClick={chooseGuest} className={styles.round} aria-label={uiText('Off-2', 'زر (وصف صوتي)')}><Icon d="M6 6l12 12M18 6L6 18" size={26} /></Link></div>
           <section className={styles.noParent}>
             <span className={styles.bigIcon}><Icon d={PEOPLE} size={84} stroke={2.2} /></span>
             <h1>{t(L5, 'عنوان اللوحة')}</h1>
             <p>{t(L5, 'سطر')}</p>
-            <Link href="/map/1" className={styles.big}>{t(L5, 'زر')}</Link>
+            <Link href="/map/1" onClick={chooseGuest} className={styles.big}>{t(L5, 'زر')}</Link>
           </section>
-          <Bubble line={t(L5, 'فقاعة ساوي')} />
+          <Bubble line={t(L5, 'فقاعة ساوي')} replay={false} />
           <div className={styles.plate}><img src="/art/characters/sawi_thinking.webp" alt="" /></div>
         </>
       )}

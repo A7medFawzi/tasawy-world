@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { HomeStart } from '@/components/HomeStart';
 import { getLevel } from '@/lib/content';
 import styles from './page.module.css';
 
@@ -21,9 +21,9 @@ export default function HomePage() {
           width={269}
           height={495}
         />
-        <Link className={styles.start} href={`/map/${level1.level}`}>
+        <HomeStart className={styles.start} mapHref={`/map/${level1.level}`}>
           {level1.title}
-        </Link>
+        </HomeStart>
       </div>
     </main>
   );

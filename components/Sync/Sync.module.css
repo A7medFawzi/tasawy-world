@@ -3,6 +3,7 @@
 .sheet { inline-size: 100%; max-inline-size: 460px; box-sizing: border-box; background: #fff; border-radius: 28px 28px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px; font-family: var(--font-ar); color: var(--tasawi-deep); max-block-size: 92dvh; overflow: auto; }
 .grip { inline-size: 44px; block-size: 5px; border-radius: 3px; background: var(--tasawi-border); align-self: center; }
 .icon { inline-size: 56px; block-size: 56px; border-radius: 18px; background: var(--tasawi-lilac); color: var(--tasawi-purple); display: grid; place-items: center; align-self: center; }
+.iconDanger { background: var(--feedback-retry-bg); color: var(--feedback-retry-text); }
 .iconOk { background: var(--feedback-correct-bg); color: var(--feedback-correct); }
 .sheet h2 { margin: 0; text-align: center; font: 800 22px/1.5 var(--font-kids-heading); }
 .sheet p { margin: 0; text-align: center; font: 500 15px/1.7 var(--font-ar); color: var(--tasawi-muted); }

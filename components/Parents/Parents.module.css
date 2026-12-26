@@ -13,8 +13,8 @@
 .deepButton { min-block-size: 48px; border: 0; border-radius: 14px; padding: 10px 26px; background: var(--tasawi-deep); color: var(--tasawi-white); font: 800 18px var(--font-ar); box-shadow: 0 4px 0 #130830; cursor: pointer; }
 .textButton { min-block-size: 44px; border: 0; background: transparent; padding: 8px 14px; font: 700 17px var(--font-ar); color: var(--tasawi-muted); cursor: pointer; }
 .pointerCard { align-items: flex-start; flex-direction: column; gap: 2px; }
-.overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(36, 15, 96, 0.5); }
-.dialog { inline-size: 720px; max-inline-size: 100%; box-sizing: border-box; background: var(--tasawi-white); border-radius: 28px; padding: 24px 26px 28px; box-shadow: 0 8px 0 var(--tasawi-border); display: flex; flex-direction: column; gap: 14px; }
+.overlay { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: auto; padding: 16px; background: rgba(36, 15, 96, 0.5); }
+.dialog { inline-size: min(720px, 100%); min-inline-size: 0; box-sizing: border-box; background: var(--tasawi-white); border-radius: 28px; padding: 24px 26px 28px; box-shadow: 0 8px 0 var(--tasawi-border); display: flex; flex-direction: column; gap: 14px; }
 .dialogHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialogHead h2 { margin: 0; font: 800 24px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 .round { inline-size: 48px; block-size: 48px; flex: none; border-radius: 50%; border: 0; background: var(--tasawi-lilac); color: var(--tasawi-deep); display: grid; place-items: center; cursor: pointer; }
