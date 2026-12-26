@@ -112,7 +112,7 @@ for (const file of listJson(path.join(root, 'content/levels'))) {
 
 // Lessons (CLAUDE.md §7): ids, speakers, audio names, alt text, quiz feedback, activities.
 const SPEAKERS = new Set(['sawi', 'salma', 'adam', 'noor', 'narrator', 'salma-adam', 'adam-salma']);
-const TEMPLATES = new Set(['scene', 'explain', 'question', 'activity', 'reflection', 'offscreen', 'closing', 'unit-closing', 'level-closing']);
+const TEMPLATES = new Set(['scene', 'explain', 'question', 'activity', 'reflection', 'offscreen', 'celebrate', 'closing', 'unit-closing', 'level-closing']);
 const charMap = readJson(path.join(root, 'content/characters/map.json'))?.assets ?? {};
 const lessonsDir = path.join(root, 'content/lessons');
 let lessonCount = 0;
@@ -180,6 +180,7 @@ for (const file of lessonFiles) {
       for (const c of withImage) if (!fs.existsSync(path.join(root, 'public/art/props', `${c.image}.webp`))) fail(file, `${at}: card picture not found ${c.image}`);
     }
     for (const h of s.sort?.hints?.lines ?? []) checkLine(`${at} hint`, h);
+    checkLine(`${at} answer`, s.panel?.answer);
     if (s.builder) {
       if (!s.builder.rows?.length || s.builder.rows.some((r) => !r.items?.length)) fail(file, `${at}: builder needs rows of cards`);
       checkLine(`${at} success`, s.builder.success);

@@ -291,6 +291,11 @@ export function parseLessonScripts(markdown) {
       block = 'voice';
       continue;
     }
+    // «الصوت (ساوي، بعد الضغط)»: the detective's answer, said after «فكّرتُ!».
+    if ((m = key.match(/^الصوت \((.+)، بعد الضغط\)$/))) {
+      slide.answer = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
     if ((m = key.match(/^الصوت \((.+)\)$/))) {
       const speaker = speakerId(m[1]);
       for (const q of [quoted(rest)].filter(Boolean)) slide.lines.push({ speaker, text: q });

@@ -3,9 +3,11 @@
  * scripts/import-lessons.mjs from the lesson scripts + content/staging; never edit them by hand.
  */
 
+import type { ImageRef } from '@/lib/content-types';
+
 export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'salma-adam' | 'adam-salma';
 
-export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing' | 'level-closing';
+export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'celebrate' | 'closing' | 'unit-closing' | 'level-closing';
 
 export interface Line {
   speaker: Speaker;
@@ -71,6 +73,9 @@ export interface Panel {
   layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective';
   /** worked / detective (templates T1, T2): the chip that names the kind of slide. */
   badge?: string;
+  /** detective (T2): «فكّرتُ!» and Sawi's answer after it. */
+  button?: string;
+  answer?: Line;
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -495,8 +500,10 @@ export interface Slide {
   progressLine?: ProgressLine;
   closing?: {
     summary: string | null;
-    /** T4: why the lesson matters and the next lesson's question, instead of the «أحسنت» card. */
-    hook?: { title: string; why: string; label: string; teaser: string };
+    /** T4: the star celebration; T4c (the unit's last lesson): with the unit badge. */
+    celebrate?: { title: string; chip: string; badge?: { name: string; image: ImageRef; stars: number; line: string[] } };
+    /** T4b: why the lesson matters and the next lesson's question. */
+    next?: { title: string; why: string; label: string; teaser: string };
   };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
   levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };

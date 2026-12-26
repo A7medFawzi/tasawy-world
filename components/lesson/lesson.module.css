@@ -1764,11 +1764,8 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .detectiveStatement { margin: 0 0 14px; font: 800 30px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }
 .detectiveQuestion { display: inline-flex; align-items: center; gap: 12px; margin: 0; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 22px; padding: 8px 22px; font: 700 24px/1.6 var(--font-ar); color: var(--tasawi-deep); }
 .detectiveQuestion span { font: 800 40px/1.3 var(--font-kids-heading); color: #6D2EC1; }
-.thinkPill { display: flex; align-items: center; gap: 12px; margin: 0; background: #F8F6FC; border-radius: 999px; padding: 8px 24px; font: 700 22px var(--font-ar); color: #706781; }
-.thinkPill > span { display: flex; gap: 7px; }
-.thinkPill i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: #6D2EC1; }
-.thinkPill i:nth-child(2) { opacity: 0.6; }
-.thinkPill i:nth-child(3) { opacity: 0.3; }
+.thoughtButton { min-block-size: var(--touch-kids); background: #6D2EC1; color: #fff; border: 0; border-radius: 999px; padding: 12px 36px; font: 800 26px var(--font-ar); box-shadow: 0 5px 0 #240F60; cursor: pointer; }
+.thoughtButton[aria-disabled='true'] { background: #D9D3E4; box-shadow: 0 5px 0 #C4BBD3; cursor: not-allowed; }
 
 /* T3, T5: dashed bins and picture cards four or five in a row */
 .sort[data-look='board'] { display: flex; flex-direction: column; gap: 12px; }
@@ -1794,15 +1791,47 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .hintButton[aria-disabled='true'] { background: #D9D3E4; box-shadow: 0 6px 0 #C4BBD3; cursor: not-allowed; }
 .soloNote { position: absolute; bottom: 46px; left: 207px; z-index: 5; background: #fff; border-radius: 999px; padding: 4px 14px; font: 700 16px var(--font-ar); color: #706781; }
 
-/* T4: why it matters and the next lesson's question */
-.hookCard { display: flex; flex-direction: column; align-items: center; gap: 16px; block-size: 432px; }
-.hookCard h2 { margin: 0; font: 800 38px/1.4 var(--font-kids-heading); color: var(--tasawi-deep); }
-.hookWhy { inline-size: 100%; box-sizing: border-box; margin: 0; background: #EDE6F9; border-radius: 26px; padding: 16px 24px; text-align: center; font: 700 26px/1.8 var(--font-ar); color: var(--tasawi-deep); }
-.hookTeaser { inline-size: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 16px; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 26px; padding: 12px 24px; }
-.hookTeaser > span { inline-size: 48px; block-size: 48px; flex: none; border-radius: 50%; background: #FFBE21; display: grid; place-items: center; font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
+/* T4: the lesson star */
+.celebrate { position: relative; block-size: 480px; margin: -30px -36px; border-radius: 34px; overflow: hidden; background: radial-gradient(circle at 50% 36%, #FFF3CB 0, #FFFFFF 66%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.rays, .badgeRays { position: absolute; inline-size: 1000px; block-size: 1000px; margin: -500px 0 0 -500px; -webkit-mask: radial-gradient(circle, #000 0, transparent 62%); mask: radial-gradient(circle, #000 0, transparent 62%); animation: spin 50s linear infinite; }
+.rays { left: 50%; top: 176px; background: repeating-conic-gradient(rgba(255, 190, 33, 0.3) 0 7deg, transparent 7deg 18deg); }
+.badgeRays { left: 230px; top: 250px; background: repeating-conic-gradient(rgba(255, 255, 255, 0.55) 0 7deg, transparent 7deg 18deg); }
+.confettiStill { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
+.confettiStill i { position: absolute; inline-size: 11px; block-size: 15px; border-radius: 3px; }
+.celebrateStar { position: relative; block-size: 200px; display: grid; place-items: center; filter: drop-shadow(0 0 24px rgba(255, 190, 33, 0.7)); animation: pop 0.7s ease-out 0.3s both; }
+.ribbon { position: relative; margin: 6px 0 4px; }
+.ribbon::before, .ribbon::after { content: ''; position: absolute; top: 12px; inline-size: 60px; block-size: 100%; background: #4A1D96; border-radius: 10px; }
+.ribbon::before { right: -34px; transform: skewY(-8deg); }
+.ribbon::after { left: -34px; transform: skewY(8deg); }
+.ribbon h2 { position: relative; z-index: 1; margin: 0; background: #6D2EC1; color: #fff; border-radius: 18px; padding: 6px 46px 10px; font: 800 52px/1.35 var(--font-kids-heading); box-shadow: 0 7px 0 #240F60; }
+.starLine { position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 22px 0 0; background: #FFF4CC; border: 2px solid #FFBE21; border-radius: 999px; padding: 4px 18px 4px 14px; font: 800 24px var(--font-ar); color: var(--tasawi-deep); white-space: nowrap; }
+
+/* T4c: the unit badge */
+.badgeSlide { position: relative; block-size: 480px; margin: -30px -36px; border-radius: 34px; overflow: hidden; background: linear-gradient(160deg, #CFF1E4 0, #CDE6FA 55%, #E6DBF9 100%); }
+.medal { position: absolute; left: 0; top: 0; inline-size: 460px; block-size: 480px; transform-origin: 230px 0; animation: swing 3.2s ease-in-out infinite; }
+.medal svg { position: absolute; left: 0; top: 0; }
+.medal img { position: absolute; left: 102px; top: 138px; block-size: 256px; inline-size: 256px; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(36, 15, 96, 0.3)); }
+.badgeText { position: absolute; right: 30px; top: 0; bottom: 0; inline-size: 360px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+.badgeText h2 { margin: 0; font: 800 44px/1.25 var(--font-kids-heading); color: var(--tasawi-deep); white-space: nowrap; }
+.badgeText .starLine { margin: 0; background: #fff; font-size: 17px; }
+.unitStars { display: flex; gap: 6px; margin: 2px 0 6px; }
+.unitStars[data-many] { gap: 3px; }
+.badgeLink { margin: 0; font: 700 22px/1.5 var(--font-ar); color: var(--tasawi-deep); }
+.badgeText h3 { margin: 0; background: #6D2EC1; color: #fff; border-radius: 18px; padding: 2px 24px 8px; white-space: nowrap; font: 800 34px/1.35 var(--font-kids-heading); box-shadow: 0 6px 0 #240F60; }
+.badgePrint { display: inline-flex; align-items: center; gap: 10px; min-block-size: var(--touch-kids); margin-block-start: 6px; background: #fff; color: var(--tasawi-deep); border: 3px solid #6D2EC1; border-radius: 999px; padding: 10px 26px; font: 800 22px var(--font-ar); box-shadow: 0 5px 0 #6D2EC1; cursor: pointer; }
+@keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* T4b: why it matters and the next lesson's question */
+.nextCard { display: flex; flex-direction: column; justify-content: center; gap: 26px; block-size: 420px; }
+.whyCard { background: #EDE6F9; border-radius: 26px; padding: 20px 30px; text-align: center; }
+.whyCard h2 { margin: 0 0 6px; font: 700 20px var(--font-ar); color: #6D2EC1; }
+.whyCard p { margin: 0; font: 800 30px/1.7 var(--font-ar); color: var(--tasawi-deep); }
+@media (prefers-reduced-motion: reduce) { .rays, .badgeRays, .medal, .celebrateStar { animation: none; } }
+.hookTeaser { inline-size: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 18px; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 26px; padding: 16px 26px; }
+.hookTeaser > span { inline-size: 56px; block-size: 56px; flex: none; border-radius: 50%; background: #FFBE21; display: grid; place-items: center; font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
 .hookTeaser p { margin: 0; }
-.hookTeaser small { display: block; font: 700 17px var(--font-ar); color: #706781; }
-.hookTeaser b { display: block; font: 800 23px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+.hookTeaser small { display: block; font: 700 18px var(--font-ar); color: #706781; }
+.hookTeaser b { display: block; font: 800 26px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 
 /* off-screen slides with six steps or more and a parent note (1.2 s13): everything stays inside the panel */
 .offscreen[data-dense] { gap: 8px; }

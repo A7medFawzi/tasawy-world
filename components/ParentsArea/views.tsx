@@ -12,6 +12,7 @@ import { getDeviceId, getSupabase, keepSession } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
 import { Dialog, PasswordConfirm } from './Dialog';
 import { PinDialog } from './PinDialog';
+import { HomeworkList } from './Together';
 import { IssuedCertificatePreview, PrintIssuedButtons, type IssuedCertificate } from '@/components/lesson/awards';
 import { certificateDate } from '@/lib/certificate-date';
 import { ar, arDate, arDigits, badgesOf, closeGate, currentUnit, daysAgo, LEVEL_LESSONS, UNITS, type Child, type Family } from './data';
@@ -158,6 +159,7 @@ function Crumbs({ child, go, last }: { child: Child; go: Props['go']; last?: str
 }
 
 export function ChildSettings({ family, reload, go, child }: Props & { child: Child }) {
+  const router = useRouter();
   const { act, alert } = useAction(reload);
   const [certName, setCertName] = useState<string | null>(null);
   const [pinType, setPinType] = useState<'pictures' | 'digits'>(child.pin_type ?? 'pictures');
@@ -220,6 +222,7 @@ export function ChildSettings({ family, reload, go, child }: Props & { child: Ch
           {alert}
         </section>
       </div>
+      <HomeworkList child={child} onOpen={(lesson) => router.push(`/parents?view=together&child=${child.id}&lesson=${lesson}`)} />
       {dialog === 'pin' && <PinDialog child={{ id: child.id, name: child.display_name }} type={pinType} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); void reload(); }} />}
       {dialog === 'transfer' && <TransferSheet kids={family.children.map((k) => ({ id: k.id, name: k.display_name, avatar: k.avatar_id }))} defaultId={child.id} onClose={() => { setDialog(null); void reload(); }} />}
       {dialog === 'delete' && (

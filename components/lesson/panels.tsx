@@ -19,6 +19,7 @@ import styles from './lesson.module.css';
 export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {}, onResult }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
+  const [thought, setThought] = useState(false); // detective: «فكّرتُ!» was pressed
   switch (panel.layout) {
     case 'worked':
       // Template T1: a solved example, one numbered row per part, each shown with the sentence that explains it
@@ -74,15 +75,19 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
               </p>
             </div>
           </div>
-          {panel.footer && (
-            <p className={styles.thinkPill}>
-              {panel.footer.text}
-              <span aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-            </p>
+          {panel.button && !solved && !thought && (
+            <button
+              type="button"
+              className={styles.thoughtButton}
+              aria-disabled={!all || undefined}
+              onClick={() => {
+                if (!all || !panel.answer) return;
+                setThought(true);
+                onResult?.({ tone: 'ok', title: null, line: panel.answer, talk: true });
+              }}
+            >
+              {panel.button}
+            </button>
           )}
         </div>
       );
@@ -1609,20 +1614,100 @@ export function ReflectionCard({
   );
 }
 
-/** Template T4: the star, why the lesson matters, and the next lesson's question. */
-export function HookCard({ hook }: { hook: NonNullable<NonNullable<Slide['closing']>['hook']> }) {
+const STAR_PATH = 'M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z';
+const Star = ({ size }: { size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <path d={STAR_PATH} fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1" strokeLinejoin="round" />
+  </svg>
+);
+const CONFETTI: [number, number, string, number][] = [
+  [120, 30, '#FFBE21', 20], [200, 70, '#FE7101', -30], [330, 40, '#6D2EC1', 45], [420, 24, '#16A36F', -15], [560, 52, '#FFBE21', 60],
+  [640, 30, '#FE7101', 10], [700, 80, '#6D2EC1', -50], [60, 110, '#16A36F', 25], [740, 120, '#FFBE21', -20], [250, 20, '#E5534B', 35],
+];
+const Confetti = () => (
+  <span className={styles.confettiStill} aria-hidden="true">
+    {CONFETTI.map(([x, y, color, turn]) => (
+      <i key={`${x}-${y}`} style={{ left: x, top: y, background: color, transform: `rotate(${turn}deg)` }} />
+    ))}
+  </span>
+);
+type Celebrate = NonNullable<NonNullable<Slide['closing']>['celebrate']>;
+
+/** Template T4: the lesson star. */
+export function CelebrateCard({ celebrate }: { celebrate: Celebrate }) {
   return (
-    <div className={styles.hookCard}>
-      <svg width="76" height="76" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1" strokeLinejoin="round" />
-      </svg>
-      <h2>{hook.title}</h2>
-      <p className={styles.hookWhy}>{hook.why}</p>
+    <div className={styles.celebrate}>
+      <span className={styles.rays} aria-hidden="true" />
+      <Confetti />
+      <span className={styles.celebrateStar}>
+        <Star size={180} />
+      </span>
+      <span className={styles.ribbon}>
+        <h2>{celebrate.title}</h2>
+      </span>
+      <p className={styles.starLine}>
+        <Star size={26} />
+        {celebrate.chip}
+      </p>
+    </div>
+  );
+}
+
+/** Template T4c, the unit's last lesson: the badge on its lanyard, one star per lesson of the unit, and printing. */
+export function BadgeCard({ celebrate, printButton }: { celebrate: Celebrate; printButton: ReactNode }) {
+  const badge = celebrate.badge!;
+  return (
+    <div className={styles.badgeSlide}>
+      <span className={styles.badgeRays} aria-hidden="true" />
+      <Confetti />
+      <span className={styles.medal}>
+        {/* the lanyard and ring, as drawn on T4c */}
+        <svg width="460" height="150" viewBox="0 0 460 150" aria-hidden="true">
+          <polygon points="118,0 178,0 246,128 214,140" fill="#6D2EC1" />
+          <polygon points="342,0 282,0 214,128 246,140" fill="#5223A0" />
+          <path d="M148 0 L230 134" stroke="#fff" strokeOpacity=".55" strokeWidth="3" strokeDasharray="7 7" fill="none" />
+          <path d="M312 0 L230 134" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeDasharray="7 7" fill="none" />
+          <circle cx="230" cy="136" r="15" fill="none" stroke="#FFBE21" strokeWidth="7" />
+        </svg>
+        <img src={badge.image.src} alt={badge.image.alt} />
+      </span>
+      <div className={styles.badgeText}>
+        <h2>{celebrate.title}</h2>
+        <p className={styles.starLine}>
+          <Star size={20} />
+          {celebrate.chip}
+        </p>
+        <span className={styles.unitStars} aria-hidden="true" data-many={badge.stars > 5 || undefined}>
+          {Array.from({ length: badge.stars }, (_, i) => (
+            <Star key={i} size={badge.stars > 5 ? 34 : 44} />
+          ))}
+        </span>
+        {/* TODO(content): the linking line is new text the founder has not read in full (screens.md, T4c) */}
+        <p className={styles.badgeLink}>
+          {badge.line[0]}
+          <br />
+          {badge.line[1]}
+        </p>
+        <h3>{badge.name}</h3>
+        {printButton}
+      </div>
+    </div>
+  );
+}
+
+/** Template T4b: why it matters and the next lesson's question. */
+export function NextCard({ next }: { next: NonNullable<NonNullable<Slide['closing']>['next']> }) {
+  return (
+    <div className={styles.nextCard}>
+      <div className={styles.whyCard}>
+        <h2>{next.title}</h2>
+        <p>{next.why}</p>
+      </div>
       <div className={styles.hookTeaser}>
         <span aria-hidden="true">؟</span>
         <p>
-          <small>{hook.label}</small>
-          <b>{hook.teaser}</b>
+          <small>{next.label}</small>
+          <b>{next.teaser}</b>
         </p>
       </div>
     </div>

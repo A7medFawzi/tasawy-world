@@ -186,3 +186,10 @@ Deliberately still different:
 - `node scripts/audio-manifest.mjs` writes `content/audio/lines.json` (no audio generated).
 - **Not done:** T6 «حللناه معًا» (parents' area; needs a place to store the sticker: data model). The 1.2 parent note already mentions it. **Certificate condition 21 lessons:** waits until 1.5, 3.6 and 3.7 exist (also needs a database function change).
 - Supabase dev project: the six migrations are now recorded as applied (checked object by object first).
+
+## Lesson 1.2: two closing slides, «فكّرتُ!», homework stickers, 26 Dec 2026 (waiting for the founder's check)
+- 1.2 has 15 slides: the closing is `T4-Hook` (s14) then `T4b-Next` (s15). The importer splits the closing lines (`closing2.nextFrom` in staging) and picks `T4c-Badge` by itself in a unit's last lesson; **no rebuilt lesson uses T4c yet** (checked on a temporary page).
+- Detective question: «فكّرتُ!» then Sawi's answer (`panel.answer`), then Next.
+- Homework stickers: the child's page in the parents' area lists finished lessons whose parent note mentions «حللناه معًا» (rebuilt lessons only, `content/ui/homework.json`); `T6` saves to `homework_stickers` (checked on the dev project with a fake account, then deleted). **Not on a board:** that list on the child's page and the «رجوع» button on T6. The T6 checklist has no script text, so it is not shown.
+- `TODO(content)`: the badge linking line and the six sticker labels.
+- **Not done:** printing a sticker in guest mode (no board for where a guest picks one).

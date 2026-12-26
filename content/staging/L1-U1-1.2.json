@@ -376,10 +376,7 @@
           "نزعنا الميكروفون من ساوي",
           "ماذا لن يستطيع أن يفعل؟"
         ],
-        "footer": {
-          "text": "فكّر قليلاً",
-          "at": 2
-        }
+        "button": "فكّرتُ!"
       },
       "panelHeight": 480
     },
@@ -494,23 +491,29 @@
         "height": 320,
         "right": 81
       },
-      "hook": {
-        "label": "في الدرس القادم"
-      },
-      "moods": {
-        "0": {
-          "column": "salma_celebrate"
-        },
-        "1": {
-          "column": "sawi_celebrate"
-        }
-      },
-      "panelHeight": 480,
       "breaks": {
         "0": [
           "أي جزء أعجبك أكثر؟"
         ]
-      }
+      },
+      "closing2": {
+        "nextFrom": 2,
+        "column": {
+          "asset": "sawi_curious",
+          "alt": "ساوي يتساءل",
+          "plate": true,
+          "height": 238
+        },
+        "moods": {
+          "0": {
+            "column": "salma_celebrate"
+          },
+          "1": {
+            "column": "sawi_celebrate"
+          }
+        }
+      },
+      "panelHeight": 480
     }
   ],
   "_source": "Seven-station script (26 Dec 2026) on the templates T1..T6; layout only, all text comes from the lesson scripts and «نصوص الشاشة»."

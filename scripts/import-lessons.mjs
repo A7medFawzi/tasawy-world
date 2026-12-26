@@ -82,7 +82,7 @@ const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 // «‖» (bubble split) is not part of the words.
 const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
-const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-s?\d\d[a-d]?|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+|الكل) \| (L\d\d-s?\d\d[a-d]?|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
 const screenFixes = [];
@@ -197,7 +197,7 @@ function vocalizeSlide(s) {
   if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
-  for (const x of [c.ack, c.success, c.retry, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
+  for (const x of [c.ack, c.success, c.retry, c.answer, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
   if (c.buckets) c.buckets = c.buckets.map(vocalize);
   if (c.cards) for (const g of c.cards) { g.bucket = vocalize(g.bucket); g.items = g.items.map(vocalize); }
   if (c.order) c.order = c.order.map(vocalize);
@@ -336,6 +336,7 @@ function moreNotesFor(s, staging) {
 }
 
 const written = [];
+const homework = [];
 const replacedTitles = [];
 for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
@@ -355,7 +356,7 @@ for (const file of stagingFiles) {
     if (!f) throw new Error(`${lessonId}: no face «${name}» in the scripts`);
     return f.grid;
   };
-  const slides = script.slides.map((raw) => {
+  const slides = script.slides.flatMap((raw) => {
     let st = staging.slides.find((x) => x.n === raw.number);
     if (!st) throw new Error(`${lessonId}: no staging for slide ${raw.number}`);
     st = checkScreenTexts(st, st.boards ?? [st.board], `${lessonId} s${raw.number}`);
@@ -855,6 +856,11 @@ for (const file of stagingFiles) {
       fix(base.panel);
     }
     if (s.screenWarning && base.panel) base.panel.warning = s.screenWarning;
+    // T2: «فكّرتُ!» and Sawi's short answer after it.
+    if (base.panel?.layout === 'detective') {
+      if (!s.answer) todos.push(`${lessonId} ${id}: detective question has no answer`);
+      else base.panel.answer = line(lessonId, id, 'answer', s.answer.speaker, s.answer.text);
+    }
     // 4.2 s3: the explainer is a small task; its «عند الخطأ» line is said when Sawi does not reach the star.
     if (base.panel?.layout === 'grid') {
       if (retry) base.panel.retry = retry;
@@ -985,11 +991,7 @@ for (const file of stagingFiles) {
       base.offscreen.panelLines = base.lines.length - 1;
     }
 
-    if (st.template === 'closing') {
-      // T4: the last line but one is «why it matters», the last is the next lesson's question.
-      const [why, teaser] = st.hook ? raw.lines.slice(-2).map((l) => vocalize(l.text.replace(/\s*‖\s*/g, ' '))) : [];
-      base.closing = { summary: st.summary ?? null, ...(st.hook ? { hook: { title: s.prompt, why, label: st.hook.label, teaser } } : {}) };
-    }
+    if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
     // Board L45-09: the level certificate preview (activities.md §3). Its texts are fixed in the design.
     if (st.template === 'level-closing') {
       base.levelClosing = { level: 1 };
@@ -1014,13 +1016,44 @@ for (const file of stagingFiles) {
       base.columnCast = Object.fromEntries(Object.entries(st.columnCast).map(([line, figs]) => [remapKey(line), figs.map(figure)]));
     if (st.template === 'question' && s.kind !== 'quiz') todos.push(`${lessonId} ${id}: template question but kind ${s.kind}`);
 
-    return base;
+    if (!st.closing2) return base;
+    // The closing is two slides (decisions log, 26 Dec): the celebration (T4, or T4c with the unit badge in the
+    // unit's last lesson), then why the lesson matters and the next lesson's question (T4b). Celebration and
+    // story lines go first; from staging `nextFrom` (the «ومن يعرف…» line) on, the second.
+    const cut = partOf(st.closing2.nextFrom).index;
+    const rows = (where) => SCREEN_TEXTS.filter((r) => r.board === 'L00-s01' && r.where === where).map((r) => ((r.used = true), r.text));
+    const inUnit = Number(number.split('.')[1]);
+    const unitLessons = lessons.filter((l) => l.unit === unit).length;
+    const meta = JSON.parse(fs.readFileSync(path.join(root, `content/units/L1-U${unit}.json`), 'utf8'));
+    const badge = inUnit === unitLessons
+      ? { name: meta.badge.name, image: meta.badge.image, stars: unitLessons, line: rows('سطر الشارة') }
+      : null;
+    const said = (from, to) => vocalize(raw.lines.slice(from, to).map((l) => l.text.replace(/\s*‖\s*/g, ' ')).join(' '));
+    const celebrate = {
+      ...base,
+      template: 'celebrate',
+      lines: base.lines.slice(0, cut),
+      closing: { summary: null, celebrate: { title: rows('عنوان')[0], chip: rows('شريحة النجمة')[0].replace('{n}', rows('ترتيب الدرس')[inUnit - 1]), ...(badge ? { badge } : {}) } },
+    };
+    const nextId = `s${s.number + 1}`;
+    const next = {
+      ...base,
+      id: nextId,
+      number: s.number + 1,
+      lines: base.lines.slice(cut).map((l, k) => ({ ...l, audio: `${lessonId}-${nextId}-${pad(k + 1)}-${l.speaker}.mp3` })),
+      column: figure(st.closing2.column),
+      moods: undefined,
+      closing: { summary: null, next: { title: s.prompt, why: said(st.closing2.nextFrom, -1), label: rows('فوق سؤال الدرس القادم')[0], teaser: said(-1) } },
+    };
+    return [celebrate, next];
   });
 
   // The card on the door shows the card's line (scripts doc, 2.4 card activity).
   const cardLine = slides.find((s) => s.canvas?.task === 'card')?.canvas.cardText;
   for (const s of slides) if (s.unitClosing?.doorCard && cardLine) s.unitClosing.doorCard.text = cardLine;
   const offscreenSlide = slides.find((s) => s.offscreen);
+  if (offscreenSlide?.offscreen.parentNote?.includes('حللناه'))
+    homework.push({ lesson: lessonId, number, title: vocalize(script.title), activity: offscreenSlide.name.replace(/^[^،]*،\s*/, ''), note: offscreenSlide.offscreen.parentNote });
   const lesson = {
     id: lessonId,
     version: LESSON_VERSION,
@@ -1074,6 +1107,17 @@ for (const file of stagingFiles) {
   } else {
     fs.mkdirSync(path.dirname(uiFile), { recursive: true });
     fs.writeFileSync(uiFile, uiJson);
+  }
+}
+
+// The parents' area (T6 «حللناه معًا»): the homework of each rebuilt lesson, from its off-screen slide.
+{
+  const file = path.join(root, 'content', 'ui', 'homework.json');
+  const json = JSON.stringify(homework.sort((a, b) => a.lesson.localeCompare(b.lesson)), null, 2) + '\n';
+  if (!check) fs.writeFileSync(file, json);
+  else if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== json) {
+    console.error('content/ui/homework.json is out of date: run npm run import-lessons');
+    process.exitCode = 1;
   }
 }
 
