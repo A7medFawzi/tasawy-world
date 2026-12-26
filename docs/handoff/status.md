@@ -197,6 +197,9 @@ Deliberately still different:
 ## Lesson 1.1 rebuilt, 26 Dec 2026 (second of 21)
 - `REBUILT` = 1.1, 1.2. 1.1 has 15 slides: s7 (three bins) and its detective question are two slides; the closing is two.
 - A child's or Noor's three-line column bubble uses tighter line spacing instead of being split.
-- **No art** for the 1.1 s12 cards (game console, digital camera, robot vacuum, shoe, cup, scissors, notebook) and the tablet is not used: they are word cards.
 - **Left:** 1.3, 1.4, 1.5, 2.1–2.4, 3.1–3.7, 4.1–4.5. 1.4 and 1.5 go together (the Unit 1 badge moves to 1.5).
 - **Needs the founder before 1.5, 3.6, 3.7:** where their three stations go on the map (18 are drawn). They also move the certificate to 21 lessons (text on the certificate and one database function).
+
+## Props for lesson 1.1 slide 11 (27 Dec 2026)
+Delivered by the founder and added: `prop_cup`, `prop_console`, `prop_vacuum_smart`, `prop_scissors`, `prop_notebook` (the generated files had a checkerboard painted in, so the backgrounds were removed to real transparency; 700 px wide WebP).
+Rule for the next lessons: a card that stands for a physical object needs its picture in `public/art/props` before the lesson is built. If it is missing, show the name only, mark `TODO(art)` and report it. Cards that are sentences (most sorting activities) need none.
