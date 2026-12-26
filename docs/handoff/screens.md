@@ -809,10 +809,11 @@ Rendered boards in `/design/screens/templates/<id>.webp`, source in `/design/sou
 | Id | Template | Example | Notes |
 |---|---|---|---|
 | `T1-WorkedExample` | مثال محلول | 1.2 slide 6 | `info` with steps; each row (مُدخَلات yellow, مُعالَجة sky blue, مُخرَجات mint) appears with the sentence that explains it |
-| `T2-Detective` | سؤال المحقق | 1.2 slide 8 | `info`, no options, no wrong answer; Sawi with the magnifier; the character's line is the whole task |
+| `T2-Detective` | سؤال المحقق | 1.2 slide 8 | `info`; Sawi asks, no options and no wrong answer; button «فكّرتُ!» under the question, Next disabled until pressed |
+| `T2b-DetectiveAnswer` | سؤال المحقق، بعد الضغط | 1.2 slide 8 | the button is gone, Sawi's bubble shows the short answer (read aloud with the highlight), Next enabled |
 | `T3-Solo` | مهمتك وحدك | 1.2 slide 12 | `sort`, no hints, retry allowed; Next disabled until all cards are placed; label «بلا تلميحات» |
-| `T4-Hook` | الختام (الخطاف) | 1.1 slide 13 | star, «لماذا يهمني هذا؟» card, teaser question for the next lesson, button «الدرس التالي»; no autoplay |
+| `T4-Hook` | الختام (الخطاف) | 1.1 slide 13 | star pops with confetti, «أحسنت يا مستكشف!», chip «حصلت على نجمة الدرس N», «لماذا يهمني هذا؟» card, teaser for the next lesson, buttons «العودة إلى الخريطة» and «الدرس التالي»; no autoplay. In the last lesson of a unit the badge appears here with «اطبع شارتك» (old board `L11-10` and `Badge-U*` boards) |
 | `T5-Hint` | زر التلميح | 1.2 slide 7 | hint card (yellow) replaces the speech bubble in the character column; counter «N متبقية» on the button; Sawi in the round plate |
 | `T6-Together` | حللناه معًا | 1.1 parent note | parents' area: button «حللناه معًا», then a sticker choice |
 
-New kid- and parent-facing lines in these boards (APPROVED by the founder, 26 Dec 2026): «مثال محلول»، «سؤال المحقق»، «مهمتك وحدك»، «في الدرس القادم»، «بلا تلميحات»، «٦ من ٦»، «فكّر قليلاً» (on screen), «نزعنا الميكروفون من ساوي»، «ماذا لن يستطيع أن يفعل؟»، «اختاروا ملصقًا لطفلكم»، «اضغطوا بعد المراجعة مع طفلكم»، «الملصق يظهر في سجل طفلكم، ولا يظهر لأحد غير أسرتكم». The four stickers in `T6` are placeholders until the founder's art.
+New kid- and parent-facing lines in these boards (APPROVED by the founder, 26 Dec 2026): «مثال محلول»، «سؤال المحقق»، «مهمتك وحدك»، «في الدرس القادم»، «بلا تلميحات»، «٦ من ٦»، «فكّر قليلاً» (on screen), «فكّرتُ!»، «نزعنا الميكروفون من ساوي»، «ماذا لن يستطيع أن يفعل؟»، «اختاروا ملصقًا لطفلكم»، «اضغطوا بعد المراجعة مع طفلكم»، «الملصق يظهر في سجل طفلكم، ولا يظهر لأحد غير أسرتكم». The four stickers in `T6` are placeholders until the founder's art.

@@ -418,3 +418,6 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Founder approved six boards (`T1`..`T6`) as the design of the new slide templates. No per-lesson boards are drawn: Claude Code builds every lesson from its JSON using these templates, starting with lesson 1.2 only, then the founder tries it on the preview before the rest.
 - Old boards (`L11-*` etc.) stay as references for the shapes that did not change; they are not updated.
 - New props added: `prop_headphones`, `prop_elevator_button`.
+
+## Detective question gets an answer (26 Dec 2026)
+- Founder approved a «فكّرتُ!» button on every «سؤال المحقق» slide: after the child presses it Sawi answers in one or two short sentences (21 answers, approved by the founder), then Next enables. Replaces the earlier rule «no answer on screen». Closing slide gets back «أحسنت يا مستكشف!», the star-earned chip, confetti and the two buttons (`T4-Hook`).
