@@ -177,3 +177,7 @@ Deliberately still different:
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
 - New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
 - **Open for the founder:** the keeper's voice; reading the six sticker labels; trying the printable badges by eye (see «Open: needs the founder»).
+
+## Props for lesson 1.1 slide 11 (27 Dec 2026)
+Delivered by the founder and added: `prop_cup`, `prop_console`, `prop_vacuum_smart`, `prop_scissors`, `prop_notebook` (the generated files had a checkerboard painted in, so the backgrounds were removed to real transparency; 700 px wide WebP).
+Rule for the next lessons: a card that stands for a physical object needs its picture in `public/art/props` before the lesson is built. If it is missing, show the name only, mark `TODO(art)` and report it. Cards that are sentences (most sorting activities) need none.
