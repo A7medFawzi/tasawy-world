@@ -363,3 +363,10 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 3.4 approved
 - Founder answered «توكل على الله» to the approval question (~05:14); taken as approval of the 3.4 draft as written, including the new Salma line «والغريب ما زال يكتب لي. ماذا أفعل؟». Replaced the old password lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides.
 - Next: 3.5 «الغرباء والرسائل الغريبة» (old text still in place) must open from that hook.
+
+## 26 Dec 2026 — Lesson 3.5 approved
+- Founder answered «اعتمد وابدا اللى بعده» (~05:20). Replaced the old strangers lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 3.4 hook (Salma: three new messages from the stranger, not opened, not answered) and resolves the unit's message puzzle: Noor and Salma block and report the sender.
+- New kid-facing lines approved with it: opening dialogue, explore question «هل تظن أنه صعب أن نخبر شخصاً بالغاً؟», definitions of «رابط / نحظر / نبلّغ», worked example, 3-hint order activity, detective question «لماذا نخبر شخصاً بالغاً بدل أن نحل الأمر وحدنا؟», the «أخبر أم لا بأس؟» sort task, family cards with the agreed phrase «أحتاج أن أخبرك شيئاً», and the hook to 3.6 (Sawi: «وآدم ما زال يلعب منذ الظهر!» / Adam: «لحظة واحدة فقط!»).
+- Stranger messages appear only as a notification, never as written text.
+- Next: 3.6 «وقتي أمام الشاشة» (old text) must open from Adam still playing; then 3.7 «أكون لطيفًا» (new).
+
