@@ -173,7 +173,6 @@
 .together > header { min-block-size: 84px; display: flex; align-items: center; gap: 20px; padding: 0 40px; background: var(--tasawi-deep); color: #fff; }
 .together > header b { font: 800 30px var(--font-kids-heading); }
 .together > header span { margin-inline-start: auto; font: 700 18px var(--font-ar); color: #DCD1EE; }
-.together > header button { min-block-size: 44px; border: 2px solid #DCD1EE; border-radius: 999px; padding: 6px 18px; background: transparent; color: #fff; font: 700 16px var(--font-ar); cursor: pointer; }
 .togetherBody { display: flex; flex-wrap: wrap; align-items: stretch; gap: 28px; padding: 30px 40px; max-inline-size: 1280px; margin-inline: auto; box-sizing: border-box; }
 .togetherCard { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 2px solid var(--tasawi-border); border-radius: 28px; padding: 26px 30px; min-inline-size: 0; }
 .togetherCard:first-child { flex: 1.2 1 420px; }

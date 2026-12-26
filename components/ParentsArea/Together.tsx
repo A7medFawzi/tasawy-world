@@ -90,7 +90,7 @@ export function Together({ child, lesson, onDone, onBack }: { child: Child; less
       <header>
         <b>{t('اسم القسم')}</b>
         <span>{t('الطفل')} <bdi>{child.display_name}</bdi></span>
-        <button type="button" onClick={onBack}>{uiText('Parents-1-Gate', 'رجوع')}</button>
+        <button type="button" className={styles.outline} onClick={onBack}>{uiText('Parents-1-Gate', 'رجوع')}</button>
       </header>
       <div className={styles.togetherBody}>
         <section className={styles.togetherCard}>
