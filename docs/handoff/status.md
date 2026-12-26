@@ -10,9 +10,19 @@
 - Checks at the last run (12 Dec): `tsc`, `npm test` (61), `validate-content` pass. Full e2e: 224 pass.
 
 ## Content rewrite, 26 Dec 2026 (Level 1 scripts)
-- Lessons 1.1 to 1.4 are rewritten to the seven-station template and approved (see `decisions-log.md`); all are in `lesson-scripts-L1.md` and the live scripts doc, on branch `claude/lesson-1-1-new-opening` (PR 40, open). The built lesson JSON, boards and audio are NOT rebuilt yet.
-- **Lesson 1.5 «البَرامِج» is a draft awaiting the founder's approval** (14 slides; it also carries the unit-1 project and badge, and introduces a library keeper). Do not build 1.1–1.5 from the old content files before approval.
-- Next content steps: approve 1.5, then 2.1 opening from the keeper's request; question bank, family card, teacher guide and level-plan rows for 1.4 and 1.5.
+- Lessons **1.1 to 1.5 and 2.1 to 2.4 are rewritten to the seven-station template and approved** by the founder (see `decisions-log.md`). They are in `lesson-scripts-L1.md` and in the live scripts doc, on branch `claude/lesson-1-1-new-opening` (PR 40, open). The built lesson JSON, boards and audio are NOT rebuilt yet: do not build these lessons from the old content files.
+- **Story thread (founder's rule: keep it connected):** 1.4 hook (who gave the CPU its orders?) → 1.5 opening; 1.5 introduces the library keeper, who asks for a welcome card → 2.1 opening at Salma's house; 2.1 hook (stuck words «أهلابكياساوي») → 2.2 teaches space, full stop and language switch; 2.2 hook (where do we keep the sentence?) → 2.3 files and folders; 2.3 hook (the card is blank) → 2.4 drawing; **2.4 closing now has Salma's device vibrating with a message from someone she does not know** (added 26 Dec ~04:55, from the story plan «من 2 إلى 3») → 3.1 opens at Grandma Noor's house. The message shows as a notification only; its text appears in 3.2.
+- **Lesson 3.1 is a draft awaiting approval** (13 slides, in the live doc only, above the old 3.1). Units 3 and 4 still hold the OLD scripts; each lesson must be rewritten in order, one approval at a time, and each opening must continue the previous lesson's hook.
+
+## Open content list (saved 26 Dec 2026, to close later)
+1. **Question banks:** bank 2.3 (add the file-vs-folder question; the trash question needs the emptied-trash warning) and bank 2.4 (undo, save, bucket tool). Done so far: 1.3, 1.4, 1.5, 2.1 (q4 and q5), 2.2 (q2 wording).
+2. **Family cards:** units 1 and 2 cards still need the 1.5 item in «ماذا يتعلم طفلك», and the lessons 2.1 to 2.4 activities (cardboard keyboard, cut-up sentence, labelled drawers, hang the card). Done so far: 1.1 to 1.5 partly (new words, activities for 1.3 to 1.5).
+3. **Teacher guide (level 1):** lessons 1.4 (add the temporary-memory line), 1.5, 2.1, 2.2, 2.3, 2.4. Not read or updated yet.
+4. **Level plan table «مخطط المستوى الأول»:** rows for 1.4, 1.5, 2.1 to 2.4 (and the story-hook row 2→3). Story book already says the 2→3 link.
+5. **Reference docs:** the unified reference doc still says 1.5 awaits approval and has no 2.x notes; `master-reference.md` snapshot lines did not match the live text and were not updated.
+6. **Founder (art and voice):** the library keeper (no name, first speaks in 2.4 slide 14), a new board for the stuck-sentence scene (2.1 slide 14 and 2.2 slide 1), boards for each new opening, the worked-example slides, and the emptied-trash board (2.3 slide 4). New slide layouts: «سؤال المحقق» (face with magnifier), worked-example card sequence.
+7. **Build (after approval of all of Level 1):** rebuild lesson JSON for 1.1 to 2.4 from the new scripts, regenerate audio manifests, add the new activity states (hint button with 3 hints, «سؤال المحقق» slide, «حللناه معًا» link).
+8. **Decisions still to confirm:** the badge name stays «مستخدم ماهر» (2.4); the 2.4 card drops «في حي المستكشفين!» and keeps the child's own sentence.
 
 ## Open: needs the founder
 1. **Guest-mode printing (confirm).** The certificate and the badge sheets print with an empty name line (written by hand) and no certificate ID or QR until accounts and server-signed records exist (build step 5). Is this acceptable for the closed pilot?
