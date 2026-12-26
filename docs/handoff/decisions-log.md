@@ -359,3 +359,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 3.4 «كلمة السر القوية» draft (awaiting approval)
 - Rewrite of the old 3.3 (now numbered 3.4). In the live scripts doc only (section «مسودة الدرس 3.4 الجديدة», above the old 3.4 heading). 14 slides (builder and sort both kept).
 - Opens from the 3.3 hook (Adam: what if someone enters my account?). Old content kept: key analogy, easy-to-guess words, mixing letters/numbers/symbols, builder, strong/weak sort, prize quiz. New: explore question, «رموز» definition, worked example, 3 builder hints, «سؤال المحقق», quiz «عرف صديقك كلمة سر لعبتك», independent sort with new cards, «تحدّي التخمين» family game (no real passwords), parent warning. Hook (new line, needs yes): Salma «والغريب ما زال يكتب لي. ماذا أفعل؟» → Noor: next lesson.
+
+## 26 Dec 2026 — Lesson 3.4 approved
+- Founder answered «توكل على الله» to the approval question (~05:14); taken as approval of the 3.4 draft as written, including the new Salma line «والغريب ما زال يكتب لي. ماذا أفعل؟». Replaced the old password lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides.
+- Next: 3.5 «الغرباء والرسائل الغريبة» (old text still in place) must open from that hook.
