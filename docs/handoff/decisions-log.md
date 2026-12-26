@@ -325,3 +325,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Opens from 2.3's hook: the blank card inside its folder. The card sentence is «أهلاً بك يا ساوي.» (typed by the child in 2.2); the old «في حي المستكشفين!» line is dropped so the card matches what the child wrote.
 - Old tool tasks became the guided practice (3 hints); the card project and the save step became two independent tasks with no hints. New: save explanation, worked example (fix a mistake with undo), detective question about closing without saving, quizzes on where saving goes and on the bucket tool.
 - **New character line:** the library keeper speaks two lines in the closing slide (needs art and voice from the founder; no name yet).
+
+## 26 Dec 2026 — Lesson 2.4 approved
+- Approved by the founder (chat, 26 Dec, ~04:47: «تمام اعتمد»). The old 2.4 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text. Unit 2 scripts (2.1–2.4) are now all rewritten and approved.
+- Still open: the library keeper's art and voice (no name yet); banks 2.3 and 2.4; family cards 2.1–2.4; teacher guide (1.4, 1.5, 2.1–2.4); level-plan rows; boards; audio; lesson JSON for 1.4–2.4. Next: Unit 3 (3.1 «ما هو الإنترنت؟»), which must open from the closing line of 2.4.
