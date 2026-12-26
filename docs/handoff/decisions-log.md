@@ -418,3 +418,18 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Founder approved six boards (`T1`..`T6`) as the design of the new slide templates. No per-lesson boards are drawn: Claude Code builds every lesson from its JSON using these templates, starting with lesson 1.2 only, then the founder tries it on the preview before the rest.
 - Old boards (`L11-*` etc.) stay as references for the shapes that did not change; they are not updated.
 - New props added: `prop_headphones`, `prop_elevator_button`.
+
+## Detective question gets an answer (26 Dec 2026)
+- Founder approved a «فكّرتُ!» button on every «سؤال المحقق» slide: after the child presses it Sawi answers in one or two short sentences (21 answers, approved by the founder), then Next enables. Replaces the earlier rule «no answer on screen». Closing slide gets back «أحسنت يا مستكشف!», the star-earned chip, confetti and the two buttons (`T4-Hook`).
+
+## The closing is two slides (26 Dec 2026)
+- Founder asked for the purpose of «لماذا يهمني هذا؟» and «في الدرس القادم»: the first ties the lesson to the child's life (why it matters), the second leaves one open question to keep the story connected and curious. No timer, no autoplay.
+- Decision: the closing slide is split in two. First `T4-Hook` (celebration: star, praise, star chip), then `T4b-Next` (why card, teaser, the two buttons). In the last lesson of a unit the first one is `T4c-Badge` (badge, «اطبع شارتك»).
+- Script rule for Claude Code: the closing lines of each lesson are spread over the two slides. Celebration and story lines (including the badge story in 1.5, 2.4, 3.5, 4.5) go on the first; the «ومن يعرف…» line, the teaser line and the goodbye line go on the second. No new kid-facing text except where noted in the report. Every lesson gets one more slide (the counts in the scripts «خريطة المحطات» lines stay as written until the build updates them).
+
+## Stickers, guest printing and closing-slide wording (26 Dec 2026)
+- **Homework stickers table approved and written.** `public.homework_stickers (profile_id, lesson_id, sticker_id, created_at)`, primary key (profile_id, lesson_id): one sticker per child per lesson; picking again replaces it. RLS through `private.owns_profile`; explicit grants (select, insert, update of `sticker_id` only; no delete, rows go with the child or the account); the family export includes it. No text, score or streak is stored. The app, not the database, decides which sticker ids exist (`content/stickers/stickers.json`). The parent presses «حللناه معًا» in the parents' area; the same session serves the child on a trusted device, so that gate is an app rule (parent area), not a database rule.
+- **Six stickers drawn** (flat vector, brand colours, white die-cut outline): `star_gold`, `rocket`, `idea_bulb`, `magnifier`, `heart`, `flower`. `T6` shows six in a 3 × 2 grid. Labels (alt text) are new text: نجمة ذهبية، صاروخ، مصباح فكرة، عدسة مكبّرة، قلب، زهرة.
+- **Guest-mode printing approved:** empty name line, no certificate ID or QR until accounts exist.
+- **Badge slide wording:** «جمعت نجوم الوحدة كلها، وهذه شارتك» (two lines) sits between the star row and the badge name. Not a number, because the stars per unit are 5, 4, 7, 5.
+- **Splits in 1.2 approved:** three «‖» splits (Sawi's recall of inputs, Sawi's reply to Adam, Salma's game) are part of the approved text.
