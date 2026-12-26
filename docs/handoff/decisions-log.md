@@ -319,3 +319,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 2.3 approved
 - Approved by the founder (chat, 26 Dec, ~04:41: «تمام»). The old 2.3 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text.
 - Still open: bank 2.3 (new quiz: file vs folder; the trash question now has an emptied-trash warning), family card 2.1–2.3, teacher guide (1.4, 1.5, 2.1–2.3), level-plan rows, boards, audio, `2.1.json`–`2.3.json`. Next lesson to review: 2.4 (opens from the blank card in its folder).
+
+## 26 Dec 2026 — Lesson 2.4 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.4 الجديدة», above the old 2.4). The old 2.4 stays in the repo until approval. 14 slides, seven-station template. This is the Unit 2 project lesson (badge «مستخدم ماهر»).
+- Opens from 2.3's hook: the blank card inside its folder. The card sentence is «أهلاً بك يا ساوي.» (typed by the child in 2.2); the old «في حي المستكشفين!» line is dropped so the card matches what the child wrote.
+- Old tool tasks became the guided practice (3 hints); the card project and the save step became two independent tasks with no hints. New: save explanation, worked example (fix a mistake with undo), detective question about closing without saving, quizzes on where saving goes and on the bucket tool.
+- **New character line:** the library keeper speaks two lines in the closing slide (needs art and voice from the founder; no name yet).
