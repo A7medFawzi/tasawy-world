@@ -299,3 +299,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 ## 26 Dec 2026 — Lesson 2.1 approved
 - Approved by the founder (chat, 26 Dec, ~04:21: «اعتمد»). The old 2.1 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text.
 - Still open: 2.2 must now teach the space key, the full stop and the language switch, and open from the stuck sentence «أهلابكياساوي» (separate approval cycle). Also: bank 2.1, family card 2.1, teacher guide, level-plan row, boards, audio, `2.1.json`.
+
+## 26 Dec 2026 — Lesson 2.2 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.2 الجديدة», above the old 2.2). The old 2.2 stays in the repo until approval. Source copy of the draft: not committed. 14 slides, seven-station template.
+- Opens from the stuck sentence «أهلابكياساوي» (end of 2.1). Teaches the **space key, the full stop and the language switch** (moved from 2.1). Safety scene with Grandma Noor kept (now about the library-door card).
+- Worked example: writing «أنا أحب الكتب.» in four steps. Guided: typing «ساوي صديقي.» with 3 hints. Detective question: «لو لم تكن هناك نقطة في نهاية الجملة…». Independent: the greeting sentence, then Hello after the language switch. Off-screen: cut-up sentence game with a parent (parent does the cutting).
+- Hook to 2.3: the sentence is ready, but where do we keep it so it is not lost?
