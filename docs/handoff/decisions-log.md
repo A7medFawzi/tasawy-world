@@ -421,3 +421,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 
 ## Detective question gets an answer (26 Dec 2026)
 - Founder approved a «فكّرتُ!» button on every «سؤال المحقق» slide: after the child presses it Sawi answers in one or two short sentences (21 answers, approved by the founder), then Next enables. Replaces the earlier rule «no answer on screen». Closing slide gets back «أحسنت يا مستكشف!», the star-earned chip, confetti and the two buttons (`T4-Hook`).
+
+## The closing is two slides (26 Dec 2026)
+- Founder asked for the purpose of «لماذا يهمني هذا؟» and «في الدرس القادم»: the first ties the lesson to the child's life (why it matters), the second leaves one open question to keep the story connected and curious. No timer, no autoplay.
+- Decision: the closing slide is split in two. First `T4-Hook` (celebration: star, praise, star chip), then `T4b-Next` (why card, teaser, the two buttons). In the last lesson of a unit the first one is `T4c-Badge` (badge, «اطبع شارتك»).
+- Script rule for Claude Code: the closing lines of each lesson are spread over the two slides. Celebration and story lines (including the badge story in 1.5, 2.4, 3.5, 4.5) go on the first; the «ومن يعرف…» line, the teaser line and the goodbye line go on the second. No new kid-facing text except where noted in the report. Every lesson gets one more slide (the counts in the scripts «خريطة المحطات» lines stay as written until the build updates them).
