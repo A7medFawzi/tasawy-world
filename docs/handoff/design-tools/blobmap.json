@@ -1,0 +1,706 @@
+{
+ "c516ee75f2d1481a8d66825e88fec574": [
+  "salma_worried",
+  "/home/claude/tasawy-assets/characters/salma_worried.webp"
+ ],
+ "05bbb3eb9b04b8db7fcff7f9a0aa0276": [
+  "bg_street",
+  "/home/claude/tasawy-world/public/art/backgrounds/bg_street_d.webp"
+ ],
+ "d679b7c021772ddb057dae0118667bab": [
+  "p_bread",
+  "/home/claude/tasawy-assets/props/prop_bread_bag.webp"
+ ],
+ "91ebd7d3b40dc3f052f9a87ca227d42d": [
+  "p_spoon",
+  "/home/claude/tasawy-assets/props/prop_spoon.webp"
+ ],
+ "f6e70f3b244a06c11c70de3f741ad1d3": [
+  "p_sandw",
+  "/home/claude/tasawy-assets/props/prop_sandwiches.webp"
+ ],
+ "99c81cb757324ce2adaf20495d5a12b4": [
+  "sawi_balloons",
+  "/home/claude/tasawy-world/public/art/characters/sawi_balloons.webp"
+ ],
+ "5f6812af8ce2eb0a910c7fb75788a8fe": [
+  "bg_cloudy",
+  "/home/claude/tasawy-assets/backgrounds/bg_street_cloudy.webp"
+ ],
+ "d2b0cc1247b8fae56123ad9336518923": [
+  "p_pillow",
+  "/home/claude/tasawy-assets/props/prop_pillow.webp"
+ ],
+ "86da673ae93635c82cf9110c098ce0ad": [
+  "p_storage",
+  "/home/claude/tasawy-assets/props/prop_storage.webp"
+ ],
+ "e29ece288311357efb36f1db18ac1997": [
+  "p_tv",
+  "/home/claude/tasawy-assets/props/prop_tv.webp"
+ ],
+ "84ebe71e41ee443e251e8ba1bab14e3f": [
+  "p_keyboard",
+  "/home/claude/tasawy-assets/props/prop_keyboard.webp"
+ ],
+ "702c9409034e72043529fdcbdd1398be": [
+  "p_bug",
+  "/home/claude/tasawy-assets/props/prop_bug.webp"
+ ],
+ "bc05c62e6a62e75db845b9c997b0997a": [
+  "f700",
+  "/home/claude/scene/assets/alexandria-arabic-700-normal.woff2"
+ ],
+ "05ff62541a9ff332f84647a8eac98a61": [
+  "sawi_think",
+  "/home/claude/scene/assets/sawi_thinking.webp"
+ ],
+ "ac400a6c7998f929b2cb8135b171f468": [
+  "noor_celebrate",
+  "/home/claude/tasawy-assets/characters/noor_celebrate.webp"
+ ],
+ "0b0c8cee3af81c6603a363e3e79997e0": [
+  "sawi_curious",
+  "/home/claude/tasawy-world/public/art/characters/sawi_curious.webp"
+ ],
+ "dd53fbd263ca97e87427414dfbb1727e": [
+  "p_watch",
+  "/home/claude/tasawy-assets/props/prop_watch.webp"
+ ],
+ "26c67bfc4e898dd25462ed75eaf328b2": [
+  "turtle_cool",
+  "/home/claude/tasawy-assets/avatars/av_turtle_cool.webp"
+ ],
+ "00a297c41fdb7a087f2a00b5df3cdc4c": [
+  "adam_tired",
+  "/home/claude/tasawy-assets/characters/adam_tired.webp"
+ ],
+ "631be1795da60beac477e231d6e0ab79": [
+  "badge_exp",
+  "/home/claude/tasawy-assets/props/badge_explorer.webp"
+ ],
+ "35277541ace0fd5c40f9211407167448": [
+  "p_touch",
+  "/home/claude/tasawy-assets/props/prop_tablet_touch.webp"
+ ],
+ "eb30e4ae7816cdf197e064f6edeede3c": [
+  "badge_guard",
+  "/home/claude/tasawy-assets/props/badge_guardian.webp"
+ ],
+ "9f366659e291be44b3fb6315b8b8a3cb": [
+  "adam_celebrate",
+  "/home/claude/tasawy-world/public/art/characters/adam_celebrate.webp"
+ ],
+ "f5b939e7e1cb78cb807c0f68011c634d": [
+  "bg_nodesk",
+  "/home/claude/tasawy-assets/backgrounds/bg_salma_home_nodesk.webp"
+ ],
+ "cd769cb309a88d545ab22fa97a17f139": [
+  "logomark",
+  "/home/claude/tasawy-assets/brand/logomark.webp"
+ ],
+ "6c1c555caedc635cd946b28156c9b20b": [
+  null,
+  null
+ ],
+ "d09eec6da100f38a0f960684d7ef43fc": [
+  "noor_reading",
+  "/home/claude/tasawy-assets/characters/noor_reading.webp"
+ ],
+ "49160c958fd63df57e2a8fe6117c6992": [
+  "p_cheese",
+  "/home/claude/tasawy-assets/props/prop_cheese_box.webp"
+ ],
+ "82dce51469ad03c0766f2d8c4bbef9ea": [
+  "p_mic",
+  "/home/claude/tasawy-assets/props/prop_mic.webp"
+ ],
+ "94d86bae357b503430bf389b32caab1c": [
+  "sawi_encourage",
+  "/home/claude/tasawy-world/public/art/characters/sawi_encourage.webp"
+ ],
+ "39db9bdcb783288b3fe108f0c410188e": [
+  "badge_user",
+  "/home/claude/tasawy-assets/props/badge_skilled_user.webp"
+ ],
+ "fc4424f39c61eae043f36222fa7178ec": [
+  "p_sock",
+  "/home/claude/tasawy-assets/props/prop_sock.webp"
+ ],
+ "3ef69733dd6bc414684853321e012a52": [
+  "logo_h",
+  "/home/claude/tasawy-assets/brand/logo_h.webp"
+ ],
+ "a9b43c448fed338f7b451b1f037cfe47": [
+  "sawi_loading",
+  "/home/claude/tasawy-assets/characters/sawi_loading.webp"
+ ],
+ "70655f66aa3cedc32713636ce623e0aa": [
+  "salma_celebrate",
+  "/home/claude/tasawy-assets/characters/salma_celebrate.webp"
+ ],
+ "14d755a40ee3b3ef5cf4fb7001cdd079": [
+  "adam_handheld",
+  "/home/claude/tasawy-assets/characters/adam_handheld.webp"
+ ],
+ "d8f5b1ac3923e5904c8da4e85bfc9395": [
+  "salma_relieved",
+  "/home/claude/tasawy-assets/characters/salma_relieved.webp"
+ ],
+ "8d7f0b9c8b0b23f0f1615cf996baee28": [
+  "sawi_off",
+  "/home/claude/tasawy-assets/characters/sawi_off.webp"
+ ],
+ "12369ea8cc085a4942f310817fa81126": [
+  "p_bulb_off",
+  "/home/claude/tasawy-assets/props/prop_bulb_off.webp"
+ ],
+ "33c7351c56acf5e6344fbff9282392d6": [
+  "salma_sit",
+  "/home/claude/tasawy-assets/characters/salma_sitting.webp"
+ ],
+ "d95b576ba2186740dccf29f44b6f2c11": [
+  "salma_worried2",
+  "/home/claude/tasawy-assets/characters/salma_worried_v2.webp"
+ ],
+ "f6c1fb7d92acc30138fae2a60d8c5962": [
+  "sawi_point",
+  "/home/claude/tasawy-assets/characters/sawi_point.webp"
+ ],
+ "ef8218edfec736f854eac66bffb70264": [
+  "p_phone",
+  "/home/claude/tasawy-assets/props/prop_phone.webp"
+ ],
+ "f0ac32e28c5694939c3e560a0f3d9b10": [
+  "bg_noor_eve",
+  "/home/claude/tasawy-assets/backgrounds/bg_noor_evening.webp"
+ ],
+ "3829d8e23a333118ed1e22aadcd5003b": [
+  "sawi",
+  "/home/claude/tasawy-world/public/art/characters/sawi_wave.webp"
+ ],
+ "938599372d9c50cea0b8f4dfeb55161f": [
+  "hoopoe",
+  "/home/claude/tasawy-assets/avatars/av_hoopoe.webp"
+ ],
+ "c91a5b68b22cc43e026ad8a09af97bc0": [
+  "p_key",
+  "/home/claude/tasawy-assets/props/prop_key.webp"
+ ],
+ "2390f2dc79b012deda0d003e714f72d6": [
+  "p_album",
+  "/home/claude/tasawy-assets/props/prop_photo_album.webp"
+ ],
+ "37ca35c4f791aea2bae2b79834bcbd9d": [
+  "p_bulb_on",
+  "/home/claude/tasawy-assets/props/prop_bulb_on.webp"
+ ],
+ "78eac64c6c0124e4bd114e722f902d24": [
+  "p_printer",
+  "/home/claude/tasawy-assets/props/prop_printer.webp"
+ ],
+ "52e40c963bb010c2abd2bdf2547c8e72": [
+  "adam_point",
+  "/home/claude/tasawy-world/public/art/characters/adam_point.webp"
+ ],
+ "fbf6c600031494026223588e42aa04c0": [
+  "p_drawer",
+  "/home/claude/tasawy-assets/props/prop_drawer.webp"
+ ],
+ "13d84f998408b38c1a2576ac22881ced": [
+  "bg_home",
+  "/home/claude/tasawy-assets/backgrounds/bg_salma_home.webp"
+ ],
+ "568b74924f86225156fb8027039bd013": [
+  "p_input",
+  "/home/claude/tasawy-assets/props/prop_input.webp"
+ ],
+ "60d18992252fbb0bde468475e2086a70": [
+  "salma_typing",
+  "/home/claude/tasawy-assets/characters/salma_typing.webp"
+ ],
+ "99a8dcda2f6f0c7ba9f34406f2cc1f30": [
+  "adam_ask",
+  "/home/claude/tasawy-assets/characters/adam_ask.webp"
+ ],
+ "0cde0af699f339b5289e3273c072b465": [
+  "p_washer",
+  "/home/claude/tasawy-assets/props/prop_washer.webp"
+ ],
+ "5a773a4651217850a5f29a1ead9ed1e2": [
+  "fennec",
+  "/home/claude/tasawy-assets/avatars/av_fennec.webp"
+ ],
+ "ca4c2682b36a9a08053a487e9cb9a355": [
+  "badge_steps",
+  "/home/claude/tasawy-assets/props/badge_steps.webp"
+ ],
+ "348c9f14c9810f3d10b49d727f25e2de": [
+  "salma_thinking",
+  "/home/claude/tasawy-assets/characters/salma_thinking.webp"
+ ],
+ "a09fd4f13c4cbb9c6ccf9c9c22906e9e": [
+  "owl",
+  "/home/claude/tasawy-assets/avatars/av_owl.webp"
+ ],
+ "ec1515af070aea6f82f01e403843fa44": [
+  "p_output",
+  "/home/claude/tasawy-assets/props/prop_output.webp"
+ ],
+ "82f3449c9ffd083e1c65d79865be3911": [
+  "salma_wt",
+  "/home/claude/tasawy-assets/characters/salma_worried_tablet.webp"
+ ],
+ "3d8bd1eddd3c6b8669d5d429cf46b758": [
+  "adam_confused",
+  "/home/claude/tasawy-assets/characters/adam_confused.webp"
+ ],
+ "5fd3cd3e98568a12e12daf60ecc7cb1f": [
+  "p_balloons",
+  "/home/claude/tasawy-assets/props/prop_balloons.webp"
+ ],
+ "dfa5c53f442a66002951152060b4ff84": [
+  "p_monitor",
+  "/home/claude/tasawy-assets/props/prop_monitor.webp"
+ ],
+ "63d96c1efd93f9f45fcbaa1c42e1f77d": [
+  "p_shoe",
+  "/home/claude/tasawy-assets/props/prop_shoe.webp"
+ ],
+ "912e0e842498fa0c4419ca3874cd2f83": [
+  "bg_map",
+  "/home/claude/tasawy-assets/backgrounds/bg_map_l1_v2.webp"
+ ],
+ "4fbb671a42bef8f26f1331abb5e9b160": [
+  "adam",
+  "/home/claude/tasawy-world/public/art/characters/adam_wave.webp"
+ ],
+ "8914b7b4fe4dff973661ffe94d3771ce": [
+  "p_speakers",
+  "/home/claude/tasawy-assets/props/prop_speakers.webp"
+ ],
+ "2a97aa546dd8c51179655b70ac8486a3": [
+  "camel",
+  "/home/claude/tasawy-assets/avatars/av_camel.webp"
+ ],
+ "50b8a1713f12f98a383eed8e51c2ff94": [
+  "f500",
+  "/home/claude/scene/assets/alexandria-arabic-500-normal.woff2"
+ ],
+ "3d0b5e6d536f79b0e222ea796f64bfdf": [
+  "salma",
+  "/home/claude/tasawy-world/public/art/characters/salma_welcome.webp"
+ ],
+ "de5d72dfe1ee9f106acccb7f64ed07b7": [
+  "sawi_celebrate",
+  "/home/claude/tasawy-world/public/art/characters/sawi_celebrate.webp"
+ ],
+ "4ed771c90dc9a901934750b7e4a1978a": [
+  "sawi_av",
+  "/home/claude/tasawy-assets/characters/sawi_avatar.webp"
+ ],
+ "c753523d4bb5f30eca3b4b503255f79d": [
+  "noor_neutral",
+  "/home/claude/tasawy-assets/characters/noor_neutral.webp"
+ ],
+ "2550104f2af7b5aa9fe419be8e7ae274": [
+  "logo_v",
+  "/home/claude/tasawy-assets/brand/logo_v.webp"
+ ],
+ "c69775c5098f60de297794a3b3c3177c": [
+  "adam_confident",
+  "/home/claude/tasawy-assets/characters/adam_confident.webp"
+ ],
+ "dc1a0aef314cfed21f8c0047e144c749": [
+  "cat",
+  "/home/claude/tasawy-assets/avatars/av_cat.webp"
+ ],
+ "a73bfb631f74d3ca08770f39094c42c9": [
+  "adam_cold",
+  "/home/claude/tasawy-assets/characters/adam_cold.webp"
+ ],
+ "360471f8a25f56e3be714c1683b34aea": [
+  "sawi_mic_off",
+  "/home/claude/tasawy-assets/characters/sawi_mic_off.webp"
+ ],
+ "84f22e8d2a05a19dc8c3da4a0afbcd43": [
+  "salma_board",
+  "/home/claude/tasawy-assets/characters/salma_board.webp"
+ ],
+ "08f57304f1a8cac4ba59a106dd18f75c": [
+  "bg_park",
+  "/home/claude/tasawy-assets/backgrounds/bg_park.webp"
+ ],
+ "998f81eb5eaa97453dff00b4583e4373": [
+  "p_camera",
+  "/home/claude/tasawy-assets/props/prop_camera.webp"
+ ],
+ "a991426dd329a611b4e41dfce6f9f3f0": [
+  "box_open",
+  "/home/claude/tasawy-assets/props/prop_box_open.webp"
+ ],
+ "7d538505ce0d4573efa6330575a608ae": [
+  "chest",
+  "/home/claude/tasawy-assets/props/prop_chest_locked.webp"
+ ],
+ "c24133676420aa0ddcc91a41ea5105e3": [
+  "adam_socks",
+  "/home/claude/tasawy-assets/characters/adam_socks.webp"
+ ],
+ "598103528ea633c53a61379c7776a12e": [
+  "p_book",
+  "/home/claude/tasawy-assets/props/prop_book.webp"
+ ],
+ "18cb8781f5a6653b1f38710169716d89": [
+  "sawi_oops",
+  "/home/claude/tasawy-assets/characters/sawi_oops.webp"
+ ],
+ "46b6df05c55a63a40edf2c3ddd614343": [
+  "p_coat",
+  "/home/claude/tasawy-assets/props/prop_coat.webp"
+ ],
+ "842833afa3f96aad3ca383cb26caf12a": [
+  "p_mouse",
+  "/home/claude/tasawy-assets/props/prop_mouse.webp"
+ ],
+ "330d55472cb3270f4ddc126a5d9af39a": [
+  "bg_noor",
+  "/home/claude/tasawy-assets/backgrounds/bg_noor_day.webp"
+ ],
+ "f1442cf242b683ec7bbd669a27c2d3f7": [
+  "adam_idle",
+  "/home/claude/tasawy-world/public/art/characters/adam_idle.webp"
+ ],
+ "bd1207f5b4eddbd08765e2f2fe62d2b9": [
+  "salma_mouse",
+  "/home/claude/tasawy-assets/characters/salma_mouse.webp"
+ ],
+ "e6c9bfe5598ac40c2c0cc19048560245": [
+  "baloo",
+  "/home/claude/scene/assets/baloo-bhaijaan-2-arabic-800-normal.woff2"
+ ],
+ "e91b27032055611b6ce2d71d75c4c4d3": [
+  "noor_sitting",
+  "/home/claude/tasawy-assets/characters/noor_sitting.webp"
+ ],
+ "ade2ad1454fa67c17ff62701128ffeef": [
+  "sawi_happy",
+  "/home/claude/tasawy-world/public/art/characters/sawi_happy.webp"
+ ],
+ "86ebf01b8c347667f402af9c48335ffc": [
+  "turtle",
+  "/home/claude/tasawy-assets/avatars/av_turtle.webp"
+ ],
+ "9df1daaf590ed3e55b04c80261915ce7": [
+  "sawi_idle",
+  "/home/claude/tasawy-world/public/art/characters/sawi_idle.webp"
+ ],
+ "62e26a39cf76b504a79b4bc9d1ff489e": [
+  "sawi_rose",
+  "/home/claude/tasawy-assets/characters/sawi_rose.webp"
+ ],
+ "8830e1c5706d7528d118e6e953db030a": [
+  "p_ball",
+  "/home/claude/tasawy-assets/props/prop_ball.webp"
+ ],
+ "6d8b21bcfe1d63c7480dcd87c879d4bd": [
+  "f800",
+  "/home/claude/scene/assets/alexandria-arabic-800-normal.woff2"
+ ],
+ "e8c2aa824af768f72f9f11ee04aac5d2": [
+  "noor_welcome",
+  "/home/claude/tasawy-assets/characters/noor_welcome.webp"
+ ],
+ "dc1a586b4b94d8ce30d284a6dad5f610": [
+  "p_process",
+  "/home/claude/tasawy-assets/props/prop_process.webp"
+ ],
+ "d470b99be886b4d58d5ec69b8b23787a": [
+  "noor_explain",
+  "/home/claude/tasawy-assets/characters/noor_explain.webp"
+ ],
+ "2bff0e058b4cb39f0f7c30404e7bd9f6": [
+  "bg_library",
+  "/home/claude/tasawy-assets/backgrounds/bg_library.webp"
+ ],
+ "f9c7d9cfa1c3ea944a4667ec6f032fd0": [
+  "salma_idea",
+  "/home/claude/tasawy-world/public/art/characters/salma_idea.webp"
+ ],
+ "de98001f4cab37ac86a7776adfb288c0": [
+  "sawi_coat",
+  "/home/claude/tasawy-assets/characters/sawi_coat.webp"
+ ],
+ "b311e02063608444f4ace501fbd2dc90": [
+  "sawi_light",
+  "/home/claude/tasawy-assets/characters/sawi_light.webp"
+ ],
+ "50c24a5746b1f63833d04fe6c2df2547": [
+  "sawi_stretch",
+  "/home/claude/tasawy-assets/characters/sawi_stretch.webp"
+ ],
+ "194bf7a646398797959f40a2cb991d63": [
+  "app-icon-512",
+  "/home/claude/tasawy-world/public/art/brand/app-icon/icon-512.png"
+ ],
+ "2e0de35333972e4028ddc1e7ec73a07e": [
+  "prop_swing_frame",
+  "/home/claude/tasawy-assets/props/prop_swing_frame.webp"
+ ],
+ "7ccb13b253d28372dad693e791352b89": [
+  "prop_swing_seat",
+  "/home/claude/tasawy-assets/props/prop_swing_seat.webp"
+ ],
+ "6f5c25aa0844b7cc107489406c99f4da": [
+  "prop_fountain_on",
+  "/home/claude/tasawy-assets/props/prop_fountain_on.webp"
+ ],
+ "ad9b54bc498b27ce9762d0f31a387c1f": [
+  "prop_fountain_dry",
+  "/home/claude/tasawy-assets/props/prop_fountain_dry.webp"
+ ],
+ "6b8b5f2947c6732ef88668e953cb705b": [
+  "prop_tower_lit",
+  "/home/claude/tasawy-assets/props/prop_tower_lit.webp"
+ ],
+ "8464ff738fd543cc7b601036a9d7d728": [
+  "prop_tower_dark",
+  "/home/claude/tasawy-assets/props/prop_tower_dark.webp"
+ ],
+ "57a04ea3a235d1c915e1ecc7a94c8b84": [
+  "prop_library_lit",
+  "/home/claude/tasawy-assets/props/prop_library_lit.webp"
+ ],
+ "5a16a4f42ae0831034a7fa689c51c00e": [
+  "prop_library_dark",
+  "/home/claude/tasawy-assets/props/prop_library_dark.webp"
+ ],
+ "1358b56faa3cb9bc3c09f2ada52cad01": [
+  "prop_stall",
+  "/home/claude/tasawy-assets/props/prop_stall.webp"
+ ],
+ "42752d119674b1259bdd4c91989cb64f": [
+  "bg_l2_map2_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_map2_dark.webp"
+ ],
+ "b6731a1866b7ba970fa349ff225bad49": [
+  "bg_l2_map2_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_map2_lit.webp"
+ ],
+ "791db82d0b0b8156e36e7aae07d57332": [
+  "bg_l2_plaza_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_plaza_dark.webp"
+ ],
+ "4544b0871437d287cd0c140d25d06308": [
+  "bg_l2_plaza_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_plaza_lit.webp"
+ ],
+ "5bdc58859fa0f8291aef0f69426f3c70": [
+  "bg_l2_stage_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_stage_dark.webp"
+ ],
+ "f7f639b2d6fd80ec90a3db43c324af3b": [
+  "bg_l2_stage_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_stage_lit.webp"
+ ],
+ "f3d4f56ee231402944b9bd20e719fca5": [
+  "bg_l2_celebrate.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_celebrate.webp"
+ ],
+ "870d749482957f30024264d231d07e99": [
+  "bg_l2_soft.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_soft.webp"
+ ],
+ "c70dcb6c88382add30aedb7661ff8dae": [
+  "sawi_hold_block.webp",
+  "/home/claude/tasawy-assets/characters/sawi_hold_block.webp"
+ ],
+ "ecf8245286197ee08b26ff4ab576d0d8": [
+  "sawi_point_editor.webp",
+  "/home/claude/tasawy-assets/characters/sawi_point_editor.webp"
+ ],
+ "219f7a1b3a29b48523c4efcb9c551142": [
+  "sawi_think_screen.webp",
+  "/home/claude/tasawy-assets/characters/sawi_think_screen.webp"
+ ],
+ "1ad4d53e9afd3cbf757ecaa0771ddefa": [
+  "bg_l2_stage2_lit.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_stage2_lit.webp"
+ ],
+ "39333d2fc12c51a6bb1721f5a16bd09a": [
+  "bg_l2_stage2_dark.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_stage2_dark.webp"
+ ],
+ "ee4cdaa14063f2e212b4b8311fc15996": [
+  "bg_l2_gate_dark.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_gate_dark.webp"
+ ],
+ "f205df157389e15cda9c3b1b62d4110c": [
+  "bg_l2_gate_lit.webp",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_gate_lit.webp"
+ ],
+ "056681695f638a4a12d0388954c9cc80": [
+  "prop_lamp_off.webp",
+  "/home/claude/tasawy-assets/props/prop_lamp_off.webp"
+ ],
+ "6e2732f589a0e3806b8d26ce4dc2050d": [
+  "prop_lamp_on.webp",
+  "/home/claude/tasawy-assets/props/prop_lamp_on.webp"
+ ],
+ "ee1b56f060a5b612768ea77df465dc35": [
+  "prop_tree_fruit",
+  "/home/claude/tasawy-world/public/art/props/prop_tree_fruit.webp"
+ ],
+ "dc8f464525754937d9b7b5a36986d85c": [
+  "prop_basket_wicker",
+  "/home/claude/tasawy-world/public/art/props/prop_basket_wicker.webp"
+ ],
+ "9ff824450b08643eadeb1918bf079dc3": [
+  "prop_fruit_apple",
+  "/home/claude/tasawy-world/public/art/props/prop_fruit_apple.webp"
+ ],
+ "3ed463fdb0946402cd730fc6c454399f": [
+  "prop_fruit_orange",
+  "/home/claude/tasawy-world/public/art/props/prop_fruit_orange.webp"
+ ],
+ "f37d0d1b402d0f3fafacdf4553f47609": [
+  "prop_fruit_pear",
+  "/home/claude/tasawy-world/public/art/props/prop_fruit_pear.webp"
+ ],
+ "3a0f504255a0099800f1b253773c4fe5": [
+  "prop_stone_round",
+  "/home/claude/tasawy-world/public/art/props/prop_stone_round.webp"
+ ],
+ "a664110af3782ee59aa28380df37998c": [
+  "prop_stone_flat",
+  "/home/claude/tasawy-world/public/art/props/prop_stone_flat.webp"
+ ],
+ "aa9f4788ce3fe6e32f089186e74bd717": [
+  "prop_box_empty",
+  "/home/claude/tasawy-world/public/art/props/prop_box_empty.webp"
+ ],
+ "b7fd8187346f31688e76e703d3581d1a": [
+  "prop_bag_cloth",
+  "/home/claude/tasawy-world/public/art/props/prop_bag_cloth.webp"
+ ],
+ "b038b626bf93f4d38f50294b12958977": [
+  "adam_count_fingers",
+  "/home/claude/tasawy-world/public/art/characters/adam_count_fingers.webp"
+ ],
+ "5db621a5bb35d96117918854f1a6fbca": [
+  "bg_l2_track_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_dark.webp"
+ ],
+ "efd3202a79b55cda8aed693db7734fbc": [
+  "bg_l2_track_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_lit.webp"
+ ],
+ "186a73aec22885ce60fcd64588898ad1": [
+  "prop_car_front",
+  "/home/claude/tasawy-assets/props/prop_car_front.webp"
+ ],
+ "2b7e82e05efe0730ed23c33160f23e7a": [
+  "prop_car_top",
+  "/home/claude/tasawy-assets/props/prop_car_top.webp"
+ ],
+ "ca8bb5d1cc99fd51478ed6cab92639be": [
+  "prop_bell",
+  "/home/claude/tasawy-assets/props/prop_bell.webp"
+ ],
+ "07946423ae9497fbfe9416e74a126911": [
+  "prop_car_track",
+  "/home/claude/tasawy-assets/props/prop_car_track.webp"
+ ],
+ "25c3dcbb273f7c82a654a0b0c93caff7": [
+  "prop_car_topview",
+  "/home/claude/tasawy-assets/props/prop_car_topview.webp"
+ ],
+ "ade15def37082b9a4a2dc59c71caf4fb": [
+  "bg_l2_track_top_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_top_dark.webp"
+ ],
+ "4b0a270de9dcfab082dfb3a4e1c47b94": [
+  "bg_l2_track_top_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_top_lit.webp"
+ ],
+ "80f8471cf03454a6660c9f66505fda72": [
+  "bg_l2_track_rect_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_rect_dark.webp"
+ ],
+ "6b84b50c6100fefe5f5ec24f7ffea5cf": [
+  "bg_l2_track_rect_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_rect_lit.webp"
+ ],
+ "da93330404e797dd71765c0618f668b7": [
+  "bg_l2_track_rect_dark",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_rect_dark.webp"
+ ],
+ "09dc6c2cb7267b70412159425fb85580": [
+  "bg_l2_track_rect_lit",
+  "/home/claude/tasawy-assets/backgrounds/bg_l2_track_rect_lit.webp"
+ ],
+ "71ee5e08d3f32bbad1b848c67f52f5e1": [
+  "sawi_dance",
+  "/home/claude/tasawy-assets/characters/sawi_dance.webp"
+ ],
+ "d263a4b17854da87c15840015d2be21b": [
+  "badge_blocks_coder",
+  "/home/claude/tasawy-world/public/art/props/badge_blocks_coder.webp"
+ ],
+ "a32e58162e8bcb8ca567ef8f377f9a5d": [
+  "prop_star",
+  "/home/claude/tasawy-world/public/art/props/prop_star.webp"
+ ],
+ "843705386464502f5b1c74311e6e96fa": [
+  "prop_board_off",
+  "/home/claude/tasawy-world/public/art/props/prop_board_off.webp"
+ ],
+ "2b3319dc64428cb1c233131591ca77b6": [
+  "prop_board_on",
+  "/home/claude/tasawy-world/public/art/props/prop_board_on.webp"
+ ],
+ "58516dfab19235f16e2c7a61d93cd43c": [
+  "salma_celebrate",
+  "/home/claude/tasawy-world/public/art/characters/salma_celebrate.webp"
+ ],
+ "ccfd141b371fbdce61aea908c847a304": [
+  "badge_detective_coder",
+  "/home/claude/tasawy-world/public/art/props/badge_detective_coder.webp"
+ ],
+ "bbe568de483003539c05310bbb8813d7": [
+  "sawi_magnifier",
+  "/home/claude/tasawy-world/public/art/characters/sawi_magnifier.webp"
+ ],
+ "7f18b142f01f2808da0c7d11c1769db4": [
+  "bg_l2_clock_dark",
+  "/home/claude/tasawy-world/public/art/backgrounds/bg_l2_clock_dark.webp"
+ ],
+ "074cc596168fa9ad86363d61d4f882bf": [
+  "bg_l2_clock_lit",
+  "/home/claude/tasawy-world/public/art/backgrounds/bg_l2_clock_lit.webp"
+ ],
+ "201593e75dd22d31b2aaca878990cc7a": [
+  "prop_bug",
+  "/home/claude/tasawy-world/public/art/props/prop_bug.webp"
+ ],
+ "36d90df3b88be4b8192929d0ac1757b4": [
+  "salma_cover_ears",
+  "/home/claude/tasawy-world/public/art/characters/salma_cover_ears.webp"
+ ],
+ "e145f37c7c2c64549f2eaea4789eb3ce": [
+  "adam_cover_ears",
+  "/home/claude/tasawy-world/public/art/characters/adam_cover_ears.webp"
+ ],
+ "51c3590601355a87db5f9d525c6a11e1": [
+  "sawi_cover_ears",
+  "/home/claude/tasawy-world/public/art/characters/sawi_cover_ears.webp"
+ ],
+ "98e3193c7ae756b6bca37799b491937d": [
+  "sawi_oops",
+  "/home/claude/tasawy-world/public/art/characters/sawi_oops.webp"
+ ],
+ "44291892b0fdf4ade7ae40d4fb9db96a": [
+  "city_child_screen",
+  "/home/claude/tasawy-world/public/art/characters/city_child_screen.webp"
+ ]
+}

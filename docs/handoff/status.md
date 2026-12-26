@@ -1,12 +1,28 @@
-# Build status (23 Dec 2026)
+# Build status (26 Dec 2026)
 
 > Read this first in a new session, then CLAUDE.md. Short and current; update it at the end of each work session.
+> Then read `docs/handoff/master-reference.md`: the consolidated vision, decisions, open questions and working rules (snapshot of the Docs doc «الوثيقة المرجعية الموحّدة لعالم تساوي»; nothing in it is built yet).
 
 ## Where we are
 - Branch: `claude/tender-knuth-0zkpo2` (no PR open for the latest work). Step 3 of the build order (rest of Level 1) is code-complete: all 18 Level 1 lessons exist (`content/lessons/L1/U1..U4`).
 - Unit 4 (4.1–4.5) was added with the `grid`, `debug` and `routine` activities.
 - Lesson 4.5 closes the unit (badge card, slide 8) and the level (certificate preview, slide 9). Unit badge sheet (A4 portrait) and certificate (A4 landscape) print from `components/lesson/awards.tsx`. No share button for kids.
 - Checks at the last run (12 Dec): `tsc`, `npm test` (61), `validate-content` pass. Full e2e: 224 pass.
+
+## Content rewrite, 26 Dec 2026 (Level 1 scripts)
+- Lessons **1.1 to 1.5, 2.1 to 2.4 and 3.1 to 3.7 and 4.1 are rewritten to the seven-station template and approved** by the founder (see `decisions-log.md`). They are in `lesson-scripts-L1.md` and in the live scripts doc, on branch `claude/lesson-1-1-new-opening` (PR 40, open). The built lesson JSON, boards and audio are NOT rebuilt yet: do not build these lessons from the old content files.
+- **Story thread (founder's rule: keep it connected):** 1.4 hook (who gave the CPU its orders?) → 1.5 opening; 1.5 introduces the library keeper, who asks for a welcome card → 2.1 opening at Salma's house; 2.1 hook (stuck words «أهلابكياساوي») → 2.2 teaches space, full stop and language switch; 2.2 hook (where do we keep the sentence?) → 2.3 files and folders; 2.3 hook (the card is blank) → 2.4 drawing; **2.4 closing now has Salma's device vibrating with a message from someone she does not know** (added 26 Dec ~04:55, from the story plan «من 2 إلى 3») → 3.1 opens at Grandma Noor's house. The message shows as a notification only; its text appears in 3.2.
+- **Lesson 3.1 is approved** (13 slides). **Lesson 3.2 «معلوماتي الخاصة» is approved** (13 slides). **Lesson 3.3 «أبحث وأتحقق» is approved.** **Lesson 3.4 «كلمة السر القوية» is approved.** **Lesson 3.5 «الغرباء والرسائل الغريبة» is approved.** **Lesson 3.6 «وقتي أمام الشاشة» is approved.** **Lesson 3.7 «أكون لطيفًا» is approved.** Unit 3 is complete (3.7 carries the unit badge slide and summary). **Lesson 4.1 «التعليمات الدقيقة» is approved.** **Lesson 4.2 «الترتيب مهم» is approved.** **Lesson 4.3 «الأخطاء ليست نهاية العالم» is approved.** **Lesson 4.4 «أقسّم المشكلة الكبيرة» is approved.** **Lesson 4.5 «روتيني خوارزمية» is approved. All 21 Level 1 lesson scripts are now approved.** (Old-script wording below is historical.) each lesson must be rewritten in order, one approval at a time, and each opening must continue the previous lesson's hook.
+
+## Open content list (saved 26 Dec 2026, to close later)
+1. **Question banks: DONE 26 Dec 2026** (live doc «بنك أسئلة عالم تساوي: المستوى الأول»). Added one question each to 2.3 (file vs folder) and 2.4 (save), fixed Unit 3 lesson numbering (3.4 كلمة السر، 3.5 الغرباء، 3.6 وقتي أمام الشاشة), added new sections for 3.3 «أبحث وأتحقق» and 3.7 «أكون لطيفاً» (5 questions each), and updated the summary table (109 lesson questions). New questions are kid-facing text written by Claude; the founder has not read them line by line.
+2. **Family cards: DONE 26 Dec 2026** (live doc «بطاقات تساوي للأسرة: المستوى الأول»). Unit 1: new bullet for 1.5 (programs, operating system). Unit 2: emptied-trash warning, cut-up sentence and hang-the-card activities. Unit 3: 7 lessons, bullets for 3.3 and 3.7, new words, activities for 3.2/3.3/3.5/3.7, secret-phrase tip. Unit 4: «ابحث عن الغلطة» and «طاولة العشاء». The text is Claude's wording of the off-screen slides, not read by the founder line by line.
+3. **Teacher guide (level 1): DONE 26 Dec 2026** (live doc «دليل المعلم من أكاديمية تساوي: المستوى الأول»). Sessions 1.5, 3.3, 3.7 added; Unit 3 renumbered; projects and badges moved; story rows, 3.2 message line, 4.5 train line and the 1.3 rose task updated; 1.1–1.3 read and found consistent. The guide deliberately does not mirror the on-screen worked examples, «سؤال المحقق» and independent-task slides (it is the paper-lesson guide); say if you want them added.
+4. **Level plan table «مخطط المستوى الأول»: DONE 26 Dec 2026.** Unit 3 rows renumbered to the final order (3.2 معلوماتي الخاصة، 3.3 أبحث وأتحقق، … 3.7 أكون لطيفاً), Unit 3 and 4 hooks and independent tasks updated to match the approved scripts, counts fixed. The Unit 3 note in the 3.7 writer note is now marked as done.
+5. **Reference docs: DONE 26 Dec 2026.** The live reference doc and `master-reference.md` now say: 21 approved Level 1 scripts, lesson 3.3 (not 3.2) is «أبحث وأتحقق», writing is finished, and the next step is the rest of the teacher guide, JSON rebuild, certificate condition, art and audio.
+6. **Founder (art and voice):** the library keeper (العم فهيم, name approved 26 Dec; first speaks in 1.5 slide 14; art prompts sent, needs art and a voice), a new board for the stuck-sentence scene (2.1 slide 14 and 2.2 slide 1), boards for each new opening, the worked-example slides, and the emptied-trash board (2.3 slide 4). New slide layouts: «سؤال المحقق» (face with magnifier), worked-example card sequence.
+7. **Build (after approval of all of Level 1):** rebuild lesson JSON for 1.1 to 2.4 from the new scripts, regenerate audio manifests, add the new activity states (hint button with 3 hints, «سؤال المحقق» slide, «حللناه معًا» link).
+8. **Decisions still to confirm:** the badge name stays «مستخدم ماهر» (2.4); the 2.4 card drops «في حي المستكشفين!» and keeps the child's own sentence.
 
 ## Open: needs the founder
 1. **Guest-mode printing (confirm).** The certificate and the badge sheets print with an empty name line (written by hand) and no certificate ID or QR until accounts and server-signed records exist (build step 5). Is this acceptable for the closed pilot?
@@ -152,3 +168,7 @@ Deliberately still different:
 ## Founder notes, 26 Dec 2026
 - «العودة للأطفال» in the parents' area has white text, as on the boards (founder's call; contrast 2.8:1, an exception to CLAUDE.md §8).
 - Verification page on desktop: two columns (result and details; the certificate picture). A hidden name stays one column. **No desktop board yet.**
+## Design handoff (26 Dec 2026)
+- Slide templates `T1`..`T6` approved (see `screens.md`). Art for Level 1 is complete in `/public/art`.
+- **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
+- **Open for the founder:** read the new lines listed in `screens.md`; sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
