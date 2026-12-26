@@ -279,3 +279,12 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Unit project** («كمبيوتر من خيالي») and the **badge slide** move to the end of lesson 1.5.
 - **Simplification on purpose:** two parts only (the processor thinks, storage keeps). Temporary memory is not mentioned; add a line in teacher guide 1.4.
 - **Still to do for 1.4:** question bank 1.4, family card note, teacher guide 1.4 page, level-plan row 1.4; new boards for most slides (the old lesson had 10 slides and boards `L14-*`); audio; rebuild `content/lessons/L1/U1/1.4.json`.
+
+## 26 Dec 2026 — Lesson 1.5 «البَرامِج» drafted (awaiting approval)
+- **Draft only, not approved.** 14 slides in `lesson-scripts-L1.md` and the live scripts doc, seven-station template. Concept: a program is written orders the processor runs; the operating system is the program manager; programs live in storage.
+- Worked example: one tablet becomes a drawing machine, then a music player, because the program changed. Guided sort: «نظام التشغيل» vs «بَرْنامَج» with 3 hints. Investigator question: «لو لم يكن في الجهاز أي بَرْنامَج، ماذا يفعل المُعالِج؟». Independent task: match 6 jobs to drawing, music or games programs.
+- Unit project «كمبيوتر من خيالي» (slide 12) and badge «مستكشف الكمبيوتر» (slide 14) are here. Off-screen activity/homework: «مفتّش البَرامِج» on a parent's device, beside the parent, no private messages or photos.
+- **Hook to Unit 2:** the library keeper arrives with the neighbours and asks for a welcome card for the library door. **New character (أمين المكتبة): needs art and a voice, no name yet.**
+- New wording to confirm: «البَرْنامَج» and «نظام التشغيل» with light tashkeel; analogies «وصفة الكعك» (Nour) and «مدير الملعب» (Adam).
+- Simplification on purpose: no mention of RAM or of apps vs system software.
+- Still to do after approval: question bank 1.5, family card note, teacher guide 1.5, level-plan row 1.5, new boards, audio, `1.5.json`, and rewrite the opening of 2.1 so it starts from the librarian's request.
