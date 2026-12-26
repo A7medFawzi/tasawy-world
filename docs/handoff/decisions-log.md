@@ -255,3 +255,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Lesson-writing checklist** (12 items, in the reference doc) applies to every lesson text before it is shown to the founder.
 - Updated in the same turn: question bank 1.1 (tashkeel; no scientific change), teacher guide 1.1 page, level plan row 1.1, family unit card 1 (vocabulary tashkeel + the «سؤال المحقق» note).
 - Not done (needs the founder or Claude Code later): new boards for slides 1, 3, 4, 5, 7, 11; audio regeneration; rebuilding `content/lessons/L1/U1/1.1.json`; storing homework delivery status and sticker needs a data-model approval.
+
+## 26 Dec 2026 — Worked example in 1.1 changed; family card form; 1.3 simplified (draft)
+- **1.1 worked example:** the washing machine is replaced by a smart TV with its remote (press channel 5 → the TV finds it → channel shown). The washing machine stays as a sort card (slide 6). Changed: slide 5 (screen and lines), slide 9 question and feedback, slide 13 Salma's line, teacher guide 1.1, level-plan row 1.1. Board `Seq-Quiz` («سؤال الغسّالة») stays only as the reveal-sequence motion reference. The slide-5 and slide-9 boards were not drawn yet.
+- **Family cards:** one printable card per unit (as now) plus a per-lesson micro-card generated in the parents' area from the lesson's off-screen parent note and one «اسأل طفلك» question. No 21 separate printed cards.
+- **1.3 draft (not approved):** progression bulb → row of 5 → 3×3 «+» worked example → 5×5 smile with 3 hints → «سؤال المحقق» → 3 questions → independent «انسخ الوردة» → homework → hook (will the flower stay if Sawi turns off?). No 25-number grid is shown. `bits` activity needs a size parameter (1×1, 1×5, 3×3, 5×5).
