@@ -413,3 +413,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Open: the full train journey after the certificate (decision «World journey») is a separate scene, not designed yet. Level 1 now has 21 lessons, so the code's certificate condition (was 18 lessons) must be reviewed.
 - All 21 Level 1 lessons now have approved scripts. Remaining work is on the open list in `status.md`.
 
+
+## Slide templates and build handoff (26 Dec 2026)
+- Founder approved six boards (`T1`..`T6`) as the design of the new slide templates. No per-lesson boards are drawn: Claude Code builds every lesson from its JSON using these templates, starting with lesson 1.2 only, then the founder tries it on the preview before the rest.
+- Old boards (`L11-*` etc.) stay as references for the shapes that did not change; they are not updated.
+- New props added: `prop_headphones`, `prop_elevator_button`.

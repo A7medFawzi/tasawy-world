@@ -125,3 +125,8 @@ Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» sp
 - **Not built:** «تنزيل صورة» (needs an image-rendering library: ask first) and «تعديل» of the certificate name (no board). The kid's screen is unchanged (memento with a blank name line; no share button).
 - **Note:** a certificate keeps the name as printed when it was issued.
 - **Checked against the dev project** (real browser): issue, one-page PDF, public verification, unknown id, hidden name (name not in the page), no third-party requests. `rls.sql` now has 54 checks. Scanning the QR with a real phone and printing from an iPhone are **not** tested.
+
+## Design handoff (26 Dec 2026)
+- Slide templates `T1`..`T6` approved (see `screens.md`). Art for Level 1 is complete in `/public/art`.
+- **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
+- **Open for the founder:** read the new lines listed in `screens.md`; sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
