@@ -25,10 +25,14 @@
 8. **Decisions still to confirm:** the badge name stays «مستخدم ماهر» (2.4); the 2.4 card drops «في حي المستكشفين!» and keeps the child's own sentence.
 
 ## Open: needs the founder
-1. **Guest-mode printing (confirm).** The certificate and the badge sheets print with an empty name line (written by hand) and no certificate ID or QR until accounts and server-signed records exist (build step 5). Is this acceptable for the closed pilot?
-2. **Success line for sunny weather** in 4.5 s4: the script only has «لبست المعطف لأن الجو بارد». With sunny weather the run is accepted and nobody speaks. Need a line from the founder (do not invent it).
-3. **4.4 s7 (off-screen)** has no «الشاشة» title in the scripts doc. The board prints «طاولة العشاء» under the lesson title; tell us the exact title wanted.
-4. **Printable badges for Units 1–3** are wired (same component, colours in `content/units/*.json`) but only the 4.5 badge slide was checked by eye. Try «اطبع شارتك» on 1.4, 2.4, 3.5 too.
+Cleaned 26 Dec 2026 after checking the approved scripts:
+- **Guest-mode printing: APPROVED (founder, 26 Dec).** The certificate and the badge sheets print with an empty name line (written by hand) and no certificate ID or QR until accounts and server-signed records exist.
+- **Sunny-weather success line (4.5): closed.** The approved script has it: «روتين رائع! وانظر: الجو مشمس، فلم ألبس المعطف.»
+- **4.4 off-screen title: closed.** The off-screen slide is now slide 12 with the title «طاولة العشاء» in the approved script (slide 7 is «سؤال المحقق»).
+- **Badge name «مستخدم ماهر» (2.4): closed.** It is in the approved script.
+- **The keeper (العم فهيم): art is in `public/art/characters/keeper_*.webp`.** Still needs a voice (see `audio` work).
+- **Homework stickers: DONE 26 Dec.** The table was approved, written and tested (`supabase/migrations/20261226000000_homework_stickers.sql`); six stickers drawn (`public/art/stickers/`, list in `content/stickers/stickers.json`); `T6` updated. Their Arabic labels are new text for the founder to read.
+- **Still open:** try «اطبع شارتك» by eye on the badge slides of 1.5, 2.4, 3.7 and 4.5 (only 4.5 was checked). The unit-final lessons are 1.5, 2.4, 3.7, 4.5.
 
 Done on 12 Dec: Unit 4 «نصوص الشاشة» rows and the missing «‖» splits were added to `lesson-scripts-L1.md`; 4.5 slide 9 now splits Noor's line into three bubbles. Layout tests for Unit 4 pass, except a timing flake on 4.4 s6 («bubble touches a card», appears now and then).
 
@@ -172,4 +176,4 @@ Deliberately still different:
 - Slide templates `T1`..`T6` approved (see `screens.md`). Art for Level 1 is complete in `/public/art`.
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
 - New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
-- **Open for the founder:** sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
+- **Open for the founder:** the keeper's voice; reading the six sticker labels; trying the printable badges by eye (see «Open: needs the founder»).
