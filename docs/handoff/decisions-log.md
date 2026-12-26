@@ -376,3 +376,10 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - New kid-facing lines approved: explore question, «متوازن» definition, worked example (Adam's evening), sort hints, detective question «لماذا نتفق على الوقت قبل أن نبدأ، وليس بعد أن نبدأ؟», third quiz (tired eyes), the «اختر ثلاث بطاقات» task, and the hook (Adam: «لكن لاعباً في اللعبة كتب لي كلمة جارحة. ماذا أفعل؟»; Noor: «هذا ما نتعلمه في الدرس القادم: كيف نكون لطفاء.»). The hurtful word is never written; only a notification «رسالة جديدة في اللعبة».
 - Next: 3.7 «أكون لطيفًا» (new), must open from Adam's question and end with the badge, unit summary and a hook to Unit 4.
 
+## 26 Dec 2026 — Lesson 3.7 approved
+- Founder answered «اعتمد وابدأ» (~05:27). Added the new lesson 3.7 «أكون لطيفًا» (14 slides) to the live scripts doc and to `lesson-scripts-L1.md`, after 3.6 and before Unit 4. It carries the unit badge slide «حارس الأمان الرقمي», «اطبع شارتك» and the unit summary.
+- New kid-facing lines approved: opening dialogue, explore question, «جارحة» definition, the three questions before sending («هل هي لطيفة؟ / هل أقولها له وجهاً لوجه؟ / هل أرضى أن تُكتب لي؟»), what to do on a hurtful word, worked example (Salma's note on a drawing), sort cards, detective question «لماذا نكتب أحياناً على الشاشة كلاماً لا نقوله وجهاً لوجه؟», three quizzes, the «حوّلها إلى كلمة لطيفة» task, the kind-word cards activity, and the Unit 4 hook (Noor: «وغداً نزهة في حديقة الحي. اذهبوا وساعدوا الجيران.» / Sawi: «أنا سأتطوع! سأفعل كل ما يُقال لي بالضبط!»).
+- The hurtful word in Adam's game is never written, only a notification.
+- Unit 3 intro now says seven lessons. Level-plan row for 3.7 and the Unit 3 rows still to update in the level-plan doc.
+- Next: Unit 4 rewrite, starting with the unit intro and 4.1, opening from the Sawi hook.
+
