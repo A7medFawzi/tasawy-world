@@ -268,3 +268,14 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - 1.3: progression is switch bulb, row of 5 bulbs, "+" on a 3x3 grid, 5x5 smile with 3 hints, three quizzes, independent "copy the rose"; only new word is pixel (بكسل). Hook to 1.4: will the rose stay if Sawi is switched off.
 - Claude Code follow-up (not done here): `bits` activity needs a size parameter (1x1, 1x5, 3x3, 5x5); parent micro-card and investigator-question rendering.
 - Updated in the same turn: question bank 1.2 (tashkeel), teacher guide 1.2 and 1.3, level plan rows 1.2 and 1.3. Still to do: bank 1.3 extra question for the "+" grid, family card 1.2/1.3 notes.
+
+## 26 Dec 2026 — Lesson 1.4 approved (seven-station template)
+- **1.4 «العقل والتخزين» (14 slides)** replaces the old script in `lesson-scripts-L1.md` and in the live scripts doc. The founder approved the draft with five edits:
+  1. **The rose** is the one the child drew in 1.3, not «وردة سلمى»: puzzle line, slide 1 image and Salma's line, slide 2 audio, slide 10 feedback.
+  2. **Sort cards:** slide 7 hint 3 no longer says to look for the word «يحفظ»; it asks «هل سيبقى هذا غداً بعد إطفاء الجهاز؟». Slide 12 cards are situations, not verbs (processor: جمع نقاط اللعبة بسرعة / معرفة ماذا يفعل زر «العب» / حل مسألة داخل اللعبة; storage: صورة العيد بعد إطفاء الجهاز / قصة آدم صباح الغد / رسمة سلمى بعد انقطاع الكهرباء).
+  3. **«سؤال المحقق»** (slide 8) is one question: «ماذا لو ضغطت سلمى «احفظ» قبل أن أنطفئ؟ فكّر قليلاً.»
+  4. **Off-screen activity** is the game «انقطاع الكهرباء» (a shoebox is the storage, drawings are saved into it, a parent plays the blackout and clears the table, then gives the drawings back) instead of «دفتر ذاكرتي».
+  5. **Slide 14:** «لا يضيع عمله بسهولة» instead of «أبداً».
+- **Unit project** («كمبيوتر من خيالي») and the **badge slide** move to the end of lesson 1.5.
+- **Simplification on purpose:** two parts only (the processor thinks, storage keeps). Temporary memory is not mentioned; add a line in teacher guide 1.4.
+- **Still to do for 1.4:** question bank 1.4, family card note, teacher guide 1.4 page, level-plan row 1.4; new boards for most slides (the old lesson had 10 slides and boards `L14-*`); audio; rebuild `content/lessons/L1/U1/1.4.json`.
