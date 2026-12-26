@@ -383,3 +383,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Unit 3 intro now says seven lessons. Level-plan row for 3.7 and the Unit 3 rows still to update in the level-plan doc.
 - Next: Unit 4 rewrite, starting with the unit intro and 4.1, opening from the Sawi hook.
 
+## 26 Dec 2026 — Lesson 4.1 approved
+- Founder answered «اعتمد» (~05:38). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 3.7 hook (Sawi volunteers for the picnic) and is the first lesson of «يوم التجهيز».
+- New kid-facing lines approved: narrator line moving to the park («في اليوم التالي، اجتمع أهل الحي في الحديقة لتجهيز النزهة.»), explore question, «بالحرف» definition, worked example (washing hands), sandwich hints, detective question «لماذا لا يستطيع الكمبيوتر أن يخمّن ما نقصده؟», third quiz, the water-cup task, and the hook to 4.2 (Adam: «سأجهز نفسي للنزهة بسرعة!» / Sawi: «وانتبه لترتيب خطواتك يا آدم!»).
+- Next: 4.2 «الترتيب مهم» (old text, opens with Adam wearing the shoe before the sock).
+
