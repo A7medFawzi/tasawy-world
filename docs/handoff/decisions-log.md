@@ -370,3 +370,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Stranger messages appear only as a notification, never as written text.
 - Next: 3.6 «وقتي أمام الشاشة» (old text) must open from Adam still playing; then 3.7 «أكون لطيفًا» (new).
 
+## 26 Dec 2026 — Lesson 3.6 approved
+- Founder answered «اعتمد وتوكل على الله» (~05:24) to the 3.6 draft and to the question about moving the badge. Replaced the old screen-time lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides. It opens from the 3.5 hook (Adam still playing).
+- Decision: the Unit 3 badge slide «حارس الأمان الرقمي» with «اطبع شارتك» and the unit summary **move to lesson 3.7** (last lesson of the unit). The project «قواعد بيتنا الرقمية» stays in 3.6 as the family activity and homework.
+- New kid-facing lines approved: explore question, «متوازن» definition, worked example (Adam's evening), sort hints, detective question «لماذا نتفق على الوقت قبل أن نبدأ، وليس بعد أن نبدأ؟», third quiz (tired eyes), the «اختر ثلاث بطاقات» task, and the hook (Adam: «لكن لاعباً في اللعبة كتب لي كلمة جارحة. ماذا أفعل؟»; Noor: «هذا ما نتعلمه في الدرس القادم: كيف نكون لطفاء.»). The hurtful word is never written; only a notification «رسالة جديدة في اللعبة».
+- Next: 3.7 «أكون لطيفًا» (new), must open from Adam's question and end with the badge, unit summary and a hook to Unit 4.
+
