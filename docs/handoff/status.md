@@ -177,3 +177,7 @@ Deliberately still different:
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
 - New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
 - **Open for the founder:** the keeper's voice; reading the six sticker labels; trying the printable badges by eye (see «Open: needs the founder»).
+
+## Art requested for lesson 1.1 slide 11 (27 Dec 2026)
+Five props are missing for the cards of «مهمتك وحدك»: `prop_cup` (الكوب), `prop_console` (جهاز الألعاب), `prop_vacuum_smart` (المكنسة الذكية), `prop_scissors` (المقص), `prop_notebook` (الدفتر). Same style and size as the existing props (transparent WebP, about 700 px wide). Until they arrive the card shows its name only, marked `TODO(art)`.
+Rule for the next lessons: a card that stands for a physical object needs its picture in `public/art/props` before the lesson is built. Cards that are sentences (most sorting activities in Levels 1 and 2) need none.
