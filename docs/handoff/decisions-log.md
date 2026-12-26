@@ -247,3 +247,11 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Teacher sees children's display names for their own group** (not the certificate name). Not built: needs legal review, parent consent to link a child to a group, a data-model change and a CLAUDE.md change. Postponed with the schools launch.
 - **Launch-readiness checklist** (funding, closed trial, support, emergency, accessibility, content updates): postponed until the last level is done.
 - **Interaction sounds** and the rest of the roadmap: see «خريطة طريق منصة تساوي» (age updated to 13–18).
+
+## 26 Dec 2026 — Lesson 1.1 final text approved
+- **Lesson 1.1 (13 slides) approved by the founder** after two edits: Adam's line after «سؤال المحقق» was removed so the question stays open for the child; مُدخَل / مُعالَجة / مُخرَج carry light tashkeel in every place they appear in the lesson (slides 3, 5, 7, 9, 10, 12), not only slides 8–10.
+- **«سؤال المحقق» in 1.1:** end of slide 7, asked by Sawi («ما الدليل على أنني كمبيوتر؟ فكّر قليلاً.»), answered by nobody on screen.
+- **«يفكر»:** slide 3 explains that we say a computer «يفكر» because it processes information in steps, and that it does not feel or understand like us. The wrong quiz option on slide 8 is now «آلة تشعر وتفهم مثل الإنسان تماماً» so it no longer clashes.
+- **Lesson-writing checklist** (12 items, in the reference doc) applies to every lesson text before it is shown to the founder.
+- Updated in the same turn: question bank 1.1 (tashkeel; no scientific change), teacher guide 1.1 page, level plan row 1.1, family unit card 1 (vocabulary tashkeel + the «سؤال المحقق» note).
+- Not done (needs the founder or Claude Code later): new boards for slides 1, 3, 4, 5, 7, 11; audio regeneration; rebuilding `content/lessons/L1/U1/1.1.json`; storing homework delivery status and sticker needs a data-model approval.
