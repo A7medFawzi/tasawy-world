@@ -351,3 +351,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - New lesson from the 25–26 Dec blueprint, written from scratch. In the live scripts doc only (section «مسودة الدرس 3.3 الجديدة», above the old 3.3 «كلمة السر القوية», which becomes 3.4 after approval). 13 slides.
 - Opens from the 3.2 hook: a second message from the stranger. **New kid-facing text needing the founder's yes:** «أنا صديقك القديم! أنا أعرفك جيداً.»
 - Teaches «دليل» and «نتحقق», the three detective questions (من قال؟ كيف عرف؟ هل أجده عند من أثق به؟), a library-closing worked example, a guided order with 3 hints, «سؤال المحقق», three quizzes, an independent order task (old-friend message), and a family «محقق العائلة» activity (parent note suggests a family secret word). Hook to the password lesson (Adam: what if someone enters my account?).
+
+## 26 Dec 2026 — Lesson 3.3 approved, Unit 3 renumbered
+- Founder approved the 3.3 draft «أبحث وأتحقق» as written, including the new second stranger message «أنا صديقك القديم! أنا أعرفك جيداً.» (~05:08). 13 slides.
+- **Renumbered in the scripts** (headings only; text still the OLD scripts, to be rewritten in order): old 3.3 كلمة السر القوية → **3.4**, old 3.4 الغرباء والرسائل الغريبة → **3.5**, old 3.5 وقتي أمام الشاشة → **3.6**; **3.7 أكون لطيفًا** is still to be written. Board ids in `screens.md` (e.g. `lesson-3-2`) keep the old numbers until the boards are redesigned.
