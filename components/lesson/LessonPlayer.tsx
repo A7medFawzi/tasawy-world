@@ -12,6 +12,7 @@ import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { toArabicDigits } from '@/lib/arabic';
+import { getActiveChild } from '@/lib/child-session';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
@@ -575,7 +576,8 @@ function SlideView({
         steps={slide.offscreen.steps}
         stepAt={slide.offscreen.stepAt}
         stepTo={slide.offscreen.stepTo}
-        note={slide.offscreen.parentNote}
+        // a guest is never pointed to the parents' area (founder, 26 Dec)
+        note={slide.offscreen.accountNote && getActiveChild() ? `${slide.offscreen.parentNote} ${slide.offscreen.accountNote}` : slide.offscreen.parentNote}
         moreNotes={slide.offscreen.moreNotes}
         printCard={slide.offscreen.printCard ? printCardOf(lesson, slide.offscreen.printCard) : undefined}
         reached={n.reached}

@@ -24,7 +24,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'worked':
       // Template T1: a solved example, one numbered row per part, each shown with the sentence that explains it
       return (
-        <div className={styles.worked}>
+        <div className={styles.worked} data-big={panel.big || undefined}>
           <div className={styles.kindRow}>
             <span className={styles.kindChip} data-kind="worked">
               <LineIcon name="check" size={18} />

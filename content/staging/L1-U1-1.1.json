@@ -170,11 +170,11 @@
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "salma_idea",
-        "alt": "سلمى لديها فكرة",
+        "asset": "salma_celebrate",
+        "alt": "سلمى تحتفل",
         "plate": false,
         "height": 350,
-        "right": 110
+        "right": 122
       },
       "moods": {
         "0": {
@@ -201,6 +201,7 @@
             "items": [
               {
                 "label": "ضغطة على الرقم 5",
+                "image": "prop_remote",
                 "at": 2
               }
             ]
@@ -212,6 +213,7 @@
             "items": [
               {
                 "label": "أين القناة 5؟",
+                "image": "prop_process",
                 "at": 3
               }
             ]
@@ -222,12 +224,19 @@
             "at": 4,
             "items": [
               {
-                "label": "صورة القناة وصوتها",
+                "label": "صورة القناة",
+                "image": "prop_tv",
+                "at": 4
+              },
+              {
+                "label": "وصوتها",
+                "image": "prop_speakers",
                 "at": 4
               }
             ]
           }
-        ]
+        ],
+        "big": true
       },
       "panelHeight": 480
     },

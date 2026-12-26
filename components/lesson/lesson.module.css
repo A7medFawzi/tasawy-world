@@ -1857,3 +1857,12 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .stepPicture img { block-size: 112px; inline-size: auto; max-inline-size: 120px; object-fit: contain; opacity: 0.55; transition: opacity 0.5s ease; }
 .stepPicture[data-lit] img { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .stepPicture img { transition: none; } }
+
+/* 1.1 worked example (board T1-WorkedExample-L11): a larger picture in every row */
+.worked[data-big] .workedInner { block-size: 124px; }
+.worked[data-big] .workedName { inline-size: 150px; }
+.worked[data-big] .workedName b { font-size: 26px; }
+.worked[data-big] .workedItems li { gap: 10px; padding: 6px 14px 6px 12px; font-size: 22px; }
+.worked[data-big] .workedItems img { block-size: 72px; max-inline-size: 84px; }
+.panel:has(.worked[data-big]) { padding-block: 22px; }
+.worked[data-big] { gap: 10px; } /* as the board renders in 480 px */

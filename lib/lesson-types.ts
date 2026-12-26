@@ -491,6 +491,8 @@ export interface Slide {
     /** Last sentence of a step that spans several (4.5 s7); absent when every step is one sentence. */
     stepTo?: number[];
     parentNote: string | null;
+    /** The end of the note that points to «تساوي للأسرة» and «حللناه معًا»: family accounts only, never a guest. */
+    accountNote?: string;
     /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
     moreNotes?: ParentNote[];
     /** «اطبع بطاقتك» and the print sheet of the child's saved welcome card (2.4, board Print-Card);

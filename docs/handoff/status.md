@@ -203,3 +203,10 @@ Deliberately still different:
 ## Props for lesson 1.1 slide 11 (27 Dec 2026)
 Delivered by the founder and added: `prop_cup`, `prop_console`, `prop_vacuum_smart`, `prop_scissors`, `prop_notebook` (the generated files had a checkerboard painted in, so the backgrounds were removed to real transparency; 700 px wide WebP).
 Rule for the next lessons: a card that stands for a physical object needs its picture in `public/art/props` before the lesson is built. If it is missing, show the name only, mark `TODO(art)` and report it. Cards that are sentences (most sorting activities) need none.
+
+## After the 1.1 / 1.2 preview, 27 Dec 2026
+- 1.1 worked example has pictures (board T1-WorkedExample-L11). Detective, solo sort and falling paper were already in.
+- Parent notes: the part from «بعد …:» that points to the family board and «حللناه معًا» is shown only to a child signed in to a family account (`offscreen.accountNote`).
+- **iPhone landscape (cut side, page pushed down): not fixed.** Chromium at iPhone landscape sizes shows the stage inside the window with nothing scrollable, so the cause is not the stage sizing as guessed (it already follows the window). Not reproducible here (no WebKit). Suspect: double-tap zoom (`touch-action` is `auto`). Waiting for the founder.
+- Art for the remaining lessons: no sorting card needs a picture (all sentences or actions); explain-slide cards are checked lesson by lesson.
+- Lessons not rebuilt yet: 1.3–1.5, 2.x, 3.x, 4.x.

@@ -945,7 +945,11 @@ for (const file of stagingFiles) {
         // last sentence of each step (differs from `stepAt` only when a short «و» sentence was joined to it)
         ...(joinedAt.some((v, k) => v !== joinedFrom[k]) && !s.screenSteps?.length ? { stepTo: steps.map((_, k) => (k < joined.length && joinedAt[k] !== undefined ? joinedAt[k] : stepAt[k])) } : {}),
         // «**…**» is the doc's bold; the note is plain text on screen
-        parentNote: s.parentNote?.replace(/\*\*/g, '') ?? null,
+        parentNote: s.parentNote?.split(/\s*(?=\*\*بعد [^*]*:\*\*)/)[0].replace(/\*\*/g, '') ?? null,
+        // «**بعد …:**» sends the parent to the family's board and «حللناه معًا»: shown to a family account's child only
+        ...(/\*\*بعد [^*]*:\*\*.*حللناه/.test(s.parentNote ?? '')
+          ? { accountNote: s.parentNote.slice(s.parentNote.search(/\*\*بعد [^*]*:\*\*/)).replace(/\*\*/g, '') }
+          : {}),
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
         // a print button for the child's card (staging; 2.4: «اطبع بطاقتك مع أحد والديك»)
@@ -1053,8 +1057,8 @@ for (const file of stagingFiles) {
   const cardLine = slides.find((s) => s.canvas?.task === 'card')?.canvas.cardText;
   for (const s of slides) if (s.unitClosing?.doorCard && cardLine) s.unitClosing.doorCard.text = cardLine;
   const offscreenSlide = slides.find((s) => s.offscreen);
-  if (offscreenSlide?.offscreen.parentNote?.includes('حللناه'))
-    homework.push({ lesson: lessonId, number, title: vocalize(script.title), activity: offscreenSlide.name.replace(/^[^،]*،\s*/, ''), note: offscreenSlide.offscreen.parentNote });
+  if (offscreenSlide?.offscreen.accountNote)
+    homework.push({ lesson: lessonId, number, title: vocalize(script.title), activity: offscreenSlide.name.replace(/^[^،]*،\s*/, ''), note: `${offscreenSlide.offscreen.parentNote} ${offscreenSlide.offscreen.accountNote}` });
   const lesson = {
     id: lessonId,
     version: LESSON_VERSION,
