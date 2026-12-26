@@ -20,6 +20,72 @@ export function ExplainPanel({ panel, reached, all, solved = false, onSolved = (
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
   switch (panel.layout) {
+    case 'worked':
+      // Template T1: a solved example, one numbered row per part, each shown with the sentence that explains it
+      return (
+        <div className={styles.worked}>
+          <div className={styles.kindRow}>
+            <span className={styles.kindChip} data-kind="worked">
+              <LineIcon name="check" size={18} />
+              {panel.badge}
+            </span>
+            <h2 className={styles.panelTitle}>{panel.title}</h2>
+          </div>
+          {(panel.groups ?? []).map((g, i) => (
+            <Appear key={g.label} on={on(g.at)} className={styles.workedRow} >
+              <div className={styles.workedInner} data-tone={g.tone}>
+                <div className={styles.workedName}>
+                  <span className={styles.workedNumber} aria-hidden="true">{(i + 1).toLocaleString('ar-EG')}</span>
+                  <b>{g.label}</b>
+                </div>
+                <ul className={styles.workedItems}>
+                  {g.items.map((it) => (
+                    <li key={it.label} data-on={on(it.at)}>
+                      {it.image?.startsWith('icon:') ? <LineIcon name={it.image.slice(5)} size={34} color="#2E8BC0" /> : it.image && <img src={propSrc(it.image)} alt="" draggable={false} />}
+                      <span>{it.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'detective':
+      // Template T2: a «what if?» question with no options; the child only thinks
+      return (
+        <div className={styles.detective}>
+          <span className={styles.kindChip} data-kind="detective">
+            <LineIcon name="search" size={18} />
+            {panel.badge}
+          </span>
+          <h2>{panel.title}</h2>
+          <div className={styles.detectiveBody}>
+            {panel.image && (
+              <span className={styles.crossedOut} aria-hidden="true">
+                <img src={propSrc(panel.image)} alt="" draggable={false} />
+              </span>
+            )}
+            <div>
+              <p className={styles.detectiveStatement}>{panel.lines?.[0]}</p>
+              <p className={styles.detectiveQuestion}>
+                <span aria-hidden="true">؟</span>
+                {panel.lines?.[1]}
+              </p>
+            </div>
+          </div>
+          {panel.footer && (
+            <p className={styles.thinkPill}>
+              {panel.footer.text}
+              <span aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </p>
+          )}
+        </div>
+      );
     case 'flow':
       return (
         <div className={styles.explain}>
@@ -854,6 +920,8 @@ const ICONS: Record<string, string> = {
   bed: 'M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 14h18M7 9V6',
   clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  sun: 'M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
   click1: 'M9 3v4M5 5l2 2M3 9h4M10 9l9 4-4 1-1 4z',
   click2: 'M8 3v3M4 5l2 2M2 9h3M9 9l9 4-4 1-1 4zM16 4l1 1M19 7l1 1',
   drag: 'M8 13V6a1.5 1.5 0 013 0v6M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v7c0 4-2 7-6 7-3 0-4-2-6-5l-2-3a1.5 1.5 0 012.5-1.5L8 13',
@@ -1302,7 +1370,7 @@ export function OffscreenPanel({
       ? Math.floor((read.word / Math.max(1, read.length)) * count(title))
       : 'read';
   return (
-    <div className={styles.offscreen}>
+    <div className={styles.offscreen} data-dense={steps.length >= 6 || undefined}>
       <h2 className={styles.panelTitle} data-offscreen="" data-missing={title ? undefined : 'TODO(content)'}>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FE7101" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 11l8-7 8 7" />
@@ -1537,6 +1605,26 @@ export function ReflectionCard({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Template T4: the star, why the lesson matters, and the next lesson's question. */
+export function HookCard({ hook }: { hook: NonNullable<NonNullable<Slide['closing']>['hook']> }) {
+  return (
+    <div className={styles.hookCard}>
+      <svg width="76" height="76" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1" strokeLinejoin="round" />
+      </svg>
+      <h2>{hook.title}</h2>
+      <p className={styles.hookWhy}>{hook.why}</p>
+      <div className={styles.hookTeaser}>
+        <span aria-hidden="true">؟</span>
+        <p>
+          <small>{hook.label}</small>
+          <b>{hook.teaser}</b>
+        </p>
+      </div>
     </div>
   );
 }

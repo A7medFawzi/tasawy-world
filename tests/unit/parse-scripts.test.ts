@@ -19,34 +19,44 @@ describe('quoting helpers', () => {
 });
 
 describe('lesson scripts', () => {
-  it('finds all 18 Level 1 lessons', () => {
-    expect(lessons).toHaveLength(18);
+  it('finds all 21 Level 1 lessons, each of 13 or 14 slides', () => {
+    expect(lessons).toHaveLength(21);
+    for (const l of lessons) expect([13, 14]).toContain(l.slides.length);
   });
-  it('reads lesson 1.1 slide by slide', () => {
+  it('reads a slide heading that ends with its station', () => {
     const l = lesson('1.1');
     expect(l.title).toBe('ما هو الكمبيوتر؟');
-    expect(l.slides).toHaveLength(10);
+    expect(l.slides[0]).toMatchObject({ number: 1, name: 'قصة الافتتاح', kind: 'info' });
     expect(l.slides[0].lines.map((x: { speaker: string }) => x.speaker)).toEqual(['sawi', 'salma', 'sawi', 'adam', 'sawi']);
   });
   it('reads quiz options, the correct one and feedback per option', () => {
-    const s = lesson('1.1').slides[5];
-    expect(s.options.map((o: { correct: boolean }) => o.correct)).toEqual([true, false, false]);
-    expect(s.feedback.byIndex[2]).toContain('لا يشعر مثلنا');
+    const s = lesson('1.2').slides[8];
+    expect(s.options.map((o: { correct: boolean }) => o.correct)).toEqual([false, false, true]);
+    expect(s.feedback.byText['مُدخَل']).toContain('فكّر مرة أخرى');
   });
   it('reads explore questions', () => {
-    const s = lesson('1.1').slides[1];
+    const s = lesson('1.2').slides[1];
     expect(s.explore).toBe(true);
-    expect(s.ack.text).toContain('تخمين جميل');
+    expect(s.ack.text).toContain('لإدخال المعلومات');
   });
-  it('reads sort buckets and cards', () => {
-    const s = lesson('3.2').slides[3];
-    expect(s.buckets).toEqual(['أشاركه بأمان', 'أسأل أهلي أولاً']);
-    expect(s.cards[1].items).toContain('عنوان بيتي');
+  it('reads sort buckets, cards and the three hints in order', () => {
+    const s = lesson('1.2').slides[6];
+    expect(s.buckets).toEqual(['مُدخَلات', 'مُخرَجات']);
+    expect(s.cards[1].items).toEqual(['الشاشة', 'السماعات', 'الطابعة']);
+    expect(s.hints).toHaveLength(3);
+    expect(s.hints[2].text).toContain('تذكّر جسمنا');
+  });
+  it('reads «البطاقات (جديدة …)» on the independent task', () => {
+    const s = lesson('1.2').slides[11];
+    expect(s.cards.flatMap((c: { items: string[] }) => c.items)).toHaveLength(8);
+    expect(s.hints).toBeUndefined();
+  });
+  it('reads every voiced line of lesson 1.2', () => {
+    expect(lesson('1.2').slides.filter((s: { unread?: string[] }) => s.unread)).toEqual([]);
   });
   it('reads the order steps and the bits solution', () => {
-    expect(lesson('3.1').slides[3].order).toHaveLength(4);
-    // scripts rev 107: the smile for Sawi (arc eyes, curved mouth)
-    expect(lesson('1.3').slides[4].solution).toEqual([
+    expect(lesson('3.1').slides[5].order).toHaveLength(4);
+    expect(lesson('1.3').slides[6].solution).toEqual([
       [0, 1, 0, 1, 0],
       [1, 0, 1, 0, 1],
       [0, 0, 0, 0, 0],
@@ -54,18 +64,13 @@ describe('lesson scripts', () => {
       [0, 1, 1, 1, 0],
     ]);
   });
-
-  it('reads lesson 1.3 around Sawi\'s face: one lamp, named faces, rows lit one by one', () => {
-    const [s3, s4, , s6] = lesson('1.3').slides.slice(2, 6);
-    expect(s3.kind).toBe('bits');
-    expect(s3.single).toBe(true);
-    expect(s3.nextAfterFirstTap).toBe(true);
-    expect(s3.success.text.split('‖')).toHaveLength(3);
-    expect(s4.faces.map((f: { name: string }) => f.name)).toEqual(['سعيد', 'متعجب', 'حزين']);
-    expect(s4.faces[1].grid[4]).toEqual([0, 1, 1, 1, 0]);
-    expect(s6.rowReveal).toBe(true);
+  it('reads the one-lamp slide', () => {
+    const s = lesson('1.3').slides[2];
+    expect(s.kind).toBe('bits');
+    expect(s.single).toBe(true);
+    expect(s.nextAfterFirstTap).toBe(true);
+    expect(s.success.text.split('‖')).toHaveLength(3);
   });
-
   it('keeps every parent note: 2.2 has a second one about the keyboard language (PR #13)', () => {
     const off = lesson('2.2').slides.find((x: { parentNotes?: unknown[] }) => x.parentNotes);
     expect(off.parentNotes).toHaveLength(2);

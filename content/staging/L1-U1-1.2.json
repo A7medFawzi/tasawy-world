@@ -52,9 +52,6 @@
         "3": {
           "adam": "adam_point"
         },
-        "4": {
-          "sawi": "sawi_idle"
-        },
         "5": {
           "sawi": "sawi_wave",
           "salma": "salma_celebrate"
@@ -103,31 +100,31 @@
             "label": "لوحة المفاتيح",
             "sub": "نكتب بها",
             "image": "prop_keyboard",
-            "at": 1
+            "at": 2
           },
           {
             "label": "الماوس",
             "sub": "نختار به",
             "image": "prop_mouse",
-            "at": 2
+            "at": 3
           },
           {
             "label": "الميكروفون",
             "sub": "يسمع صوتنا",
             "image": "prop_mic",
-            "at": 3
+            "at": 4
           },
           {
             "label": "الكاميرا",
             "sub": "ترى الصور",
             "image": "prop_camera",
-            "at": 4
+            "at": 5
           },
           {
             "label": "شاشة اللمس",
             "sub": "نلمسها",
             "image": "prop_tablet_touch",
-            "at": 5
+            "at": 6
           }
         ]
       }
@@ -153,20 +150,25 @@
             "label": "الشاشة",
             "sub": "نرى عليها",
             "image": "prop_monitor",
-            "at": 1
+            "at": 2
           },
           {
             "label": "السمّاعات",
             "sub": "نسمع منها",
             "image": "prop_speakers",
-            "at": 2
+            "at": 3
           },
           {
             "label": "الطابعة",
             "sub": "تطبع على الورق",
             "image": "prop_printer",
-            "at": 3
+            "at": 4
           }
+        ]
+      },
+      "breaks": {
+        "0": [
+          "وبعض الأجزاء تُخرجها."
         ]
       }
     },
@@ -234,7 +236,102 @@
     },
     {
       "n": 6,
-      "board": "L12-06",
+      "board": "L12-s06",
+      "template": "explain",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "salma_welcome",
+        "alt": "سلمى تحكي",
+        "plate": false,
+        "height": 350,
+        "right": 110
+      },
+      "moods": {
+        "0": {
+          "column": "salma_welcome"
+        },
+        "1": {
+          "column": "sawi_point"
+        },
+        "3": {
+          "column": "salma_welcome"
+        },
+        "4": {
+          "column": "sawi_point"
+        },
+        "5": {
+          "column": "adam_point"
+        }
+      },
+      "panel": {
+        "layout": "worked",
+        "badge": "مثال محلول",
+        "title": "نحلّل هاتفاً",
+        "groups": [
+          {
+            "label": "المُدخَلات",
+            "tone": "gold",
+            "at": 1,
+            "items": [
+              {
+                "label": "لمس الشاشة",
+                "at": 1,
+                "image": "prop_tablet_touch"
+              },
+              {
+                "label": "الميكروفون",
+                "at": 2,
+                "image": "prop_mic"
+              },
+              {
+                "label": "الكاميرا",
+                "at": 2,
+                "image": "prop_camera"
+              }
+            ]
+          },
+          {
+            "label": "المُعالَجة",
+            "tone": "sky",
+            "at": 4,
+            "items": [
+              {
+                "label": "يفكر الهاتف",
+                "at": 4,
+                "image": "icon:sun"
+              }
+            ]
+          },
+          {
+            "label": "المُخرَجات",
+            "tone": "mint",
+            "at": 3,
+            "items": [
+              {
+                "label": "الصورة على الشاشة",
+                "at": 3,
+                "image": "prop_monitor"
+              },
+              {
+                "label": "الصوت من السماعة",
+                "at": 3,
+                "image": "prop_speakers"
+              }
+            ]
+          }
+        ]
+      },
+      "panelHeight": 480,
+      "breaks": {
+        "3": [
+          "والآن ماذا يعطينا الهاتف؟"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "board": "L12-s07",
       "template": "activity",
       "background": "bg_street_d",
       "blur": 7,
@@ -252,20 +349,51 @@
         "الشاشة": "prop_monitor",
         "السماعات": "prop_speakers",
         "الطابعة": "prop_printer"
-      }
+      },
+      "sortLook": true,
+      "hintFigure": "sawi_mic_off",
+      "panelHeight": 480
     },
     {
-      "n": 7,
-      "board": "L12-07",
+      "n": 8,
+      "board": "L12-s08",
+      "template": "explain",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_magnifier",
+        "alt": "ساوي بعدسة مكبّرة",
+        "plate": false,
+        "height": 320,
+        "right": 100
+      },
+      "panel": {
+        "layout": "detective",
+        "badge": "سؤال المحقق",
+        "title": "ماذا لو؟",
+        "image": "prop_mic",
+        "lines": [
+          "نزعنا الميكروفون من ساوي",
+          "ماذا لن يستطيع أن يفعل؟"
+        ],
+        "footer": {
+          "text": "فكّر قليلاً",
+          "at": 2
+        }
+      },
+      "panelHeight": 480
+    },
+    {
+      "n": 9,
+      "board": "L12-s09",
       "template": "question",
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "plate": false,
-        "height": 320,
-        "right": 81
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
       },
       "promptImage": {
         "prop": "prop_phone",
@@ -273,8 +401,8 @@
       }
     },
     {
-      "n": 8,
-      "board": "L12-08",
+      "n": 10,
+      "board": "L12-s10",
       "template": "question",
       "background": "bg_street_d",
       "blur": 7,
@@ -291,8 +419,56 @@
       "optionsRow": true
     },
     {
-      "n": 9,
-      "board": "L12-09",
+      "n": 11,
+      "board": "L12-s11",
+      "template": "question",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "promptImage": {
+        "prop": "prop_camera",
+        "height": 110
+      },
+      "optionsRow": true
+    },
+    {
+      "n": 12,
+      "board": "L12-s12",
+      "template": "activity",
+      "background": "bg_street_d",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_idle",
+        "alt": "ساوي",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "sortLook": true,
+      "solo": {
+        "badge": "مهمتك وحدك",
+        "note": "بلا تلميحات"
+      },
+      "cardImages": {
+        "زر المصعد": "prop_elevator_button",
+        "كاميرا الهاتف": "prop_camera",
+        "ميكروفون الهاتف": "prop_mic",
+        "لوحة مفاتيح الكمبيوتر": "prop_keyboard",
+        "شاشة التلفاز": "prop_monitor",
+        "سماعات الأذن": "prop_headphones",
+        "طابعة المدرسة": "prop_printer",
+        "مكبّر صوت الهاتف": "prop_speakers"
+      },
+      "panelHeight": 480
+    },
+    {
+      "n": 13,
+      "board": "L12-s13",
       "template": "offscreen",
       "background": "bg_street_d",
       "blur": 7,
@@ -306,11 +482,11 @@
       "ideaFirst": true
     },
     {
-      "n": 10,
-      "board": "L12-10",
+      "n": 14,
+      "board": "L12-s14",
       "template": "closing",
       "background": "bg_street_d",
-      "blur": 2,
+      "blur": 7,
       "column": {
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
@@ -318,8 +494,24 @@
         "height": 320,
         "right": 81
       },
-      "summary": "الآن تعرف كيف تدخل المعلومات وكيف تخرج."
+      "hook": {
+        "label": "في الدرس القادم"
+      },
+      "moods": {
+        "0": {
+          "column": "salma_celebrate"
+        },
+        "1": {
+          "column": "sawi_celebrate"
+        }
+      },
+      "panelHeight": 480,
+      "breaks": {
+        "0": [
+          "أي جزء أعجبك أكثر؟"
+        ]
+      }
     }
   ],
-  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+  "_source": "Seven-station script (26 Dec 2026) on the templates T1..T6; layout only, all text comes from the lesson scripts and «نصوص الشاشة»."
 }

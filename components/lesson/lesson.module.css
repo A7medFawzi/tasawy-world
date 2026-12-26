@@ -1731,3 +1731,82 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .printButton { display: inline-flex; align-items: center; gap: 10px; border-color: var(--tasawi-gold); box-shadow: 0 6px 0 var(--tasawi-gold); }
 .showHint { align-self: center; background: var(--tasawi-white); border-radius: var(--radius-pill); padding: 10px 18px; font: 700 17px var(--font-ar); color: var(--tasawi-deep); box-shadow: 0 4px 0 var(--tasawi-border); }
 .showHint span { color: var(--tasawi-purple); }
+
+/* ---------- templates T1..T5 (seven-station lessons, 26 Dec 2026); sizes from design/source/T*.dc.html ---------- */
+.kindRow { display: flex; align-items: center; gap: 16px; }
+.kindChip { display: inline-flex; align-items: center; gap: 8px; border: 2px solid; border-radius: 999px; padding: 5px 16px 5px 12px; font: 800 18px var(--font-ar); color: var(--tasawi-deep); }
+.kindChip[data-kind='worked'] { background: #FFF4CC; border-color: #FFBE21; }
+.kindChip[data-kind='detective'] { background: #EDE6F9; border-color: #6D2EC1; }
+.kindChip[data-kind='solo'] { background: #FFE9D6; border-color: #FE7101; }
+
+.worked { display: flex; flex-direction: column; gap: 14px; }
+.worked .panelTitle { font-size: 32px; line-height: 1.5; }
+.workedRow { display: block; }
+.workedInner { display: flex; align-items: center; gap: 16px; block-size: 104px; box-sizing: border-box; padding: 0 16px; border: 3px solid; border-radius: 24px; }
+.workedInner[data-tone='gold'] { background: #FFF8DD; border-color: #FFBE21; --chip: #F0D68A; }
+.workedInner[data-tone='sky'] { background: #EAF6FD; border-color: #5BB6E8; --chip: #A9D8F2; }
+.workedInner[data-tone='mint'] { background: #E8F8EF; border-color: #4DBF86; --chip: #A6DEC0; }
+.workedName { inline-size: 176px; flex: none; display: flex; align-items: center; gap: 12px; }
+.workedName b { font: 800 24px var(--font-kids-heading); color: var(--tasawi-deep); }
+.workedNumber { inline-size: 44px; block-size: 44px; border-radius: 50%; background: #FFBE21; color: var(--tasawi-deep); display: grid; place-items: center; font: 800 21px var(--font-ar); }
+.workedItems { display: flex; gap: 10px; flex: 1; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.workedItems li { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid var(--chip); border-radius: 18px; padding: 6px 10px; font: 700 18px/1.4 var(--font-ar); color: var(--tasawi-deep); transition: opacity 0.35s ease, transform 0.35s ease; }
+.workedItems li[data-on='false'] { opacity: 0; transform: translateY(14px); }
+.workedItems img { block-size: 44px; inline-size: auto; max-inline-size: 60px; object-fit: contain; }
+
+.detective { display: flex; flex-direction: column; align-items: center; gap: 12px; block-size: 436px; }
+.detective > .kindChip { align-self: flex-start; }
+.detective h2 { margin: 0; font: 800 44px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.detectiveBody { flex: 1; display: flex; align-items: center; justify-content: center; gap: 40px; inline-size: 100%; }
+.crossedOut { position: relative; inline-size: 200px; block-size: 200px; flex: none; border-radius: 50%; background: #EDE6F9; display: grid; place-items: center; }
+.crossedOut img { block-size: 150px; inline-size: auto; object-fit: contain; opacity: 0.55; }
+.crossedOut::after { content: ''; position: absolute; inline-size: 186px; block-size: 14px; border-radius: 999px; background: #E5534B; transform: rotate(45deg); }
+.detectiveStatement { margin: 0 0 14px; font: 800 30px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }
+.detectiveQuestion { display: inline-flex; align-items: center; gap: 12px; margin: 0; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 22px; padding: 8px 22px; font: 700 24px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+.detectiveQuestion span { font: 800 40px/1.3 var(--font-kids-heading); color: #6D2EC1; }
+.thinkPill { display: flex; align-items: center; gap: 12px; margin: 0; background: #F8F6FC; border-radius: 999px; padding: 8px 24px; font: 700 22px var(--font-ar); color: #706781; }
+.thinkPill > span { display: flex; gap: 7px; }
+.thinkPill i { inline-size: 12px; block-size: 12px; border-radius: 50%; background: #6D2EC1; }
+.thinkPill i:nth-child(2) { opacity: 0.6; }
+.thinkPill i:nth-child(3) { opacity: 0.3; }
+
+/* T3, T5: dashed bins and picture cards four or five in a row */
+.sort[data-look='board'] { display: flex; flex-direction: column; gap: 12px; }
+.sort[data-look='board'] .buckets { gap: 14px; }
+.sort[data-look='board'] .bucket { min-block-size: 104px; padding: 10px 14px; }
+.sort[data-look='board'] .bucket[data-tone='mint'] { border-color: #D4A017; background: #FFFBEA; }
+.sort[data-look='board'] .bucket[data-tone='muted'] { border-color: #3FAE79; background: #F2FBF6; }
+.sort[data-look='board'] .bucket[data-ready] { background: var(--tasawi-lilac); }
+.sort[data-look='board'] .tray { gap: 10px 8px; }
+.sort[data-look='board']:has(.kindRow) .tray { max-inline-size: 640px; margin-inline: auto; } /* T3: four in a row */
+.sort[data-look='board'] .tray .sortCard[data-image] { inline-size: 144px; box-sizing: border-box; padding: 6px 6px 4px; font-size: 16px; line-height: 1.4; box-shadow: 0 4px 0 var(--tasawi-border); }
+.sort[data-look='board'] .tray .sortCard img { block-size: 40px; max-inline-size: 90px; }
+.sort[data-look='board'] .bucketCards .sortCard[data-image] { inline-size: 118px; font-size: 14px; }
+.sort[data-look='board'] .bucketCards .sortCard img { block-size: 30px; }
+
+.hintCard { position: absolute; top: 110px; right: 24px; inline-size: 356px; box-sizing: border-box; z-index: 4; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 30px; padding: 18px 26px 22px; box-shadow: 0 6px 0 #E0A000, 0 18px 40px rgba(36, 15, 96, 0.12); animation: pop 0.45s ease both; }
+.hintCard div { display: flex; align-items: center; gap: 10px; margin-block-end: 6px; }
+.hintCard div span { inline-size: 34px; block-size: 34px; border-radius: 50%; background: #FFBE21; color: var(--tasawi-deep); display: grid; place-items: center; }
+.hintCard b { font: 800 19px var(--font-ar); color: var(--tasawi-deep); }
+.hintCard p { margin: 0; font: 700 22px/1.85 var(--font-ar); color: var(--tasawi-deep); }
+.hintButton { position: absolute; bottom: 30px; left: 207px; z-index: 5; min-block-size: var(--touch-kids); display: flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; padding: 12px 24px; background: var(--tasawi-orange); color: var(--tasawi-deep); font: 800 22px var(--font-ar); box-shadow: 0 6px 0 #C45700; cursor: pointer; }
+.hintButton small { background: var(--tasawi-deep); color: #fff; border-radius: 999px; padding: 2px 10px; font: 800 15px var(--font-ar); }
+.hintButton[aria-disabled='true'] { background: #D9D3E4; box-shadow: 0 6px 0 #C4BBD3; cursor: not-allowed; }
+.soloNote { position: absolute; bottom: 46px; left: 207px; z-index: 5; background: #fff; border-radius: 999px; padding: 4px 14px; font: 700 16px var(--font-ar); color: #706781; }
+
+/* T4: why it matters and the next lesson's question */
+.hookCard { display: flex; flex-direction: column; align-items: center; gap: 16px; block-size: 432px; }
+.hookCard h2 { margin: 0; font: 800 38px/1.4 var(--font-kids-heading); color: var(--tasawi-deep); }
+.hookWhy { inline-size: 100%; box-sizing: border-box; margin: 0; background: #EDE6F9; border-radius: 26px; padding: 16px 24px; text-align: center; font: 700 26px/1.8 var(--font-ar); color: var(--tasawi-deep); }
+.hookTeaser { inline-size: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 16px; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 26px; padding: 12px 24px; }
+.hookTeaser > span { inline-size: 48px; block-size: 48px; flex: none; border-radius: 50%; background: #FFBE21; display: grid; place-items: center; font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
+.hookTeaser p { margin: 0; }
+.hookTeaser small { display: block; font: 700 17px var(--font-ar); color: #706781; }
+.hookTeaser b { display: block; font: 800 23px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+
+/* off-screen slides with six steps or more and a parent note (1.2 s13): everything stays inside the panel */
+.offscreen[data-dense] { gap: 8px; }
+.offscreen[data-dense] .panelTitle { font-size: 28px; }
+.offscreen[data-dense] .steps { gap: 4px; font-size: 18px; line-height: 1.5; }
+.offscreen[data-dense] .stepNumber { width: 32px; height: 32px; font-size: 17px; }
+.offscreen[data-dense] .parentNote { padding: 8px 14px; font-size: 14.5px; line-height: 1.6; border-radius: 16px; }

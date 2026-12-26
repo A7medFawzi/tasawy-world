@@ -68,7 +68,9 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective';
+  /** worked / detective (templates T1, T2): the chip that names the kind of slide. */
+  badge?: string;
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -187,6 +189,12 @@ export interface Sort {
   cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
   success: Line | null;
   retry: Line | null;
+  /** The cards and bins as drawn on templates T3 and T5. */
+  look?: 'board';
+  /** T3 «مهمتك وحدك»: a chip beside the title and «بلا تلميحات» beside Next. */
+  solo?: { badge: string; note: string };
+  /** T5: hints shown in order, one each time the child asks. `title` and `left` hold {n} / {total}. */
+  hints?: { lines: Line[]; button: string; title: string; left: string; figure?: string };
 }
 
 /** A cell on the 5×5 grid: [column, row], 1-based; column 1 is the left one, row 1 the top one. */
@@ -485,7 +493,11 @@ export interface Slide {
     panelLines: number;
   };
   progressLine?: ProgressLine;
-  closing?: { summary: string | null };
+  closing?: {
+    summary: string | null;
+    /** T4: why the lesson matters and the next lesson's question, instead of the «أحسنت» card. */
+    hook?: { title: string; why: string; label: string; teaser: string };
+  };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
   levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */

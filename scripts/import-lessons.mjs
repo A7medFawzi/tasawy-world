@@ -20,7 +20,11 @@ const STAGING = path.join(root, 'content/staging');
 const OUT = path.join(root, 'content/lessons/L1');
 const check = process.argv.includes('--check');
 
-const LESSON_VERSION = 1;
+// Lessons already rebuilt from the seven-station scripts (founder, 26 Dec 2026: one at a time, each checked
+// on the preview). The others keep their JSON as it is: their scripts are not on boards or staging yet, so
+// they are neither rewritten nor checked.
+const REBUILT = new Set(['1.2']);
+const LESSON_VERSION = 2;
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e'];
 const CORRECT_TITLES = ['إجابة صحيحة!', 'أحسنت!', 'صحيح!', 'رائع!', 'ممتاز!'];
 const todos = [];
@@ -78,7 +82,7 @@ const SCREEN_AT = SCRIPTS_MD.indexOf('## نصوص الشاشة');
 const plain = (t) => stripTashkeel(t).replace(/\u0640/g, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 // «‖» (bubble split) is not part of the words.
 const DOC_BODY = plain((SCREEN_AT >= 0 ? SCRIPTS_MD.slice(0, SCREEN_AT) : SCRIPTS_MD).replace(/\s*‖\s*/g, " "));
-const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-\d\d[a-d]?|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
+const SCREEN_TEXTS = SCREEN_AT < 0 ? [] : [...SCRIPTS_MD.slice(SCREEN_AT).matchAll(/^\| ([\d.]+) \| (L\d\d-s?\d\d[a-d]?|Print-Card) \| ([^|]+) \| (.+?) \|$/gm)]
   .map((m) => ({ lesson: m[1], board: m[2], where: m[3].trim(), text: m[4].trim(), used: false }));
 if (!SCREEN_TEXTS.length) throw new Error('scripts doc: no «نصوص الشاشة» table');
 const screenFixes = [];
@@ -110,7 +114,7 @@ function screenText(boards, text, where) {
   todos.push(`${where}: board text «${text}» is not in the scripts doc`);
   return null;
 }
-const SCREEN_SKIP = /^(board|boards|background|asset|template|alt|kind|shape|layout|src|image|prop|n|blur)$/;
+const SCREEN_SKIP = /^(board|boards|background|asset|template|alt|kind|shape|layout|src|image|prop|n|blur|cardImages)$/;
 /** Every Arabic string in a staging slide, checked against the doc (keys of lookup tables are not shown). */
 function checkScreenTexts(v, boards, where, key = '') {
   if (Array.isArray(v)) return v.map((x) => checkScreenTexts(x, boards, where));
@@ -193,7 +197,7 @@ function vocalizeSlide(s) {
   if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
-  for (const x of [c.ack, c.success, c.retry]) if (x) x.text = vocalize(x.text);
+  for (const x of [c.ack, c.success, c.retry, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
   if (c.buckets) c.buckets = c.buckets.map(vocalize);
   if (c.cards) for (const g of c.cards) { g.bucket = vocalize(g.bucket); g.items = g.items.map(vocalize); }
   if (c.order) c.order = c.order.map(vocalize);
@@ -337,9 +341,12 @@ for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
   const lessonId = staging.lesson; // L1-U1-1.1
   const number = lessonId.split('-')[2];
+  if (!REBUILT.has(number)) continue;
   const unit = Number(number.split('.')[0]);
   const script = lessons.find((l) => l.number === number);
   if (!script) throw new Error(`${file}: lesson ${number} is not in the scripts`);
+  const unread = script.slides.flatMap((x) => (x.unread ?? []).map((name) => `s${x.number} «${name}»`));
+  if (unread.length) throw new Error(`${lessonId}: voiced lines the importer does not read: ${unread.join(', ')}`);
 
   // Named lamp faces of this lesson (1.3 s4 «سعيد: 0 1 0 1 0 / …»), for panels and picture options.
   const faces = script.slides.flatMap((x) => x.faces ?? []);
@@ -462,6 +469,7 @@ for (const file of stagingFiles) {
     // The panel's height as drawn on the board (top 110, x 40–876; never below y 590).
     const panelBox = base.board.map(boardPanel).filter(Boolean).at(-1);
     if (panelBox) base.panelHeight = panelBox.height;
+    if (st.panelHeight) base.panelHeight = st.panelHeight; // templates T1..T5: 480, with no board per slide
     const titleSize = base.board.map(boardPanelTitleSize).filter(Boolean).at(-1);
     if (titleSize) base.panelTitleSize = titleSize;
     // Picture sizes as drawn on the board(s), by prop name.
@@ -543,9 +551,25 @@ for (const file of stagingFiles) {
 
     if (s.kind === 'sort' && !ad) {
       const bucketTitles = s.buckets ?? s.cards.map((c) => c.bucket);
+      // T3: «مهمتك وحدك: …» is a chip beside the title, as drawn
+      const solo = st.solo ? { badge: st.solo.badge, note: st.solo.note } : null;
+      const title = solo ? (s.prompt ?? '').replace(/^[^:]+:\s*/, '') : s.prompt;
+      // T5: hints in order, one each time the child asks
+      const hints = s.hints?.length
+        ? {
+            lines: s.hints.map((h, k) => line(lessonId, id, `hint${k + 1}`, h.speaker, h.text)),
+            button: screenRow(base.board, 'زر التلميح'),
+            title: screenRow(base.board, 'عنوان بطاقة التلميح'),
+            left: screenRow(base.board, 'عداد التلميحات'),
+            ...(st.hintFigure ? { figure: st.hintFigure } : {}),
+          }
+        : null;
       base.activity = 'sort';
       base.sort = {
-        prompt: s.prompt ?? null,
+        prompt: title ?? null,
+        ...(st.sortLook ? { look: 'board' } : {}),
+        ...(solo ? { solo } : {}),
+        ...(hints ? { hints } : {}),
         // Bin colour and icon come from the board, matched by title; the title itself is the doc's.
         buckets: bucketTitles.map((title, i) => {
           const key = stripTashkeel(title).trim();
@@ -859,8 +883,7 @@ for (const file of stagingFiles) {
       // Scripts doc: «الشاشة» is the title, «خطوات على الشاشة» the numbered steps; each step appears
       // with the spoken sentence that says it. Without listed steps, the sentences after the first are
       // the steps (the first is the call to action in the bubble), plus any «خطوة على الشاشة».
-      const voice = base.lines[0];
-      const said = voice?.sentences ?? [];
+      const said = base.lines.flatMap((l) => l.sentences);
       // Only when the first sentence goes to the bubble (ideaFirst, below) is it left out of the steps.
       // With a reaction («بعد الخطوات») in the bubble, every spoken sentence is read in the panel, so
       // each one is a step: 2.1 and 2.3 lost their first instruction (founder, Dec 2026).
@@ -914,7 +937,8 @@ for (const file of stagingFiles) {
         stepAt,
         // last sentence of each step (differs from `stepAt` only when a short «و» sentence was joined to it)
         ...(joinedAt.some((v, k) => v !== joinedFrom[k]) && !s.screenSteps?.length ? { stepTo: steps.map((_, k) => (k < joined.length && joinedAt[k] !== undefined ? joinedAt[k] : stepAt[k])) } : {}),
-        parentNote: s.parentNote ?? null,
+        // «**…**» is the doc's bold; the note is plain text on screen
+        parentNote: s.parentNote?.replace(/\*\*/g, '') ?? null,
         // further notes with a topic (2.2: keyboard language shortcuts on real devices)
         ...(moreNotesFor(s, staging) ? { moreNotes: moreNotesFor(s, staging) } : {}),
         // a print button for the child's card (staging; 2.4: «اطبع بطاقتك مع أحد والديك»)
@@ -961,7 +985,11 @@ for (const file of stagingFiles) {
       base.offscreen.panelLines = base.lines.length - 1;
     }
 
-    if (st.template === 'closing') base.closing = { summary: st.summary ?? null };
+    if (st.template === 'closing') {
+      // T4: the last line but one is «why it matters», the last is the next lesson's question.
+      const [why, teaser] = st.hook ? raw.lines.slice(-2).map((l) => vocalize(l.text.replace(/\s*‖\s*/g, ' '))) : [];
+      base.closing = { summary: st.summary ?? null, ...(st.hook ? { hook: { title: s.prompt, why, label: st.hook.label, teaser } } : {}) };
+    }
     // Board L45-09: the level certificate preview (activities.md §3). Its texts are fixed in the design.
     if (st.template === 'level-closing') {
       base.levelClosing = { level: 1 };
@@ -1053,6 +1081,7 @@ for (const file of stagingFiles) {
 const unused = [];
 for (const file of stagingFiles) {
   const staging = JSON.parse(fs.readFileSync(path.join(STAGING, file), 'utf8'));
+  if (!REBUILT.has(staging.lesson.split('-')[2])) continue;
   for (const st of staging.slides) {
     for (const table of ['cardImages', 'cardIcons', 'optionGrids', 'optionImages']) {
       for (const k of Object.keys(st[table] ?? {})) {

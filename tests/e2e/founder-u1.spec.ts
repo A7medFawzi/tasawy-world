@@ -37,9 +37,9 @@ test('question hints guide the child (1.1, 1.2, 1.3)', async ({ page }) => {
 });
 
 test('prompt pictures sit beside the question; speakers options in one row (1.2)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.2', 's7');
+  await openAt(page, 'L1-U1-1.2', 's9');
   await expect(page.locator('img[src*="prop_phone"]')).toBeVisible();
-  await openAt(page, 'L1-U1-1.2', 's8');
+  await openAt(page, 'L1-U1-1.2', 's10');
   await expect(page.locator('img[src*="prop_speakers"]')).toBeVisible();
   const opts = page.locator('[data-row="true"] button');
   await expect(opts).toHaveCount(2);
@@ -64,7 +64,7 @@ test('picture options carry the short name under the picture, as on the board (1
 
 for (const [id, slide, idea, step, name] of [
   ['L1-U1-1.1', 's9', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة'],
-  ['L1-U1-1.2', 's9', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة'],
+  ['L1-U1-1.2', 's13', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة والواجب، أنا الكمبيوتر'],
   ['L1-U1-1.3', 's9', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة'],
   ['L1-U1-1.4', 's9', 'حان وقت المشروع!', 'خذ ورقة وارسم', 'مشروع الوحدة'],
 ] as const) {

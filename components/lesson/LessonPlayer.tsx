@@ -11,6 +11,7 @@ import { splitWords, type Segment } from '@/engine/speech';
 import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
+import { toArabicDigits } from '@/lib/arabic';
 import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
@@ -20,7 +21,7 @@ import { DebugActivity } from './debug';
 import { RoutineActivity } from './routine';
 import { CertificatePreview, levelProgress, LockedClosingPanel, PrintCertificateButton } from './awards';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
+import { ClosingCard, DoorCard, ExplainPanel, HookCard, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import { OfflinePanel } from '@/components/Offline/OfflinePanel';
 import { useDownloadedUnits, useOnline } from '@/lib/offline';
@@ -183,9 +184,11 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
             </div>
           ) : (
           <div className={styles.closingButtons}>
+            {!(slide.closing?.hook && nextLessonHref) && (
             <button type="button" className={slide.lockedClosing ? styles.primaryButton : styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
             </button>
+            )}
             {slide.template === 'closing' && nextLessonHref && (
               <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextLessonHref)}>
                 الدرس التالي
@@ -214,6 +217,14 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
 const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing', 'level-closing']);
 const CLOSING_TEMPLATES = new Set(['closing', 'unit-closing', 'level-closing']);
+
+function BulbIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.4 1 2.500h6c0-1.100.2-1.700 1-2.500A6 6 0 0012 3z" />
+    </svg>
+  );
+}
 
 /** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
 function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
@@ -348,6 +359,16 @@ function SlideView({
     setResult(null);
     setProgressOn(true);
     setProgressKey((k) => k + 1);
+  };
+
+  // T5: the hints asked for so far on this slide
+  const hints = slide.sort?.hints;
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const askHint = () => {
+    if (!hints || hintsUsed >= hints.lines.length) return;
+    nudge();
+    onResult({ tone: 'hint', title: hints.title.replace('{n}', toArabicDigits(hintsUsed + 1)).replace('{total}', toArabicDigits(hints.lines.length)), line: hints.lines[hintsUsed]! });
+    setHintsUsed((k) => k + 1);
   };
 
   const hasActivity = Boolean(slide.activity);
@@ -545,6 +566,7 @@ function SlideView({
       />
     );
   else if (slide.lockedClosing) panel = <LockedClosingPanel unit={unit} title={slide.lockedClosing.title} line={slide.lockedClosing.line} currentLessonId={lesson.id} />;
+  else if (slide.closing?.hook) panel = <HookCard hook={slide.closing.hook} />;
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
   else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
   else if (slide.unitClosing)
@@ -562,7 +584,7 @@ function SlideView({
       {background}
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
+        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing && !slide.closing?.hook ? styles.closingPanel : styles.panel}
         data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}
@@ -571,7 +593,7 @@ function SlideView({
         aria-label={slide.name}
         style={{
           // the board's height is a minimum: a quiz with a longer question still shows all its options (4.5 s6 was cut off)
-          ...(!isClosing && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
+          ...((!isClosing || slide.closing?.hook) && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
           ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
         }}
       >
@@ -619,6 +641,17 @@ function SlideView({
             </>
           )}
         />
+      ) : result?.tone === 'hint' ? (
+        // T5: the hint card takes the bubble's place in the column, and is read aloud
+        <div key={`hint-${resultKey}`} className={styles.hintCard} role="status">
+          <div>
+            <span aria-hidden="true">
+              <BulbIcon />
+            </span>
+            <b>{result.title}</b>
+          </div>
+          <p>{result.line!.text}</p>
+        </div>
       ) : result ? (
         <PlacedBubble
           key={`fb-${resultKey}`}
@@ -629,7 +662,7 @@ function SlideView({
             <div className={styles.columnTop} style={style}>
               <FeedbackCard
                 ref={ref}
-                tone={result.tone}
+                tone={result.tone as 'ok' | 'retry' | 'ack'}
                 title={result.title}
                 words={page.words}
                 word={result.line ? page.word : 0}
@@ -716,6 +749,14 @@ function SlideView({
           />
         )
       )}
+      {hints && !instant && result?.tone !== 'ok' && (
+        <button type="button" className={styles.hintButton} aria-disabled={!inputOpen || hintsUsed >= hints.lines.length || undefined} onClick={() => inputOpen && askHint()}>
+          <BulbIcon />
+          {hints.button}
+          <small>{hints.left.replace('{n}', toArabicDigits(hints.lines.length - hintsUsed))}</small>
+        </button>
+      )}
+      {slide.sort?.solo && <span className={styles.soloNote}>{slide.sort.solo.note}</span>}
       {burst && <ConfettiBurst key={burst.k} x={burst.x} y={burst.y} />}
       {rain && <ConfettiRain />}
     </>,
@@ -1019,6 +1060,9 @@ function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
 
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
+    // T5: with a hint on screen Sawi thinks in the round plate
+    const thinking = slide.sort?.hints?.figure;
+    if (result?.tone === 'hint' && thinking) return { ...figure(thinking), plate: true, height: PLATE.size - 22 };
     // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
     if (result?.tone === 'ok' && result.talk) return result.figure ? figure(result.figure) : (slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest());
     if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);

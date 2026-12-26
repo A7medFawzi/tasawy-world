@@ -173,3 +173,12 @@ Deliberately still different:
 - **Next:** Claude Code rebuilds the 21 lesson files from the scripts, starting with 1.2 for the founder's check. Certificate condition changes from 18 to 21 lessons.
 - New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
 - **Open for the founder:** sunny-weather success line (4.5 s4); 4.4 s7 off-screen title; badge name «مستخدم ماهر» (2.4); printable badges (1.4, 2.4, 3.5); guest-mode printing; the keeper's voice; the four sticker drawings.
+
+## Lesson 1.2 rebuilt on templates T1..T5, 26 Dec 2026 (waiting for the founder's check)
+- `scripts/import-lessons.mjs` reads the seven-station scripts. It rewrites and checks **only the lessons listed in `REBUILT`** (now `1.2`); the other 17 lesson files are the old ones, unchanged. Add a lesson there when its staging is written. The parser does not yet read every new form of the other lessons (e.g. 1.1 s7's nested success lines); voiced lines it cannot read stop the import for a rebuilt lesson.
+- New: worked example (T1), detective question (T2), «مهمتك وحدك» (T3), hook closing (T4), three hints (T5, `sort.hints` in the JSON).
+- «نصوص الشاشة» rows added for 1.2 from the approved boards (`L12-s06`..`L12-s14`).
+- The doc needs «‖» in three 1.2 lines (s4, s6, s14); staging splits them meanwhile.
+- `node scripts/audio-manifest.mjs` writes `content/audio/lines.json` (no audio generated).
+- **Not done:** T6 «حللناه معًا» (parents' area; needs a place to store the sticker: data model). The 1.2 parent note already mentions it. **Certificate condition 21 lessons:** waits until 1.5, 3.6 and 3.7 exist (also needs a database function change).
+- Supabase dev project: the six migrations are now recorded as applied (checked object by object first).
