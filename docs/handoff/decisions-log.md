@@ -146,3 +146,104 @@ The final rules are in CLAUDE.md §3.5. How we got there:
 - **Lesson 5.1 block editor redesigned (22 Dec).** The founder asked for a more modern look, buttons that match the text, and a clearer world. Changes on boards L51-04…L51-05c: a large stage (500×300) with the real swing (frame plus tilting seat layer) and Sawi on a tiled floor; the run buttons are now labelled «تشغيل» and «إيقاف» in the same pressable style as «التالي»; blocks have a category icon, snap tabs and one size in the palette and the workspace (hat block wraps to two lines); the page background is a plain soft gradient so the stage stands out. All texts are unchanged from the scripts doc.
 - **Stage scene for the block editor (22 Dec).** The plaza background was too similar in colour to the swing, so the founder generated a dedicated pair, `bg_l2_stage_dark` (stormy) and `bg_l2_stage_lit` (sunny), with identical layouts: an empty tiled ground strip a child can count steps on, and a calm pale backdrop. A successful run switches dark to lit and the swing glows. Intended for the Unit 5 lessons that happen in the plaza.
 
+
+### Lesson 5.1 completed, new backgrounds and Sawi poses (22 Dec 2026, evening)
+- Lesson 5.1 now has all 9 slides (boards `L51-04`…`05c` and `L51-S01`…`S10`). All kid-facing text comes from the Level 2 scripts doc; the invented slide-5 hint and the invented slide-4 success text were removed.
+- Block labels follow the dictionary: «تحرّك [10] خطوات», «انتظر [1] ثانية».
+- Founder-made backgrounds: `bg_l2_celebrate` (closing), `bg_l2_soft` (all explain, question, off-screen and editor slides), `bg_l2_stage2_lit/dark` (neutral block-editor stage for lessons 5.2 onward; 5.1 keeps the swing stage).
+- New Sawi poses: `sawi_hold_block` (explain), `sawi_point_editor` (points to the panel side), `sawi_think_screen` (ready for Unit 6).
+- Slide 3 shows a miniature of the real editor scaled to fill the panel.
+
+### Lesson 5.2 boards (22 Dec 2026)
+- 16 boards (`L52-01`…`12`, `L52-M1`…`M4`). New founder art: `prop_lamp_off` / `prop_lamp_on` (shared silhouette; the glow is drawn in code).
+- Maze task text chosen by the founder: «المدينة مظلمة! وصّل ساوي إلى المصباح وأشعل النور.» (added to the scripts doc).
+
+### Lesson 5.3 boards (22 Dec 2026)
+- 21 boards (`L53-01`…`21`). Floor shapes (square, triangle, star, flower) and the glowing pen line are drawn in code; no new art.
+- Text added to the scripts doc with the founder's approval: challenge hints (triangle: «كم ضلعاً للمثلث؟ كرّر بعددها، واستدر 120 درجة.»; star: «عدّ رؤوس النجمة، وكرّر بعددها، واستدر 144 درجة.»; flower: «ضع «كرّر» داخل «كرّر»: مربع صغير، ثم استدر 60 درجة. وكرّر ذلك 6 مرات.») and the quiz-7 feedback for «يجعل الكمبيوتر أسرع دائماً» («كرّر» يختصر كتابة البرنامج، لكنه لا يغيّر سرعة الكمبيوتر.).
+
+### Lesson 5.4 boards (22 Dec 2026)
+- 17 boards (`L54-01`…`17`). New founder art in `public/art/props/`: `prop_tree_fruit`, `prop_basket_wicker`, `prop_fruit_apple`, `prop_fruit_orange`, `prop_fruit_pear`, `prop_stone_round`, `prop_stone_flat` (baked ground shadows removed when cutting).
+- Added to the scripts doc with the founder's approval: slide-5 hint «ضع «إذا» داخل «كرّر دائماً»: اسأل عن الفاكهة، وفي «وإلا» عن الحجر.» (shortened to two lines so the card stays inside the panel) and the sensing block «هل تلمس [الحجر]؟».
+
+### Lesson 5.5 boards (22 Dec 2026)
+- 16 boards (`L55-01`…`16`). New founder art in `public/art/props/`: `prop_box_empty`, `prop_bag_cloth` (baked ground shadows removed). The box label and number, and the bag label, are drawn in code. `adam_count_fingers` is used in the opening scene.
+- No text was added: the script for 5.5 was complete.
+
+## Layout audit of Level 2 boards 5.1–5.5 (22 Dec 2026)
+Every board was checked with an automated DOM audit (elements outside their panel, overlaps, wrapped labels) and then by eye. 26 boards changed:
+- Block labels never wrap: «اجعل [الحياة ▾] = 3» and «درجة يميناً» stay on one line; palette blocks are wider and scaled so every palette fits inside its panel (5.2 mazes, 5.5).
+- Hint and result cards are anchored to the bottom of the workspace column, so a two-line card no longer pokes out of the panel.
+- Long task bars use 20px (two lines allowed) instead of 17px. The «تحدٍّ إضافي» pill now sits inside the task bar instead of straddling the panel edge.
+- Programs in the workspace are scaled to fit above the result card (5.4 slide 5, 5.5 slides 3–4).
+- Opening scenes: the tree (5.4, 5.5) and Sawi (5.2) no longer overlap the «التالي» button.
+- 5.4 slide 3: the sensing blocks are larger so the panel is not empty.
+- Second pass (23 Dec): speech bubbles in opening scenes start at y 96 so they never touch the lesson-title pill. In 5.2 the fountain is centred in the stage with Sawi beside it (no overlap), and the «انتهى العرض!» sign has a clear gap from the fountain and from Salma's bubble. Opening scenes of 5.4 and 5.5 spread the three characters apart.
+- Quiz question state: Sawi now stands full-body pointing at the question with the «اسمع مرة أخرى» pill above him, instead of a lone half-cut portrait in the round plate. The plate stays for the try-again and answered states.
+- Screen-free slides: Adam (`adam_point`) is mirrored so he points toward the content, not away from it.
+- 5.5 stage: the score and lives monitors sit in a free strip at the top of the stage; the props are scaled to 84% from the ground line so nothing sits under them.
+
+- 23 Dec: زر «اسمع مرة أخرى» في سلايدات الأسئلة (5.1–5.5) صار معلّقاً على حافة لوحة السؤال (السفلية اليسرى) كما في الوحدة الأولى، وساوي واقف بجسمه كاملاً بدون الزر فوق رأسه.
+- 23 Dec: درس 5.6 (الأحداث): 16 لوحة. خلفيتا الحلبة bg_l2_track_dark/lit من أحمد؛ العربية prop_car_front للافتتاح وprop_car_top للقيادة؛ أسهم الموبايل بالكود على المسرح. نشاط الجرس بدون شاشة بجرس prop_bell.
+- 23 Dec: 5.6: العربية الجديدة prop_car_track (زاوية 3/4) للافتتاح؛ مسرح القيادة والقفز صار من فوق: bg_l2_track_top_dark/lit + prop_car_topview، وأسهم الموبايل في وسط الحلبة.
+- 23 Dec: 5.6: مسرح القيادة والقفز صار على حلبة مستطيلة بزوايا حادة (bg_l2_track_rect_dark/lit) لأن الأسهم والدوران 90°؛ المسار أعرض ليتسع للعربية. الحلبة البيضاوية تبقى للافتتاح.
+
+- 23 Dec: درس 5.7 (الدوال): 15 لوحة. فئة جديدة وردية «بلوكاتي» (#E8559A): زر «أنشئ بلوكاً خاصاً»، رأس التعريف «عرّف احتفل»، وبلوك الاستدعاء «احتفل». الافتتاح بـ sawi_dance. لا خلفيات أو عناصر جديدة. النصوص من سكربت الدرس كما هي؛ الاستثناء الوحيد تسمية الواجهة «عرّف» على رأس التعريف.
+
+- 23 Dec: درس 5.8 (لعبة قطف النجوم، مشروع الوحدة 5): 12 لوحة. شارة جديدة badge_blocks_coder («مبرمج البلوكات») من أحمد. مسرح اللعبة: ساوي ونجوم prop_star تتساقط. لوحة «لعبة الساحة الكبرى» = prop_board_off/on مع النص مكتوب بالكود فوق وجه اللوحة. الاحتفال والشارة في لوحتين (الساحة المضيئة bg_l2_celebrate ثم كشف الشارة). لا اختبارات في هذا الدرس (السكربت بلا أسئلة). الشريحة 2 تعرض أول جملة من كلام ساوي فقط في الفقاعة، والبقية تظهر مع تمييز المربعات الستة.
+
+- 23 Dec: 5.8، تعديل الافتتاح والختام: الافتتاح والختام في نفس الساحة (bg_l2_plaza_dark ثم bg_l2_plaza_lit) واللوحة في نفس المكان بظل تحتها (وتوهج عند الإضاءة). ختام الوحدة بنفس تخطيط ختام الوحدة 4 (كارت «حصلت على شارة» + «اطبع شارتك»، سلمى وآدم يحتفلان، ساوي بالبالونات). الجدة نور لا تظهر هنا: مكانها شهادة نهاية المستوى (بعد الوحدة 8).
+
+- 23 Dec: 5.8، آخر لوحة (L58-12) فيها أزرار ختام الوحدة حسب `activities.md` (unit-closing): «العودة إلى الخريطة» و«الوحدة التالية» بدل «التالي». سلمى وآدم نُقلا يميناً حتى لا تغطيهما الأزرار.
+
+## 23 Dec 2026 — Unit 5 review before closing
+- Checked all 8 lessons against the scripts: titles, task and hint texts, closing buttons, board/source/screenshot counts (5.1–5.8 = 16/16/21/17/16/16/15/12).
+- Fixed 5.7 slides 2–3 to the exact script wording («مجموعة من البلوكات», «رقصة من اختيارك»); 5.7 slide 5 success line simplified to «يا هوو! كتبتُ الرقصة مرة واحدة، واستخدمتها ثلاث مرات!» (founder choice, also updated in the scripts doc).
+- Added to the Level 2 scripts doc the lines that boards already used: 5.6 hints (slides 3 and 4) and 5.8 success texts (slides 3–5). 5.8 slide 5 success now reads «ساوي يحتفل ويقول «فزت!»».
+
+## 23 Dec 2026 — 5.7 hint and success glow (founder approved)
+- New first hint on slide 3 (`L57-03b`): «ابدأ بإنشاء البلوك فقط، ثم فكّر أين تستخدمه.» The existing hint (`L57-04`) is now the second one. Both are in the Level 2 scripts doc.
+- Success board `L57-05`: the three «احتفل» blocks in the program have a gold halo. Build note for the live activity: after a successful run, each «احتفل» block glows in turn (about 0.6 s apart, in step with the dance) so the child sees the same block run the same dance three times. Respect `prefers-reduced-motion` (all three glow together, no movement).
+
+## 23 Dec 2026 — Founder decisions on platform shape (not built yet)
+- **Gender field:** a required «ولد/بنت» field on the child profile, filled by the parent, used only for aggregate statistics (never shown next to a child). This changes CLAUDE.md §3.5 and the §10 data model, so it needs legal review per launch country before Claude Code builds it.
+- **World journey:** one connected world, not three separate maps. Entry: landing page → «ادخل عالم تساوي» → world gate → who → world map (one road: حي المستكشفين → مدينة البلوكات → برج الأفكار; بيت الجدة نور is the return point). Each level map gets a «خريطة العالم» button. A short travel scene (a small train on the same road, started by the child, never automatic) follows each level certificate. Badges collect with Sawi and stamps in a «جواز الرحلة». No free roam. Boards and texts not designed yet.
+- **Text review:** a full review of Level 1 and Level 2 texts happens after Level 2 is finished and before both are closed.
+- Full plan: «خريطة طريق منصة تساوي» (Docs).
+- **Teacher guide PDFs (23 Dec 2026):** moved out of the first release; they ship with the schools launch (after the first release). This changes CLAUDE.md §4 (v1 scope) and §12 step 9, so Claude Code should not build them until asked.
+
+## Unit 6 «المبرمج المحقق» (23 Dec 2026, draft)
+- Boards drawn for 6.1–6.4 (`lesson-6-1` … `lesson-6-4`), same Level 2 template. New art: `badge_detective_coder`, `sawi_magnifier`, plus `bg_l2_clock_dark/lit`, `sawi/salma/adam_cover_ears`, `sawi_oops`, `city_child_screen`, `prop_bug`.
+- The clock tower art has no hands: the hands are drawn in code (so they can turn backwards in the live opening and the 6.2 task).
+- The 6.3 city child is a **boy** («طفل») to match `city_child_screen`; script wording changed in the Level 2 scripts doc.
+- Missing script texts were written by the doc maintainer: wrong-option feedback (6.1 s4, 6.2 s6, 6.4 s3) and staged hints (6.2 s4, s5; 6.4 s4). Founder delegated the wording.
+- 6.3 s3 checklist results stay on the child's device only; 6.3 s4 and 6.4 s5 have no success condition (Next is enabled).
+- Unit closing (6.4 s7) uses the unit-closing buttons: «العودة إلى الخريطة» + «الوحدة التالية».
+- **Unit 6 review fixes (23 Dec 2026):** 6.3 opening shows the star-game screen (Sawi gone) instead of the seated child; 6.4 opening/closing and 6.4 quiz/task layouts de-overlapped (no clipped or overflowing block stacks); lit tower art (`prop_tower_lit`) now used after each fix and in the unit closing, with a soft golden glow.
+- **Canvas page limit:** the design canvas holds 40 pages. 6.4 boards live on the page `lesson-6-3` (under the 6.3 boards, y ≥ 2520). Unit 7 onward goes on a new canvas.
+- **Unit 6 second review (23 Dec 2026):** palette hat blocks no longer stick out of the palette; hat blocks in programs no longer wrap; the 6.4 task program is drawn as two repeats plus «⋮ وتتكرر مرتين أخريين» so it fits the workspace (the live activity scrolls); 6.4 closing characters no longer overlap.
+
+## Unit 7 «أولى على الويب» (24 Dec 2026, draft)
+- Boards drawn for 7.1–7.6 (`lesson-7-1` … `lesson-7-6`) on a **new canvas** «المستوى الثاني — الوحدات 7 و8», same Level 2 template. New art: `badge_web_designer`, `badge_data_researcher`, plus library/web props.
+- **Code editor pattern (7.2 onward):** tabs «الكود» / «النتيجة», live preview, «نزّل صفحتي» (7.3: «نزّل صفحاتي»). Long code scrolls inside the code pane; the pane never grows.
+- **Images in kids' pages (7.3, 7.5):** only from the ready «مكتبة صور تساوي» (three ready images). Children cannot upload photos (founder decision). Links only between the child's own pages; no external links.
+- **7.5 «اسأل ساوي»:** shows pre-written explanations per tag/property and common mistakes. It is not a free AI and nothing typed is sent anywhere.
+- **7.5 planning slide:** one activity with two states (empty paper wireframe, then designed).
+- **7.6:** device preview (desktop / tablet / phone) and family feedback. Publishing is «محفوظة في عالم تساوي، ويراها أهلي»; putting it on the internet is the family's decision only.
+- Extra on-screen labels and hints written by the doc maintainer were added to the Level 2 scripts doc («نصوص الشاشة الإضافية للوحدة 7»); founder delegated the wording. One Sawi sentence added to 7.3 slide 2 about alt text.
+- Unit closing (7.6 s14) uses the unit-closing buttons and the badge «مصمم الويب الصغير».
+
+## 25–26 Dec 2026 — Founder decisions on platform shape, story and Level 1 (no code yet)
+Source of truth for these: the Docs doc «الوثيقة المرجعية الموحّدة لعالم تساوي». Nothing here is built; Claude Code should not build any of it until asked.
+- **Age boundary is 13.** عالم تساوي is 6–12 (3 levels, same worlds, no new expansions). «تساوي للشباب» (provisional name, 13–18, new characters, built after the 6–12 launch) is the full deeper platform. No separate «ملحق». Under-13 finishers stay in «ورشة تساوي المفتوحة». New registration in عالم تساوي is for 6–12 only. A child who turns 13 mid-level may continue if the family wants.
+- **Story:** one connected journey the child lives in, with cause and effect between lessons. Sawi's puzzle per level: L1 «هل أنا كمبيوتر؟», L2 «ماذا أستطيع أن أصنع؟», L3 «كيف أتعلم أنا؟». Work is level by level; a level is closed before the next starts. Founder is open to changing worlds, stories and adding lessons if quality improves.
+- **Lesson 1.1 opening (approved 26 Dec):** Sawi arrives not knowing what he is; Salma and Adam ask «هل أنت كمبيوتر؟» and search with him; at the end he learns he is a computer (receives, processes, outputs, like the washing machine). The hook to 1.2 stays. Only 3–4 opening lines change; new text goes into the scripts doc first.
+- **Seven-station lesson template** (story from the previous lesson, explanation with example, worked example, guided practice with 3 hints, quiz of 3, task + homework, offline activity with family + «why it matters» + hook). 12–14 slides, max 20 minutes.
+- **«سؤال المحقق»:** one short question per lesson (what is the evidence? is this true? what if?) that closes the guided-practice station. Not an eighth station.
+- **Tests (pre-test at level start, unit review, post-test) and homework** delivered to the parent's dashboard: parent sees per-concept «يعرفه جيدًا / يحتاج مراجعة», pre→post of their own child, homework with «حللناه معًا» and a sticker. No ranking, no percentage scores. Storing results and homework **needs a data-model change: ask the founder again before building.**
+- **Level 1 blueprint (approved 26 Dec):** 3 new lessons (1.5 البرامج, 3.2 أبحث وأتحقق, 3.7 أكون لطيفًا) → 21 lessons; link hooks 1.4→1.5, 1.5→U2, 2.4→U3, U3 chain, U4 split into «يوم التجهيز» (4.1–4.4) and «صباح النزهة» (4.5), 4.4 opening edited, 4.5 ends with the train message from the blocks city. Boards stay where text is unchanged; new lessons and added slides get new boards.
+- **Level 2 frame (PROPOSED, not yet approved):** «ليلة الأنوار»; Unit 8 becomes 5 lessons with a fruit data table. Level 3 to be rebuilt on the same chain. Waiting for the founder.
+- **Offline activities** must be useful, creative and exciting (make something real, involve a family member, home materials, tie to real life). Review all Level 1 offline activities against this; missing in 1.4, 3.5, 4.5.
+- **Teacher sees children's display names for their own group** (not the certificate name). Not built: needs legal review, parent consent to link a child to a group, a data-model change and a CLAUDE.md change. Postponed with the schools launch.
+- **Launch-readiness checklist** (funding, closed trial, support, emergency, accessibility, content updates): postponed until the last level is done.
+- **Interaction sounds** and the rest of the roadmap: see «خريطة طريق منصة تساوي» (age updated to 13–18).

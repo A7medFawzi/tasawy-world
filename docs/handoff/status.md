@@ -1,6 +1,7 @@
 # Build status (23 Dec 2026)
 
 > Read this first in a new session, then CLAUDE.md. Short and current; update it at the end of each work session.
+> Then read `docs/handoff/master-reference.md`: the consolidated vision, decisions, open questions and working rules (snapshot of the Docs doc «الوثيقة المرجعية الموحّدة لعالم تساوي»; nothing in it is built yet).
 
 ## Where we are
 - Branch: `claude/tender-knuth-0zkpo2` (no PR open for the latest work). Step 3 of the build order (rest of Level 1) is code-complete: all 18 Level 1 lessons exist (`content/lessons/L1/U1..U4`).
