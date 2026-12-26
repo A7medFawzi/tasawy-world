@@ -801,3 +801,18 @@ _Draft. Unit 5 project. New art: `badge_blocks_coder`. The big sign is `prop_boa
 | 12 | `L76-12` | 6ج — إجابة صحيحة | DRAFT |
 | 13 | `L76-13` | 7 — ختام الوحدة: المكتبة مضيئة | DRAFT |
 | 14 | `L76-14` | 7ب — الشارة ومهمة السوق | DRAFT |
+
+## New slide templates for the rewritten Level 1 (26 Dec 2026, APPROVED by the founder)
+
+Rendered boards in `/design/screens/templates/<id>.webp`, source in `/design/source/<id>.dc.html`. Build from the source files: copy sizes, colours and spacing exactly. Examples use lesson 1.2 and 1.1 text.
+
+| Id | Template | Example | Notes |
+|---|---|---|---|
+| `T1-WorkedExample` | مثال محلول | 1.2 slide 6 | `info` with steps; each row (مُدخَلات yellow, مُعالَجة sky blue, مُخرَجات mint) appears with the sentence that explains it |
+| `T2-Detective` | سؤال المحقق | 1.2 slide 8 | `info`, no options, no wrong answer; Sawi with the magnifier; the character's line is the whole task |
+| `T3-Solo` | مهمتك وحدك | 1.2 slide 12 | `sort`, no hints, retry allowed; Next disabled until all cards are placed; label «بلا تلميحات» |
+| `T4-Hook` | الختام (الخطاف) | 1.1 slide 13 | star, «لماذا يهمني هذا؟» card, teaser question for the next lesson, button «الدرس التالي»; no autoplay |
+| `T5-Hint` | زر التلميح | 1.2 slide 7 | hint card (yellow) replaces the speech bubble in the character column; counter «N متبقية» on the button; Sawi in the round plate |
+| `T6-Together` | حللناه معًا | 1.1 parent note | parents' area: button «حللناه معًا», then a sticker choice |
+
+New kid- and parent-facing lines in these boards (not yet read by the founder): «مثال محلول»، «سؤال المحقق»، «مهمتك وحدك»، «في الدرس القادم»، «بلا تلميحات»، «٦ من ٦»، «فكّر قليلاً» (on screen), «نزعنا الميكروفون من ساوي»، «ماذا لن يستطيع أن يفعل؟»، «اختاروا ملصقًا لطفلكم»، «اضغطوا بعد المراجعة مع طفلكم»، «الملصق يظهر في سجل طفلكم، ولا يظهر لأحد غير أسرتكم». The four stickers in `T6` are placeholders until the founder's art.

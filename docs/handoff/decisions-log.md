@@ -247,3 +247,174 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Teacher sees children's display names for their own group** (not the certificate name). Not built: needs legal review, parent consent to link a child to a group, a data-model change and a CLAUDE.md change. Postponed with the schools launch.
 - **Launch-readiness checklist** (funding, closed trial, support, emergency, accessibility, content updates): postponed until the last level is done.
 - **Interaction sounds** and the rest of the roadmap: see «خريطة طريق منصة تساوي» (age updated to 13–18).
+
+## 26 Dec 2026 — Lesson 1.1 final text approved
+- **Lesson 1.1 (13 slides) approved by the founder** after two edits: Adam's line after «سؤال المحقق» was removed so the question stays open for the child; مُدخَل / مُعالَجة / مُخرَج carry light tashkeel in every place they appear in the lesson (slides 3, 5, 7, 9, 10, 12), not only slides 8–10.
+- **«سؤال المحقق» in 1.1:** end of slide 7, asked by Sawi («ما الدليل على أنني كمبيوتر؟ فكّر قليلاً.»), answered by nobody on screen.
+- **«يفكر»:** slide 3 explains that we say a computer «يفكر» because it processes information in steps, and that it does not feel or understand like us. The wrong quiz option on slide 8 is now «آلة تشعر وتفهم مثل الإنسان تماماً» so it no longer clashes.
+- **Lesson-writing checklist** (12 items, in the reference doc) applies to every lesson text before it is shown to the founder.
+- Updated in the same turn: question bank 1.1 (tashkeel; no scientific change), teacher guide 1.1 page, level plan row 1.1, family unit card 1 (vocabulary tashkeel + the «سؤال المحقق» note).
+- Not done (needs the founder or Claude Code later): new boards for slides 1, 3, 4, 5, 7, 11; audio regeneration; rebuilding `content/lessons/L1/U1/1.1.json`; storing homework delivery status and sticker needs a data-model approval.
+
+## 26 Dec 2026 — Worked example in 1.1 changed; family card form; 1.3 simplified (draft)
+- **1.1 worked example:** the washing machine is replaced by a smart TV with its remote (press channel 5 → the TV finds it → channel shown). The washing machine stays as a sort card (slide 6). Changed: slide 5 (screen and lines), slide 9 question and feedback, slide 13 Salma's line, teacher guide 1.1, level-plan row 1.1. Board `Seq-Quiz` («سؤال الغسّالة») stays only as the reveal-sequence motion reference. The slide-5 and slide-9 boards were not drawn yet.
+- **Family cards:** one printable card per unit (as now) plus a per-lesson micro-card generated in the parents' area from the lesson's off-screen parent note and one «اسأل طفلك» question. No 21 separate printed cards.
+- **1.3 draft (not approved):** progression bulb → row of 5 → 3×3 «+» worked example → 5×5 smile with 3 hints → «سؤال المحقق» → 3 questions → independent «انسخ الوردة» → homework → hook (will the flower stay if Sawi turns off?). No 25-number grid is shown. `bits` activity needs a size parameter (1×1, 1×5, 3×3, 5×5).
+
+## 26 Dec 2026 — Lessons 1.2 and 1.3 approved (seven-station template)
+
+- 1.2 (parts of the computer) and the simplified 1.3 (zero and one) replace the old scripts in `lesson-scripts-L1.md` and in the live scripts doc. 14 slides each.
+- 1.2: worked example is a parent's phone; investigator question about removing Sawi's microphone; hook to 1.3 is that the microphone does not send words as they are.
+- 1.3: progression is switch bulb, row of 5 bulbs, "+" on a 3x3 grid, 5x5 smile with 3 hints, three quizzes, independent "copy the rose"; only new word is pixel (بكسل). Hook to 1.4: will the rose stay if Sawi is switched off.
+- Claude Code follow-up (not done here): `bits` activity needs a size parameter (1x1, 1x5, 3x3, 5x5); parent micro-card and investigator-question rendering.
+- Updated in the same turn: question bank 1.2 (tashkeel), teacher guide 1.2 and 1.3, level plan rows 1.2 and 1.3. Still to do: bank 1.3 extra question for the "+" grid, family card 1.2/1.3 notes.
+
+## 26 Dec 2026 — Lesson 1.4 approved (seven-station template)
+- **1.4 «العقل والتخزين» (14 slides)** replaces the old script in `lesson-scripts-L1.md` and in the live scripts doc. The founder approved the draft with five edits:
+  1. **The rose** is the one the child drew in 1.3, not «وردة سلمى»: puzzle line, slide 1 image and Salma's line, slide 2 audio, slide 10 feedback.
+  2. **Sort cards:** slide 7 hint 3 no longer says to look for the word «يحفظ»; it asks «هل سيبقى هذا غداً بعد إطفاء الجهاز؟». Slide 12 cards are situations, not verbs (processor: جمع نقاط اللعبة بسرعة / معرفة ماذا يفعل زر «العب» / حل مسألة داخل اللعبة; storage: صورة العيد بعد إطفاء الجهاز / قصة آدم صباح الغد / رسمة سلمى بعد انقطاع الكهرباء).
+  3. **«سؤال المحقق»** (slide 8) is one question: «ماذا لو ضغطت سلمى «احفظ» قبل أن أنطفئ؟ فكّر قليلاً.»
+  4. **Off-screen activity** is the game «انقطاع الكهرباء» (a shoebox is the storage, drawings are saved into it, a parent plays the blackout and clears the table, then gives the drawings back) instead of «دفتر ذاكرتي».
+  5. **Slide 14:** «لا يضيع عمله بسهولة» instead of «أبداً».
+- **Unit project** («كمبيوتر من خيالي») and the **badge slide** move to the end of lesson 1.5.
+- **Simplification on purpose:** two parts only (the processor thinks, storage keeps). Temporary memory is not mentioned; add a line in teacher guide 1.4.
+- **Still to do for 1.4:** question bank 1.4, family card note, teacher guide 1.4 page, level-plan row 1.4; new boards for most slides (the old lesson had 10 slides and boards `L14-*`); audio; rebuild `content/lessons/L1/U1/1.4.json`.
+
+## 26 Dec 2026 — Lesson 1.5 «البَرامِج» approved
+- **Approved by the founder (chat, 26 Dec, ~04:10: «تمام توكل على الله»; he asked to keep the story thread).** Approval was a go-ahead on the draft as written, including the new library keeper. 14 slides in `lesson-scripts-L1.md` and the live scripts doc, seven-station template. Concept: a program is written orders the processor runs; the operating system is the program manager; programs live in storage.
+- Worked example: one tablet becomes a drawing machine, then a music player, because the program changed. Guided sort: «نظام التشغيل» vs «بَرْنامَج» with 3 hints. Investigator question: «لو لم يكن في الجهاز أي بَرْنامَج، ماذا يفعل المُعالِج؟». Independent task: match 6 jobs to drawing, music or games programs.
+- Unit project «كمبيوتر من خيالي» (slide 12) and badge «مستكشف الكمبيوتر» (slide 14) are here. Off-screen activity/homework: «مفتّش البَرامِج» on a parent's device, beside the parent, no private messages or photos.
+- **Hook to Unit 2:** the library keeper arrives with the neighbours and asks for a welcome card for the library door. **New character: العم فهيم (the library keeper), name approved by the founder 26 Dec 2026; art prompts sent, voice still to choose.**
+- New wording to confirm: «البَرْنامَج» and «نظام التشغيل» with light tashkeel; analogies «وصفة الكعك» (Nour) and «مدير الملعب» (Adam).
+- Simplification on purpose: no mention of RAM or of apps vs system software.
+- Still to do after approval: question bank 1.5, family card note, teacher guide 1.5, level-plan row 1.5, new boards, audio, `1.5.json`, and rewrite the opening of 2.1 so it starts from the librarian's request.
+- Done in the same turn: question bank 1.5 (5 questions) and the family card (vocabulary line, «اسأل طفلك» item, activity «مفتّش البَرامِج»). Still to do: teacher guide 1.4 and 1.5, level-plan rows 1.4 and 1.5, boards, audio, `1.5.json`, opening of 2.1.
+
+## 26 Dec 2026 — Lesson 2.1 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.1 الجديدة», above the old 2.1). The old 2.1 stays in the repo until approval. 14 slides, seven-station template.
+- Opening starts from the library keeper's request (end of 1.5) and moves to Salma's house. Worked example: opening the drawing program (move, one click, two clicks, blank sheet). Guided practice: drag-the-shape with 3 hints. Independent tasks: key matching and the bubble game. Off-screen: cardboard keyboard (with «مسح» and «إدخال» pieces), homework through the family board.
+- **Deliberate change:** the **space key and the language key move to 2.2**, so the hook (Adam's welcome sentence comes out as «أهلابكياساوي») follows naturally. 2.1 teaches three keys only: letter, delete, enter.
+- Still to do after approval: replace the old 2.1 in the repo, bank 2.1, family card 2.1, teacher guide, level-plan row; boards (new slides 1, 5 and 14 at least); `2.1.json`.
+
+## 26 Dec 2026 — Lesson 2.1 approved
+- Approved by the founder (chat, 26 Dec, ~04:21: «اعتمد»). The old 2.1 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text.
+- Still open: 2.2 must now teach the space key, the full stop and the language switch, and open from the stuck sentence «أهلابكياساوي» (separate approval cycle). Also: bank 2.1, family card 2.1, teacher guide, level-plan row, boards, audio, `2.1.json`.
+
+## 26 Dec 2026 — Lesson 2.2 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.2 الجديدة», above the old 2.2). The old 2.2 stays in the repo until approval. Source copy of the draft: not committed. 14 slides, seven-station template.
+- Opens from the stuck sentence «أهلابكياساوي» (end of 2.1). Teaches the **space key, the full stop and the language switch** (moved from 2.1). Safety scene with Grandma Noor kept (now about the library-door card).
+- Worked example: writing «أنا أحب الكتب.» in four steps. Guided: typing «ساوي صديقي.» with 3 hints. Detective question: «لو لم تكن هناك نقطة في نهاية الجملة…». Independent: the greeting sentence, then Hello after the language switch. Off-screen: cut-up sentence game with a parent (parent does the cutting).
+- Hook to 2.3: the sentence is ready, but where do we keep it so it is not lost?
+
+## 26 Dec 2026 — Lesson 2.2 approved
+- Approved by the founder (chat, 26 Dec, ~04:37: «تمام اعتمد»). The old 2.2 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text. Bank 2.2 q2 now points to Adam's stuck sentence (it said Salma's).
+- Still open: family card 2.1 and 2.2, teacher guide (1.4, 1.5, 2.1, 2.2), level-plan rows, boards, audio, `2.1.json` and `2.2.json`. Next lesson to review: 2.3 (opens from «أين نحفظها؟»).
+
+## 26 Dec 2026 — Lesson 2.3 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.3 الجديدة», above the old 2.3). The old 2.3 stays in the repo until approval. 14 slides, seven-station template.
+- Opens from 2.2's hook (where did we save the greeting sentence?). The file «بطاقة ساوي» carries the greeting and is the file 2.4 will decorate. Old games kept (sorting files, creating a folder, rescuing the rose). Spoken text says «الشاشة الرئيسية» instead of «سطح المكتب».
+- New: worked example «أحفظ عملي في مكانه» (4 steps), guided sort with 3 hints, detective question about naming everything «جديد», a quiz on file vs folder, per-option feedback, a warning that emptying the trash may not be reversible, and an off-screen game with labelled drawers where a parent asks for an item.
+- Hook to 2.4: the card is in its folder, but it is blank and needs decoration.
+
+## 26 Dec 2026 — Lesson 2.3 approved
+- Approved by the founder (chat, 26 Dec, ~04:41: «تمام»). The old 2.3 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text.
+- Still open: bank 2.3 (new quiz: file vs folder; the trash question now has an emptied-trash warning), family card 2.1–2.3, teacher guide (1.4, 1.5, 2.1–2.3), level-plan rows, boards, audio, `2.1.json`–`2.3.json`. Next lesson to review: 2.4 (opens from the blank card in its folder).
+
+## 26 Dec 2026 — Lesson 2.4 draft (awaiting approval)
+- Draft is in the live scripts doc only (section «مسودة الدرس 2.4 الجديدة», above the old 2.4). The old 2.4 stays in the repo until approval. 14 slides, seven-station template. This is the Unit 2 project lesson (badge «مستخدم ماهر»).
+- Opens from 2.3's hook: the blank card inside its folder. The card sentence is «أهلاً بك يا ساوي.» (typed by the child in 2.2); the old «في حي المستكشفين!» line is dropped so the card matches what the child wrote.
+- Old tool tasks became the guided practice (3 hints); the card project and the save step became two independent tasks with no hints. New: save explanation, worked example (fix a mistake with undo), detective question about closing without saving, quizzes on where saving goes and on the bucket tool.
+- **New character line:** the library keeper speaks two lines in the closing slide (needs art and voice from the founder; no name yet).
+
+## 26 Dec 2026 — Lesson 2.4 approved
+- Approved by the founder (chat, 26 Dec, ~04:47: «تمام اعتمد»). The old 2.4 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text. Unit 2 scripts (2.1–2.4) are now all rewritten and approved.
+- Still open: the library keeper's art and voice (no name yet); banks 2.3 and 2.4; family cards 2.1–2.4; teacher guide (1.4, 1.5, 2.1–2.4); level-plan rows; boards; audio; lesson JSON for 1.4–2.4. Next: Unit 3 (3.1 «ما هو الإنترنت؟»), which must open from the closing line of 2.4.
+
+## 26 Dec 2026 — Story link 2.4 → 3.1 and lesson 3.1 draft (awaiting approval)
+- **Changed an approved lesson (2.4 slide 14)** on the founder's instruction «ترابط القصة زي ما حددنا», following the story plan note «من 2 إلى 3»: the closing no longer ends with Sawi's generic hook. Now: Narrator «وفي تلك اللحظة اهتزّ جهاز سلمى برسالة.» · Salma «رسالة من شخص لا أعرفه! هل رأى بطاقتنا؟» · Sawi «لا نفتحها الآن. هيا نسأل الجدة نور!». The hook line in the lesson summary was updated to match. Live doc and `lesson-scripts-L1.md` both changed.
+- Lesson 3.1 draft is in the live scripts doc only (section «مسودة الدرس 3.1 الجديدة», above the old 3.1); the old 3.1 stays in the repo until approval. 13 slides. Opens at Grandma Noor's house with Salma holding her device; Noor says the child will never be blamed for telling. New: fishing-net image for «شبكة», «ينسخ» explained, worked example (a message's journey), guided order with 3 hints (a drawing to Grandma), detective question (can a friend forward my drawing?), quiz «ما الإنترنت؟», independent task (thank-you message to the library keeper), family whisper game.
+- The strange message appears only as a notification in 3.1; its text stays in 3.2 as already written.
+
+## 26 Dec 2026 — Lesson 3.1 approved
+- Founder approved the 3.1 draft as written («اعتمد», ~04:55). Replaced the old 3.1 in the live scripts doc and in `lesson-scripts-L1.md`; heading is now «الدرس 3.1: ما هو الإنترنت؟». 13 slides.
+- Next: 3.2 must open from 3.1's closing (Noor: «لا تردّي الآن. أولاً نتعلّم: ما المعلومات الخاصة؟») and show the stranger's message text.
+
+## 26 Dec 2026 — Unit 3 order and lesson 3.2 draft (awaiting approval)
+- **Founder decision (~05:00):** Unit 3 order is 3.2 «معلوماتي الخاصة» (rewritten from the old 3.2), then **3.3 «أبحث وأتحقق»** (the new lesson from the 25–26 Dec blueprint), then the old 3.3 (strong password), 3.4, 3.5 move down one number each, and 3.7 «أكون لطيفًا» comes last. The 3.1 closing stays as approved.
+- Lesson 3.2 draft is in the live scripts doc only (section «مسودة الدرس 3.2 الجديدة», above the old 3.2). 13 slides. Opens with Noor and Salma reading the stranger's message together (text shown as in the old script); «غريب» is defined; new: worked example «كيف أقرّر؟», 3-hint sorting, «سؤال المحقق», quiz «اللعبة الجديدة»، independent sort with 6 new cards, real treasure-box game with family, hook to 3.3 (what if he says he is an old friend?).
+
+## 26 Dec 2026 — Lesson 3.2 approved
+- Founder approved the 3.2 draft as written («اعتمد», ~05:04). Replaced the old 3.2 in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides.
+- Next: the new lesson 3.3 «أبحث وأتحقق» must open from 3.2's closing hook (what if the stranger says he is an old friend? how do we check?). The old 3.3 (strong password) becomes 3.4 after it; headings in the scripts doc still carry the old numbers until each is rewritten.
+
+## 26 Dec 2026 — Lesson 3.3 «أبحث وأتحقق» draft (awaiting approval)
+- New lesson from the 25–26 Dec blueprint, written from scratch. In the live scripts doc only (section «مسودة الدرس 3.3 الجديدة», above the old 3.3 «كلمة السر القوية», which becomes 3.4 after approval). 13 slides.
+- Opens from the 3.2 hook: a second message from the stranger. **New kid-facing text needing the founder's yes:** «أنا صديقك القديم! أنا أعرفك جيداً.»
+- Teaches «دليل» and «نتحقق», the three detective questions (من قال؟ كيف عرف؟ هل أجده عند من أثق به؟), a library-closing worked example, a guided order with 3 hints, «سؤال المحقق», three quizzes, an independent order task (old-friend message), and a family «محقق العائلة» activity (parent note suggests a family secret word). Hook to the password lesson (Adam: what if someone enters my account?).
+
+## 26 Dec 2026 — Lesson 3.3 approved, Unit 3 renumbered
+- Founder approved the 3.3 draft «أبحث وأتحقق» as written, including the new second stranger message «أنا صديقك القديم! أنا أعرفك جيداً.» (~05:08). 13 slides.
+- **Renumbered in the scripts** (headings only; text still the OLD scripts, to be rewritten in order): old 3.3 كلمة السر القوية → **3.4**, old 3.4 الغرباء والرسائل الغريبة → **3.5**, old 3.5 وقتي أمام الشاشة → **3.6**; **3.7 أكون لطيفًا** is still to be written. Board ids in `screens.md` (e.g. `lesson-3-2`) keep the old numbers until the boards are redesigned.
+
+## 26 Dec 2026 — Lesson 3.4 «كلمة السر القوية» draft (awaiting approval)
+- Rewrite of the old 3.3 (now numbered 3.4). In the live scripts doc only (section «مسودة الدرس 3.4 الجديدة», above the old 3.4 heading). 14 slides (builder and sort both kept).
+- Opens from the 3.3 hook (Adam: what if someone enters my account?). Old content kept: key analogy, easy-to-guess words, mixing letters/numbers/symbols, builder, strong/weak sort, prize quiz. New: explore question, «رموز» definition, worked example, 3 builder hints, «سؤال المحقق», quiz «عرف صديقك كلمة سر لعبتك», independent sort with new cards, «تحدّي التخمين» family game (no real passwords), parent warning. Hook (new line, needs yes): Salma «والغريب ما زال يكتب لي. ماذا أفعل؟» → Noor: next lesson.
+
+## 26 Dec 2026 — Lesson 3.4 approved
+- Founder answered «توكل على الله» to the approval question (~05:14); taken as approval of the 3.4 draft as written, including the new Salma line «والغريب ما زال يكتب لي. ماذا أفعل؟». Replaced the old password lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides.
+- Next: 3.5 «الغرباء والرسائل الغريبة» (old text still in place) must open from that hook.
+
+## 26 Dec 2026 — Lesson 3.5 approved
+- Founder answered «اعتمد وابدا اللى بعده» (~05:20). Replaced the old strangers lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 3.4 hook (Salma: three new messages from the stranger, not opened, not answered) and resolves the unit's message puzzle: Noor and Salma block and report the sender.
+- New kid-facing lines approved with it: opening dialogue, explore question «هل تظن أنه صعب أن نخبر شخصاً بالغاً؟», definitions of «رابط / نحظر / نبلّغ», worked example, 3-hint order activity, detective question «لماذا نخبر شخصاً بالغاً بدل أن نحل الأمر وحدنا؟», the «أخبر أم لا بأس؟» sort task, family cards with the agreed phrase «أحتاج أن أخبرك شيئاً», and the hook to 3.6 (Sawi: «وآدم ما زال يلعب منذ الظهر!» / Adam: «لحظة واحدة فقط!»).
+- Stranger messages appear only as a notification, never as written text.
+- Next: 3.6 «وقتي أمام الشاشة» (old text) must open from Adam still playing; then 3.7 «أكون لطيفًا» (new).
+
+## 26 Dec 2026 — Lesson 3.6 approved
+- Founder answered «اعتمد وتوكل على الله» (~05:24) to the 3.6 draft and to the question about moving the badge. Replaced the old screen-time lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides. It opens from the 3.5 hook (Adam still playing).
+- Decision: the Unit 3 badge slide «حارس الأمان الرقمي» with «اطبع شارتك» and the unit summary **move to lesson 3.7** (last lesson of the unit). The project «قواعد بيتنا الرقمية» stays in 3.6 as the family activity and homework.
+- New kid-facing lines approved: explore question, «متوازن» definition, worked example (Adam's evening), sort hints, detective question «لماذا نتفق على الوقت قبل أن نبدأ، وليس بعد أن نبدأ؟», third quiz (tired eyes), the «اختر ثلاث بطاقات» task, and the hook (Adam: «لكن لاعباً في اللعبة كتب لي كلمة جارحة. ماذا أفعل؟»; Noor: «هذا ما نتعلمه في الدرس القادم: كيف نكون لطفاء.»). The hurtful word is never written; only a notification «رسالة جديدة في اللعبة».
+- Next: 3.7 «أكون لطيفًا» (new), must open from Adam's question and end with the badge, unit summary and a hook to Unit 4.
+
+## 26 Dec 2026 — Lesson 3.7 approved
+- Founder answered «اعتمد وابدأ» (~05:27). Added the new lesson 3.7 «أكون لطيفًا» (14 slides) to the live scripts doc and to `lesson-scripts-L1.md`, after 3.6 and before Unit 4. It carries the unit badge slide «حارس الأمان الرقمي», «اطبع شارتك» and the unit summary.
+- New kid-facing lines approved: opening dialogue, explore question, «جارحة» definition, the three questions before sending («هل هي لطيفة؟ / هل أقولها له وجهاً لوجه؟ / هل أرضى أن تُكتب لي؟»), what to do on a hurtful word, worked example (Salma's note on a drawing), sort cards, detective question «لماذا نكتب أحياناً على الشاشة كلاماً لا نقوله وجهاً لوجه؟», three quizzes, the «حوّلها إلى كلمة لطيفة» task, the kind-word cards activity, and the Unit 4 hook (Noor: «وغداً نزهة في حديقة الحي. اذهبوا وساعدوا الجيران.» / Sawi: «أنا سأتطوع! سأفعل كل ما يُقال لي بالضبط!»).
+- The hurtful word in Adam's game is never written, only a notification.
+- Unit 3 intro now says seven lessons. Level-plan row for 3.7 and the Unit 3 rows still to update in the level-plan doc.
+- Next: Unit 4 rewrite, starting with the unit intro and 4.1, opening from the Sawi hook.
+
+## 26 Dec 2026 — Lesson 4.1 approved
+- Founder answered «اعتمد» (~05:38). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 3.7 hook (Sawi volunteers for the picnic) and is the first lesson of «يوم التجهيز».
+- New kid-facing lines approved: narrator line moving to the park («في اليوم التالي، اجتمع أهل الحي في الحديقة لتجهيز النزهة.»), explore question, «بالحرف» definition, worked example (washing hands), sandwich hints, detective question «لماذا لا يستطيع الكمبيوتر أن يخمّن ما نقصده؟», third quiz, the water-cup task, and the hook to 4.2 (Adam: «سأجهز نفسي للنزهة بسرعة!» / Sawi: «وانتبه لترتيب خطواتك يا آدم!»).
+- Next: 4.2 «الترتيب مهم» (old text, opens with Adam wearing the shoe before the sock).
+
+## 26 Dec 2026 — Lesson 4.2 approved
+- Founder answered «اعتمد» (~05:53). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.1 hook (Adam hurrying, shoe before sock).
+- New kid-facing lines approved: explore question «هل فعلت شيئاً بترتيب خاطئ من قبل؟», worked example (up, up, right), detective question «لماذا أصل إلى مكان مختلف إذا غيّرنا ترتيب الأسهم؟», seed-planting quiz, arrow-reading quiz, per-option feedback lines, and the hook to 4.3 (Salma: «سأكتب لساوي قائمة خطوات لتزيين الشجرة بالبالونات.» / Sawi: «حاضر! سأنفذها بالحرف!»).
+- The old hand-washing order activity was removed (used in 4.1); the old fading-arrow hint is now hint 3 of 3; grid stage 6 became the independent task.
+- Next: 4.3 «الأخطاء ليست نهاية العالم» (old text, opens with Sawi hanging the balloons on the ground).
+
+## 26 Dec 2026 — Lesson 4.3 approved
+- Founder answered «توكل على الله» (~05:56). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.2 hook: Sawi followed Salma's list literally, and Salma admits she wrote the wrong step (the bug is in the list, not in Sawi).
+- New kid-facing lines approved: explore question «ماذا تفعل حين تخطئ في رسمة؟», Bug definition line, worked example (fixing an arrow plan), detective question «لماذا نبحث عن الخطوة الخاطئة ولا نمسح كل شيء؟», third quiz, the milk-cup independent task, per-option feedback lines, and the hook to 4.4 (Adam: «بقي الطعام والألعاب ودعوة الجيران.» / Salma: «كل هذا في يوم واحد؟ لا أعرف من أين نبدأ.» / Sawi: «لا تقلقا! عندي فكرة لتقسيم المهمة الكبيرة.»).
+- Noor's line «الخطأ ليس فشلاً…» moved from slide 7 to the closing.
+- Next: 4.4 «أقسّم المشكلة الكبيرة» (opening edited to continue the 4.3 hook).
+
+## 26 Dec 2026 — Lesson 4.4 approved
+- Founder answered «اعتمد» (~05:59). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.3 hook (Sawi: «عندي فكرة لتقسيم المهمة الكبيرة») with a narrator line and the «تنظيم النزهة» board (opening edit from the blueprint). Last lesson of «يوم التجهيز».
+- New kid-facing lines approved: explore question «هل شعرت مرة أن المهمة كبيرة جداً؟», definition «التقسيم: نجعل المهمة الكبيرة أجزاءً صغيرة.», worked example (splitting «الألعاب»), three sort hints, «أكمل شجرة الطعام» task, detective question «لماذا يصبح الحل أسهل حين نقسّم المهمة الكبيرة؟», third quiz, independent sort (حفلة عيد ميلاد / كتابة قصة), per-option feedback lines, and the hook to 4.5 (Salma: «كل شيء جاهز للنزهة غداً صباحاً!» / Adam: «وأنا سأكون أول الواصلين. روتيني جاهز في رأسي!» / Sawi: «سنرى غداً يا آدم!»).
+- The old reflection slide moved into the off-screen activity. Off-screen screen title stays «طاولة العشاء» (as on the board).
+- Next: 4.5 «روتيني خوارزمية» (opens on the morning of the picnic; ends Unit 4 and Level 1; add the train message from the blocks city).
+
+## 26 Dec 2026 — Lesson 4.5 approved (Unit 4 and Level 1 scripts complete)
+- Founder answered «اعتمد» (~06:03). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 14 slides. It opens from the 4.4 hook (Adam: «روتيني جاهز في رأسي!» / Sawi: «سنرى غداً يا آدم!») and is the only lesson of «صباح النزهة».
+- Kept as approved on 22 Dec: the three-round «ابنِ روتين صباح ساوي» activity with all its messages (including the sunny-weather success line), both old quizzes, the «خوارزمية يومي» project, the badge slide and the certificate slide.
+- New kid-facing lines approved: explore question «هل تلبس شيئاً مختلفاً حين يتغير الجو؟», definitions of «الشرط» and «التكرار», worked example (Salma's night routine), three hints for the routine activity, detective question «لماذا يتغير روتيني حين يتغير الطقس؟», third quiz «أي جملة فيها تكرار؟», independent sort (خطوة عادية / شرط / تكرار), Adam's «ولبست معطفي هذه المرة!», Noor's unit summary, and the train scene (narrator line + a letter with no sender: «ننتظر المستكشفين في مدينة البلوكات. هنا نبني البرامج قطعة قطعة، مثل البلوكات!»). The letter opens only by the child's tap («اقرأ الرسالة»).
+- Open: the full train journey after the certificate (decision «World journey») is a separate scene, not designed yet. Level 1 now has 21 lessons, so the code's certificate condition (was 18 lessons) must be reviewed.
+- All 21 Level 1 lessons now have approved scripts. Remaining work is on the open list in `status.md`.
+
+
+## Slide templates and build handoff (26 Dec 2026)
+- Founder approved six boards (`T1`..`T6`) as the design of the new slide templates. No per-lesson boards are drawn: Claude Code builds every lesson from its JSON using these templates, starting with lesson 1.2 only, then the founder tries it on the preview before the rest.
+- Old boards (`L11-*` etc.) stay as references for the shapes that did not change; they are not updated.
+- New props added: `prop_headphones`, `prop_elevator_button`.
