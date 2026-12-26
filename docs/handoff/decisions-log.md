@@ -305,3 +305,7 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - Opens from the stuck sentence «أهلابكياساوي» (end of 2.1). Teaches the **space key, the full stop and the language switch** (moved from 2.1). Safety scene with Grandma Noor kept (now about the library-door card).
 - Worked example: writing «أنا أحب الكتب.» in four steps. Guided: typing «ساوي صديقي.» with 3 hints. Detective question: «لو لم تكن هناك نقطة في نهاية الجملة…». Independent: the greeting sentence, then Hello after the language switch. Off-screen: cut-up sentence game with a parent (parent does the cutting).
 - Hook to 2.3: the sentence is ready, but where do we keep it so it is not lost?
+
+## 26 Dec 2026 — Lesson 2.2 approved
+- Approved by the founder (chat, 26 Dec, ~04:37: «تمام اعتمد»). The old 2.2 is replaced in the live scripts doc and in `lesson-scripts-L1.md` by the new 14-slide text. Bank 2.2 q2 now points to Adam's stuck sentence (it said Salma's).
+- Still open: family card 2.1 and 2.2, teacher guide (1.4, 1.5, 2.1, 2.2), level-plan rows, boards, audio, `2.1.json` and `2.2.json`. Next lesson to review: 2.3 (opens from «أين نحفظها؟»).
