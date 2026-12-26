@@ -388,3 +388,9 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - New kid-facing lines approved: narrator line moving to the park («في اليوم التالي، اجتمع أهل الحي في الحديقة لتجهيز النزهة.»), explore question, «بالحرف» definition, worked example (washing hands), sandwich hints, detective question «لماذا لا يستطيع الكمبيوتر أن يخمّن ما نقصده؟», third quiz, the water-cup task, and the hook to 4.2 (Adam: «سأجهز نفسي للنزهة بسرعة!» / Sawi: «وانتبه لترتيب خطواتك يا آدم!»).
 - Next: 4.2 «الترتيب مهم» (old text, opens with Adam wearing the shoe before the sock).
 
+## 26 Dec 2026 — Lesson 4.2 approved
+- Founder answered «اعتمد» (~05:53). Replaced the old lesson in the live scripts doc and in `lesson-scripts-L1.md`; 13 slides. It opens from the 4.1 hook (Adam hurrying, shoe before sock).
+- New kid-facing lines approved: explore question «هل فعلت شيئاً بترتيب خاطئ من قبل؟», worked example (up, up, right), detective question «لماذا أصل إلى مكان مختلف إذا غيّرنا ترتيب الأسهم؟», seed-planting quiz, arrow-reading quiz, per-option feedback lines, and the hook to 4.3 (Salma: «سأكتب لساوي قائمة خطوات لتزيين الشجرة بالبالونات.» / Sawi: «حاضر! سأنفذها بالحرف!»).
+- The old hand-washing order activity was removed (used in 4.1); the old fading-arrow hint is now hint 3 of 3; grid stage 6 became the independent task.
+- Next: 4.3 «الأخطاء ليست نهاية العالم» (old text, opens with Sawi hanging the balloons on the ground).
+
