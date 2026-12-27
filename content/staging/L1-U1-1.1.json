@@ -281,7 +281,8 @@
         "right": 85
       },
       "sortLook": true,
-      "panelHeight": 480
+      "panelHeight": 480,
+      "keepColumn": true
     },
     {
       "n": 8,
@@ -394,13 +395,14 @@
       "background": "bg_street_d",
       "blur": 7,
       "column": {
-        "asset": "adam_confident",
-        "alt": "آدم",
+        "asset": "adam_point",
+        "alt": "آدم يشير",
         "plate": false,
         "height": 350,
-        "right": 131
+        "right": 122
       },
-      "ideaFirst": true
+      "ideaFirst": true,
+      "panelHeight": 480
     },
     {
       "n": 14,

@@ -477,6 +477,7 @@ for (const file of stagingFiles) {
     const props = Object.assign({}, ...base.board.map(boardProps));
     if (Object.keys(props).length) base.propSizes = props;
     if (st.column) base.column = figure(st.column);
+    if (st.keepColumn) base.keepColumn = true;
     if (st.moods) {
       // Expression per moment: from line[.sentence] onwards, a character (or the column) changes pose.
       base.moods = Object.fromEntries(

@@ -13,7 +13,7 @@ import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
 import { toArabicDigits } from '@/lib/arabic';
 import { getActiveChild } from '@/lib/child-session';
-import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
+import { columnPlacement, figure, speakerColumn, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
@@ -519,7 +519,12 @@ function SlideView({
   }
 
   /* ---------- panel + character column ---------- */
-  const baseColumn = figureOverride ? figure(figureOverride) : columnCharacter(slide, pose.column, result);
+  // the column follows the speaker of what is being said: a result, a mid-activity line or the slide's line
+  const said = result?.line ?? (progressOn && pl ? pl : null);
+  const saidText = said?.text ?? (seg ? seg.words.join(' ') : '');
+  const chosen = figureOverride ? figure(figureOverride) : columnCharacter(slide, pose.column, result);
+  const baseColumn = figureOverride ? chosen : speakerColumn(slide, chosen, said?.speaker ?? seg?.speaker, saidText, result?.tone === 'ok' && Boolean(said));
+  const firstColumn = useRef(baseColumn.asset);
   // Sawi's long line in the column (CLAUDE.md §8): when the bubble body would come within 30 px of
   // his full-body head, he talks from his round plate portrait while that line's bubble is shown.
   const sawiPlate =
@@ -633,6 +638,7 @@ function SlideView({
           visible={ready && (n.phase >= 1 || instant)}
           talking={columnTalking}
           style={columnPlacement(column)}
+          swapped={column.asset !== firstColumn.current}
           face={result?.tone === 'ok' ? result.face : undefined}
         />
       )}

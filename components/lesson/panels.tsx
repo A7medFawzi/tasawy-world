@@ -1389,7 +1389,7 @@ export function OffscreenPanel({
       ? Math.floor((read.word / Math.max(1, read.length)) * count(title))
       : 'read';
   return (
-    <div className={styles.offscreen} data-dense={steps.length >= 6 || undefined}>
+    <div className={styles.offscreen}>
       <h2 className={styles.panelTitle} data-offscreen="" data-missing={title ? undefined : 'TODO(content)'}>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FE7101" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 11l8-7 8 7" />

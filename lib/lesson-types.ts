@@ -460,6 +460,8 @@ export interface Slide {
   lines: Line[];
   cast?: CharacterImage[];
   column?: CharacterImage;
+  /** The column character stays while another one speaks: the slide is about them (1.1 «هل ساوي كمبيوتر؟»). */
+  keepColumn?: boolean;
   /**
    * Expression per moment: key "line" or "line.sentence" (0-based) → character key ("sawi", …,
    * or "column") → the pose from that point on (CLAUDE.md §8).

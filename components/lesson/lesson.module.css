@@ -608,10 +608,10 @@
 .netLabel { font: 800 15px var(--font-ar); fill: var(--tasawi-deep); }
 
 /* ---------- off-screen ---------- */
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; font: 700 21px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font: 700 24px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 .steps li { display: flex; align-items: center; gap: 14px; }
-.stepNumber { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--tasawi-gold); color: var(--tasawi-deep); display: grid; place-items: center; font: 800 21px var(--font-ar); }
-.parentNote { margin: 0; margin-block-start: auto; background: var(--tasawi-soft-orange); border-radius: 20px; padding: 14px 18px; font: 500 17px/1.8 var(--font-ar); color: var(--tasawi-deep); }
+.stepNumber { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--tasawi-gold); color: var(--tasawi-deep); display: grid; place-items: center; font: 800 20px var(--font-ar); }
+.parentNote { margin: 0; margin-block-start: auto; background: var(--tasawi-soft-orange); border-radius: 20px; padding: 12px 18px; font: 500 17px/1.65 var(--font-ar); color: var(--tasawi-deep); }
 .parentNote b { font-weight: 800; }
 /* A further parent note (2.2 «لغة الكتابة», also in 2.1): a button that looks tappable; opened, a card
    floats above the main note, over the steps, and any tap anywhere closes it (founder, Dec 2026). */
@@ -632,8 +632,9 @@
 .moreNoteOutro { color: var(--tasawi-muted); font-size: 15px; }
 .noteKeys kbd { display: inline-block; padding: 0 7px; border-radius: 6px; border: 2px solid var(--tasawi-border); border-block-end-width: 3px; background: var(--tasawi-white); font: 700 14px/1.5 var(--font-latin); color: var(--tasawi-deep); }
 @media (prefers-reduced-motion: reduce) { .moreNoteCard { animation: none; } }
-/* Boards L11-09…L35-08: 34 px title with a 40 px house. */
-.panelTitle[data-offscreen] { gap: 12px; font-size: 34px; }
+/* Board T7-OffScreen: the panel is 480 px (bottom at y 590) and everything stays inside it. */
+.panel:has(> .offscreen) { box-sizing: border-box; block-size: 480px; padding: 20px 36px 22px; border-radius: 34px; }
+.panelTitle[data-offscreen] { gap: 12px; font-size: 32px; line-height: 1.4; }
 
 /* ---------- reflection ---------- */
 .reflectionSlot { position: absolute; top: 110px; left: 40px; width: 470px; transition: opacity 0.4s ease, transform 0.4s ease; }
@@ -1145,7 +1146,7 @@
 }
 
 /* ---------- off-screen activity (boards L11-09 … L35-08) ---------- */
-.offscreen { display: flex; flex-direction: column; gap: 18px; height: 100%; }
+.offscreen { display: flex; flex-direction: column; gap: 14px; height: 100%; }
 
 /* ---------- question about a message or a link (L34-04, L34-05) ---------- */
 .quizHead { display: flex; gap: 16px; align-items: flex-start; }
@@ -1839,13 +1840,6 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .hookTeaser small { display: block; font: 700 18px var(--font-ar); color: #706781; }
 .hookTeaser b { display: block; font: 800 26px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 
-/* off-screen slides with six steps or more and a parent note (1.2 s13): everything stays inside the panel */
-.offscreen[data-dense] { gap: 8px; }
-.offscreen[data-dense] .panelTitle { font-size: 28px; }
-.offscreen[data-dense] .steps { gap: 4px; font-size: 18px; line-height: 1.5; }
-.offscreen[data-dense] .stepNumber { width: 32px; height: 32px; font-size: 17px; }
-.offscreen[data-dense] .parentNote { padding: 8px 14px; font-size: 14.5px; line-height: 1.6; border-radius: 16px; }
-
 /* three bins (1.1 s7): inputs yellow, processing sky, outputs mint */
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(1) { border-color: #D4A017; background: #FFFBEA; }
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(2) { border-color: #5BB6E8; background: #EAF6FD; }
@@ -1866,3 +1860,8 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .worked[data-big] .workedItems img { block-size: 72px; max-inline-size: 84px; }
 .panel:has(.worked[data-big]) { padding-block: 22px; }
 .worked[data-big] { gap: 10px; } /* as the board renders in 480 px */
+
+/* the column changes character with the speaker */
+.figure[data-swapped][data-visible='true'], .plate[data-swapped][data-visible='true'] { animation: swapIn 0.3s ease both; }
+@keyframes swapIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .figure[data-swapped], .plate[data-swapped] { animation: none !important; } }

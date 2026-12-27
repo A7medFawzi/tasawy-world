@@ -39,6 +39,42 @@ export function figure(asset: string): CharacterImage {
   };
 }
 
+/* ---------- the column follows whoever is speaking (founder, 27 Dec 2026) ---------- */
+
+type Moment = 'celebrate' | 'greet' | 'ask' | 'explain';
+const POSES: Record<string, Record<Moment, string>> = {
+  sawi: { celebrate: 'sawi_celebrate', greet: 'sawi_wave', ask: 'sawi_curious', explain: 'sawi_point' },
+  salma: { celebrate: 'salma_celebrate', greet: 'salma_welcome', ask: 'salma_thinking', explain: 'salma_idea' },
+  adam: { celebrate: 'adam_celebrate', greet: 'adam_wave', ask: 'adam_ask', explain: 'adam_point' },
+  noor: { celebrate: 'noor_celebrate', greet: 'noor_welcome', ask: 'noor_neutral', explain: 'noor_explain' },
+  keeper: { celebrate: 'keeper_happy', greet: 'keeper_welcome', ask: 'keeper_idle', explain: 'keeper_point' },
+};
+function momentOf(text: string, celebrating: boolean): Moment {
+  const bare = text.replace(/[\u064B-\u0652]/g, '');
+  if (celebrating) return 'celebrate';
+  if (/إلى اللقاء|مرحبا|أهلا|صباح الخير|مساء الخير/.test(bare)) return 'greet';
+  return /؟[»‖\s]*$/.test(bare) ? 'ask' : 'explain';
+}
+const whoIs = (asset: string) => asset.split('_')[0]!;
+
+/**
+ * The column character for a line: the pose already chosen if it is the speaker's, else the slide's own column
+ * character if that is the speaker, else a pose of the speaker's for the moment. A speaker is never stood in for
+ * by someone else. Lines said together or by the narrator keep the chosen pose, as does a slide marked
+ * `keepColumn` (the slide is about that character, another one only comments).
+ */
+export function speakerColumn(slide: Slide, chosen: CharacterImage, speaker: string | undefined, text: string, celebrating = false): CharacterImage {
+  const poses = speaker ? POSES[speaker] : undefined;
+  if (!poses || slide.keepColumn || whoIs(chosen.asset) === speaker) return chosen;
+  // Noor (380 px) under a long question leaves no room for the bubble (3.4 s6): the picture stays
+  // until the lesson is rebuilt and the line split into two bubbles.
+  if (speaker === 'noor' && slide.template === 'question' && text.length > 40) return chosen;
+  const moment = momentOf(text, celebrating || slide.template === 'celebrate');
+  // the slide's own picture of the speaker, unless it celebrates and there is nothing to celebrate yet (3.4)
+  if (slide.column && whoIs(slide.column.asset) === speaker && (moment === 'celebrate' || !slide.column.asset.endsWith('_celebrate'))) return slide.column;
+  return figure(poses[moment]);
+}
+
 /** Box of a full-body figure in stage px. */
 export function figureBox(c: CharacterImage): { left: number; right: number; top: number; bottom: number } {
   const w = c.height * c.aspect;
@@ -61,6 +97,9 @@ export function slideImages(slide: Slide): string[] {
   const add = (c?: CharacterImage) => c && out.add(characterSrc(c.asset));
   slide.cast?.forEach(add);
   add(slide.column);
+  // a question opens on Sawi (LessonPlayer columnCharacter), then the column follows the speaker
+  const base = slide.activity && slide.template === 'question' ? figure('sawi_curious') : slide.column;
+  if (base) for (const l of slide.lines) add(speakerColumn(slide, base, l.speaker, l.text));
   for (const change of Object.values(slide.moods ?? {})) Object.values(change).forEach(add);
   // 4.5 routine: Sawi shows full-body in the column after a run (cold: coat, sunny: no coat)
   if (slide.routine) ['sawi_coat', 'sawi_light'].forEach((a) => out.add(characterSrc(a)));
