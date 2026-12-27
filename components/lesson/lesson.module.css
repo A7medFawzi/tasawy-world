@@ -1344,8 +1344,6 @@
 .figure[data-visible='true'] .faceHost { animation: idle 3s ease-in-out infinite; transform-origin: 50% 100%; }
 .figure[data-talking] .faceHost { animation: talk 0.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .figure[data-visible] .faceHost img { animation: none; }
-.faceScreen { position: absolute; display: grid; place-items: center; background: #181034; animation: facePop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
-.faceScreen .lampGrid { background: transparent; }
 @keyframes facePop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 
 /* s6: light each row of the code; the faces to choose from appear after (L13-06) */
@@ -1412,7 +1410,7 @@
   .tapCue, .cardFrom[data-cue] input, .rowButton[data-cue], .lampCard[data-cue], .newFolderButton[data-cue], .confirmName[data-cue], .suggestChip[data-cue] { animation: none !important; }
   /* no gliding: the faint file waits half way to the folder */
   .dragHint { animation: none !important; opacity: 0.85; transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2)); }
-  .faceHost, .faceScreen { animation: none !important; }
+  .faceHost { animation: none !important; }
   .lampRow, .rowButton, .numberGrid[data-rows] span, .lampCard { transition: none; }
 }
 /* s6 (L13-06): row buttons, code grid and the three faces fit the panel: 16 px gaps, no letter badge */
@@ -1877,6 +1875,22 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(1) { border-color: #D4A017; background: #FFFBEA; }
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(2) { border-color: #5BB6E8; background: #EAF6FD; }
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(3) { border-color: #3FAE79; background: #F2FBF6; }
+
+/* 1.3 s8 (board T2-Detective-L13): a magnifier circle with small squares, beside the screen */
+.stepLens { inline-size: 232px; block-size: 232px; flex: none; box-sizing: border-box; border-radius: 50%; background: #fff; border: 8px solid #FE7101; box-shadow: 0 6px 0 #FFD8B8; display: grid; place-items: center; opacity: 0.55; transition: opacity 0.5s ease; }
+.stepLens[data-lit] { opacity: 1; }
+.stepLens > span { display: grid; grid-template-columns: repeat(8, 20px); grid-auto-rows: 20px; gap: 3px; direction: ltr; }
+.stepLens > span span { border-radius: 4px; background: #EDE6F9; }
+.stepLens > span span[data-on] { background: #6D2EC1; }
+.crossedOut[data-lit] img { opacity: 1; }
+.detectiveBody:has(.stepLens) { gap: 26px; }
+.detectiveBody:has(.stepLens) .stepPicture { inline-size: 200px; block-size: 200px; }
+.detectiveBody:has(.stepLens) .stepPicture img { block-size: 120px; max-inline-size: 150px; }
+@media (prefers-reduced-motion: reduce) { .stepLens { transition: none; } }
+/* 1.3 s7: the child's drawing, where Sawi stood */
+.drawingCard { position: absolute; z-index: 2; }
+/* «مهمتك يا مستكشف» above the badge or the certificate */
+.missionTitle { display: block; font: 800 26px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); text-align: center; }
 
 /* detective question of 1.1 (board T2-Detective-L11): input, processing, output */
 .detectiveBody[data-steps] { gap: 22px; }

@@ -28,12 +28,12 @@ async function openAt(page: Page, slideId: string, kind: 'activity' | 'scene' = 
 }
 
 const next = (page: Page) => page.getByRole('button', { name: 'التالي', exact: true });
-const SMILE = [
-  [0, 1, 0, 1, 0],
-  [1, 0, 1, 0, 1],
-  [0, 0, 0, 0, 0],
-  [1, 0, 0, 0, 1],
+const HOUSE = [
+  [0, 0, 1, 0, 0],
   [0, 1, 1, 1, 0],
+  [1, 1, 1, 1, 1],
+  [1, 1, 0, 1, 1],
+  [1, 1, 0, 1, 1],
 ];
 
 test('s1: «قطّة» is written on Salma\'s whiteboard: it enters with her and sits inside the board', async ({ page }) => {
@@ -74,16 +74,16 @@ test('s3: the light switch turns the lamp on and off; Next enables after the fir
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
-test('s7: drawing the smile puts it on Sawi\'s own face, then his line plays', async ({ page }) => {
+test('s7: drawing the house puts it in the character column, then Sawi says his line', async ({ page }) => {
   await openAt(page, 's7');
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
-  await expect(page.getByTestId('face-screen')).toHaveCount(0);
-  for (let i = 0; i < 25; i++) if (SMILE[Math.floor(i / 5)]![i % 5]) await cells.nth(i).click();
-  const face = page.getByTestId('figure').getByTestId('face-screen');
-  await expect(face).toBeVisible();
-  // the lamps on his face are the child's smile
-  const lit = await face.locator('span[data-on]').evaluateAll((els) => els.map((e) => [...e.parentElement!.children].indexOf(e)));
-  expect(lit).toEqual(SMILE.flat().flatMap((v, i) => (v ? [i] : [])));
-  await expect(page.getByRole('status')).toContainText('شكرًا! هذه ابتسامتي بلغتي.');
+  await expect(page.getByTestId('drawing')).toHaveCount(0);
+  for (let i = 0; i < 25; i++) if (HOUSE[Math.floor(i / 5)]![i % 5]) await cells.nth(i).click();
+  const drawing = page.getByTestId('drawing');
+  await expect(drawing).toBeVisible();
+  // the lamps in the column are the child's house
+  const lit = await drawing.locator('span[data-on]').evaluateAll((els) => els.map((e) => [...e.parentElement!.children].indexOf(e)));
+  expect(lit).toEqual(HOUSE.flat().flatMap((v, i) => (v ? [i] : [])));
+  await expect(page.getByRole('status')).toContainText('شكرًا! هذا بيتي بلغتي.');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });

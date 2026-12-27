@@ -9,6 +9,7 @@ import { scaled } from '@/engine/timing';
 import { CheckIcon, PaintIcon, TapCue, type PaintTool } from './parts';
 import type { ActivityProgress, ActivityResult } from './activities';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 interface ActivityProps {
   shown: number;
@@ -202,7 +203,7 @@ export function ClickActivity({ click, open, solved, onResult, onComplete }: Act
   return (
     <div className={styles.clickGame}>
       <div className={styles.clickHead}>
-        {click.prompt && <h2 className={styles.panelTitle}>{click.prompt}</h2>}
+        {click.prompt && <h2 className={styles.panelTitle}>{ltr(click.prompt)}</h2>}
         <span className={styles.clickDots} role="progressbar" aria-valuemin={0} aria-valuemax={click.count} aria-valuenow={popped} aria-label="الفقاعات">
           {Array.from({ length: click.count }, (_, i) => (
             <span key={i} data-on={i < popped} />
@@ -404,7 +405,7 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
       {typing.switchFirst ? (
         // Board L22-05: beside the task, a chip that turns green once the keyboard is in English
         <div className={styles.typingHead}>
-          {typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>}
+          {typing.prompt && <h2 className={styles.panelTitle}>{ltr(typing.prompt)}</h2>}
           <span className={styles.langChip} data-on={switched || undefined} dir="ltr" aria-hidden="true">
             ع
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -414,7 +415,7 @@ export function TypingActivity({ typing, open, solved, onResult, onComplete }: A
           </span>
         </div>
       ) : (
-        typing.prompt && <h2 className={styles.panelTitle}>{typing.prompt}</h2>
+        typing.prompt && <h2 className={styles.panelTitle}>{ltr(typing.prompt)}</h2>
       )}
       {typing.showTarget ? (
         // A whole sentence (board L22-04): the sentence to copy, then the field it is typed into;
@@ -595,7 +596,7 @@ function OrganizeFiles({ files, open, solved, onResult, onComplete }: FilesProps
   });
   return (
     <div className={styles.filesTask}>
-      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      {files.prompt && <h2 className={styles.panelTitle}>{ltr(files.prompt)}</h2>}
       <div className={styles.folders}>
         {(files.folders ?? []).map((folder, i) => (
           // board L23-04: each folder has its colour; a placed file sits inside it as a small green tile
@@ -744,7 +745,7 @@ function NewFolder({ files, open, solved, onResult, onComplete }: FilesProps) {
   }, [cue]);
   return (
     <div className={styles.filesTask} data-compact="" data-naming={naming || undefined}>
-      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      {files.prompt && <h2 className={styles.panelTitle}>{ltr(files.prompt)}</h2>}
       {/* board L23-05: the toolbar holds the new-folder button and the suggested name */}
       <div className={styles.filesBar}>
         <button type="button" className={styles.newFolderButton} data-cue={cue === 'new' || undefined} aria-disabled={!open || made || undefined} onClick={() => open && !made && (playTap(), setMade(true))}>
@@ -825,7 +826,7 @@ function RestoreFile({ files, open, solved, onResult, onComplete }: FilesProps) 
   const step = restored ? 3 : picked ? 2 : binOpen ? 1 : 0;
   return (
     <div className={styles.filesTask}>
-      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      {files.prompt && <h2 className={styles.panelTitle}>{ltr(files.prompt)}</h2>}
       {/* Board L23-06: the bin is a window across the panel; its title bar opens it */}
       <div className={styles.binWindow} data-open={binOpen || undefined}>
         <button type="button" className={styles.binBar} aria-expanded={binOpen} aria-disabled={!open || undefined} onClick={() => open && !binOpen && (playTap(), setBinOpen(true))}>
@@ -941,7 +942,7 @@ function SaveFile({ files, open, solved, onResult, onComplete }: FilesProps) {
   const [editing, setEditing] = useState(false);
   return (
     <div className={styles.filesTask}>
-      {files.prompt && <h2 className={styles.panelTitle}>{files.prompt}</h2>}
+      {files.prompt && <h2 className={styles.panelTitle}>{ltr(files.prompt)}</h2>}
       <DesktopWindow title={files.windowTitle ?? ''}>
         <div className={styles.saveForm}>
           {editing ? (
@@ -1262,7 +1263,7 @@ export function CanvasActivity({ canvas, open, solved, onResult, onComplete, onP
 
   return (
     <div className={styles.canvasTask} data-task={canvas.task}>
-      {canvas.prompt && <h2 className={styles.panelTitle}>{canvas.prompt}</h2>}
+      {canvas.prompt && <h2 className={styles.panelTitle}>{ltr(canvas.prompt)}</h2>}
       <div className={styles.canvasRow}>
         {/* Board L24-04: tools and canvas on one tinted tray at the start, the task list at the end. */}
         <div className={styles.canvasTray} data-task={canvas.task}>
@@ -1393,7 +1394,7 @@ export function BuilderActivity({ builder, shown, open, onResult, onComplete }: 
   return (
     <div className={styles.builder}>
       <div className={styles.builderMain}>
-        {builder.prompt && <h2 className={styles.panelTitle}>{builder.prompt}</h2>}
+        {builder.prompt && <h2 className={styles.panelTitle}>{ltr(builder.prompt)}</h2>}
         <p className={styles.builderStrip} aria-live="polite">
           {words.map((w, r) =>
             w === null ? (

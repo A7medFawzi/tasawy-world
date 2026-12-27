@@ -79,7 +79,8 @@ export interface Panel {
   button?: string;
   answer?: Line;
   /** detective (T2-Detective-L11): faded pictures that light up one by one while the answer is read. */
-  steps?: { image: string; alt: string }[];
+  /** A step is a prop picture, or (L13) a magnifier over a small grid of squares. */
+  steps?: { image?: string; lens?: number[][]; alt: string }[];
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -336,7 +337,7 @@ export interface Bits {
   /** The zoom on Sawi's eye beside the lamp (board L13-03): his eye is an arc of small lamps. */
   zoom?: { alt: string; eye: number[][] };
   /** On success, Sawi's own face screen shows the grid the child drew (1.3 s5). */
-  faceOnSuccess?: boolean;
+  drawingOnSuccess?: boolean;
   /** How to play, under the title (board L13-05; founder approved): «0» and «1» are drawn as digits. */
   hint?: (string | null)[];
   size: number;
@@ -518,6 +519,7 @@ export interface Slide {
   };
   progressLine?: ProgressLine;
   closing?: {
+    title?: string;
     summary: string | null;
     /** T4: the star celebration; T4c (the unit's last lesson): with the unit badge. */
     celebrate?: { title: string; chip: string; badge?: { name: string; image: ImageRef; stars: number; line: string[] } };
@@ -525,12 +527,14 @@ export interface Slide {
     next?: { title: string; why: string; label: string; teaser: string };
   };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
-  levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
+  levelClosing?: { level: number; title?: string; locked?: { title: string; line: string; noor: Line } };
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
   lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
+    /** «مهمتك يا مستكشف», the closing slide's title in the scripts. */
+    title?: string;
     summary: string | null;
     layout: 'wide' | 'tall';
     /** Where the child's saved card hangs in the scene (stage px), as on board L24-10. */

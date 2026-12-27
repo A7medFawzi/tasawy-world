@@ -221,3 +221,8 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 - The old 1.3 tests (faces quiz, row lights, reflection) went with those slides; the code for them is still there, unused.
 - **Next:** 1.4 (and 1.5 with it: the Unit 1 badge moves there; 1.5 needs a place on the map). In 3.4: split the s6 question into two bubbles and remove Noor's exception in `lib/characters.ts`.
 
+
+## Founder updates from main, 27 Dec 2026
+- 1.3: slide 7 draws a house (shown in the character column); slide 8 is board T2-Detective-L13; symbols in Arabic text are isolated with `<bdi dir="ltr">` (`components/lesson/ltr.tsx`).
+- Closing slides: title «مهمتك يا مستكشف» and Sawi's mission line. In the lessons not rebuilt yet they are added by `applyMissions` in the importer (old 3.3, 3.4, 3.5 take the lines of 3.4, 3.5, 3.6).
+- Detective pictures: 1.1 and 1.3 done; 1.2 lights `prop_mic`. TODO(art): the picture «الميكروفون على الجهاز» with its sound coming out (1.2 s8). The other lessons get theirs when rebuilt; all their props exist.

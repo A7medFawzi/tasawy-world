@@ -11,6 +11,7 @@ import { CheckIcon, LampGrid, RetryIcon, TapCue } from './parts';
 export { LampGrid };
 import { usePropStyle } from './prop-sizes';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 /** What an activity reports to the slide: feedback to read in the character column. */
 export interface ActivityResult {
@@ -26,7 +27,7 @@ export interface ActivityResult {
   /** Said right after this result's line has been read (4.5: «الآن غيّر الطقس…»). */
   then?: ActivityResult;
   /** 1.3 s5: the grid the child drew, shown on Sawi's face screen before his line. */
-  face?: number[][];
+  drawing?: number[][];
 }
 
 export interface ActivityProgress {
@@ -130,21 +131,21 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
             </span>
             <span className={styles.chatBubble}>{quiz.card.message}</span>
           </div>
-          <h2 className={styles.panelTitle}>{quiz.card.question}</h2>
+          <h2 className={styles.panelTitle}>{ltr(quiz.card.question)}</h2>
         </div>
       ) : quiz.card ? (
         <div className={styles.quizHead}>
           <PromptCard card={quiz.card} />
-          {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
+          {quiz.prompt && <h2 className={styles.panelTitle}>{ltr(quiz.prompt)}</h2>}
         </div>
       ) : quiz.promptImage ? (
         // Boards L12-07, L12-08: the thing the question is about, beside the prompt
         <div className={styles.quizHead}>
           <img src={quiz.promptImage.src} alt="" draggable={false} style={{ height: quiz.promptImage.height }} />
-          {quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>}
+          {quiz.prompt && <h2 className={styles.panelTitle}>{ltr(quiz.prompt)}</h2>}
         </div>
       ) : (
-        quiz.prompt && <h2 className={styles.panelTitle}>{quiz.prompt}</h2>
+        quiz.prompt && <h2 className={styles.panelTitle}>{ltr(quiz.prompt)}</h2>
       )}
       {quiz.hint && (quiz.hint.text || quiz.hint.swatches?.length) && (
         <p className={styles.quizHint}>
@@ -199,7 +200,7 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
                   <PixelGrid grid={o.grid} size={16} />
                 ))}
               {o.image && <img className={styles.optionImage} src={o.image} alt="" draggable={false} />}
-              {o.icon ? <OptionIconView icon={o.icon} /> : <span>{o.text}</span>}
+              {o.icon ? <OptionIconView icon={o.icon} /> : <span>{ltr(o.text)}</span>}
             </button>
           );
         })}
@@ -390,10 +391,10 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
             </svg>
             {sort.solo.badge}
           </span>
-          {sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>}
+          {sort.prompt && <h2 className={styles.panelTitle}>{ltr(sort.prompt)}</h2>}
         </div>
       ) : (
-        sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>
+        sort.prompt && <h2 className={styles.panelTitle}>{ltr(sort.prompt)}</h2>
       )}
       <div className={styles.buckets}>
         {sort.buckets.map((b, i) => (
@@ -435,7 +436,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                         {b.keycap}
                       </bdi>
                     )}
-                    <b>{b.title}</b>
+                    <b>{ltr(b.title)}</b>
                   </span>
                 </span>
                 <svg className={styles.pairArrow} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B9AFCB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -453,7 +454,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                             <path d="M5 12.5l4.5 4.5L19 7.5" />
                           </svg>
                         </span>
-                        {c.text}
+                        {ltr(c.text)}
                       </span>
                     ))}
                 </span>
@@ -462,7 +463,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
               <>
                 <span className={styles.bucketHead}>
                   <BucketIcon icon={b.icon} />
-                  <span className={styles.bucketTitle}>{b.title}</span>
+                  <span className={styles.bucketTitle}>{ltr(b.title)}</span>
                 </span>
                 <span className={styles.bucketCards}>
                   {sort.cards
@@ -476,7 +477,7 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M5 12.5l4.5 4.5L19 7.5" />
                           </svg>
-                          {c.text}
+                          {ltr(c.text)}
                         </span>
                       ),
                     )}
@@ -550,7 +551,7 @@ function PromptCard({ card }: { card: Exclude<NonNullable<Quiz['card']>, { intro
   if (card.kind === 'link')
     return (
       <div className={styles.promptCard} data-kind="link" aria-hidden="true">
-        <span className={styles.promptLinkText}>{card.text}</span>
+        <span className={styles.promptLinkText}>{ltr(card.text)}</span>
         <span className={styles.promptLinkButton}>{card.button}</span>
       </div>
     );
@@ -747,7 +748,7 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
     <div className={styles.order} data-run={order.run || undefined} data-compact={(!order.run && order.steps.length >= 5) || undefined}>
       {order.run ? (
         <div className={styles.orderHead}>
-          {order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>}
+          {order.prompt && <h2 className={styles.panelTitle}>{ltr(order.prompt)}</h2>}
           <button type="button" className={styles.runButton} aria-disabled={!open || done || !full || running !== null || undefined} onClick={run}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M7 4.5v15l12-7.5z" />
@@ -756,7 +757,7 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
           </button>
         </div>
       ) : (
-        order.prompt && <h2 className={styles.panelTitle}>{order.prompt}</h2>
+        order.prompt && <h2 className={styles.panelTitle}>{ltr(order.prompt)}</h2>
       )}
       <ol className={styles.slots}>
         {slots.map((id, i) => (
@@ -845,7 +846,7 @@ function RowBulbs({ bits, shown, open, solved, onResult, onComplete }: ActivityP
   }
   return (
     <div className={styles.lamp}>
-      {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+      {bits.prompt && <h2 className={styles.panelTitle}>{ltr(bits.prompt)}</h2>}
       <div className={styles.lampRow} data-shown={shown > 0} dir="ltr">
         {on.map((v, i) => (
           <button
@@ -889,7 +890,7 @@ function LampActivity({ bits, shown, open, solved, onResult, onComplete }: Activ
   const label = on ? bits.onLabel : bits.offLabel;
   return (
     <div className={styles.lamp}>
-      {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+      {bits.prompt && <h2 className={styles.panelTitle}>{ltr(bits.prompt)}</h2>}
       <div className={styles.lampRow} data-shown={shown > 0}>
         {bits.switchLabel ? (
           <>
@@ -956,9 +957,9 @@ function GridBits({ bits, open, solved, onResult, onComplete, hintsUsed = 0 }: A
     if (next.every((v, k) => v === target[k])) {
       playChime();
       setSuccess(true);
-      // 1.3 s5: Sawi's own face shows the smile the child drew, then he says his line.
-      const face = bits.faceOnSuccess ? Array.from({ length: n }, (_, r) => next.slice(r * n, r * n + n)) : undefined;
-      onResult({ tone: 'ok', title: OK_TITLE, line: bits.success, ...(face ? { face } : {}) });
+      // 1.3 s7: the drawing also shows in the character column.
+      const drawing = bits.drawingOnSuccess ? Array.from({ length: n }, (_, r) => next.slice(r * n, r * n + n)) : undefined;
+      onResult({ tone: 'ok', title: OK_TITLE, line: bits.success, ...(drawing ? { drawing } : {}) });
       onComplete();
       return;
     }
@@ -983,7 +984,7 @@ function GridBits({ bits, open, solved, onResult, onComplete, hintsUsed = 0 }: A
             {bits.solo.badge}
           </span>
         )}
-        {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+        {bits.prompt && <h2 className={styles.panelTitle}>{ltr(bits.prompt)}</h2>}
         {bits.targetAlt && bits.solution && (
           // 1.3 s12: the picture to copy, beside the grid
           <span className={styles.bitsTarget} role="img" aria-label={`${bits.targetAlt}: ${bits.solution.map((r) => r.join(' ')).join('، ')}`}>

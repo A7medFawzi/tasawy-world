@@ -325,7 +325,7 @@ test('closing slide: the end buttons wait until the line is said and the «أح�
   await openAt(page, 'L1-U2-2.1', 's10', 0.3);
   const map = page.getByRole('button', { name: 'العودة إلى الخريطة' });
   const nextLesson = page.getByRole('button', { name: 'الدرس التالي' });
-  const card = page.getByRole('heading', { name: 'أحسنت يا مستكشف!' });
+  const card = page.getByRole('heading', { name: 'مهمتك يا مستكشف' });
   await expect(map).toHaveAttribute('aria-disabled', 'true');
   await expect(nextLesson).toHaveAttribute('aria-disabled', 'true');
   // a tap before then goes nowhere

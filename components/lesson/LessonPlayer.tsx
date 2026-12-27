@@ -15,7 +15,7 @@ import { toArabicDigits } from '@/lib/arabic';
 import { getActiveChild } from '@/lib/child-session';
 import { columnPlacement, figure, speakerColumn, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
-import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
+import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar, LampGrid } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { GridActivity } from './grid';
 import { DebugActivity } from './debug';
@@ -335,12 +335,12 @@ function SlideView({
   const [figureOverride, setFigureOverride] = useState<string | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
-  // 1.3 s5: Sawi first shows the child's smile on his face, then says his line.
+  // 1.3 s7: the child's drawing is shown first, then Sawi says his line.
   const fb = useReadAlong(
     result?.line?.text ?? null,
     resultKey,
     result?.line ? audioUrl(lesson.id, result.line.audio) : null,
-    result?.face && !instant ? TIMING.faceBeforeLine : 0,
+    result?.drawing && !instant ? TIMING.faceBeforeLine : 0,
   );
   // A result can chain a second one that is said once the first line has been read.
   useEffect(() => {
@@ -599,11 +599,11 @@ function SlideView({
     panel = <BadgeCard celebrate={slide.closing.celebrate} printButton={<PrintBadgeButton unit={unit} text={null} className={styles.badgePrint} />} />;
   else if (slide.closing?.celebrate) panel = <CelebrateCard celebrate={slide.closing.celebrate} />;
   else if (slide.closing?.next) panel = <NextCard next={slide.closing.next} />;
-  else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
-  else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
+  else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} title={slide.closing.title} />;
+  else if (slide.levelClosing) panel = <CertificatePreview unit={unit} title={slide.levelClosing.title} />;
   else if (slide.unitClosing)
     panel = (
-      <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} layout={slide.unitClosing.layout} />
+      <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} title={slide.unitClosing.title} layout={slide.unitClosing.layout} />
     );
   const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
@@ -634,7 +634,13 @@ function SlideView({
       {together?.map((c) => (
         <CharacterFigure key={c.asset} image={c} visible={ready} talking={columnTalking} style={{ right: c.right, bottom: c.bottom }} />
       ))}
-      {COLUMN_TEMPLATES.has(slide.template) && !together && (
+      {result?.drawing && (
+        // 1.3 s7 «البيت الذي رسمه الطفل يظهر في عمود الشخصية»
+        <div className={styles.drawingCard} style={columnPlacement(column)} data-testid="drawing" aria-hidden="true">
+          <LampGrid grid={result.drawing} dot={36} gap={10} pad={18} radius={26} glow={10} />
+        </div>
+      )}
+      {COLUMN_TEMPLATES.has(slide.template) && !together && !result?.drawing && (
         <CharacterFigure
           key={column.asset}
           image={column}
@@ -642,7 +648,6 @@ function SlideView({
           talking={columnTalking}
           style={columnPlacement(column)}
           swapped={column.asset !== firstColumn.current}
-          face={result?.tone === 'ok' ? result.face : undefined}
         />
       )}
       {result && ownSuccess(slide, result) ? (

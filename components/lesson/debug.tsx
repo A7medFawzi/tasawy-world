@@ -7,6 +7,7 @@ import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
 import { ArrowIcon, GridBoard, Tip, walk } from './grid';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 const OK_TITLE = 'إجابة صحيحة!';
 const RETRY_TITLE = 'جرّب مرة أخرى';
@@ -84,7 +85,7 @@ function DebugSteps({ debug, shown, open, solved, onResult, onComplete }: Props)
   return (
     <div className={styles.debug}>
       <div className={styles.orderHead}>
-        {debug.title && <h2 className={styles.panelTitle}>{debug.title}</h2>}
+        {debug.title && <h2 className={styles.panelTitle}>{ltr(debug.title)}</h2>}
         <button type="button" className={styles.runButton} aria-disabled={!open || found || fixed || undefined} onClick={stepOnce}>
           <PlayIcon />
           شغّل خطوة

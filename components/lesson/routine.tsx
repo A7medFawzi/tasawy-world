@@ -7,6 +7,7 @@ import { TIMING, scaled } from '@/engine/timing';
 import type { ActivityResult } from './activities';
 import { Tip } from './grid';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 const OK_TITLE = 'إجابة صحيحة!';
 const RETRY_TITLE = 'جرّب مرة أخرى';
@@ -333,7 +334,7 @@ export function RoutineActivity({ routine, open, solved, onResult, onComplete, o
   return (
     <div className={styles.routine}>
       <div className={styles.routineHead}>
-        {routine.prompt && <h2 className={styles.panelTitle}>{routine.prompt}</h2>}
+        {routine.prompt && <h2 className={styles.panelTitle}>{ltr(routine.prompt)}</h2>}
         {round >= 1 && (
           <div className={styles.weather} role="group" aria-label="الطقس">
             <button type="button" aria-pressed={weather === 'cold'} aria-disabled={busy || undefined} onClick={() => pickWeather('cold')}>

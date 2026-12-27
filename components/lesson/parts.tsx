@@ -7,6 +7,7 @@ import { characterSrc, isImageLoaded, loadImage } from '@/lib/characters';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { SPEAKER_NAMES } from '@/engine/speech';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 /* ---------- Top bar: exit, lesson pill, progress dots (y 22–78) ---------- */
 
@@ -142,7 +143,7 @@ export function ReadAlong({ words, current, className }: { words: string[]; curr
     <span className={className}>
       {words.map((w, k) => (
         <span key={k} className={styles.word} data-state={k === current ? 'now' : k < current ? 'read' : current < 0 ? 'read' : 'next'}>
-          {w}
+          {ltr(w)}
           {k < words.length - 1 ? ' ' : ''}
         </span>
       ))}
@@ -242,29 +243,17 @@ export function LampGrid({ grid, dot, gap, pad, radius, glow }: { grid: number[]
   );
 }
 
-/**
- * Where Sawi's face screen sits in a pose's picture (image px, measured on the art files), so a
- * lamp grid can be drawn on it (1.3 s5: his face shows the smile the child drew).
- */
-const FACE_SCREENS: Record<string, { w: number; h: number; box: [number, number, number, number] }> = {
-  sawi_celebrate: { w: 373, h: 495, box: [128, 78, 144, 90] },
-  sawi_point: { w: 362, h: 496, box: [124, 100, 144, 90] },
-};
-
 export function CharacterFigure({
   image,
   talking,
   visible,
   style,
-  face,
   swapped,
 }: {
   image: CharacterImage;
   talking: boolean;
   visible: boolean;
   style: CSSProperties;
-  /** A 5×5 grid shown on Sawi's face screen. */
-  face?: number[][];
   /** The speaker changed: the new picture fades in. */
   swapped?: boolean;
 }) {
@@ -280,9 +269,7 @@ export function CharacterFigure({
     };
   }, [src]);
   const shown = visible && ready;
-  const screen = face && !image.plate ? FACE_SCREENS[image.asset] : undefined;
   const writing = image.plate ? undefined : image.writing;
-  const k = screen ? image.height / screen.h : 1;
   if (image.plate) {
     return (
       <div className={styles.plate} data-visible={shown} data-swapped={swapped || undefined} data-talking={talking || undefined} data-testid="figure" style={style}>
@@ -293,25 +280,10 @@ export function CharacterFigure({
   return (
     <div className={styles.figure} data-visible={shown} data-swapped={swapped || undefined} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
-      {screen || writing ? (
+      {writing ? (
         // drawn on the picture, so it enters and moves with the body (idle and talking motion are on this wrapper)
         <span className={styles.faceHost}>
           <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
-          {screen && (
-            <span
-              className={styles.faceScreen}
-              data-testid="face-screen"
-              style={{
-                left: `${(screen.box[0] / screen.w) * 100}%`,
-                top: `${(screen.box[1] / screen.h) * 100}%`,
-                width: `${(screen.box[2] / screen.w) * 100}%`,
-                height: `${(screen.box[3] / screen.h) * 100}%`,
-                borderRadius: 26 * k,
-              }}
-            >
-              <LampGrid grid={face!} dot={13 * k} gap={4 * k} pad={0} radius={0} glow={6 * k} />
-            </span>
-          )}
           {writing && (
             <span
               className={styles.writing}

@@ -308,11 +308,14 @@ export function PrintIssuedButtons({ level, issued, buttons }: { level: number; 
 }
 
 /** The kid screen's preview (board L45-09): the certificate scaled into the panel. */
-export function CertificatePreview({ unit }: { unit: Unit }) {
+export function CertificatePreview({ unit, title }: { unit: Unit; title?: string }) {
   return (
-    <div className={styles.certPreview} role="img" aria-label={`شهادة إتمام ${LEVEL_NAMES[unit.level] ?? ''}`}>
-      <CertificateFace unit={unit} />
-    </div>
+    <>
+      {title && <strong className={styles.missionRibbon}>{title}</strong>}
+      <div className={styles.certPreview} role="img" aria-label={`شهادة إتمام ${LEVEL_NAMES[unit.level] ?? ''}`}>
+        <CertificateFace unit={unit} />
+      </div>
+    </>
   );
 }
 

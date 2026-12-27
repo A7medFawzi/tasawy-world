@@ -14,6 +14,7 @@ import { PrintBadgeButton } from './awards';
 import type { Unit } from '@/lib/content-types';
 import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
+import { ltr } from './ltr';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
 /** 1.3 s5: a smiling face in squares, what the phone's screen looks like up close. */
@@ -41,20 +42,20 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
               <LineIcon name="check" size={18} />
               {panel.badge}
             </span>
-            <h2 className={styles.panelTitle}>{panel.title}</h2>
+            <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>
           </div>
           {(panel.groups ?? []).map((g, i) => (
             <Appear key={g.label} on={on(g.at)} className={styles.workedRow} >
               <div className={styles.workedInner} data-tone={g.tone}>
                 <div className={styles.workedName}>
                   <span className={styles.workedNumber} aria-hidden="true">{(i + 1).toLocaleString('ar-EG')}</span>
-                  <b>{g.label}</b>
+                  <b>{ltr(g.label)}</b>
                 </div>
                 <ul className={styles.workedItems}>
                   {g.items.map((it) => (
                     <li key={it.label} data-on={on(it.at)}>
                       {it.image?.startsWith('icon:') ? <LineIcon name={it.image.slice(5)} size={34} color="#2E8BC0" /> : it.image && <img src={propSrc(it.image)} alt="" draggable={false} />}
-                      <span>{it.label}</span>
+                      <span>{ltr(it.label)}</span>
                     </li>
                   ))}
                 </ul>
@@ -71,34 +72,47 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
             <LineIcon name="search" size={18} />
             {panel.badge}
           </span>
-          <h2>{panel.title}</h2>
+          <h2>{ltr(panel.title)}</h2>
           <div className={styles.detectiveBody} data-steps={panel.steps ? '' : undefined}>
             {panel.steps?.map((step, i) => (
-              <Fragment key={step.image}>
+              <Fragment key={step.image ?? 'lens'}>
                 {i > 0 && (
                   <svg width="44" height="30" viewBox="0 0 44 30" fill="none" stroke="#A998D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M40 15H6M16 5L6 15l10 10" />
                   </svg>
                 )}
-                <span className={styles.stepPicture} data-lit={solved || i < lit || undefined}>
-                  <img src={propSrc(step.image)} alt={step.alt} draggable={false} />
-                </span>
+                {step.image ? (
+                  <span className={styles.stepPicture} data-lit={solved || i < lit || undefined}>
+                    <img src={propSrc(step.image)} alt={step.alt} draggable={false} />
+                  </span>
+                ) : (
+                  // T2-Detective-L13: a magnifier over the screen's small squares
+                  <span className={styles.stepLens} data-lit={solved || i < lit || undefined} role="img" aria-label={step.alt}>
+                    <span aria-hidden="true">
+                      {step.lens!.flat().map((v, k) => (
+                        <span key={k} data-on={v === 1 || undefined} />
+                      ))}
+                    </span>
+                  </span>
+                )}
               </Fragment>
             ))}
             {panel.image && (
-              <span className={styles.crossedOut} aria-hidden="true">
+              <span className={styles.crossedOut} data-lit={solved || thought || undefined} aria-hidden="true">
                 <img src={propSrc(panel.image)} alt="" draggable={false} />
               </span>
             )}
-            <div>
-              {panel.lines?.[0] && <p className={styles.detectiveStatement}>{panel.lines[0]}</p>}
-              {panel.lines?.[1] && (
-                <p className={styles.detectiveQuestion}>
-                  <span aria-hidden="true">؟</span>
-                  {panel.lines[1]}
-                </p>
-              )}
-            </div>
+            {panel.lines && (
+              <div>
+                {panel.lines?.[0] && <p className={styles.detectiveStatement}>{ltr(panel.lines[0])}</p>}
+                {panel.lines?.[1] && (
+                  <p className={styles.detectiveQuestion}>
+                    <span aria-hidden="true">؟</span>
+                    {ltr(panel.lines[1])}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           {panel.button && !solved && !thought && (
             <button
@@ -119,7 +133,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'flow':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.flow} data-plain={panel.plain || undefined}>
             {items.map((it, i) => (
               <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} plain={panel.plain} />
@@ -200,12 +214,12 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                   )}
                   {panel.wide ? (
                     <span className={styles.cardWords}>
-                      <b className={styles.cardLabel}>{it.label}</b>
+                      <b className={styles.cardLabel}>{ltr(it.label)}</b>
                       {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
                     </span>
                   ) : (
                     <>
-                      <b className={styles.cardLabel}>{it.label}</b>
+                      <b className={styles.cardLabel}>{ltr(it.label)}</b>
                       {it.sub && <span className={styles.cardSub}>{it.sub}</span>}
                     </>
                   )}
@@ -261,7 +275,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       const [inputs, outputs] = panel.groups ?? [];
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.body}>
             {panel.image && <img className={styles.bodyImage} src={characterSrc(panel.image)} alt="" draggable={false} />}
             <svg className={styles.bodyLines} width="756" height="380" viewBox="0 0 756 380" aria-hidden="true">
@@ -283,12 +297,12 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                 <Appear key={g.label} on={on(g.at)} className={styles.bodySide} tone={g.tone}>
                   {g.items.map((it, k) => (
                     <span key={it.label} className={styles.bodyItem} data-side={gi === 0 ? 'in' : 'out'} data-row={k} data-tone={g.tone}>
-                      <b>{it.label}</b>
+                      <b>{ltr(it.label)}</b>
                       {it.sub && <span>{it.sub}</span>}
                     </span>
                   ))}
                   <span className={styles.bodyGroupLabel} data-side={gi === 0 ? 'in' : 'out'}>
-                    {g.label}
+                    {ltr(g.label)}
                   </span>
                 </Appear>
               ) : null,
@@ -300,7 +314,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'feature':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.feature}>
             {panel.image && (
               <span className={styles.featureImage}>
@@ -315,7 +329,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                       <LineIcon name={it.image.slice(5)} color="var(--tasawi-deep)" />
                     </span>
                   )}
-                  {it.label}
+                  {ltr(it.label)}
                 </Appear>
               ))}
             </ul>
@@ -325,7 +339,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'boxes':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.boxes}>
             {items.map((it, i) => (
               // Board L32-02: the chest first, then the list; a lock beside each private thing and a
@@ -333,7 +347,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
               <Appear key={i} on={on(it.at)} className={styles.box} tone={it.tone}>
                 {it.image && <img className={styles.boxImage} src={propSrc(it.image)} alt="" draggable={false} />}
                 <span className={styles.boxText}>
-                  <b>{it.label}</b>
+                  <b>{ltr(it.label)}</b>
                   <ul>
                     {it.list?.map((x) => (
                       <li key={x}>
@@ -360,7 +374,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
           </span>
           <p>
             {panel.lines?.map((l, i) => (
-              <span key={i}>{l}</span>
+              <span key={i}>{ltr(l)}</span>
             ))}
           </p>
         </div>
@@ -375,7 +389,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
               {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
               {panel.title && (
                 <h2 className={styles.termTitle}>
-                  {panel.title}
+                  {ltr(panel.title)}
                   {panel.latin && (
                     <span lang="en" dir="ltr" className={styles.termLatin}>
                       {' '}
@@ -398,7 +412,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                   <span className={styles.seqNumber} aria-hidden="true">
                     {toArabicDigits(i + 1)}
                   </span>
-                  <b>{it.label}</b>
+                  <b>{ltr(it.label)}</b>
                 </span>
               </Appear>
             ))}
@@ -414,7 +428,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       const kidLeft = (k: number) => childLeft(0) + 74 - 44 + (1 - k) * 96; // 88 px wide, under the first part
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.tree} style={{ width: W }}>
             <svg width={W} height="290" viewBox={`0 0 ${W} 290`} className={styles.treeLines} aria-hidden="true">
               {groups.length > 0 && <path d={`M382 52V78M${childLeft(groups.length - 1) + 74} 78H${childLeft(0) + 74}`} data-on={on(groups[0]!.at)} />}
@@ -432,12 +446,12 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
             {panel.card && <span className={styles.treeRoot}>{panel.card}</span>}
             {groups.map((g, i) => (
               <Appear key={i} on={on(g.at)} className={styles.treeNode} tone={g.tone}>
-                <span style={{ left: childLeft(i) }}>{g.label}</span>
+                <span style={{ left: childLeft(i) }}>{ltr(g.label)}</span>
               </Appear>
             ))}
             {kids.map((it, k) => (
               <Appear key={`k${k}`} on={on(it.at)} className={styles.treeLeaf}>
-                <span style={{ left: kidLeft(k) }}>{it.label}</span>
+                <span style={{ left: kidLeft(k) }}>{ltr(it.label)}</span>
               </Appear>
             ))}
           </div>
@@ -448,7 +462,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       // Board L42-02: the same steps in two orders, a picture card per step; one row right, one wrong.
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           {panel.groups?.map((g, k) => (
             <Appear key={k} on={on(g.at)} className={styles.seqRow} tone={g.tone}>
               <ol className={styles.seqSteps} aria-label={g.label}>
@@ -510,7 +524,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                     </svg>
                   )}
                 </span>
-                <b>{it.label}</b>
+                <b>{ltr(it.label)}</b>
               </Appear>
             ))}
           </div>
@@ -562,10 +576,10 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
         <div className={styles.wordPanel}>
           <div className={styles.wordSide}>
             {panel.tag?.text && <span className={styles.wordTag}>{panel.tag.text}</span>}
-            {panel.title && <h2 className={styles.wordTitle}>{panel.title}</h2>}
+            {panel.title && <h2 className={styles.wordTitle}>{ltr(panel.title)}</h2>}
             {panel.lines?.map((l, i) => (
               <p key={i} className={styles.wordMeaning}>
-                {l}
+                {ltr(l)}
               </p>
             ))}
           </div>
@@ -577,7 +591,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                   <span className={styles.recipeNumber} aria-hidden="true">
                     {toArabicDigits(i + 1)}
                   </span>
-                  {it.label}
+                  {ltr(it.label)}
                 </Appear>
               ))}
             </ol>
@@ -600,7 +614,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                     <LineIcon name={g.icon} size={18} color="var(--tasawi-purple)" />
                   </span>
                 )}
-                {g.label}
+                {ltr(g.label)}
               </span>
               <ul className={styles.guessCards} style={{ '--cols': g.items.length } as CSSProperties}>
                 {g.items.map((it, i) => (
@@ -611,7 +625,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                       </svg>
                     </span>
                     <b dir="auto" data-latin={/^[\x20-\x7E]+$/.test(it.label) || undefined}>
-                      {it.label}
+                      {ltr(it.label)}
                     </b>
                   </li>
                 ))}
@@ -628,7 +642,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
           <div className={styles.mixParts}>
             {items.map((it, i) => (
               <Appear key={i} on={on(it.at)} className={styles.mixPart}>
-                <b>{it.label}</b>
+                <b>{ltr(it.label)}</b>
                 <span dir="ltr">{it.sub}</span>
               </Appear>
             ))}
@@ -656,12 +670,12 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'checks':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.checks}>
             {items.map((it, i) => (
               <Appear key={i} on={on(it.at)} className={styles.check}>
                 <CheckIcon size={18} />
-                {it.label}
+                {ltr(it.label)}
               </Appear>
             ))}
           </div>
@@ -677,7 +691,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'rules':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.rules}>
             {panel.card && <h3 className={styles.rulesTitle}>{panel.card}</h3>}
             <ul>
@@ -689,7 +703,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                       <LineIcon name={it.image.slice(5)} size={28} color="var(--tasawi-orange)" />
                     </span>
                   )}
-                  <span>{it.label}</span>
+                  <span>{ltr(it.label)}</span>
                 </Appear>
               ))}
             </ul>
@@ -699,14 +713,14 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'donut':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.donutWrap}>
             <Donut items={items} />
             <ul className={styles.donutLegend}>
               {items.map((it) => (
                 <li key={it.label}>
                   <span style={{ background: DONUT_COLORS[it.tone ?? 'lilac'] }} aria-hidden="true" />
-                  {it.label}
+                  {ltr(it.label)}
                 </li>
               ))}
             </ul>
@@ -721,7 +735,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'network':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <Network mode={panel.mode ?? 'network'} origin={panel.origin} glow={all || reached >= 1} />
         </div>
       );
@@ -739,7 +753,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                 <span className={styles.keyCardInner} data-now={now === it || undefined}>
                   <span className={styles.keyDot} style={{ background: KEY_DOT[it.key!] ?? 'var(--tasawi-border)' }} aria-hidden="true" />
                   <span>
-                    <b className={styles.keyName}>{it.label}</b>
+                    <b className={styles.keyName}>{ltr(it.label)}</b>
                     {/* the key's own name as a small keycap, on its own line in every card (never split) */}
                     <bdi className={styles.keyCap}>{it.key}</bdi>
                     <span className={styles.keySub}>{it.sub}</span>
@@ -755,7 +769,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       // 1.3 s5: a phone, then its screen seen very close: small squares, one of them named «بكسل»
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.pixels} role="img" aria-label={panel.imageAlt}>
             {panel.image && <img src={propSrc(panel.image)} alt="" draggable={false} />}
             <svg width="60" height="30" viewBox="0 0 44 30" fill="none" stroke="#A998D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -782,7 +796,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
               <LineIcon name="check" size={18} />
               {panel.badge}
             </span>
-            <h2 className={styles.panelTitle}>{panel.title}</h2>
+            <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>
           </div>
           <ol className={styles.pixelRows}>
             {rows.map((row, r) => {
@@ -806,12 +820,12 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       // 1.3 s4 (board L13-04): Sawi's faces as lamp grids, each with its name, one per narrated part
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.faces}>
             {items.map((it, i) => (
               <Appear key={i} on={on(it.at)} className={styles.faceCard}>
                 {it.grid && <LampGrid grid={it.grid} dot={22} gap={8} pad={14} radius={22} glow={11} />}
-                <span>{it.label}</span>
+                <span>{ltr(it.label)}</span>
               </Appear>
             ))}
           </div>
@@ -821,7 +835,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
       // 2.3 s3: a file goes to the recycle bin, and comes back.
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
           <div className={styles.binDemo}>
             <span className={styles.binDemoFile}>
               <svg width="80" height="80" viewBox="0 0 64 64" aria-hidden="true">
@@ -911,10 +925,10 @@ function MiniKeyboard({ lit }: { lit: string | null }) {
 /** The panel title, with a small tag at the far side when the board has one (L33-02, L33-04). */
 function PanelHead({ panel }: { panel: Panel }) {
   if (!panel.title) return null;
-  if (!panel.tag?.text) return <h2 className={styles.panelTitle}>{panel.title}</h2>;
+  if (!panel.tag?.text) return <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>;
   return (
     <div className={styles.panelHead}>
-      <h2 className={styles.panelTitle}>{panel.title}</h2>
+      <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>
       <span className={styles.panelTag} data-strong={panel.tag.strong ? '' : undefined}>
         {panel.tag.text}
         {panel.tag.strong && <b> {panel.tag.strong}</b>}
@@ -928,7 +942,7 @@ function KindHead({ panel, kind }: { panel: Panel; kind: 'condition' | 'repeat' 
   if (!panel.title && !panel.tag?.text) return null;
   return (
     <div className={styles.panelHead}>
-      {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+      {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
       {panel.tag?.text && (
         <span className={styles.kindChip} data-kind={kind}>
           {kind === 'condition' ? <AskIcon /> : <RepeatIcon />}
@@ -971,7 +985,7 @@ function FlowItem({ item, index, last, on, numbered, plain }: { item: PanelItem;
         {numbered && <span className={styles.cardNumber}>{toArabicDigits(index + 1)}</span>}
         <ItemImage image={item.image} />
         <b className={styles.flowLabel} data-small={(numbered && !item.big) || undefined}>
-          {item.label}
+          {ltr(item.label)}
         </b>
         {item.sub && <span className={styles.cardSub}>{item.sub}</span>}
       </Appear>
@@ -1719,7 +1733,7 @@ export function CelebrateCard({ celebrate }: { celebrate: Celebrate }) {
         <Star size={180} />
       </span>
       <span className={styles.ribbon}>
-        <h2>{celebrate.title}</h2>
+        <h2>{ltr(celebrate.title)}</h2>
       </span>
       <p className={styles.starLine}>
         <Star size={26} />
@@ -1748,7 +1762,7 @@ export function BadgeCard({ celebrate, printButton }: { celebrate: Celebrate; pr
         <img src={badge.image.src} alt={badge.image.alt} />
       </span>
       <div className={styles.badgeText}>
-        <h2>{celebrate.title}</h2>
+        <h2>{ltr(celebrate.title)}</h2>
         <p className={styles.starLine}>
           <Star size={20} />
           {celebrate.chip}
@@ -1776,21 +1790,21 @@ export function NextCard({ next }: { next: NonNullable<NonNullable<Slide['closin
   return (
     <div className={styles.nextCard}>
       <div className={styles.whyCard}>
-        <h2>{next.title}</h2>
-        <p>{next.why}</p>
+        <h2>{ltr(next.title)}</h2>
+        <p>{ltr(next.why)}</p>
       </div>
       <div className={styles.hookTeaser}>
         <span aria-hidden="true">؟</span>
         <p>
           <small>{next.label}</small>
-          <b>{next.teaser}</b>
+          <b>{ltr(next.teaser)}</b>
         </p>
       </div>
     </div>
   );
 }
 
-export function ClosingCard({ summary, number }: { summary: string | null; number: string }) {
+export function ClosingCard({ summary, number, title }: { summary: string | null; number: string; title?: string }) {
   return (
     <div className={styles.closingCard}>
       <span className={styles.bigStar} aria-hidden="true">
@@ -1798,23 +1812,24 @@ export function ClosingCard({ summary, number }: { summary: string | null; numbe
           <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       </span>
-      <h2>أحسنت يا مستكشف!</h2>
-      {summary && <p>{summary}</p>}
+      <h2>{title ?? 'أحسنت يا مستكشف!'}</h2>
+      {summary && <p>{ltr(summary)}</p>}
       <span className={styles.starChip}>{`حصلت على نجمة الدرس ${lessonNumber(number)}`}</span>
     </div>
   );
 }
 
-export function UnitClosingCard({ unit, summary, layout = 'wide' }: { unit: Unit; summary: string | null; layout?: 'wide' | 'tall' }) {
+export function UnitClosingCard({ unit, summary, title, layout = 'wide' }: { unit: Unit; summary: string | null; title?: string; layout?: 'wide' | 'tall' }) {
   // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10 and L45-08: one
   // column, centred. «اطبع شارتك» prints the unit's badge sheet (Badge-U1…U4), not the slide.
   return (
     <div className={styles.unitCard} data-layout={layout}>
       <img src={unit.badge.image.src} alt={unit.badge.image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
+        {title && <strong className={styles.missionTitle}>{title}</strong>}
         <span>حصلت على شارة</span>
         <h2>{unit.badge.name}</h2>
-        {summary && <p>{summary}</p>}
+        {summary && <p>{ltr(summary)}</p>}
         <PrintBadgeButton unit={unit} text={summary} className={styles.printChip} />
       </div>
     </div>
@@ -1961,7 +1976,7 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
                 <b>{c.title}</b>
               </div>
               <div className={styles.sceneWindowBody}>
-                {c.text && <p className={c.wavy ? styles.wavyText : undefined}>{c.text}</p>}
+                {c.text && <p className={c.wavy ? styles.wavyText : undefined}>{ltr(c.text)}</p>}
                 {c.desktop && (
                   <div className={styles.messyDesktop}>
                     {c.desktop.map((n, k) => (
@@ -1979,21 +1994,21 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
         if (c.kind === 'sign')
           return (
             <div key={i} className={styles.placeSign} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              {c.text}
+              {ltr(c.text)}
             </div>
           );
         if (c.kind === 'task')
           // L44-01: the big task on a gold card above the friends
           return (
             <div key={i} className={styles.sceneTask} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              <b>{c.text}</b>
+              <b>{ltr(c.text)}</b>
               {c.status && <span>{c.status}</span>}
             </div>
           );
         if (c.kind === 'board')
           return (
             <div key={i} className={styles.sceneBoard} style={pos} data-obstacle="" data-scene-card={c.kind}>
-              {c.text}
+              {ltr(c.text)}
             </div>
           );
         if (c.kind === 'password') {
@@ -2006,7 +2021,7 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
                 {c.title}
               </span>
               <span className={styles.passwordField} data-state={state}>
-                {c.text}
+                {ltr(c.text)}
                 {state && (
                   <span className={styles.passwordLock} aria-hidden="true">
                     <LockIcon open={state === 'open'} size={24} color="#fff" />
@@ -2022,7 +2037,7 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
               <Avatar size={46} icon={26} />
               <span>
                 <b>{c.title}</b>
-                <span>{c.text}</span>
+                <span>{ltr(c.text)}</span>
               </span>
             </div>
           );
@@ -2033,7 +2048,7 @@ export function SceneCards({ cards, line = -1, all = false }: { cards: SceneCard
               <b>{c.title}</b>
             </div>
             <div className={styles.sceneMessageBody}>
-              <span className={styles.messageBubble}>{c.text}</span>
+              <span className={styles.messageBubble}>{ltr(c.text)}</span>
               {c.status && (
                 <span className={styles.messageStatus}>
                   <CheckIcon size={14} color="var(--feedback-correct-text)" />

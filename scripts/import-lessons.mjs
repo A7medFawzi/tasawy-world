@@ -335,6 +335,66 @@ function moreNotesFor(s, staging) {
   return all.length ? all : null;
 }
 
+/* ---------- closing slide of the lessons not rebuilt yet ---------- */
+
+const MISSION_TITLE = 'مهمتك يا مستكشف';
+// Built lesson → its lesson in the scripts (unit 3 grew there), how its mission line starts, and
+// the line of the old closing slide it follows: before the teaser where there is one.
+const MISSIONS = {
+  '1.4': ['1.4', 'حين ترسم', 0],
+  '2.1': ['2.1', 'جرّب على جهاز', 0],
+  '2.2': ['2.2', 'اكتب جملة قصيرة على جهاز', 0],
+  '2.3': ['2.3', 'انظر إلى درج', 0],
+  '2.4': ['2.4', 'فكّر في رسمة', 0],
+  '3.1': ['3.1', 'اسأل أحد أهلك: كيف وصلتك', 1],
+  '3.2': ['3.2', 'اكتب مع أسرتك قائمة', 0],
+  '3.3': ['3.4', 'اصنع مع أحد أهلك', 0],
+  '3.4': ['3.5', 'اتفق مع أسرتك على شخص', 0],
+  '3.5': ['3.6', 'اتفق مع أسرتك على وقت', 3],
+  '4.1': ['4.1', 'أخفِ لعبة', 0],
+  '4.2': ['4.2', 'اكتب خطوات غسل', 0],
+  '4.3': ['4.3', 'اكتب جملة قصيرة وفيها', 0],
+  '4.4': ['4.4', 'اختر مهمة كبيرة', 0],
+  '4.5': ['4.5', 'اكتب خطوات روتين', 4],
+};
+
+/** Adds (or refreshes) the title and the line; keys that point at later lines move with them. */
+function applyMissions() {
+  for (const [number, [docNumber, starts, after]] of Object.entries(MISSIONS)) {
+    if (REBUILT.has(number)) continue;
+    const found = lessons
+      .find((l) => l.number === docNumber)
+      .slides.flatMap((s) => s.lines)
+      // the closing comes last: the same words may open an earlier activity
+      .findLast((l) => stripTashkeel(l.text).startsWith(stripTashkeel(starts)));
+    if (found?.speaker !== 'sawi') throw new Error(`${number}: no mission line starting «${starts}» in the scripts`);
+    const unit = number.split('.')[0];
+    const file = path.join(root, 'content', 'lessons', 'L1', `U${unit}`, `${number}.json`);
+    const lesson = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const slide = lesson.slides.findLast((s) => s.closing || s.unitClosing || s.levelClosing);
+    const added = line(lesson.id, slide.id, 'mission', found.speaker, vocalize(found.text));
+    const at = after + 1;
+    const old = slide.lines.findIndex((l) => l.audio === added.audio);
+    if (old >= 0) slide.lines[old] = added;
+    else {
+      const count = slide.lines.length;
+      slide.lines.splice(at, 0, added);
+      for (const key of ['moods', 'columnCast', 'boardBubbles']) {
+        if (!slide[key]) continue;
+        slide[key] = Object.fromEntries(Object.entries(slide[key]).map(([k, v]) => [Number(k) >= at && Number(k) < count ? Number(k) + 1 : k, v]));
+      }
+      slide.moods = { ...slide.moods, [at]: { column: figure({ asset: 'sawi_point', alt: 'ساوي يشرح', height: 320, right: 85 }) } };
+    }
+    (slide.closing ?? slide.unitClosing ?? slide.levelClosing).title = MISSION_TITLE;
+    const json = `${JSON.stringify(lesson, null, 2)}\n`;
+    if (!check) fs.writeFileSync(file, json);
+    else if (fs.readFileSync(file, 'utf8') !== json) {
+      console.error(`${path.relative(root, file)} is out of date: run npm run import-lessons`);
+      process.exitCode = 1;
+    }
+  }
+}
+
 const written = [];
 const homework = [];
 const replacedTitles = [];
@@ -676,8 +736,8 @@ for (const file of stagingFiles) {
       const solo = st.solo ? { badge: st.solo.badge, note: st.solo.note } : null;
       base.activity = 'bits';
       base.bits = {
-        // 1.3 s5 «عند النجاح: وجه ساوي الحقيقي … يتحول إلى الابتسامة التي رسمها الطفل».
-        ...(st.faceOnSuccess ? { faceOnSuccess: true } : {}),
+        // 1.3 s7 «عند النجاح: البيت الذي رسمه الطفل يظهر في عمود الشخصية».
+        ...(st.drawingOnSuccess ? { drawingOnSuccess: true } : {}),
         prompt: s.prompt ?? null,
         ...(hints ? { hints } : {}),
         ...(solo ? { solo } : {}),
@@ -1170,6 +1230,8 @@ for (const file of stagingFiles) {
     process.exitCode = 1;
   }
 }
+
+applyMissions();
 
 // Every key in a text-keyed staging table must match a text (a typo or a script change fails here).
 const unused = [];

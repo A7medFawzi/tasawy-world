@@ -178,22 +178,22 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
 });
 
-// Scripts rev 107: the drawing in 1.3 s7 is a smile for Sawi (ten lit cells).
-const SMILE_CELLS = [1, 3, 5, 7, 9, 15, 19, 21, 22, 23];
+// 1.3 s7: the drawing is a house for Sawi.
+const HOUSE_CELLS = [2, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 23, 24];
 
-test('bits: draw the smile; Next enables on success', async ({ page }) => {
+test('bits: draw the house; Next enables on success', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's7');
   await finishSlide(page);
-  await expect(page.getByRole('heading', { name: 'ارسم ابتسامة لساوي!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ارسم بيتًا لساوي!' })).toBeVisible();
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-  for (const i of SMILE_CELLS) await cells.nth(i).click();
+  for (const i of HOUSE_CELLS) await cells.nth(i).click();
   // the whole line is announced once, though it shows one bubble page at a time
-  await expect(page.getByRole('status')).toContainText('شكرًا! هذه ابتسامتي بلغتي.');
+  await expect(page.getByRole('status')).toContainText('شكرًا! هذا بيتي بلغتي.');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
-test('bits: the third hint shows the faint smile', async ({ page }) => {
+test('bits: the third hint shows the faint house', async ({ page }) => {
   await openAt(page, 'L1-U1-1.3', 's7');
   await finishSlide(page);
   const hint = page.getByRole('button', { name: /تلميح/ });
@@ -201,7 +201,7 @@ test('bits: the third hint shows the faint smile', async ({ page }) => {
   await hint.click();
   await expect(page.locator('[data-hint]')).toHaveCount(0);
   await hint.click();
-  await expect(page.locator('[data-hint]')).toHaveCount(SMILE_CELLS.length);
+  await expect(page.locator('[data-hint]')).toHaveCount(HOUSE_CELLS.length);
   await expect(hint).toHaveAttribute('aria-disabled', 'true');
 });
 

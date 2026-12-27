@@ -214,7 +214,7 @@
         "height": 320,
         "right": 85
       },
-      "faceOnSuccess": true,
+      "drawingOnSuccess": true,
       "hintFigure": "sawi_thinking",
       "bitsHint": [
         "اضغط المربع ليتحوّل من 0 إلى 1."
@@ -238,9 +238,7 @@
         "layout": "detective",
         "badge": "سؤال المحقق",
         "title": "ما الدليل؟",
-        "lines": [
-          "صورة الشاشة مصنوعة من مربعات صغيرة"
-        ],
+        "steps": [{"image": "prop_monitor", "alt": "شاشة"}, {"lens": [[0, 1, 1, 0, 0, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 0], [0, 0, 0, 1, 1, 0, 0, 0]], "alt": "مربعات صغيرة مضاءة ومطفأة تكوّن قلباً"}],
         "button": "فكّرتُ!"
       }
     },
@@ -325,7 +323,7 @@
         "height": 320,
         "right": 85
       },
-      "faceOnSuccess": true,
+      "drawingOnSuccess": true,
       "solo": {
         "badge": "مهمتك وحدك",
         "note": "بلا تلميحات"

@@ -57,11 +57,11 @@ describe('lesson scripts', () => {
   it('reads the order steps and the bits solution', () => {
     expect(lesson('3.1').slides[5].order).toHaveLength(4);
     expect(lesson('1.3').slides[6].solution).toEqual([
-      [0, 1, 0, 1, 0],
-      [1, 0, 1, 0, 1],
-      [0, 0, 0, 0, 0],
-      [1, 0, 0, 0, 1],
+      [0, 0, 1, 0, 0],
       [0, 1, 1, 1, 0],
+      [1, 1, 1, 1, 1],
+      [1, 1, 0, 1, 1],
+      [1, 1, 0, 1, 1],
     ]);
   });
   it('reads the one-lamp slide', () => {
