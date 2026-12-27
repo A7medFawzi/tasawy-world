@@ -433,3 +433,8 @@ Source of truth for these: the Docs doc «الوثيقة المرجعية الم
 - **Guest-mode printing approved:** empty name line, no certificate ID or QR until accounts exist.
 - **Badge slide wording:** «جمعت نجوم الوحدة كلها، وهذه شارتك» (two lines) sits between the star row and the badge name. Not a number, because the stars per unit are 5, 4, 7, 5.
 - **Splits in 1.2 approved:** three «‖» splits (Sawi's recall of inputs, Sawi's reply to Adam, Salma's game) are part of the approved text.
+
+## Guest mode, final (26 Dec 2026)
+- A guest plays the lessons, keeps progress and stars on the device, and prints the badge and certificate from the device (empty name line, as above).
+- A guest never sees the parents' area, the progress dashboard, «حللناه معًا», the homework card or the stickers. Homework, stickers and the dashboard are for family accounts only.
+- Founder asked for the homework card on the child's page and a «رجوع» button on the sticker page, built from existing components (no board); to be reviewed on the preview.

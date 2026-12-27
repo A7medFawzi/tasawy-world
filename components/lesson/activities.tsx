@@ -14,7 +14,7 @@ import styles from './lesson.module.css';
 
 /** What an activity reports to the slide: feedback to read in the character column. */
 export interface ActivityResult {
-  tone: 'ok' | 'retry' | 'ack';
+  tone: 'ok' | 'retry' | 'ack' | 'hint';
   title: string | null;
   line: Line | null;
   /** Confetti origin in stage px (correct answers only). */
@@ -327,7 +327,13 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
       });
       if (Object.keys(next).length === sort.cards.length) {
         playChime();
-        onResult({ tone: 'ok', title: OK_TITLE, line: sort.success, burst: el ? stagePoint(el) : undefined });
+        onResult({
+          tone: 'ok',
+          title: OK_TITLE,
+          line: sort.success,
+          burst: el ? stagePoint(el) : undefined,
+          ...(sort.after ? { then: { tone: 'ok' as const, title: null, line: sort.after, talk: true } } : {}),
+        });
         onComplete();
       }
     } else {
@@ -367,8 +373,20 @@ export function SortActivity({ sort, shown, open, solved, onResult, onComplete, 
   }
 
   return (
-    <div className={styles.sort} data-layout={sort.layout}>
-      {sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>}
+    <div className={styles.sort} data-layout={sort.layout} data-look={sort.look}>
+      {sort.solo ? (
+        <div className={styles.kindRow}>
+          <span className={styles.kindChip} data-kind="solo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9z" />
+            </svg>
+            {sort.solo.badge}
+          </span>
+          {sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>}
+        </div>
+      ) : (
+        sort.prompt && <h2 className={styles.panelTitle}>{sort.prompt}</h2>
+      )}
       <div className={styles.buckets}>
         {sort.buckets.map((b, i) => (
           <button

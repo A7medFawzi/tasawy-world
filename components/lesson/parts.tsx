@@ -165,6 +165,7 @@ export function Bubble({
   large,
   size = 0,
   fontSize,
+  tight,
   ref,
 }: {
   speaker: Line['speaker'];
@@ -182,9 +183,11 @@ export function Bubble({
   size?: number;
   /** Text size from the board (overrides `size`). */
   fontSize?: number | null;
+  /** Tighter line spacing: a long column bubble over a tall character. */
+  tight?: boolean;
   ref?: Ref<HTMLDivElement>;
 }) {
-  const textStyle = fontSize ? { fontSize, lineHeight: 1.85 } : bubbleTextStyle(size, Boolean(large));
+  const textStyle = fontSize ? { fontSize, lineHeight: tight ? 1.65 : 1.85 } : bubbleTextStyle(size, Boolean(large));
   return (
     <div ref={ref} className={styles.bubble} data-visible={visible} data-large={large || undefined} data-size={size} data-testid="bubble" style={style}>
       <div className={styles.bubbleHeader}>
@@ -254,6 +257,7 @@ export function CharacterFigure({
   visible,
   style,
   face,
+  swapped,
 }: {
   image: CharacterImage;
   talking: boolean;
@@ -261,6 +265,8 @@ export function CharacterFigure({
   style: CSSProperties;
   /** A 5×5 grid shown on Sawi's face screen. */
   face?: number[][];
+  /** The speaker changed: the new picture fades in. */
+  swapped?: boolean;
 }) {
   const src = characterSrc(image.asset);
   // A character appears only once its picture has loaded (never a half-drawn or missing figure).
@@ -279,13 +285,13 @@ export function CharacterFigure({
   const k = screen ? image.height / screen.h : 1;
   if (image.plate) {
     return (
-      <div className={styles.plate} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
+      <div className={styles.plate} data-visible={shown} data-swapped={swapped || undefined} data-talking={talking || undefined} data-testid="figure" style={style}>
         <img src={src} alt={image.alt} style={{ height: image.height }} draggable={false} />
       </div>
     );
   }
   return (
-    <div className={styles.figure} data-visible={shown} data-talking={talking || undefined} data-testid="figure" style={style}>
+    <div className={styles.figure} data-visible={shown} data-swapped={swapped || undefined} data-talking={talking || undefined} data-testid="figure" style={style}>
       <span className={styles.contactShadow} aria-hidden="true" />
       {screen || writing ? (
         // drawn on the picture, so it enters and moves with the body (idle and talking motion are on this wrapper)

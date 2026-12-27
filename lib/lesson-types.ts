@@ -3,9 +3,11 @@
  * scripts/import-lessons.mjs from the lesson scripts + content/staging; never edit them by hand.
  */
 
+import type { ImageRef } from '@/lib/content-types';
+
 export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'salma-adam' | 'adam-salma';
 
-export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'closing' | 'unit-closing' | 'level-closing';
+export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'celebrate' | 'closing' | 'unit-closing' | 'level-closing';
 
 export interface Line {
   speaker: Speaker;
@@ -68,7 +70,14 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective';
+  /** worked / detective (templates T1, T2): the chip that names the kind of slide. */
+  badge?: string;
+  /** detective (T2): «فكّرتُ!» and Sawi's answer after it. */
+  button?: string;
+  answer?: Line;
+  /** detective (T2-Detective-L11): faded pictures that light up one by one while the answer is read. */
+  steps?: { image: string; alt: string }[];
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];
@@ -187,6 +196,14 @@ export interface Sort {
   cards: { id: string; text: string; bucket: string; image?: string; shape?: Shape; /** line icon (SVG elements, from the board) on a lilac tile (L14-07) */ icon?: string }[];
   success: Line | null;
   retry: Line | null;
+  /** Said after `success`, by another character (1.1 «لحظة الاكتشاف»). */
+  after?: Line;
+  /** The cards and bins as drawn on templates T3 and T5. */
+  look?: 'board';
+  /** T3 «مهمتك وحدك»: a chip beside the title and «بلا تلميحات» beside Next. */
+  solo?: { badge: string; note: string };
+  /** T5: hints shown in order, one each time the child asks. `title` and `left` hold {n} / {total}. */
+  hints?: { lines: Line[]; button: string; title: string; left: string; figure?: string };
 }
 
 /** A cell on the 5×5 grid: [column, row], 1-based; column 1 is the left one, row 1 the top one. */
@@ -443,6 +460,8 @@ export interface Slide {
   lines: Line[];
   cast?: CharacterImage[];
   column?: CharacterImage;
+  /** The column character stays while another one speaks: the slide is about them (1.1 «هل ساوي كمبيوتر؟»). */
+  keepColumn?: boolean;
   /**
    * Expression per moment: key "line" or "line.sentence" (0-based) → character key ("sawi", …,
    * or "column") → the pose from that point on (CLAUDE.md §8).
@@ -474,6 +493,8 @@ export interface Slide {
     /** Last sentence of a step that spans several (4.5 s7); absent when every step is one sentence. */
     stepTo?: number[];
     parentNote: string | null;
+    /** The end of the note that points to «تساوي للأسرة» and «حللناه معًا»: family accounts only, never a guest. */
+    accountNote?: string;
     /** Further parent notes with a topic, e.g. «لغة الكتابة» (2.2). */
     moreNotes?: ParentNote[];
     /** «اطبع بطاقتك» and the print sheet of the child's saved welcome card (2.4, board Print-Card);
@@ -485,7 +506,13 @@ export interface Slide {
     panelLines: number;
   };
   progressLine?: ProgressLine;
-  closing?: { summary: string | null };
+  closing?: {
+    summary: string | null;
+    /** T4: the star celebration; T4c (the unit's last lesson): with the unit badge. */
+    celebrate?: { title: string; chip: string; badge?: { name: string; image: ImageRef; stars: number; line: string[] } };
+    /** T4b: why the lesson matters and the next lesson's question. */
+    next?: { title: string; why: string; label: string; teaser: string };
+  };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
   levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */

@@ -8,6 +8,7 @@ const SPEAKERS = new Map([
   ['آدم', 'adam'],
   ['الجدة نور', 'noor'],
   ['الراوي', 'narrator'],
+  ['العم فهيم', 'keeper'],
   ['سلمى وآدم', 'salma-adam'],
   ['آدم وسلمى', 'adam-salma'],
 ]);
@@ -46,6 +47,8 @@ export function speakerId(name) {
   if (!id) throw new Error(`Unknown speaker «${name}»`);
   return id;
 }
+
+const isSpeaker = (name) => SPEAKERS.has(name.replace(/\(.*\)/, '').trim());
 
 /** Splits a voiced line into sentences for the bubble («١ من ٤»). Ellipses do not end a sentence. */
 export function splitSentences(text) {
@@ -134,7 +137,8 @@ export function parseLessonScripts(markdown) {
       lesson.goal = m[1].trim();
       continue;
     }
-    if ((m = line.match(/^### الشريحة (\d+): (.+?) \((.+)\)$/))) {
+    // «### الشريحة 5: … (info) · المحطة 2»: the seven-station scripts end the heading with the station.
+    if ((m = line.match(/^### الشريحة (\d+): (.+?) \((.+)\)(?:\s*·\s*المحطة \d+)?$/))) {
       finishSlide();
       const kindRaw = m[3].trim();
       const explore = kindRaw.includes('بلا إجابة خاطئة');
@@ -158,9 +162,22 @@ export function parseLessonScripts(markdown) {
 
     if (nested) {
       const item = line.replace(/^\s*-\s+/, '');
-      if (block === 'voice') {
+      if (block === 'discovery') {
+        // 1.1 s7: the lines said on success, then «على الشاشة بعد ذلك» opens a detective slide of its own
+        const dm = item.match(/^\*\*(.+?):\*\*\s*(.*)$/);
+        if (!dm) continue;
+        const [, key, rest] = dm;
+        const who = key.replace(/\(.*\)/, '').trim();
+        if (key === 'على الشاشة بعد ذلك') slide.detective = { screen: rest, lines: [] };
+        else if (/^زر /.test(key)) continue;
+        else if (/بعد الضغط/.test(key) && slide.detective) slide.detective.answer = { speaker: speakerId(who.replace(/^الصوت$/, '') || key.match(/\(([^،]+)،/)[1]), text: quoted(rest) };
+        else if (slide.detective) slide.detective.lines.push({ speaker: speakerId(who), text: quoted(rest) });
+        else if (!slide.success) slide.success = { speaker: speakerId(who), text: quoted(rest) };
+        else slide.after = { speaker: speakerId(who), text: quoted(rest) };
+      } else if (block === 'voice') {
         const vm = item.match(/^\*\*(.+?):\*\*\s*(.+)$/);
-        if (vm) {
+        if (vm && !isSpeaker(vm[1])) (slide.unread ??= []).push(vm[1]); // a new form the importer does not read yet
+        else if (vm) {
           const direction = vm[1].match(/\((.+)\)/)?.[1];
           slide.lines.push({ speaker: speakerId(vm[1]), text: quoted(vm[2]), ...(direction ? { direction } : {}) });
         }
@@ -213,6 +230,11 @@ export function parseLessonScripts(markdown) {
       continue;
     }
 
+    // «التلميحات (تظهر بالترتيب …)»: numbered hints, shown one by one when the child asks.
+    if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'hints') {
+      slide.hints.push({ speaker: 'sawi', text: quoted(m[2]) });
+      continue;
+    }
     // 4.3 s3: Salma's steps under «الشاشة»; «⬅️ **(الخطأ)**» marks the wrong one.
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'debugSteps') {
       const wrong = /\(الخطأ\)/.test(m[2]);
@@ -281,6 +303,11 @@ export function parseLessonScripts(markdown) {
       block = 'voice';
       continue;
     }
+    // «الصوت (ساوي، بعد الضغط)»: the detective's answer, said after «فكّرتُ!».
+    if ((m = key.match(/^الصوت \((.+)، بعد الضغط\)$/))) {
+      slide.answer = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
     if ((m = key.match(/^الصوت \((.+)\)$/))) {
       const speaker = speakerId(m[1]);
       for (const q of [quoted(rest)].filter(Boolean)) slide.lines.push({ speaker, text: q });
@@ -312,7 +339,13 @@ export function parseLessonScripts(markdown) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
-    if (key === 'البطاقات') {
+    if (/^التلميحات \(تظهر/.test(key)) {
+      slide.hints = [];
+      block = 'hints';
+      continue;
+    }
+    // «البطاقات» or «البطاقات (جديدة، …)»
+    if (key === 'البطاقات' || /^البطاقات \(/.test(key)) {
       slide.cards = [];
       block = 'cards';
       continue;
@@ -445,7 +478,12 @@ export function parseLessonScripts(markdown) {
       slide.successSunny = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
-    if ((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) {
+    // «عند النجاح (لحظة الاكتشاف)» names a moment, not a speaker: its nested lines are not read yet.
+    if (key === 'عند النجاح (لحظة الاكتشاف)') {
+      block = 'discovery';
+      continue;
+    }
+    if (((m = key.match(/^عند النجاح \((.+)\)$/) ?? key.match(/^عند نجاح كل مرحلة \((.+)\)$/))) && isSpeaker(m[1])) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
@@ -455,7 +493,9 @@ export function parseLessonScripts(markdown) {
     }
     if (key.startsWith('ملاحظة للأهل')) {
       // «ملاحظة للأهل» and further ones with a topic, e.g. «ملاحظة للأهل (لغة الكتابة)» (2.2, PR #13)
-      const topic = key.match(/\((.+)\)/)?.[1] ?? null;
+      // «(مكتوبة على الشاشة)» says where it is shown, it is not a topic
+      const named = key.match(/\((.+)\)/)?.[1] ?? null;
+      const topic = named === 'مكتوبة على الشاشة' ? null : named;
       (slide.parentNotes ??= []).push({ topic, text: rest });
       slide.parentNote ??= rest;
       continue;
@@ -471,6 +511,16 @@ export function parseLessonScripts(markdown) {
   finishSlide();
 
   for (const l of lessons) {
+    if (l.slides.some((s) => s.detective)) {
+      l.slides = l.slides.flatMap((s) => {
+        if (!s.detective) return [s];
+        const { screen, lines, answer } = s.detective;
+        const extra = { ...s, name: 'سؤال المحقق', kind: 'info', screen, prompt: quoted(screen) ?? screen.replace(/^«|»\.?$/g, ''), lines, answer, options: [] };
+        for (const k of ['detective', 'buckets', 'cards', 'hints', 'success', 'after', 'retry']) delete extra[k];
+        return [s, extra];
+      });
+      l.slides.forEach((s, i) => (s.number = i + 1));
+    }
     for (const s of l.slides) {
       if (s.grid) s.grid = gridRows(s.grid);
       if (s.solution) s.solution = gridRows(s.solution);

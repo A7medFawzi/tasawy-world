@@ -11,16 +11,18 @@ import { splitWords, type Segment } from '@/engine/speech';
 import { TIMING, scaled } from '@/engine/timing';
 import { audioUrl, stopVoice } from '@/engine/audio';
 import { bubbleProblems, cardShift, HEAD_CLEARANCE, placeBubble, type BubblePlacement, type Box } from '@/engine/bubble-layout';
-import { columnPlacement, figure, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
+import { toArabicDigits } from '@/lib/arabic';
+import { getActiveChild } from '@/lib/child-session';
+import { columnPlacement, figure, speakerColumn, figureBox, LOAD_INDICATOR_MS, LOAD_LIMIT_MS, loadImage, PLATE, preloadLesson, preloadSlide } from '@/lib/characters';
 import { useNarration, useReadAlong, useReducedMotion, type PanelMode } from './useNarration';
 import { Bubble, CharacterFigure, ConfettiBurst, ConfettiRain, FeedbackCard, LoadingIndicator, NextButton, StartButton, TopBar } from './parts';
 import { BitsActivity, OrderActivity, QuizActivity, SortActivity, type ActivityProgress, type ActivityResult } from './activities';
 import { GridActivity } from './grid';
 import { DebugActivity } from './debug';
 import { RoutineActivity } from './routine';
-import { CertificatePreview, levelProgress, LockedClosingPanel, PrintCertificateButton } from './awards';
+import { CertificatePreview, levelProgress, LockedClosingPanel, PrintBadgeButton, PrintCertificateButton } from './awards';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, ExplainPanel, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
+import { ClosingCard, DoorCard, BadgeCard, CelebrateCard, ExplainPanel, NextCard, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import { OfflinePanel } from '@/components/Offline/OfflinePanel';
 import { useDownloadedUnits, useOnline } from '@/lib/offline';
@@ -101,7 +103,7 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   useEffect(() => {
     if (!slide) return;
     saveProgress(setLastSlide(loadProgress(), lesson.id, lesson.version, slide.id));
-    if (CLOSING_TEMPLATES.has(slide.template)) {
+    if (CLOSING_TEMPLATES.has(slide.template) || slide.template === 'celebrate') {
       saveProgress(completeLesson(loadProgress(), lesson.id, lesson.version, slide.id));
     }
   }, [slide, lesson.id, lesson.version]);
@@ -212,8 +214,29 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
 
 /* ====================================================================== */
 
-const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'closing', 'unit-closing', 'level-closing']);
+const COLUMN_TEMPLATES = new Set(['explain', 'question', 'activity', 'offscreen', 'celebrate', 'closing', 'unit-closing', 'level-closing']);
 const CLOSING_TEMPLATES = new Set(['closing', 'unit-closing', 'level-closing']);
+
+function BulbIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.4 1 2.500h6c0-1.100.2-1.700 1-2.500A6 6 0 0012 3z" />
+    </svg>
+  );
+}
+
+/**
+ * Detective pictures (T2-Detective-L11): while the answer is read, one more lights up at each new clause
+ * (after each «،»); all are lit when it ends.
+ */
+function litSteps(slide: Slide, result: ActivityResult | null, fb: { word: number; done: boolean }): number {
+  const total = slide.panel?.steps?.length;
+  if (!total || result?.tone !== 'ok' || !result.line) return 0;
+  if (fb.done) return total;
+  if (fb.word < 0) return 0;
+  const before = splitWords(result.line.text).slice(0, fb.word);
+  return Math.min(total, 1 + before.filter((w) => w.endsWith('،')).length);
+}
 
 /** «اطبع بطاقتك» on the take-home slide: its texts and the card's line and «من:» label (2.4 s5). */
 function printCardOf(lesson: Lesson, texts: NonNullable<NonNullable<Slide['offscreen']>['printCard']>) {
@@ -350,9 +373,23 @@ function SlideView({
     setProgressKey((k) => k + 1);
   };
 
+  // T5: the hints asked for so far on this slide
+  const hints = slide.sort?.hints;
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const askHint = () => {
+    if (!hints || hintsUsed >= hints.lines.length) return;
+    nudge();
+    onResult({ tone: 'hint', title: hints.title.replace('{n}', toArabicDigits(hintsUsed + 1)).replace('{total}', toArabicDigits(hints.lines.length)), line: hints.lines[hintsUsed]! });
+    setHintsUsed((k) => k + 1);
+  };
+
   const hasActivity = Boolean(slide.activity);
   // The grid explainer (4.2 s3) is a small task: Next opens when the child gets Sawi to the star, not when the line ends.
-  const taskPanel = slide.panel?.layout === 'grid';
+  const taskPanel = slide.panel?.layout === 'grid' || Boolean(slide.panel?.button);
+  // «فكّرتُ!»: the slide is complete once Sawi's answer has been read
+  useEffect(() => {
+    if (slide.panel?.button && result?.tone === 'ok' && fb.done) onComplete();
+  }, [slide, result, fb.done, onComplete]);
   useEffect(() => {
     if (!hasActivity && !taskPanel && n.lineDone) onComplete();
   }, [hasActivity, taskPanel, n.lineDone, onComplete]);
@@ -364,14 +401,15 @@ function SlideView({
   const celebrate = slide.template === 'level-closing' ? certShown : n.lineDone;
   const [rain, setRain] = useState(false);
   useEffect(() => {
-    if (!isClosing || !celebrate || instant) return;
+    if (!(isClosing || slide.template === 'celebrate') || !celebrate || instant) return;
     playMelody();
-    if (!reducedMotion) {
+    // the celebration slide has its own paper, which falls and stays
+    if (!reducedMotion && slide.template !== 'celebrate') {
       setRain(true);
       const t = window.setTimeout(() => setRain(false), 3200);
       return () => window.clearTimeout(t);
     }
-  }, [isClosing, celebrate, instant, reducedMotion]);
+  }, [isClosing, slide.template, celebrate, instant, reducedMotion]);
 
   const onResult = (r: ActivityResult) => {
     setProgressOn(false);
@@ -481,16 +519,24 @@ function SlideView({
   }
 
   /* ---------- panel + character column ---------- */
-  const baseColumn = figureOverride ? figure(figureOverride) : columnCharacter(slide, pose.column, result);
+  // the column follows the speaker of what is being said: a result, a mid-activity line or the slide's line
+  const said = result?.line ?? (progressOn && pl ? pl : null);
+  const saidText = said?.text ?? (seg ? seg.words.join(' ') : '');
+  const chosen = figureOverride ? figure(figureOverride) : columnCharacter(slide, pose.column, result);
+  const baseColumn = figureOverride ? chosen : speakerColumn(slide, chosen, said?.speaker ?? seg?.speaker, saidText, result?.tone === 'ok' && Boolean(said));
+  const firstColumn = useRef(baseColumn.asset);
   // Sawi's long line in the column (CLAUDE.md §8): when the bubble body would come within 30 px of
   // his full-body head, he talks from his round plate portrait while that line's bubble is shown.
   const sawiPlate =
     plateSeg === n.seg && !result && !progressOn && seg?.speaker === 'sawi' && baseColumn.asset.startsWith('sawi_') && !baseColumn.plate;
   const column = sawiPlate ? figure('sawi_happy') : baseColumn;
+  // A child's or Noor's three-line bubble misses the 30 px above their head by a few px: it gets tighter lines.
+  const [tightSeg, setTightSeg] = useState<number | null>(null);
   const fullTop = baseColumn.plate ? null : figureBox({ ...baseColumn, ...columnPlacement(baseColumn) }).top;
   const onColumnHeight = (h: number) => {
     const long = seg?.speaker === 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop;
     setPlateSeg((p) => (long ? n.seg : p === n.seg ? null : p));
+    if (seg && seg.speaker !== 'sawi' && fullTop !== null && COLUMN_TOP + h + HEAD_CLEARANCE > fullTop) setTightSeg(n.seg);
   };
   const columnTalking = n.talking || (result !== null && !fb.done) || (progressOn && !pr.done);
 
@@ -527,7 +573,7 @@ function SlideView({
   else if (slide.typing) panel = <TypingActivity typing={slide.typing} {...activityProps} />;
   else if (slide.files) panel = <FilesActivity files={slide.files} {...activityProps} />;
   else if (slide.canvas) panel = <CanvasActivity canvas={slide.canvas} {...activityProps} />;
-  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} onSolved={onComplete} onResult={onResult} />;
+  else if (slide.panel) panel = <ExplainPanel panel={slide.panel} reached={n.reached} all={n.lineDone} solved={instant} lit={litSteps(slide, result, fb)} onSolved={onComplete} onResult={onResult} />;
   else if (slide.offscreen)
     panel = (
       <OffscreenPanel
@@ -535,7 +581,8 @@ function SlideView({
         steps={slide.offscreen.steps}
         stepAt={slide.offscreen.stepAt}
         stepTo={slide.offscreen.stepTo}
-        note={slide.offscreen.parentNote}
+        // a guest is never pointed to the parents' area (founder, 26 Dec)
+        note={slide.offscreen.accountNote && getActiveChild() ? `${slide.offscreen.parentNote} ${slide.offscreen.accountNote}` : slide.offscreen.parentNote}
         moreNotes={slide.offscreen.moreNotes}
         printCard={slide.offscreen.printCard ? printCardOf(lesson, slide.offscreen.printCard) : undefined}
         reached={n.reached}
@@ -545,6 +592,10 @@ function SlideView({
       />
     );
   else if (slide.lockedClosing) panel = <LockedClosingPanel unit={unit} title={slide.lockedClosing.title} line={slide.lockedClosing.line} currentLessonId={lesson.id} />;
+  else if (slide.closing?.celebrate?.badge)
+    panel = <BadgeCard celebrate={slide.closing.celebrate} printButton={<PrintBadgeButton unit={unit} text={null} className={styles.badgePrint} />} />;
+  else if (slide.closing?.celebrate) panel = <CelebrateCard celebrate={slide.closing.celebrate} />;
+  else if (slide.closing?.next) panel = <NextCard next={slide.closing.next} />;
   else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
   else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
   else if (slide.unitClosing)
@@ -562,7 +613,7 @@ function SlideView({
       {background}
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing ? styles.closingPanel : styles.panel}
+        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing && !slide.closing?.next ? styles.closingPanel : styles.panel}
         data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}
@@ -571,7 +622,7 @@ function SlideView({
         aria-label={slide.name}
         style={{
           // the board's height is a minimum: a quiz with a longer question still shows all its options (4.5 s6 was cut off)
-          ...(!isClosing && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
+          ...((!isClosing || slide.closing?.next) && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
           ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
         }}
       >
@@ -587,6 +638,7 @@ function SlideView({
           visible={ready && (n.phase >= 1 || instant)}
           talking={columnTalking}
           style={columnPlacement(column)}
+          swapped={column.asset !== firstColumn.current}
           face={result?.tone === 'ok' ? result.face : undefined}
         />
       )}
@@ -619,6 +671,17 @@ function SlideView({
             </>
           )}
         />
+      ) : result?.tone === 'hint' ? (
+        // T5: the hint card takes the bubble's place in the column, and is read aloud
+        <div key={`hint-${resultKey}`} className={styles.hintCard} role="status">
+          <div>
+            <span aria-hidden="true">
+              <BulbIcon />
+            </span>
+            <b>{result.title}</b>
+          </div>
+          <p>{result.line!.text}</p>
+        </div>
       ) : result ? (
         <PlacedBubble
           key={`fb-${resultKey}`}
@@ -629,7 +692,7 @@ function SlideView({
             <div className={styles.columnTop} style={style}>
               <FeedbackCard
                 ref={ref}
-                tone={result.tone}
+                tone={result.tone as 'ok' | 'retry' | 'ack'}
                 title={result.title}
                 words={page.words}
                 word={result.line ? page.word : 0}
@@ -701,6 +764,7 @@ function SlideView({
               <Bubble
                 ref={ref}
                 speaker={speaker}
+                tight={tightSeg === n.seg}
                 words={seg.words}
                 word={n.word}
                 count={bubbleSegs.indexOf(seg) + 1}
@@ -716,6 +780,14 @@ function SlideView({
           />
         )
       )}
+      {hints && !instant && result?.tone !== 'ok' && (
+        <button type="button" className={styles.hintButton} aria-disabled={!inputOpen || hintsUsed >= hints.lines.length || undefined} onClick={() => inputOpen && askHint()}>
+          <BulbIcon />
+          {hints.button}
+          <small>{hints.left.replace('{n}', toArabicDigits(hints.lines.length - hintsUsed))}</small>
+        </button>
+      )}
+      {slide.sort?.solo && <span className={styles.soloNote}>{slide.sort.solo.note}</span>}
       {burst && <ConfettiBurst key={burst.k} x={burst.x} y={burst.y} />}
       {rain && <ConfettiRain />}
     </>,
@@ -1019,6 +1091,9 @@ function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
 
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
+    // T5: with a hint on screen Sawi thinks in the round plate
+    const thinking = slide.sort?.hints?.figure;
+    if (result?.tone === 'hint' && thinking) return { ...figure(thinking), plate: true, height: PLATE.size - 22 };
     // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
     if (result?.tone === 'ok' && result.talk) return result.figure ? figure(result.figure) : (slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest());
     if (ownSuccess(slide, result)) return figure(`${result!.line!.speaker}_celebrate`);

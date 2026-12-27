@@ -6,8 +6,10 @@ import { setActiveChild } from '@/lib/child-session';
 import { isTrustedDevice } from '@/lib/device';
 import { getSupabase, keepSession } from '@/lib/supabase';
 import { uiText } from '@/lib/ui-texts';
+import homework from '@/content/ui/homework.json';
 import { PasswordWait, WAITING } from '@/components/PasswordWait';
 import { usePasswordWait } from '@/lib/password-wait';
+import { Together } from './Together';
 import { closeGate, gateOpen, loadFamily, openGate, type Family } from './data';
 import { Activities, Account, Certificates, ChildSettings, Home, Privacy } from './views';
 import styles from './ParentsArea.module.css';
@@ -16,7 +18,7 @@ import styles from './ParentsArea.module.css';
  * The parents' area (boards Parents-1..7, phone M-Parents-1..7). Only reached with accounts open and a signed-in
  * parent. The gate asks for the account password (board Parents-1-Gate) and stays open for 10 minutes.
  */
-export type View = 'home' | 'child' | 'certificates' | 'activities' | 'privacy' | 'account';
+export type View = 'home' | 'child' | 'certificates' | 'activities' | 'privacy' | 'account' | 'together';
 const t = (b: string, w: string, i = 0) => uiText(b, w, i);
 const ICONS = {
   home: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 9a2.8 2.8 0 100-5.6M18.5 14.3c2 .6 3.2 2.3 3.2 4.7',
@@ -70,8 +72,17 @@ export function ParentsApp({ initial = 'home' }: { initial?: View }) {
 
   const child = family.children.find((c) => c.id === childId) ?? family.children[0];
   const tab: View = view === 'child' || view === 'certificates' ? 'home' : view;
+  const work = view === 'together' ? homework.find((h) => h.lesson === params.get('lesson')) : undefined;
   const tabs: View[] = ['home', 'activities', 'privacy', 'account'];
   const common = { family, reload, go };
+  // Board T6 is a page of its own, without the area's side bar.
+  if (work && child) {
+    return (
+      <main className={`tasawi-parents ${styles.page}`}>
+        <Together child={child} lesson={work} onDone={() => go('child', child.id)} onBack={() => go('child', child.id)} />
+      </main>
+    );
+  }
   return (
     <main className={`tasawi-parents ${styles.page}`}>
       <div className={styles.shell}>

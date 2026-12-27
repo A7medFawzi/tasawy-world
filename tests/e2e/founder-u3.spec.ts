@@ -61,11 +61,13 @@ test('3.5 house rules: each rule has its picture', async ({ page }) => {
   await expect(page.locator('li:has(svg)')).toHaveCount(3);
 });
 
-test('3.4: Grandma Noor celebrates the right answer', async ({ page }) => {
+// The column follows whoever says the current sentence (founder, Dec 2026): Sawi answers. Noor's long question keeps the
+// question picture (no room for a 380 px figure under the bubble).
+test('3.4: the column shows the speaker of the feedback', async ({ page }) => {
   await openAt(page, 'L1-U3-3.4', 's6');
+  await expect(page.locator('img[src*="sawi_curious"]')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: /أخبر شخصًا بالغًا أثق به/ }).click();
-  await expect(page.locator('img[src*="noor_celebrate"]')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('img[src*="sawi_celebrate"]')).toHaveCount(0);
+  await expect(page.locator('img[src*="sawi_celebrate"]')).toBeVisible({ timeout: 10_000 });
 });
 
 for (const [id, slide, idea, step] of [

@@ -178,6 +178,35 @@ Deliberately still different:
 - New template lines listed in `screens.md` approved by the founder (26 Dec 2026).
 - **Open for the founder:** the keeper's voice; reading the six sticker labels; trying the printable badges by eye (see «Open: needs the founder»).
 
+## Lesson 1.2 rebuilt on templates T1..T5, 26 Dec 2026 (waiting for the founder's check)
+- `scripts/import-lessons.mjs` reads the seven-station scripts. It rewrites and checks **only the lessons listed in `REBUILT`** (now `1.2`); the other 17 lesson files are the old ones, unchanged. Add a lesson there when its staging is written. The parser does not yet read every new form of the other lessons (e.g. 1.1 s7's nested success lines); voiced lines it cannot read stop the import for a rebuilt lesson.
+- New: worked example (T1), detective question (T2), «مهمتك وحدك» (T3), hook closing (T4), three hints (T5, `sort.hints` in the JSON).
+- «نصوص الشاشة» rows added for 1.2 from the approved boards (`L12-s06`..`L12-s14`).
+- The doc needs «‖» in three 1.2 lines (s4, s6, s14); staging splits them meanwhile.
+- `node scripts/audio-manifest.mjs` writes `content/audio/lines.json` (no audio generated).
+- **Not done:** T6 «حللناه معًا» (parents' area; needs a place to store the sticker: data model). The 1.2 parent note already mentions it. **Certificate condition 21 lessons:** waits until 1.5, 3.6 and 3.7 exist (also needs a database function change).
+- Supabase dev project: the six migrations are now recorded as applied (checked object by object first).
+
+## Lesson 1.2: two closing slides, «فكّرتُ!», homework stickers, 26 Dec 2026 (waiting for the founder's check)
+- 1.2 has 15 slides: the closing is `T4-Hook` (s14) then `T4b-Next` (s15). The importer splits the closing lines (`closing2.nextFrom` in staging) and picks `T4c-Badge` by itself in a unit's last lesson; **no rebuilt lesson uses T4c yet** (checked on a temporary page).
+- Detective question: «فكّرتُ!» then Sawi's answer (`panel.answer`), then Next.
+- Homework stickers: the child's page in the parents' area lists finished lessons whose parent note mentions «حللناه معًا» (rebuilt lessons only, `content/ui/homework.json`); `T6` saves to `homework_stickers` (checked on the dev project with a fake account, then deleted). **Not on a board:** that list on the child's page and the «رجوع» button on T6. The T6 checklist has no script text, so it is not shown.
+- `TODO(content)`: the badge linking line and the six sticker labels.
+- **Not done:** printing a sticker in guest mode (no board for where a guest picks one).
+
+## Lesson 1.1 rebuilt, 26 Dec 2026 (second of 21)
+- `REBUILT` = 1.1, 1.2. 1.1 has 15 slides: s7 (three bins) and its detective question are two slides; the closing is two.
+- A child's or Noor's three-line column bubble uses tighter line spacing instead of being split.
+- **Left:** 1.3, 1.4, 1.5, 2.1–2.4, 3.1–3.7, 4.1–4.5. 1.4 and 1.5 go together (the Unit 1 badge moves to 1.5).
+- **Needs the founder before 1.5, 3.6, 3.7:** where their three stations go on the map (18 are drawn). They also move the certificate to 21 lessons (text on the certificate and one database function).
+
 ## Props for lesson 1.1 slide 11 (27 Dec 2026)
 Delivered by the founder and added: `prop_cup`, `prop_console`, `prop_vacuum_smart`, `prop_scissors`, `prop_notebook` (the generated files had a checkerboard painted in, so the backgrounds were removed to real transparency; 700 px wide WebP).
 Rule for the next lessons: a card that stands for a physical object needs its picture in `public/art/props` before the lesson is built. If it is missing, show the name only, mark `TODO(art)` and report it. Cards that are sentences (most sorting activities) need none.
+
+## After the 1.1 / 1.2 preview, 27 Dec 2026
+- 1.1 worked example has pictures (board T1-WorkedExample-L11). Detective, solo sort and falling paper were already in.
+- Parent notes: the part from «بعد …:» that points to the family board and «حللناه معًا» is shown only to a child signed in to a family account (`offscreen.accountNote`).
+- **iPhone landscape (cut side, page pushed down):** not reproducible in Chromium emulation. Founder asked to turn off double-tap zoom (`touch-action: manipulation` on the stage, 27 Dec); **to be confirmed on the iPhone.**
+- Art for the remaining lessons: no sorting card needs a picture (all sentences or actions); explain-slide cards are checked lesson by lesson.
+- Lessons not rebuilt yet: 1.3–1.5, 2.x, 3.x, 4.x.

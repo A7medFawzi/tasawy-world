@@ -216,6 +216,11 @@
       "aspect": 0.492,
       "alt": "ساوي يعترف بخطئه"
     },
+    "sawi_magnifier": {
+      "src": "/art/characters/sawi_magnifier.webp",
+      "aspect": 0.54,
+      "alt": "ساوي بعدسة مكبّرة"
+    },
     "sawi_point": {
       "src": "/art/characters/sawi_point.webp",
       "aspect": 0.7298,

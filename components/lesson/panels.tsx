@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
@@ -16,10 +16,95 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
-export function ExplainPanel({ panel, reached, all, solved = false, onSolved = () => {}, onResult }: { panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
+export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onSolved = () => {}, onResult }: { lit?: number; panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
+  const [thought, setThought] = useState(false); // detective: «فكّرتُ!» was pressed
   switch (panel.layout) {
+    case 'worked':
+      // Template T1: a solved example, one numbered row per part, each shown with the sentence that explains it
+      return (
+        <div className={styles.worked} data-big={panel.big || undefined}>
+          <div className={styles.kindRow}>
+            <span className={styles.kindChip} data-kind="worked">
+              <LineIcon name="check" size={18} />
+              {panel.badge}
+            </span>
+            <h2 className={styles.panelTitle}>{panel.title}</h2>
+          </div>
+          {(panel.groups ?? []).map((g, i) => (
+            <Appear key={g.label} on={on(g.at)} className={styles.workedRow} >
+              <div className={styles.workedInner} data-tone={g.tone}>
+                <div className={styles.workedName}>
+                  <span className={styles.workedNumber} aria-hidden="true">{(i + 1).toLocaleString('ar-EG')}</span>
+                  <b>{g.label}</b>
+                </div>
+                <ul className={styles.workedItems}>
+                  {g.items.map((it) => (
+                    <li key={it.label} data-on={on(it.at)}>
+                      {it.image?.startsWith('icon:') ? <LineIcon name={it.image.slice(5)} size={34} color="#2E8BC0" /> : it.image && <img src={propSrc(it.image)} alt="" draggable={false} />}
+                      <span>{it.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Appear>
+          ))}
+        </div>
+      );
+    case 'detective':
+      // Template T2: a «what if?» question with no options; the child only thinks
+      return (
+        <div className={styles.detective}>
+          <span className={styles.kindChip} data-kind="detective">
+            <LineIcon name="search" size={18} />
+            {panel.badge}
+          </span>
+          <h2>{panel.title}</h2>
+          <div className={styles.detectiveBody} data-steps={panel.steps ? '' : undefined}>
+            {panel.steps?.map((step, i) => (
+              <Fragment key={step.image}>
+                {i > 0 && (
+                  <svg width="44" height="30" viewBox="0 0 44 30" fill="none" stroke="#A998D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M40 15H6M16 5L6 15l10 10" />
+                  </svg>
+                )}
+                <span className={styles.stepPicture} data-lit={solved || i < lit || undefined}>
+                  <img src={propSrc(step.image)} alt={step.alt} draggable={false} />
+                </span>
+              </Fragment>
+            ))}
+            {panel.image && (
+              <span className={styles.crossedOut} aria-hidden="true">
+                <img src={propSrc(panel.image)} alt="" draggable={false} />
+              </span>
+            )}
+            <div>
+              {panel.lines?.[0] && <p className={styles.detectiveStatement}>{panel.lines[0]}</p>}
+              {panel.lines?.[1] && (
+                <p className={styles.detectiveQuestion}>
+                  <span aria-hidden="true">؟</span>
+                  {panel.lines[1]}
+                </p>
+              )}
+            </div>
+          </div>
+          {panel.button && !solved && !thought && (
+            <button
+              type="button"
+              className={styles.thoughtButton}
+              aria-disabled={!all || undefined}
+              onClick={() => {
+                if (!all || !panel.answer) return;
+                setThought(true);
+                onResult?.({ tone: 'ok', title: null, line: panel.answer, talk: true });
+              }}
+            >
+              {panel.button}
+            </button>
+          )}
+        </div>
+      );
     case 'flow':
       return (
         <div className={styles.explain}>
@@ -854,6 +939,8 @@ const ICONS: Record<string, string> = {
   bed: 'M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 14h18M7 9V6',
   clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  sun: 'M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
   click1: 'M9 3v4M5 5l2 2M3 9h4M10 9l9 4-4 1-1 4z',
   click2: 'M8 3v3M4 5l2 2M2 9h3M9 9l9 4-4 1-1 4zM16 4l1 1M19 7l1 1',
   drag: 'M8 13V6a1.5 1.5 0 013 0v6M11 11V5a1.5 1.5 0 013 0v6M14 11V7a1.5 1.5 0 013 0v7c0 4-2 7-6 7-3 0-4-2-6-5l-2-3a1.5 1.5 0 012.5-1.5L8 13',
@@ -1537,6 +1624,106 @@ export function ReflectionCard({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+const STAR_PATH = 'M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z';
+const Star = ({ size }: { size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <path d={STAR_PATH} fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1" strokeLinejoin="round" />
+  </svg>
+);
+const CONFETTI: [number, number, string, number][] = [
+  [120, 30, '#FFBE21', 20], [200, 70, '#FE7101', -30], [330, 40, '#6D2EC1', 45], [420, 24, '#16A36F', -15], [560, 52, '#FFBE21', 60],
+  [640, 30, '#FE7101', 10], [700, 80, '#6D2EC1', -50], [60, 110, '#16A36F', 25], [740, 120, '#FFBE21', -20], [250, 20, '#E5534B', 35],
+];
+const Confetti = () => (
+  <span className={styles.confettiStill} aria-hidden="true">
+    {CONFETTI.map(([x, y, color, turn]) => (
+      <i key={`${x}-${y}`} style={{ left: x, top: y, background: color, transform: `rotate(${turn}deg)` }} />
+    ))}
+  </span>
+);
+type Celebrate = NonNullable<NonNullable<Slide['closing']>['celebrate']>;
+
+/** Template T4: the lesson star. */
+export function CelebrateCard({ celebrate }: { celebrate: Celebrate }) {
+  return (
+    <div className={styles.celebrate}>
+      <span className={styles.rays} aria-hidden="true" />
+      <Confetti />
+      <span className={styles.celebrateStar}>
+        <Star size={180} />
+      </span>
+      <span className={styles.ribbon}>
+        <h2>{celebrate.title}</h2>
+      </span>
+      <p className={styles.starLine}>
+        <Star size={26} />
+        {celebrate.chip}
+      </p>
+    </div>
+  );
+}
+
+/** Template T4c, the unit's last lesson: the badge on its lanyard, one star per lesson of the unit, and printing. */
+export function BadgeCard({ celebrate, printButton }: { celebrate: Celebrate; printButton: ReactNode }) {
+  const badge = celebrate.badge!;
+  return (
+    <div className={styles.badgeSlide}>
+      <span className={styles.badgeRays} aria-hidden="true" />
+      <Confetti />
+      <span className={styles.medal}>
+        {/* the lanyard and ring, as drawn on T4c */}
+        <svg width="460" height="150" viewBox="0 0 460 150" aria-hidden="true">
+          <polygon points="118,0 178,0 246,128 214,140" fill="#6D2EC1" />
+          <polygon points="342,0 282,0 214,128 246,140" fill="#5223A0" />
+          <path d="M148 0 L230 134" stroke="#fff" strokeOpacity=".55" strokeWidth="3" strokeDasharray="7 7" fill="none" />
+          <path d="M312 0 L230 134" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeDasharray="7 7" fill="none" />
+          <circle cx="230" cy="136" r="15" fill="none" stroke="#FFBE21" strokeWidth="7" />
+        </svg>
+        <img src={badge.image.src} alt={badge.image.alt} />
+      </span>
+      <div className={styles.badgeText}>
+        <h2>{celebrate.title}</h2>
+        <p className={styles.starLine}>
+          <Star size={20} />
+          {celebrate.chip}
+        </p>
+        <span className={styles.unitStars} aria-hidden="true" data-many={badge.stars > 5 || undefined}>
+          {Array.from({ length: badge.stars }, (_, i) => (
+            <Star key={i} size={badge.stars > 5 ? 34 : 44} />
+          ))}
+        </span>
+        {/* TODO(content): the linking line is new text the founder has not read in full (screens.md, T4c) */}
+        <p className={styles.badgeLink}>
+          {badge.line[0]}
+          <br />
+          {badge.line[1]}
+        </p>
+        <h3>{badge.name}</h3>
+        {printButton}
+      </div>
+    </div>
+  );
+}
+
+/** Template T4b: why it matters and the next lesson's question. */
+export function NextCard({ next }: { next: NonNullable<NonNullable<Slide['closing']>['next']> }) {
+  return (
+    <div className={styles.nextCard}>
+      <div className={styles.whyCard}>
+        <h2>{next.title}</h2>
+        <p>{next.why}</p>
+      </div>
+      <div className={styles.hookTeaser}>
+        <span aria-hidden="true">؟</span>
+        <p>
+          <small>{next.label}</small>
+          <b>{next.teaser}</b>
+        </p>
+      </div>
     </div>
   );
 }

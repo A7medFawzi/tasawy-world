@@ -168,3 +168,26 @@
   .certLink::after { content: '‹'; }
   .certSide .goldRing { padding: 0; box-shadow: none; }
 }
+
+/* «حللناه معًا» (board T6-Together) */
+.together > header { min-block-size: 84px; display: flex; align-items: center; gap: 20px; padding: 0 40px; background: var(--tasawi-deep); color: #fff; }
+.together > header b { font: 800 30px var(--font-kids-heading); }
+.together > header span { margin-inline-start: auto; font: 700 18px var(--font-ar); color: #DCD1EE; }
+.togetherBody { display: flex; flex-wrap: wrap; align-items: stretch; gap: 28px; padding: 30px 40px; max-inline-size: 1280px; margin-inline: auto; box-sizing: border-box; }
+.togetherCard { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 2px solid var(--tasawi-border); border-radius: 28px; padding: 26px 30px; min-inline-size: 0; }
+.togetherCard:first-child { flex: 1.2 1 420px; }
+.togetherCard:last-child { flex: 1 1 340px; }
+.togetherCard > .chip { align-self: flex-start; }
+.togetherCard h1 { margin: 0; font: 800 32px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.togetherCard h2 { margin: 0; font: 800 26px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.togetherCard > p { margin: 0; font: 500 21px/1.9 var(--font-ar); color: var(--tasawi-ink); }
+.togetherCard > p.muted { font-size: 17px; line-height: 1.7; color: var(--tasawi-muted); }
+.togetherAct { margin-block-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.togetherAct span { font: 500 17px/1.6 var(--font-ar); color: var(--tasawi-muted); }
+.deepPill { min-block-size: 56px; background: var(--tasawi-deep); color: #fff; border: 0; border-radius: 999px; padding: 14px 34px; font: 800 24px var(--font-ar); box-shadow: 0 5px 0 #0f0638; cursor: pointer; }
+.deepPill[aria-disabled='true'] { background: #D9D3E4; box-shadow: 0 5px 0 #C4BBD3; cursor: not-allowed; }
+.stickers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stickers button { block-size: 132px; display: grid; place-items: center; border: 3px solid var(--tasawi-border); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--tasawi-border); cursor: pointer; }
+.stickers button[aria-pressed='true'] { border-color: var(--tasawi-purple); background: #F8F6FC; box-shadow: 0 5px 0 var(--tasawi-purple); }
+.homeworkRow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.homeworkRow > span { flex: 1; min-inline-size: 180px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
