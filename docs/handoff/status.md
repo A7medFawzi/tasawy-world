@@ -207,6 +207,6 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 ## After the 1.1 / 1.2 preview, 27 Dec 2026
 - 1.1 worked example has pictures (board T1-WorkedExample-L11). Detective, solo sort and falling paper were already in.
 - Parent notes: the part from «بعد …:» that points to the family board and «حللناه معًا» is shown only to a child signed in to a family account (`offscreen.accountNote`).
-- **iPhone landscape (cut side, page pushed down): not fixed.** Chromium at iPhone landscape sizes shows the stage inside the window with nothing scrollable, so the cause is not the stage sizing as guessed (it already follows the window). Not reproducible here (no WebKit). Suspect: double-tap zoom (`touch-action` is `auto`). Waiting for the founder.
+- **iPhone landscape (cut side, page pushed down):** not reproducible in Chromium emulation. Founder asked to turn off double-tap zoom (`touch-action: manipulation` on the stage, 27 Dec); **to be confirmed on the iPhone.**
 - Art for the remaining lessons: no sorting card needs a picture (all sentences or actions); explain-slide cards are checked lesson by lesson.
 - Lessons not rebuilt yet: 1.3–1.5, 2.x, 3.x, 4.x.

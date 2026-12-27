@@ -26,6 +26,8 @@
   /* clip, not just hide: the blurred background bleeds 12 px past the edge, and a hidden overflow
      can still be scrolled by focus (opening the 2.2 parent note moved the whole stage up) */
   overflow: clip;
+  /* no double-tap zoom: children tap fast, and Safari zoomed into the stage (pinch zoom still works) */
+  touch-action: manipulation;
   direction: rtl;
   font-family: var(--font-ar);
   color: var(--tasawi-ink);
