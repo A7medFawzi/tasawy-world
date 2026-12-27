@@ -1860,16 +1860,32 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 @keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
 /* T4b: why it matters and the next lesson's question */
-.nextCard { display: flex; flex-direction: column; justify-content: center; gap: 26px; block-size: 420px; }
-.whyCard { background: #EDE6F9; border-radius: 26px; padding: 20px 30px; text-align: center; }
-.whyCard h2 { margin: 0 0 6px; font: 700 20px var(--font-ar); color: #6D2EC1; }
-.whyCard p { margin: 0; font: 800 30px/1.7 var(--font-ar); color: var(--tasawi-deep); }
+.nextCard { display: flex; flex-direction: column; gap: 22px; min-block-size: 424px; }
 @media (prefers-reduced-motion: reduce) { .rays, .badgeRays, .medal, .celebrateStar { animation: none; } }
-.hookTeaser { inline-size: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 18px; background: #FFF8DD; border: 3px solid #FFBE21; border-radius: 26px; padding: 16px 26px; }
-.hookTeaser > span { inline-size: 56px; block-size: 56px; flex: none; border-radius: 50%; background: #FFBE21; display: grid; place-items: center; font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); }
+/* board T4b-Next-Mission: the lilac teaser strip, then the cream-gold mission card */
+.hookTeaser { inline-size: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 16px; background: #EDE6F9; border-radius: 24px; padding: 14px 22px 12px; }
+.hookTeaser > span { inline-size: 46px; block-size: 46px; flex: none; border-radius: 50%; background: #6D2EC1; display: grid; place-items: center; font: 800 30px var(--font-kids-heading); color: #fff; }
 .hookTeaser p { margin: 0; }
-.hookTeaser small { display: block; font: 700 18px var(--font-ar); color: #706781; }
-.hookTeaser b { display: block; font: 800 26px/1.5 var(--font-ar); color: var(--tasawi-deep); }
+.hookTeaser small { display: block; font: 700 16px/1.5 var(--font-ar); color: #706781; }
+.hookTeaser b { display: block; font: 800 23px/1.6 var(--font-ar); color: var(--tasawi-deep); }
+.mission { position: relative; flex: 1; box-sizing: border-box; margin-block-start: 14px; background: linear-gradient(180deg, #FFF9E3, #FFEFB8); border: 3px solid #FFBE21; border-radius: 34px; padding: 40px 34px 18px; text-align: center; box-shadow: 0 6px 0 #E9B000, 0 18px 36px rgba(254, 113, 1, 0.14); display: grid; place-items: center; transition: opacity 0.4s ease, transform 0.4s ease; }
+.mission[data-visible='false'] { opacity: 0; transform: translateY(14px); }
+.mission h2 { position: absolute; inset-block-start: -27px; inset-inline: 0; margin: 0 auto; inline-size: fit-content; white-space: nowrap; background: #6D2EC1; color: #fff; border-radius: 999px; padding: 6px 28px; display: flex; align-items: center; gap: 12px; font: 800 28px var(--font-kids-heading); box-shadow: 0 5px 0 #240F60; }
+.mission p { margin: 0; font: 800 33px/1.75 var(--font-ar); color: var(--tasawi-deep); }
+.mission[data-long] p { font-size: 28px; }
+.mission[data-small] { padding-inline: 16px; }
+.mission[data-small] h2 { font-size: 20px; padding-inline: 16px; }
+.mission[data-small] p { font-size: 20px; }
+@media (prefers-reduced-motion: reduce) { .mission { transition: none; } .mission[data-visible='false'] { transform: none; } }
+/* a badge slide of a lesson not rebuilt yet: the badge row above the mission */
+.unitMission { box-sizing: border-box; inline-size: 100%; display: flex; flex-direction: column; gap: 22px; min-block-size: 410px; padding: 18px 24px 20px; }
+.unitMission[data-tall] { padding-inline: 10px; }
+.unitMissionBadge { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.unitMissionBadge img { block-size: 92px; inline-size: auto; }
+.unitMissionBadge b { font: 800 26px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); }
+.unitMission[data-tall] .unitMissionBadge { flex-direction: column; gap: 6px; text-align: center; }
+.unitMission[data-tall] .unitMissionBadge img { block-size: 70px; }
+.unitMission[data-tall] .unitMissionBadge b { font-size: 20px; }
 
 /* three bins (1.1 s7): inputs yellow, processing sky, outputs mint */
 .sort[data-look='board'] .buckets:has(> :nth-child(3)) > :nth-child(1) { border-color: #D4A017; background: #FFFBEA; }
@@ -1889,8 +1905,6 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .stepLens { transition: none; } }
 /* 1.3 s7: the child's drawing, where Sawi stood */
 .drawingCard { position: absolute; z-index: 2; }
-/* «مهمتك يا مستكشف» above the badge or the certificate */
-.missionTitle { display: block; font: 800 26px/1.5 var(--font-kids-heading); color: var(--tasawi-deep); text-align: center; }
 
 /* detective question of 1.1 (board T2-Detective-L11): input, processing, output */
 .detectiveBody[data-steps] { gap: 22px; }

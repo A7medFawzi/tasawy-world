@@ -420,8 +420,8 @@
       "closing2": {
         "nextFrom": 2,
         "column": {
-          "asset": "sawi_curious",
-          "alt": "ساوي يتساءل",
+          "asset": "sawi_happy",
+          "alt": "ساوي سعيد",
           "plate": true,
           "height": 238
         },

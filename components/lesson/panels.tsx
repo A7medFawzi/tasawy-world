@@ -2,10 +2,10 @@
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
+import type { Mission, Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
-import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool } from './parts';
+import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool, ReadAlong } from './parts';
 import { PixelGrid, type ActivityResult } from './activities';
 import { savedCard } from './activities2';
 import { usePropStyle } from './prop-sizes';
@@ -15,6 +15,7 @@ import type { Unit } from '@/lib/content-types';
 import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 import { ltr } from './ltr';
+import { splitWords } from '@/engine/speech';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
 /** 1.3 s5: a smiling face in squares, what the phone's screen looks like up close. */
@@ -280,16 +281,16 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
             {panel.image && <img className={styles.bodyImage} src={characterSrc(panel.image)} alt="" draggable={false} />}
             <svg className={styles.bodyLines} width="756" height="380" viewBox="0 0 756 380" aria-hidden="true">
               <g data-on={inputs ? on(inputs.at) : true}>
-                <path d="M520 52 Q450 50 390 58" stroke="#E09A00" />
-                <circle cx="390" cy="58" r="7" fill="#E09A00" />
-                <path d="M520 150 Q470 110 424 78" stroke="#E09A00" />
-                <circle cx="424" cy="78" r="7" fill="#E09A00" />
+                <path d="M520 52 Q460 48 398 70" stroke="#E09A00" />
+                <circle cx="398" cy="70" r="7" fill="#E09A00" />
+                <path d="M520 150 Q478 108 421 84" stroke="#E09A00" />
+                <circle cx="421" cy="84" r="7" fill="#E09A00" />
               </g>
               <g data-on={outputs ? on(outputs.at) : true}>
-                <path d="M236 70 Q310 90 378 96" stroke="#2E9E6A" />
-                <circle cx="378" cy="96" r="7" fill="#2E9E6A" />
-                <path d="M236 200 Q295 202 330 214" stroke="#2E9E6A" />
-                <circle cx="330" cy="214" r="7" fill="#2E9E6A" />
+                <path d="M236 70 Q310 86 379 92" stroke="#2E9E6A" />
+                <circle cx="379" cy="92" r="7" fill="#2E9E6A" />
+                <path d="M236 200 Q300 196 318 122" stroke="#2E9E6A" />
+                <circle cx="318" cy="122" r="7" fill="#2E9E6A" />
               </g>
             </svg>
             {[inputs, outputs].map((g, gi) =>
@@ -1785,14 +1786,41 @@ export function BadgeCard({ celebrate, printButton }: { celebrate: Celebrate; pr
   );
 }
 
-/** Template T4b: why it matters and the next lesson's question. */
-export function NextCard({ next }: { next: NonNullable<NonNullable<Slide['closing']>['next']> }) {
+/** Where the narration is: the line being read, and its word (null once everything is read). */
+export type LineRead = { line: number; word: number } | null;
+
+const started = (read: LineRead, line: number) => !read || read.line > line || (read.line === line && read.word >= 0);
+
+/** Once true it stays true: «اسمع مرة أخرى» never hides what was already shown (CLAUDE.md §8). */
+function useLatch(on: boolean) {
+  const [was, setWas] = useState(on);
+  if (on && !was) setWas(true);
+  return was || on;
+}
+
+/** The mission card of board T4b-Next-Mission; its words light up while Sawi reads them. */
+export function MissionCard({ title, text, line, read, small }: { title: string; text: string; line: number; read: LineRead; small?: boolean }) {
+  const shown = useLatch(started(read, line));
+  return (
+    <div className={styles.mission} data-visible={shown} data-small={small || undefined} data-long={text.length > 100 || undefined}>
+      <h2>
+        <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3v18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M6 4h12l-3 4.5 3 4.5H6z" fill="#FFBE21" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+        {title}
+      </h2>
+      <p>
+        <ReadAlong words={splitWords(text)} current={read?.line === line ? read.word : -1} />
+      </p>
+    </div>
+  );
+}
+
+/** Template T4b-Next-Mission: the next lesson's question on top, the mission below. */
+export function NextCard({ next, read }: { next: NonNullable<NonNullable<Slide['closing']>['next']>; read: LineRead }) {
   return (
     <div className={styles.nextCard}>
-      <div className={styles.whyCard}>
-        <h2>{ltr(next.title)}</h2>
-        <p>{ltr(next.why)}</p>
-      </div>
       <div className={styles.hookTeaser}>
         <span aria-hidden="true">؟</span>
         <p>
@@ -1800,11 +1828,34 @@ export function NextCard({ next }: { next: NonNullable<NonNullable<Slide['closin
           <b>{ltr(next.teaser)}</b>
         </p>
       </div>
+      <MissionCard title={next.title} text={next.why} line={next.missionLine} read={read} />
     </div>
   );
 }
 
-export function ClosingCard({ summary, number, title }: { summary: string | null; number: string; title?: string }) {
+/** A lesson not rebuilt yet has one closing slide: its star card first, then the T4b pair. */
+export function OldClosing({ next, read, children }: { next: NonNullable<NonNullable<Slide['closing']>['next']>; read: LineRead; children: ReactNode }) {
+  const switched = useLatch(started(read, next.from));
+  return switched ? <NextCard next={next} read={read} /> : <>{children}</>;
+}
+
+/** A badge slide of a lesson not rebuilt yet: the badge, then a small badge row above the mission. */
+export function UnitMission({ unit, mission, read, tall, printButton, children }: { unit: Unit; mission: Mission; read: LineRead; tall: boolean; printButton: ReactNode; children: ReactNode }) {
+  const switched = useLatch(started(read, mission.line));
+  if (!switched) return <>{children}</>;
+  return (
+    <div className={styles.unitMission} data-tall={tall || undefined}>
+      <div className={styles.unitMissionBadge}>
+        <img src={unit.badge.image.src} alt={unit.badge.image.alt} />
+        <b>{unit.badge.name}</b>
+        {printButton}
+      </div>
+      <MissionCard title={mission.title} text={mission.text} line={mission.line} read={read} small={tall} />
+    </div>
+  );
+}
+
+export function ClosingCard({ summary, number }: { summary: string | null; number: string }) {
   return (
     <div className={styles.closingCard}>
       <span className={styles.bigStar} aria-hidden="true">
@@ -1812,21 +1863,20 @@ export function ClosingCard({ summary, number, title }: { summary: string | null
           <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="var(--tasawi-gold)" stroke="#E09A00" strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       </span>
-      <h2>{title ?? 'أحسنت يا مستكشف!'}</h2>
+      <h2>أحسنت يا مستكشف!</h2>
       {summary && <p>{ltr(summary)}</p>}
       <span className={styles.starChip}>{`حصلت على نجمة الدرس ${lessonNumber(number)}`}</span>
     </div>
   );
 }
 
-export function UnitClosingCard({ unit, summary, title, layout = 'wide' }: { unit: Unit; summary: string | null; title?: string; layout?: 'wide' | 'tall' }) {
+export function UnitClosingCard({ unit, summary, layout = 'wide' }: { unit: Unit; summary: string | null; layout?: 'wide' | 'tall' }) {
   // Boards L14-11 and L35-09: badge first (on the right), text beside it. L24-10 and L45-08: one
   // column, centred. «اطبع شارتك» prints the unit's badge sheet (Badge-U1…U4), not the slide.
   return (
     <div className={styles.unitCard} data-layout={layout}>
       <img src={unit.badge.image.src} alt={unit.badge.image.alt} className={styles.badgeImage} />
       <div className={styles.unitText}>
-        {title && <strong className={styles.missionTitle}>{title}</strong>}
         <span>حصلت على شارة</span>
         <h2>{unit.badge.name}</h2>
         {summary && <p>{ltr(summary)}</p>}

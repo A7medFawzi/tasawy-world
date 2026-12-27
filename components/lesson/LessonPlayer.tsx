@@ -22,7 +22,7 @@ import { DebugActivity } from './debug';
 import { RoutineActivity } from './routine';
 import { CertificatePreview, levelProgress, LockedClosingPanel, PrintBadgeButton, PrintCertificateButton } from './awards';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, BadgeCard, CelebrateCard, ExplainPanel, NextCard, OffscreenPanel, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
+import { ClosingCard, DoorCard, BadgeCard, CelebrateCard, ExplainPanel, MissionCard, NextCard, OffscreenPanel, OldClosing, UnitMission, type LineRead, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import { OfflinePanel } from '@/components/Offline/OfflinePanel';
 import { useDownloadedUnits, useOnline } from '@/lib/offline';
@@ -562,6 +562,11 @@ function SlideView({
         }
       : null;
 
+  // closing slides: where the reading is, so the teaser and the mission appear with their lines
+  const lineRead: LineRead =
+    instant || n.lineDone || !seg
+      ? null
+      : { line: seg.lineIndex, word: n.word < 0 || n.phase < 2 ? -1 : n.segments.slice(0, n.seg).reduce((sum, g) => sum + (g.lineIndex === seg.lineIndex ? g.words.length : 0), n.word) };
   let panel: ReactNode = null;
   const activityProps = { shown: n.items, open: n.phase >= 4, solved: instant, onResult, onComplete, onProgress };
   if (slide.quiz) panel = <QuizActivity quiz={slide.quiz} {...activityProps} />;
@@ -598,13 +603,32 @@ function SlideView({
   else if (slide.closing?.celebrate?.badge)
     panel = <BadgeCard celebrate={slide.closing.celebrate} printButton={<PrintBadgeButton unit={unit} text={null} className={styles.badgePrint} />} />;
   else if (slide.closing?.celebrate) panel = <CelebrateCard celebrate={slide.closing.celebrate} />;
-  else if (slide.closing?.next) panel = <NextCard next={slide.closing.next} />;
-  else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} title={slide.closing.title} />;
-  else if (slide.levelClosing) panel = <CertificatePreview unit={unit} title={slide.levelClosing.title} />;
-  else if (slide.unitClosing)
-    panel = (
-      <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} title={slide.unitClosing.title} layout={slide.unitClosing.layout} />
+  else if (slide.closing?.next) {
+    const next = slide.closing.next;
+    panel =
+      next.from > 0 ? (
+        <OldClosing next={next} read={lineRead}>
+          <ClosingCard summary={slide.closing.summary} number={lesson.number} />
+        </OldClosing>
+      ) : (
+        <NextCard next={next} read={lineRead} />
+      );
+  } else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
+  else if (slide.levelClosing) {
+    // 4.5: the mission card stands in the certificate's place while Sawi reads it
+    const mission = slide.levelClosing.mission;
+    panel = mission && lineRead?.line === mission.line ? <MissionCard {...mission} read={lineRead} /> : <CertificatePreview unit={unit} />;
+  } else if (slide.unitClosing) {
+    const card = <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} layout={slide.unitClosing.layout} />;
+    const mission = slide.unitClosing.mission;
+    panel = mission ? (
+      <UnitMission unit={unit} mission={mission} read={lineRead} tall={slide.unitClosing.layout === 'tall'} printButton={<PrintBadgeButton unit={unit} text={slide.unitClosing.summary} className={styles.printChip} />}>
+        {card}
+      </UnitMission>
+    ) : (
+      card
     );
+  }
   const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
   const columnBox: Box = column.plate
@@ -617,7 +641,7 @@ function SlideView({
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
         className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing && !slide.closing?.next ? styles.closingPanel : styles.panel}
-        data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone)}
+        data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone) || (Boolean(slide.closing?.next) && n.phase >= 2)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}
         onPointerDown={nudge}

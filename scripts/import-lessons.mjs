@@ -338,29 +338,32 @@ function moreNotesFor(s, staging) {
 /* ---------- closing slide of the lessons not rebuilt yet ---------- */
 
 const MISSION_TITLE = 'مهمتك يا مستكشف';
-// Built lesson → its lesson in the scripts (unit 3 grew there), how its mission line starts, and
-// the line of the old closing slide it follows: before the teaser where there is one.
+// Built lesson → its lesson in the scripts (unit 3 grew there) and how its mission line starts.
 const MISSIONS = {
-  '1.4': ['1.4', 'حين ترسم', 0],
-  '2.1': ['2.1', 'جرّب على جهاز', 0],
-  '2.2': ['2.2', 'اكتب جملة قصيرة على جهاز', 0],
-  '2.3': ['2.3', 'انظر إلى درج', 0],
-  '2.4': ['2.4', 'فكّر في رسمة', 0],
-  '3.1': ['3.1', 'اسأل أحد أهلك: كيف وصلتك', 1],
-  '3.2': ['3.2', 'اكتب مع أسرتك قائمة', 0],
-  '3.3': ['3.4', 'اصنع مع أحد أهلك', 0],
-  '3.4': ['3.5', 'اتفق مع أسرتك على شخص', 0],
-  '3.5': ['3.6', 'اتفق مع أسرتك على وقت', 3],
-  '4.1': ['4.1', 'أخفِ لعبة', 0],
-  '4.2': ['4.2', 'اكتب خطوات غسل', 0],
-  '4.3': ['4.3', 'اكتب جملة قصيرة وفيها', 0],
-  '4.4': ['4.4', 'اختر مهمة كبيرة', 0],
-  '4.5': ['4.5', 'اكتب خطوات روتين', 4],
+  '1.4': ['1.4', 'حين ترسم'],
+  '2.1': ['2.1', 'جرّب على جهاز'],
+  '2.2': ['2.2', 'اكتب جملة قصيرة على جهاز'],
+  '2.3': ['2.3', 'انظر إلى درج'],
+  '2.4': ['2.4', 'فكّر في رسمة'],
+  '3.1': ['3.1', 'اسأل أحد أهلك: كيف وصلتك'],
+  '3.2': ['3.2', 'اكتب مع أسرتك قائمة'],
+  '3.3': ['3.4', 'اصنع مع أحد أهلك'],
+  '3.4': ['3.5', 'اتفق مع أسرتك على شخص'],
+  '3.5': ['3.6', 'اتفق مع أسرتك على وقت'],
+  '4.1': ['4.1', 'أخفِ لعبة'],
+  '4.2': ['4.2', 'اكتب خطوات غسل'],
+  '4.3': ['4.3', 'اكتب جملة قصيرة وفيها'],
+  '4.4': ['4.4', 'اختر مهمة كبيرة'],
+  '4.5': ['4.5', 'اكتب خطوات روتين'],
 };
 
-/** Adds (or refreshes) the title and the line; keys that point at later lines move with them. */
+/**
+ * Adds Sawi's mission line to the closing slide: after «مبروك…» where the slide gives a badge
+ * or the certificate, else last (scripts doc). The label above the teaser is the doc's.
+ */
 function applyMissions() {
-  for (const [number, [docNumber, starts, after]] of Object.entries(MISSIONS)) {
+  const label = screenRow(['L11-s14', 'T4b-Next', 'T4b-Next-Mission'], 'فوق سؤال الدرس القادم');
+  for (const [number, [docNumber, starts]] of Object.entries(MISSIONS)) {
     if (REBUILT.has(number)) continue;
     const found = lessons
       .find((l) => l.number === docNumber)
@@ -373,19 +376,31 @@ function applyMissions() {
     const lesson = JSON.parse(fs.readFileSync(file, 'utf8'));
     const slide = lesson.slides.findLast((s) => s.closing || s.unitClosing || s.levelClosing);
     const added = line(lesson.id, slide.id, 'mission', found.speaker, vocalize(found.text));
-    const at = after + 1;
-    const old = slide.lines.findIndex((l) => l.audio === added.audio);
-    if (old >= 0) slide.lines[old] = added;
+    let at = slide.lines.findIndex((l) => l.audio === added.audio);
+    if (at >= 0) slide.lines[at] = added;
     else {
       const count = slide.lines.length;
+      at = slide.closing ? count : slide.lines.findIndex((l) => stripTashkeel(l.text).startsWith('مبروك')) + 1;
+      if (!at) throw new Error(`${number}: no «مبروك» line on the closing slide`);
       slide.lines.splice(at, 0, added);
       for (const key of ['moods', 'columnCast', 'boardBubbles']) {
         if (!slide[key]) continue;
         slide[key] = Object.fromEntries(Object.entries(slide[key]).map(([k, v]) => [Number(k) >= at && Number(k) < count ? Number(k) + 1 : k, v]));
       }
-      slide.moods = { ...slide.moods, [at]: { column: figure({ asset: 'sawi_point', alt: 'ساوي يشرح', height: 320, right: 85 }) } };
     }
-    (slide.closing ?? slide.unitClosing ?? slide.levelClosing).title = MISSION_TITLE;
+    slide.moods = { ...slide.moods, [at]: { column: figure({ asset: 'sawi_happy' }) } };
+    if (slide.closing) {
+      // the teaser is what the slide said before the mission; a single line also carries the praise,
+      // so the «أحسنت» card stays for it
+      const from = at === 1 ? 0 : slide.closing.next?.from ?? teaserStart(number, at);
+      slide.closing.next = { title: MISSION_TITLE, why: added.text, label, teaser: slide.lines.slice(from, at).map((l) => l.text).join(' '), from: at === 1 ? 1 : from, missionLine: at };
+      delete slide.closing.title;
+      slide.panelHeight ??= 480;
+    } else {
+      const closing = slide.unitClosing ?? slide.levelClosing;
+      delete closing.title;
+      closing.mission = { title: MISSION_TITLE, text: added.text, line: at };
+    }
     const json = `${JSON.stringify(lesson, null, 2)}\n`;
     if (!check) fs.writeFileSync(file, json);
     else if (fs.readFileSync(file, 'utf8') !== json) {
@@ -394,6 +409,9 @@ function applyMissions() {
     }
   }
 }
+
+/** The first teaser line of an old closing slide with more than one line before the mission. */
+const teaserStart = (number, at) => ({ '3.1': at - 1, '3.2': 1, '3.3': 1 })[number] ?? at - 1;
 
 const written = [];
 const homework = [];
@@ -1153,7 +1171,8 @@ for (const file of stagingFiles) {
       lines: base.lines.slice(cut).map((l, k) => ({ ...l, audio: `${lessonId}-${nextId}-${pad(k + 1)}-${l.speaker}.mp3` })),
       column: figure(st.closing2.column),
       moods: undefined,
-      closing: { summary: null, next: { title: s.prompt, why: said(st.closing2.nextFrom, st.closing2.nextFrom + 1), label: rows('فوق سؤال الدرس القادم')[0], teaser: said(st.closing2.nextFrom + 1, st.closing2.nextFrom + 2) } },
+      // scripts doc: the teaser comes first, the mission is the last line (board T4b-Next-Mission)
+      closing: { summary: null, next: { title: s.prompt, why: said(s.lines.length - 1, s.lines.length), label: rows('فوق سؤال الدرس القادم')[0], teaser: said(st.closing2.nextFrom, st.closing2.nextFrom + 1), from: 0, missionLine: base.lines.length - cut - 1 } },
     };
     return [celebrate, next];
   });

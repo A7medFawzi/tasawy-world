@@ -187,7 +187,7 @@
       "panel": {
         "layout": "body",
         "title": "جسمنا يشبه الكمبيوتر!",
-        "image": "adam_idle",
+        "image": "adam_show_hands",
         "groups": [
           {
             "label": "مُدخَلات",
@@ -499,8 +499,8 @@
       "closing2": {
         "nextFrom": 2,
         "column": {
-          "asset": "sawi_curious",
-          "alt": "ساوي يتساءل",
+          "asset": "sawi_happy",
+          "alt": "ساوي سعيد",
           "plate": true,
           "height": 238
         },

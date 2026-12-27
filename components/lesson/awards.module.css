@@ -137,6 +137,3 @@
 .certVerify b { font: 700 calc(16 * var(--u)) monospace; color: var(--tasawi-deep); }
 .certScaled { container-type: inline-size; inline-size: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(36, 15, 96, 0.14); }
 .certScaled > * { --u: calc(100cqw / 1280); }
-
-/* 4.5: «مهمتك يا مستكشف» over the certificate's top edge, so the certificate stays clear of the buttons */
-.missionRibbon { position: absolute; inset-block-start: -18px; inset-inline: 0; margin-inline: auto; inline-size: fit-content; z-index: 1; background: #fff; border: 3px solid #FFBE21; border-radius: 999px; padding: 0 26px; font: 800 24px/1.6 var(--font-kids-heading); color: var(--tasawi-deep); }

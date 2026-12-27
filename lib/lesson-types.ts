@@ -454,6 +454,9 @@ export interface BoardBubble {
   tailRight: number | null;
 }
 
+/** «مهمتك يا مستكشف» and Sawi's mission line, at index `line` of the slide's lines. */
+export type Mission = { title: string; text: string; line: number };
+
 export interface Slide {
   /** Bubble boxes from the boards, by line index. */
   boardBubbles?: Record<string, BoardBubble>;
@@ -519,22 +522,20 @@ export interface Slide {
   };
   progressLine?: ProgressLine;
   closing?: {
-    title?: string;
     summary: string | null;
     /** T4: the star celebration; T4c (the unit's last lesson): with the unit badge. */
     celebrate?: { title: string; chip: string; badge?: { name: string; image: ImageRef; stars: number; line: string[] } };
     /** T4b: why the lesson matters and the next lesson's question. */
-    next?: { title: string; why: string; label: string; teaser: string };
+    next?: { title: string; why: string; label: string; teaser: string; from: number; missionLine: number };
   };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
-  levelClosing?: { level: number; title?: string; locked?: { title: string; line: string; noor: Line } };
+  levelClosing?: { level: number; mission?: Mission; locked?: { title: string; line: string; noor: Line } };
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
   lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
-    /** «مهمتك يا مستكشف», the closing slide's title in the scripts. */
-    title?: string;
+    mission?: Mission;
     summary: string | null;
     layout: 'wide' | 'tall';
     /** Where the child's saved card hangs in the scene (stage px), as on board L24-10. */

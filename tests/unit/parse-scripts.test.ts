@@ -59,9 +59,9 @@ describe('lesson scripts', () => {
     expect(lesson('1.3').slides[6].solution).toEqual([
       [0, 0, 1, 0, 0],
       [0, 1, 1, 1, 0],
-      [1, 1, 1, 1, 1],
-      [1, 1, 0, 1, 1],
-      [1, 1, 0, 1, 1],
+      [1, 0, 1, 0, 1],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
     ]);
   });
   it('reads the one-lamp slide', () => {

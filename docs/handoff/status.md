@@ -226,3 +226,9 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 - 1.3: slide 7 draws a house (shown in the character column); slide 8 is board T2-Detective-L13; symbols in Arabic text are isolated with `<bdi dir="ltr">` (`components/lesson/ltr.tsx`).
 - Closing slides: title «مهمتك يا مستكشف» and Sawi's mission line. In the lessons not rebuilt yet they are added by `applyMissions` in the importer (old 3.3, 3.4, 3.5 take the lines of 3.4, 3.5, 3.6).
 - Detective pictures: 1.1 and 1.3 done; 1.2 lights `prop_mic`. TODO(art): the picture «الميكروفون على الجهاز» with its sound coming out (1.2 s8). The other lessons get theirs when rebuilt; all their props exist.
+
+## Founder updates, round 2 (PR 52 content), 27 Dec 2026
+- PR 52 was still open: its branch was merged into claude/lesson-1-3 (not into main).
+- Closing slides follow T4b-Next-Mission: teaser strip, then the mission card that appears with Sawi's line and lights word by word; the mission is the last line, or right after «مبروك…» on badge slides. Lessons not rebuilt yet show their «أحسنت» or badge card first.
+- 1.3 s7 draws an arrow. 1.2 «جسمنا يشبه الكمبيوتر» uses adam_show_hands with moved points.
+- TODO(art), still open: «الميكروفون على الجهاز» (1.2 s8).

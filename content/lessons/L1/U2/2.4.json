@@ -742,6 +742,14 @@
           "audio": "L1-U2-2.4-s10-01-sawi.mp3"
         },
         {
+          "speaker": "adam-salma",
+          "text": "مبروك يا مستخدم ماهر!",
+          "sentences": [
+            "مبروك يا مستخدم ماهر!"
+          ],
+          "audio": "L1-U2-2.4-s10-02-adam-salma.mp3"
+        },
+        {
           "speaker": "sawi",
           "text": "فكّر في رسمة تحبها: ما الاسم الواضح الذي تحفظها به حتى تجدها بعد شهر؟ قل الاسم لأحد أهلك.",
           "sentences": [
@@ -749,14 +757,6 @@
             "قل الاسم لأحد أهلك."
           ],
           "audio": "L1-U2-2.4-s10-mission-sawi.mp3"
-        },
-        {
-          "speaker": "adam-salma",
-          "text": "مبروك يا مستخدم ماهر!",
-          "sentences": [
-            "مبروك يا مستخدم ماهر!"
-          ],
-          "audio": "L1-U2-2.4-s10-02-adam-salma.mp3"
         },
         {
           "speaker": "sawi",
@@ -769,7 +769,7 @@
         }
       ],
       "boardBubbles": {
-        "2": {
+        "1": {
           "board": "L24-10",
           "top": 100,
           "right": 24,
@@ -801,19 +801,19 @@
         },
         "1": {
           "column": {
-            "asset": "sawi_point",
-            "alt": "ساوي يشرح",
-            "height": 320,
-            "aspect": 0.7298,
-            "right": 85
-          }
-        },
-        "2": {
-          "column": {
             "asset": "salma_celebrate",
             "alt": "سلمى فرحانة",
             "height": 350,
             "aspect": 0.5784
+          }
+        },
+        "2": {
+          "column": {
+            "asset": "sawi_happy",
+            "alt": "ساوي سعيد",
+            "height": 238,
+            "aspect": 0.9556,
+            "plate": true
           }
         },
         "3": {
@@ -835,10 +835,14 @@
           "height": 105,
           "text": "أهلًا بك يا ساوي في حيّ المستكشفين!"
         },
-        "title": "مهمتك يا مستكشف"
+        "mission": {
+          "title": "مهمتك يا مستكشف",
+          "text": "فكّر في رسمة تحبها: ما الاسم الواضح الذي تحفظها به حتى تجدها بعد شهر؟ قل الاسم لأحد أهلك.",
+          "line": 2
+        }
       },
       "columnCast": {
-        "2": [
+        "1": [
           {
             "asset": "salma_celebrate",
             "alt": "سلمى فرحانة",
