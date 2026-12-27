@@ -149,6 +149,9 @@ export function parseLessonScripts(markdown) {
         kind: kindRaw.split(/[\s،]/)[0],
         explore,
         ...(kindRaw.includes('مصباح واحد') ? { single: true } : {}),
+        ...(kindRaw.includes('صف واحد') ? { row: true } : {}),
+        // «(bits، 3×3)»: a worked example on a small grid, nothing for the child to press.
+        ...(kindRaw.includes('3×3') ? { worked: true } : {}),
         lines: [],
         options: [],
         feedback: { byIndex: {}, byText: {}, correct: null, wrong: null },
@@ -232,7 +235,8 @@ export function parseLessonScripts(markdown) {
 
     // «التلميحات (تظهر بالترتيب …)»: numbered hints, shown one by one when the child asks.
     if ((m = line.match(/^\s+(\d+)\.\s+(.+)$/)) && block === 'hints') {
-      slide.hints.push({ speaker: 'sawi', text: quoted(m[2]) });
+      // «3. تظهر صورة باهتة … خلف الشبكة.» (1.3 s7): a hint with nothing said, the target shown faintly
+      slide.hints.push(quoted(m[2]) ? { speaker: 'sawi', text: quoted(m[2]) } : { ghost: true });
       continue;
     }
     // 4.3 s3: Salma's steps under «الشاشة»; «⬅️ **(الخطأ)**» marks the wrong one.
@@ -317,7 +321,7 @@ export function parseLessonScripts(markdown) {
       slide.ack = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
-    if (key === 'الخيارات' || key === 'الخيارات (صور)') {
+    if (/^الخيارات( \(صور[^)]*\))?$/.test(key)) {
       slide.optionImages = key.includes('صور');
       if (rest) slide.options = parseOptionsInline(rest);
       else block = 'options';
@@ -392,7 +396,13 @@ export function parseLessonScripts(markdown) {
       slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
       continue;
     }
+    // «بعد ضغطتين أو أكثر (ساوي)» (1.3 s4, the row of lamps): said after the second tap.
+    if ((m = key.match(/^بعد ضغطتين(?: أو أكثر)? \((.+)\)$/))) {
+      slide.success = { speaker: speakerId(m[1]), text: quoted(rest) };
+      continue;
+    }
     if (key.startsWith('يتفعّل «التالي»')) {
+      if (/بعد ضغطتين/.test(rest)) slide.nextAfterTaps = 2;
       if (/بعد أول ضغطة/.test(rest)) slide.nextAfterFirstTap = true;
       continue;
     }

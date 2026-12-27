@@ -75,7 +75,7 @@
     },
     {
       "n": 3,
-      "board": "L13-03",
+      "board": "L13-s03",
       "template": "activity",
       "background": "bg_salma_home_nodesk",
       "blur": 7,
@@ -89,183 +89,253 @@
       "lamp": {
         "off": "مطفأ",
         "on": "مضاء",
-        "zoom": {
-          "alt": "وجه ساوي",
-          "eye": [
-            [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            [
-              0,
-              0,
-              1,
-              1,
-              1,
-              0,
-              0
-            ],
-            [
-              0,
-              1,
-              0,
-              0,
-              0,
-              1,
-              0
-            ],
-            [
-              1,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1
-            ],
-            [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          ]
-        }
+        "switch": "مفتاح نور"
       }
     },
     {
       "n": 4,
-      "board": "L13-04",
-      "template": "explain",
+      "board": "L13-s04",
+      "template": "activity",
       "background": "bg_salma_home_nodesk",
       "blur": 7,
       "column": {
-        "asset": "adam_point",
-        "alt": "آدم يسأل",
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
         "plate": false,
-        "height": 350,
-        "right": 121
-      },
-      "panel": {
-        "layout": "faces",
-        "title": "كل وجه مصابيح مضاءة ومطفأة",
-        "items": [
-          {
-            "label": "سعيد",
-            "at": 0
-          },
-          {
-            "label": "متعجب",
-            "at": 1
-          },
-          {
-            "label": "حزين",
-            "at": 2
-          }
-        ]
-      },
-      "moods": {
-        "0": {
-          "column": "sawi_point"
-        },
-        "1": {
-          "column": "adam_ask"
-        },
-        "2": {
-          "column": "sawi_happy"
-        }
+        "height": 320,
+        "right": 85
       }
     },
     {
       "n": 5,
+      "board": "L13-s05",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "panelHeight": 480,
+      "moods": {
+        "1": {
+          "column": "adam_ask"
+        },
+        "2": {
+          "column": "sawi_point"
+        }
+      },
+      "panel": {
+        "layout": "pixels",
+        "title": "الصورة مربعات صغيرة",
+        "image": "prop_phone",
+        "imageAlt": "صورة هاتف تتقرّب إلى شاشته حتى تظهر المربعات الصغيرة",
+        "items": [
+          {
+            "label": "بكسل",
+            "at": 0
+          },
+          {
+            "label": "بكسل",
+            "at": 2
+          }
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "board": "L13-s06",
+      "template": "explain",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "salma_welcome",
+        "alt": "سلمى تحكي",
+        "plate": false,
+        "height": 350,
+        "right": 110
+      },
+      "panelHeight": 480,
+      "moods": {
+        "4": {
+          "column": "sawi_point"
+        }
+      },
+      "panel": {
+        "layout": "pixelrows",
+        "badge": "مثال محلول",
+        "title": "نرسم علامة +",
+        "pixelRows": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "items": [
+          {
+            "label": "1",
+            "at": 1
+          },
+          {
+            "label": "2",
+            "at": 2
+          },
+          {
+            "label": "3",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "n": 7,
       "board": "L13-05",
       "template": "activity",
       "background": "bg_salma_home_nodesk",
       "blur": 7,
       "column": {
         "asset": "sawi_point",
-        "alt": "ساوي",
+        "alt": "ساوي يشرح",
         "plate": false,
         "height": 320,
         "right": 85
       },
+      "faceOnSuccess": true,
+      "hintFigure": "sawi_thinking",
       "bitsHint": [
-        "اضغط المربع ليتحوّل من 0 إلى 1.",
-        "المربع المضيء هو الواحد."
-      ],
-      "faceOnSuccess": true
-    },
-    {
-      "n": 6,
-      "board": "L13-06",
-      "template": "question",
-      "background": "bg_salma_home_nodesk",
-      "blur": 7,
-      "column": {
-        "asset": "sawi_thinking",
-        "alt": "ساوي يفكّر",
-        "plate": true,
-        "height": 238
-      },
-      "okFigure": "sawi_celebrate",
-      "optionGrids": {
-        "متعجب": "code",
-        "سعيد": "face",
-        "حزين": "face"
-      },
-      "founder": {
-        "optionText": {
-          "وجه متعجب": "متعجب",
-          "وجه سعيد": "سعيد",
-          "وجه حزين": "حزين"
-        }
-      }
-    },
-    {
-      "n": 7,
-      "board": "L13-07",
-      "template": "question",
-      "background": "bg_salma_home_nodesk",
-      "blur": 7,
-      "column": {
-        "asset": "sawi_encourage",
-        "alt": "ساوي يشجّع",
-        "plate": true,
-        "height": 238
-      }
+        "اضغط المربع ليتحوّل من 0 إلى 1."
+      ]
     },
     {
       "n": 8,
-      "board": "L13-08",
-      "template": "reflection",
+      "board": "L13-s08",
+      "template": "explain",
       "background": "bg_salma_home_nodesk",
-      "blur": 1.5,
-      "cast": [
-        {
-          "asset": "salma_thinking",
-          "alt": "سلمى تفكّر",
-          "right": 150,
-          "bottom": 40,
-          "height": 380
-        }
-      ],
-      "reflection": {
-        "question": "فكّر: أين ترى في بيتك صورة مصنوعة من مربعات صغيرة؟",
-        "hint": "فكّر، ثم أخبر أحدًا من أسرتك. لا تحتاج أن تكتب شيئًا هنا.",
-        "icon": "squares"
+      "blur": 7,
+      "column": {
+        "asset": "sawi_magnifier",
+        "alt": "ساوي بعدسة مكبّرة",
+        "plate": false,
+        "height": 320,
+        "right": 100
+      },
+      "panelHeight": 480,
+      "panel": {
+        "layout": "detective",
+        "badge": "سؤال المحقق",
+        "title": "ما الدليل؟",
+        "lines": [
+          "صورة الشاشة مصنوعة من مربعات صغيرة"
+        ],
+        "button": "فكّرتُ!"
       }
     },
     {
       "n": 9,
-      "board": "L13-09",
+      "board": "L13-s09",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 10,
+      "board": "L13-s10",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      },
+      "optionGrids": {
+        "المصباحان الثاني والرابع مضاءان": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "المصباحان الأول والثالث مضاءان": [
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "كل المصابيح مضاءة": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "board": "L13-s11",
+      "template": "question",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "plate": true,
+        "height": 238
+      }
+    },
+    {
+      "n": 12,
+      "board": "L13-s12",
+      "template": "activity",
+      "background": "bg_salma_home_nodesk",
+      "blur": 7,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "plate": false,
+        "height": 320,
+        "right": 85
+      },
+      "faceOnSuccess": true,
+      "solo": {
+        "badge": "مهمتك وحدك",
+        "note": "بلا تلميحات"
+      },
+      "targetAlt": "صورة وردة صغيرة",
+      "nextAfterAttempts": 3
+    },
+    {
+      "n": 13,
+      "board": "L13-s13",
       "template": "offscreen",
       "background": "bg_salma_home_nodesk",
       "blur": 7,
@@ -279,20 +349,29 @@
       "ideaFirst": true
     },
     {
-      "n": 10,
-      "board": "L13-10",
+      "n": 14,
+      "board": "L13-s14",
       "template": "closing",
       "background": "bg_salma_home_nodesk",
       "blur": 2,
       "column": {
-        "asset": "sawi_balloons",
+        "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
         "plate": false,
         "height": 320,
-        "right": 85
+        "right": 81
       },
-      "summary": "الآن تعرف لغتي السرية: صفر وواحد!"
+      "panelHeight": 480,
+      "closing2": {
+        "nextFrom": 2,
+        "column": {
+          "asset": "sawi_curious",
+          "alt": "ساوي فضولي",
+          "plate": true,
+          "height": 238
+        }
+      }
     }
   ],
-  "_source": "Generated from the design boards by Claude (layout, poses, positions) and edited by hand (panels). Screen copy here is from the approved boards; all voiced text comes from the lesson scripts."
+  "_source": "Seven-station script (26 Dec 2026) on the templates T1..T6; layout only, all text comes from the lesson scripts and «نصوص الشاشة»."
 }

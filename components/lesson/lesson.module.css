@@ -1301,6 +1301,39 @@
 .lampLines { position: absolute; left: 0; top: 0; }
 .lampEye { position: absolute; left: 10px; top: 60px; width: 170px; height: 170px; border-radius: 50%; border: 7px solid var(--tasawi-purple); box-sizing: border-box; background: #1E1446; display: grid; place-items: center; box-shadow: 0 6px 0 var(--tasawi-border); }
 
+/* 1.3 s3: the room's light switch; s4: five lamps in a row */
+.lampCard[data-shows] { cursor: default; }
+.lampCard[data-shows] img { height: 160px; }
+.switchPlate { inline-size: 130px; block-size: 190px; border-radius: 26px; background: var(--tasawi-white); border: 3px solid var(--tasawi-border); box-shadow: 0 6px 0 var(--tasawi-border); display: grid; place-items: center; }
+.switchPlate > span { inline-size: 70px; block-size: 120px; border-radius: 16px; background: var(--tasawi-lilac); border: 3px solid var(--tasawi-border); box-shadow: inset 0 -16px 0 var(--tasawi-border); }
+.switchPlate[data-on='true'] > span { background: var(--tasawi-gold); border-color: #E09A00; box-shadow: inset 0 16px 0 #E09A00; }
+.lampCard[data-small] { padding: 8px; }
+.lampCard[data-small] img { height: 96px; }
+.lampCard[data-small] b { font-size: 48px; }
+.lampCard[data-small] .tapCue { left: 50%; top: 110px; }
+
+/* 1.3 s5: a phone and its screen up close */
+.pixels { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.pixels > img { height: 240px; }
+.pixelZoom { display: flex; align-items: center; gap: 16px; }
+.pixelScreen { display: grid; grid-template-columns: repeat(7, 36px); gap: 4px; padding: 14px; border-radius: 24px; background: #1E1446; direction: ltr; }
+.pixelScreen span { block-size: 36px; border-radius: 6px; background: #3B2C6E; }
+.pixelScreen[data-lit] span[data-on='true'] { background: var(--tasawi-gold); }
+.pixelScreen span:nth-child(10) { outline: 4px solid var(--tasawi-orange); outline-offset: 2px; }
+.pixelName { font: 800 30px var(--font-kids-heading); color: var(--tasawi-deep); background: var(--tasawi-soft-orange); border: 3px solid var(--tasawi-orange); border-radius: 999px; padding: 4px 20px; }
+
+/* 1.3 s6: the «+» on a 3×3 grid, one row at a time */
+.pixelRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pixelRows li { display: flex; align-items: center; gap: 28px; direction: ltr; }
+.pixelRowCells { display: flex; gap: 10px; }
+.pixelRowCells span { inline-size: 82px; block-size: 82px; border-radius: 14px; background: var(--tasawi-lilac); border: 3px solid var(--tasawi-border); transition: background 0.25s ease; }
+.pixelRowCells span[data-on] { background: var(--tasawi-gold); border-color: #E09A00; }
+.pixelRows b { min-inline-size: 130px; font: 800 34px var(--font-latin); color: var(--tasawi-deep); letter-spacing: 6px; }
+
+/* 1.3 s12: the picture to copy */
+.bitsText > .kindChip { align-self: flex-start; }
+.bitsTarget { align-self: center; padding: 14px; border-radius: 20px; background: var(--tasawi-white); border: 3px solid var(--tasawi-gold); }
+
 /* s4: three faces, each with its name (L13-04) */
 .faces { display: flex; gap: 18px; }
 .faceCard { flex: 1; background: var(--tasawi-cream); border: 3px solid var(--tasawi-border); border-radius: 28px; padding: 20px 12px; display: flex; flex-direction: column; align-items: center; gap: 14px; }

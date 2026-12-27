@@ -374,12 +374,15 @@ function SlideView({
   };
 
   // T5: the hints asked for so far on this slide
-  const hints = slide.sort?.hints;
+  const hints = slide.sort?.hints ?? slide.bits?.hints;
   const [hintsUsed, setHintsUsed] = useState(0);
   const askHint = () => {
     if (!hints || hintsUsed >= hints.lines.length) return;
     nudge();
-    onResult({ tone: 'hint', title: hints.title.replace('{n}', toArabicDigits(hintsUsed + 1)).replace('{total}', toArabicDigits(hints.lines.length)), line: hints.lines[hintsUsed]! });
+    const hint = hints.lines[hintsUsed];
+    // a hint with nothing said is shown by the activity itself (1.3 s7: the faded smile)
+    if (hint) onResult({ tone: 'hint', title: (hints.title ?? '').replace('{n}', toArabicDigits(hintsUsed + 1)).replace('{total}', toArabicDigits(hints.lines.length)), line: hint });
+    else setResult(null);
     setHintsUsed((k) => k + 1);
   };
 
@@ -564,7 +567,7 @@ function SlideView({
   if (slide.quiz) panel = <QuizActivity quiz={slide.quiz} {...activityProps} />;
   else if (slide.sort) panel = <SortActivity sort={slide.sort} {...activityProps} />;
   else if (slide.order) panel = <OrderActivity order={slide.order} {...activityProps} />;
-  else if (slide.bits) panel = <BitsActivity bits={slide.bits} {...activityProps} />;
+  else if (slide.bits) panel = <BitsActivity bits={slide.bits} hintsUsed={hintsUsed} {...activityProps} />;
   else if (slide.click) panel = <ClickActivity click={slide.click} {...activityProps} />;
   else if (slide.builder) panel = <BuilderActivity builder={slide.builder} {...activityProps} />;
   else if (slide.grid) panel = <GridActivity grid={slide.grid} {...activityProps} />;
@@ -784,10 +787,10 @@ function SlideView({
         <button type="button" className={styles.hintButton} aria-disabled={!inputOpen || hintsUsed >= hints.lines.length || undefined} onClick={() => inputOpen && askHint()}>
           <BulbIcon />
           {hints.button}
-          <small>{hints.left.replace('{n}', toArabicDigits(hints.lines.length - hintsUsed))}</small>
+          <small>{(hints.left ?? '').replace('{n}', toArabicDigits(hints.lines.length - hintsUsed))}</small>
         </button>
       )}
-      {slide.sort?.solo && <span className={styles.soloNote}>{slide.sort.solo.note}</span>}
+      {(slide.sort?.solo ?? slide.bits?.solo) && <span className={styles.soloNote}>{(slide.sort?.solo ?? slide.bits?.solo)!.note}</span>}
       {burst && <ConfettiBurst key={burst.k} x={burst.x} y={burst.y} />}
       {rain && <ConfettiRain />}
     </>,
@@ -1092,7 +1095,7 @@ function ownSuccess(slide: Slide, result: ActivityResult | null): boolean {
 function columnCharacter(slide: Slide, moodColumn: CharacterImage | null, result: ActivityResult | null): CharacterImage {
   if (slide.activity) {
     // T5: with a hint on screen Sawi thinks in the round plate
-    const thinking = slide.sort?.hints?.figure;
+    const thinking = slide.sort?.hints?.figure ?? slide.bits?.hints?.figure;
     if (result?.tone === 'hint' && thinking) return { ...figure(thinking), plate: true, height: PLATE.size - 22 };
     // 1.3 s3: after the first tap Sawi keeps explaining, in the same pose
     if (result?.tone === 'ok' && result.talk) return result.figure ? figure(result.figure) : (slide.okFigure ?? moodColumn ?? slide.column ?? EXPRESSIONS.rest());

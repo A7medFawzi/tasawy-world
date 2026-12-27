@@ -16,6 +16,17 @@ import { AskIcon, CloudIcon, KeyWords, RepeatIcon, SunIcon } from './routine';
 import styles from './lesson.module.css';
 
 /** Explain panels: parts appear one per narrated sentence (item.at ≤ reached). */
+/** 1.3 s5: a smiling face in squares, what the phone's screen looks like up close. */
+const PIXEL_FACE = [
+  [0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 1, 0, 1, 0, 0],
+  [0, 0, 1, 0, 1, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0],
+  [0, 1, 0, 0, 0, 1, 0],
+  [0, 0, 1, 1, 1, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0],
+];
+
 export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onSolved = () => {}, onResult }: { lit?: number; panel: Panel; reached: number; all: boolean; solved?: boolean; onSolved?: () => void; onResult?: (r: ActivityResult) => void }) {
   const on = (at: number) => all || at <= reached;
   const items = panel.items ?? [];
@@ -737,6 +748,57 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
               </Appear>
             ))}
           </div>
+        </div>
+      );
+    }
+    case 'pixels':
+      // 1.3 s5: a phone, then its screen seen very close: small squares, one of them named «بكسل»
+      return (
+        <div className={styles.explain}>
+          {panel.title && <h2 className={styles.panelTitle}>{panel.title}</h2>}
+          <div className={styles.pixels} role="img" aria-label={panel.imageAlt}>
+            {panel.image && <img src={propSrc(panel.image)} alt="" draggable={false} />}
+            <svg width="60" height="30" viewBox="0 0 44 30" fill="none" stroke="#A998D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M40 15H6M16 5L6 15l10 10" />
+            </svg>
+            <Appear on={on(items[0]?.at ?? 0)} className={styles.pixelZoom}>
+              <span className={styles.pixelScreen} data-lit={on(items[1]?.at ?? 0) || undefined} aria-hidden="true">
+                {PIXEL_FACE.flat().map((v, i) => (
+                  <span key={i} data-on={v === 1} />
+                ))}
+              </span>
+              <span className={styles.pixelName}>{items[0]?.label}</span>
+            </Appear>
+          </div>
+        </div>
+      );
+    case 'pixelrows': {
+      // 1.3 s6 (worked example): the «+» is lit row by row, each with its three digits beside it
+      const rows = panel.pixelRows ?? [];
+      return (
+        <div className={styles.explain}>
+          <div className={styles.kindRow}>
+            <span className={styles.kindChip} data-kind="worked">
+              <LineIcon name="check" size={18} />
+              {panel.badge}
+            </span>
+            <h2 className={styles.panelTitle}>{panel.title}</h2>
+          </div>
+          <ol className={styles.pixelRows}>
+            {rows.map((row, r) => {
+              const lit = on(items[r]?.at ?? r);
+              return (
+                <li key={r} data-lit={lit || undefined} aria-label={`الصف ${toArabicDigits(r + 1)}: ${lit ? row.join(' ') : row.map(() => 0).join(' ')}`}>
+                  <span className={styles.pixelRowCells} aria-hidden="true">
+                    {row.map((v, c) => (
+                      <span key={c} data-on={(lit && v === 1) || undefined} />
+                    ))}
+                  </span>
+                  <b aria-hidden="true">{lit ? row.join(' ') : ''}</b>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       );
     }

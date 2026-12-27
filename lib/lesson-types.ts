@@ -70,7 +70,9 @@ export interface PanelItem {
 }
 
 export interface Panel {
-  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective';
+  layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective' | 'pixels' | 'pixelrows';
+  /** pixelrows (1.3 s6): a small grid of lamps, row r lit by the item with index r. */
+  pixelRows?: number[][];
   /** worked / detective (templates T1, T2): the chip that names the kind of slide. */
   badge?: string;
   /** detective (T2): «فكّرتُ!» and Sawi's answer after it. */
@@ -318,8 +320,17 @@ export interface Order {
 
 export interface Bits {
   prompt: string | null;
-  /** «lamp» (1.3 s3): one big lamp the child switches on and off; Next enables after the first tap. */
-  mode?: 'lamp';
+  /** «lamp» (1.3 s3): one big lamp the child switches on and off; Next enables after the first tap.
+   *  «row» (1.3 s4): five lamps in a row; Next enables after `nextAfterTaps` taps. */
+  mode?: 'lamp' | 'row';
+  nextAfterTaps?: number;
+  /** lamp: a light switch the child presses (its accessible name), with the lamp beside it. */
+  switchLabel?: string | null;
+  /** 1.3 s7: hints one at a time on request; a `null` line shows the target faintly behind the grid. */
+  hints?: { lines: (Line | null)[]; button: string | null; title: string | null; left: string | null; figure?: string };
+  /** 1.3 s12: «مهمتك وحدك», with the picture to copy beside the grid. */
+  solo?: { badge: string; note: string };
+  targetAlt?: string | null;
   offLabel?: string;
   onLabel?: string;
   /** The zoom on Sawi's eye beside the lamp (board L13-03): his eye is an arc of small lamps. */

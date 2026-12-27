@@ -23,7 +23,7 @@ const check = process.argv.includes('--check');
 // Lessons already rebuilt from the seven-station scripts (founder, 26 Dec 2026: one at a time, each checked
 // on the preview). The others keep their JSON as it is: their scripts are not on boards or staging yet, so
 // they are neither rewritten nor checked.
-const REBUILT = new Set(['1.1', '1.2']);
+const REBUILT = new Set(['1.1', '1.2', '1.3']);
 const LESSON_VERSION = 2;
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e'];
 const CORRECT_TITLES = ['إجابة صحيحة!', 'أحسنت!', 'صحيح!', 'رائع!', 'ممتاز!'];
@@ -197,7 +197,7 @@ function vocalizeSlide(s) {
   if (fb.byDesc) fb.byDesc = fb.byDesc.map((d) => ({ ...d, text: vocalize(d.text) }));
   fb.correct = vocalize(fb.correct);
   fb.wrong = vocalize(fb.wrong);
-  for (const x of [c.ack, c.success, c.retry, c.answer, c.after, ...(c.hints ?? [])]) if (x) x.text = vocalize(x.text);
+  for (const x of [c.ack, c.success, c.retry, c.answer, c.after, ...(c.hints ?? [])]) if (x?.text) x.text = vocalize(x.text);
   if (c.buckets) c.buckets = c.buckets.map(vocalize);
   if (c.cards) for (const g of c.cards) { g.bucket = vocalize(g.bucket); g.items = g.items.map(vocalize); }
   if (c.order) c.order = c.order.map(vocalize);
@@ -627,6 +627,8 @@ for (const file of stagingFiles) {
         ...(lamp.off ? { offLabel: lamp.off } : {}),
         ...(lamp.on ? { onLabel: lamp.on } : {}),
         ...(lamp.zoom ? { zoom: { alt: lamp.zoom.alt, eye: lamp.zoom.eye } } : {}),
+        // «مفتاح نور كبير مثل مفتاح غرفة النوم»: a switch the child presses, the lamp beside it
+        ...(lamp.switch ? { switchLabel: screenText(base.board, lamp.switch, `${lessonId} ${id} switch`) } : {}),
         hintAfterAttempts: null,
         nextAfterAttempts: null,
         attemptCells: null,
@@ -634,18 +636,60 @@ for (const file of stagingFiles) {
         retry: null,
       };
     }
-    if (s.kind === 'bits' && !s.single) {
+    if (s.kind === 'bits' && s.row) {
+      // 1.3 s4: a row of five lamps; «التالي» and Sawi's line after the second tap.
+      if (!s.nextAfterTaps) todos.push(`${lessonId} ${id}: lamp row without «يتفعّل «التالي»: بعد ضغطتين»`);
+      base.activity = 'bits';
+      base.bits = {
+        prompt: s.prompt ? screenText(base.board, s.prompt, `${lessonId} ${id} title`) : null,
+        mode: 'row',
+        size: 5,
+        solution: null,
+        nextAfterTaps: s.nextAfterTaps ?? 2,
+        hintAfterAttempts: null,
+        nextAfterAttempts: null,
+        attemptCells: null,
+        success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,
+        retry: null,
+      };
+    }
+    // 1.3 s6 «(bits، 3×3)»: a worked example. Its grid is the staging's, checked against the spoken
+    // rows («صفر، واحد، صفر»), which are the only place the doc writes it.
+    if (s.kind === 'bits' && s.worked) {
+      const grid = st.panel?.pixelRows ?? [];
+      const spoken = raw.lines.map((l) => stripTashkeel(l.text).match(/(?:صفر|واحد)(?:، (?:صفر|واحد))+\.$/)?.[0]).filter(Boolean);
+      const fromDoc = spoken.map((t) => t.slice(0, -1).split('، ').map((w) => (w === 'واحد' ? 1 : 0)));
+      if (JSON.stringify(fromDoc) !== JSON.stringify(grid)) throw new Error(`${lessonId} ${id}: the worked grid does not match the spoken rows`);
+    }
+    if (s.kind === 'bits' && !s.single && !s.row && !s.worked) {
+      // numbered hints, one each time the child asks; a hint with nothing said shows the target faintly
+      const hints = s.hints?.length
+        ? {
+            lines: s.hints.map((h, k) => (h.ghost ? null : line(lessonId, id, `hint${k + 1}`, h.speaker, h.text))),
+            button: screenRow(['L00-s01'], 'زر التلميح'),
+            title: screenRow(['L00-s01'], 'عنوان بطاقة التلميح'),
+            left: screenRow(['L00-s01'], 'عداد التلميحات'),
+            ...(st.hintFigure ? { figure: st.hintFigure } : {}),
+          }
+        : null;
+      // T3, as in the sort: «مهمتك وحدك» as a chip and the target picture beside the grid
+      const solo = st.solo ? { badge: st.solo.badge, note: st.solo.note } : null;
       base.activity = 'bits';
       base.bits = {
         // 1.3 s5 «عند النجاح: وجه ساوي الحقيقي … يتحول إلى الابتسامة التي رسمها الطفل».
         ...(st.faceOnSuccess ? { faceOnSuccess: true } : {}),
         prompt: s.prompt ?? null,
+        ...(hints ? { hints } : {}),
+        ...(solo ? { solo } : {}),
+        ...(st.targetAlt ? { targetAlt: screenText(base.board, st.targetAlt, `${lessonId} ${id} target`) } : {}),
         ...(st.bitsHint ? { hint: st.bitsHint } : {}),
         size: 5,
         solution: s.solution ?? null,
         // From the scripts' hint line: «يظهر بعد محاولتين … يتفعّل «التالي» … بعد 3 محاولات».
-        hintAfterAttempts: s.hintAfterAttempts ?? (/محاولتين/.test(s.hint ?? '') ? 2 : 2),
-        nextAfterAttempts: s.nextAfterAttempts ?? (Number((s.hint ?? '').match(/بعد (\d+) محاولات/)?.[1]) || null),
+        // with hints the child asks for them, and a solo task has none: no automatic faint target
+        hintAfterAttempts: s.hintAfterAttempts ?? (hints || solo ? null : 2),
+        // founder rule (4 Dec): a solo drawing opens «التالي» after 3 tries, so a child is never stuck
+        nextAfterAttempts: s.nextAfterAttempts ?? st.nextAfterAttempts ?? (Number((s.hint ?? '').match(/بعد (\d+) محاولات/)?.[1]) || null),
         // «المحاولة = 9 مربعات»: how many lit cells make an attempt; must match the solution.
         attemptCells: Number((s.hint ?? '').match(/المحاولة = (\d+)/)?.[1]) || null,
         success: s.success ? line(lessonId, id, 'ok', s.success.speaker, s.success.text) : null,

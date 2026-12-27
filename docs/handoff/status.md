@@ -210,3 +210,14 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 - **iPhone landscape (cut side, page pushed down):** not reproducible in Chromium emulation. Founder asked to turn off double-tap zoom (`touch-action: manipulation` on the stage, 27 Dec); **to be confirmed on the iPhone.**
 - Art for the remaining lessons: no sorting card needs a picture (all sentences or actions); explain-slide cards are checked lesson by lesson.
 - Lessons not rebuilt yet: 1.3–1.5, 2.x, 3.x, 4.x.
+
+## Lesson 1.3 rebuilt, 27 Dec 2026 (third of 21; waiting for the founder's check)
+- `REBUILT` = 1.1, 1.2, 1.3. 1.3 has 15 slides (14 in the scripts; the closing is two).
+- New: light switch beside the lamp (s3), row of five lamps (s4), phone to «بكسل» (s5), «+» lit row by row (s6, grid checked against the spoken rows), requested hints with a faint-smile third hint (s7), «انسخ الوردة» as «مهمتك وحدك» (s12).
+- s7: «التالي» only on success (script). s12: also after 3 tries (founder's 4 Dec rule; the script does not say).
+- Guests do not see the «بعد اللعب … حللناه معًا» part of the parent note.
+- `TODO(art)`: a room light switch picture (drawn in code meanwhile). No card is missing a picture.
+- Not in the doc, so not shown: «المربع المضيء هو الواحد.» (old s5 board line).
+- The old 1.3 tests (faces quiz, row lights, reflection) went with those slides; the code for them is still there, unused.
+- **Next:** 1.4 (and 1.5 with it: the Unit 1 badge moves there; 1.5 needs a place on the map). In 3.4: split the s6 question into two bubbles and remove Noor's exception in `lib/characters.ts`.
+

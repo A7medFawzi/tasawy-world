@@ -180,6 +180,7 @@ for (const file of lessonFiles) {
       for (const c of withImage) if (!fs.existsSync(path.join(root, 'public/art/props', `${c.image}.webp`))) fail(file, `${at}: card picture not found ${c.image}`);
     }
     for (const h of s.sort?.hints?.lines ?? []) checkLine(`${at} hint`, h);
+    for (const h of s.bits?.hints?.lines ?? []) if (h) checkLine(`${at} hint`, h);
     checkLine(`${at} answer`, s.panel?.answer);
     if (s.builder) {
       if (!s.builder.rows?.length || s.builder.rows.some((r) => !r.items?.length)) fail(file, `${at}: builder needs rows of cards`);

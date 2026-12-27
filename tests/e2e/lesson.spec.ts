@@ -178,36 +178,31 @@ test('the first slide waits for «ابدأ»: nothing is read before the child t
   await expect(page.locator('[data-testid="bubble"][data-visible="true"]')).toHaveCount(1);
 });
 
-// Scripts rev 107: the drawing in 1.3 s5 is a smile for Sawi (ten lit cells).
+// Scripts rev 107: the drawing in 1.3 s7 is a smile for Sawi (ten lit cells).
 const SMILE_CELLS = [1, 3, 5, 7, 9, 15, 19, 21, 22, 23];
 
 test('bits: draw the smile; Next enables on success', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.3', 's5');
+  await openAt(page, 'L1-U1-1.3', 's7');
   await finishSlide(page);
   await expect(page.getByRole('heading', { name: 'ارسم ابتسامة لساوي!' })).toBeVisible();
   const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
   for (const i of SMILE_CELLS) await cells.nth(i).click();
   // the whole line is announced once, though it shows one bubble page at a time
-  await expect(page.getByRole('status')).toContainText('شكرًا! هذه ابتسامتي بلغتي. هكذا أرسم كلّ الصور!');
+  await expect(page.getByRole('status')).toContainText('شكرًا! هذه ابتسامتي بلغتي.');
   await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
-test('bits: two wrong drawings show the faint shape; three enable Next', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.3', 's5');
+test('bits: the third hint shows the faint smile', async ({ page }) => {
+  await openAt(page, 'L1-U1-1.3', 's7');
   await finishSlide(page);
-  const cells = page.getByRole('group', { name: 'شبكة خمسة في خمسة' }).getByRole('button');
-  const wrongTen = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; // ten lit cells that are not the smile
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    for (const i of wrongTen) await cells.nth(i).click(); // light ten → an attempt
-    await expect(page.getByRole('status')).toContainText('جرّب مرة أخرى');
-    if (attempt === 2) await expect(page.locator('[data-hint]')).not.toHaveCount(0);
-    if (attempt < 3) {
-      await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
-      for (const i of wrongTen) await cells.nth(i).click(); // clear
-    }
-  }
-  await expect(next(page)).toHaveAttribute('aria-disabled', 'false');
+  const hint = page.getByRole('button', { name: /تلميح/ });
+  await hint.click();
+  await hint.click();
+  await expect(page.locator('[data-hint]')).toHaveCount(0);
+  await hint.click();
+  await expect(page.locator('[data-hint]')).toHaveCount(SMILE_CELLS.length);
+  await expect(hint).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a disabled Next is a clear grey button', async ({ page }) => {

@@ -50,22 +50,14 @@ test('prompt pictures sit beside the question; speakers options in one row (1.2)
 });
 
 test('bits grid shows the how-to line (1.3)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.3', 's5');
+  await openAt(page, 'L1-U1-1.3', 's7');
   await expect(page.getByText('اضغط المربع ليتحوّل من 0 إلى 1.', { exact: true })).toBeVisible();
-  await expect(page.getByText('المربع المضيء هو الواحد.', { exact: true })).toBeVisible();
-});
-
-test('picture options carry the short name under the picture, as on the board (1.3 s6: «متعجب», not «وجه متعجب»)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.3', 's6');
-  for (const d of ['١', '٢', '٣', '٤', '٥']) await page.getByRole('button', { name: `أضئ الصف ${d}` }).click();
-  await expect(page.getByRole('button', { name: 'متعجب' })).toHaveCount(1);
-  await expect(page.getByText('وجه متعجب')).toHaveCount(0);
 });
 
 for (const [id, slide, idea, step, name] of [
   ['L1-U1-1.1', 's13', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة والواجب، صياد الكمبيوتر'],
   ['L1-U1-1.2', 's13', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة والواجب، أنا الكمبيوتر'],
-  ['L1-U1-1.3', 's9', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة'],
+  ['L1-U1-1.3', 's13', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة والواجب، رسائل سرية بالمربعات'],
   ['L1-U1-1.4', 's9', 'حان وقت المشروع!', 'خذ ورقة وارسم', 'مشروع الوحدة'],
 ] as const) {
   test(`off-screen ${id}: «${idea}» in the bubble first, then the steps in the panel`, async ({ page }) => {

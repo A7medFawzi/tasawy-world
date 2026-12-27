@@ -189,7 +189,15 @@ export function QuizActivity({ quiz, shown, open, solved, onResult, onComplete }
               <span className={styles.optionBadge} aria-hidden="true">
                 {st === 'ok' || st === 'picked' ? <CheckIcon /> : st === 'no' ? <RetryIcon /> : LETTERS[i]}
               </span>
-              {o.grid && (rows ? <LampGrid grid={o.grid} dot={13} gap={5} pad={10} radius={14} glow={6} /> : <PixelGrid grid={o.grid} size={16} />)}
+              {o.grid &&
+                (rows ? (
+                  <LampGrid grid={o.grid} dot={13} gap={5} pad={10} radius={14} glow={6} />
+                ) : o.grid.length === 1 ? (
+                  // 1.3 s10: a row of lamps
+                  <LampGrid grid={o.grid} dot={24} gap={9} pad={12} radius={18} glow={8} />
+                ) : (
+                  <PixelGrid grid={o.grid} size={16} />
+                ))}
               {o.image && <img className={styles.optionImage} src={o.image} alt="" draggable={false} />}
               {o.icon ? <OptionIconView icon={o.icon} /> : <span>{o.text}</span>}
             </button>
@@ -815,8 +823,50 @@ export function OrderActivity({ order, shown, open, solved, onResult, onComplete
  * not the target. After 2 attempts the target shows faintly behind the grid. Next enables on
  * success, or after 3 attempts so a child is never stuck.
  */
-export function BitsActivity(props: ActivityProps & { bits: Bits }) {
-  return props.bits.mode === 'lamp' ? <LampActivity {...props} /> : <GridBits {...props} />;
+export function BitsActivity(props: ActivityProps & { bits: Bits; hintsUsed?: number }) {
+  if (props.bits.mode === 'lamp') return <LampActivity {...props} />;
+  if (props.bits.mode === 'row') return <RowBulbs {...props} />;
+  return <GridBits {...props} />;
+}
+
+/** 1.3 s4: five lamps in a row. Sawi's line and «التالي» come after the second tap. */
+function RowBulbs({ bits, shown, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
+  const [on, setOn] = useState<boolean[]>(() => Array(bits.size).fill(false));
+  const [taps, setTaps] = useState(solved ? (bits.nextAfterTaps ?? 2) : 0);
+  function toggle(i: number) {
+    if (!open) return;
+    playTap();
+    setOn((prev) => prev.map((v, k) => (k === i ? !v : v)));
+    setTaps(taps + 1);
+    if (taps + 1 === (bits.nextAfterTaps ?? 2)) {
+      onResult({ tone: 'ok', title: null, line: bits.success, talk: true });
+      onComplete();
+    }
+  }
+  return (
+    <div className={styles.lamp}>
+      {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+      <div className={styles.lampRow} data-shown={shown > 0} dir="ltr">
+        {on.map((v, i) => (
+          <button
+            key={i}
+            type="button"
+            className={styles.lampCard}
+            data-on={v}
+            data-small=""
+            aria-pressed={v}
+            aria-label={`مصباح ${toArabicDigits(i + 1)}: ${toArabicDigits(v ? 1 : 0)}`}
+            aria-disabled={!open || undefined}
+            onClick={() => toggle(i)}
+          >
+            <img src={propSrc(v ? 'prop_bulb_on' : 'prop_bulb_off')} alt="" draggable={false} />
+            <b>{v ? 1 : 0}</b>
+            {open && taps === 0 && i === 0 && <TapCue />}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -841,6 +891,22 @@ function LampActivity({ bits, shown, open, solved, onResult, onComplete }: Activ
     <div className={styles.lamp}>
       {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
       <div className={styles.lampRow} data-shown={shown > 0}>
+        {bits.switchLabel ? (
+          <>
+            {/* TODO(art): a picture of a room light switch; drawn here until there is one */}
+            <button type="button" className={styles.lampCard} data-cue={(open && !tapped) || undefined} data-switch="" aria-label={bits.switchLabel} aria-pressed={on} aria-disabled={!open || undefined} onClick={toggle}>
+              <span className={styles.switchPlate} data-on={on} aria-hidden="true">
+                <span />
+              </span>
+              {open && !tapped && <TapCue />}
+            </button>
+            <div className={styles.lampCard} data-on={on} data-shows="" data-testid="lamp">
+              <img src={propSrc(on ? 'prop_bulb_on' : 'prop_bulb_off')} alt="مصباح" draggable={false} />
+              <b>{on ? 1 : 0}</b>
+              {label && <span>{label}</span>}
+            </div>
+          </>
+        ) : (
         <button type="button" className={styles.lampCard} data-on={on} data-cue={(open && !tapped) || undefined} aria-pressed={on} aria-disabled={!open || undefined} onClick={toggle}>
           <img src={propSrc(on ? 'prop_bulb_on' : 'prop_bulb_off')} alt="مصباح" draggable={false} />
           <b>{on ? 1 : 0}</b>
@@ -848,6 +914,7 @@ function LampActivity({ bits, shown, open, solved, onResult, onComplete }: Activ
           {on && <span className={styles.lampRing} aria-hidden="true" />}
           {open && !tapped && <TapCue />}
         </button>
+        )}
         {bits.zoom && (
           <div className={styles.lampZoom} role="img" aria-label={bits.zoom.alt}>
             <span className={styles.lampFace}>
@@ -867,7 +934,7 @@ function LampActivity({ bits, shown, open, solved, onResult, onComplete }: Activ
   );
 }
 
-function GridBits({ bits, open, solved, onResult, onComplete }: ActivityProps & { bits: Bits }) {
+function GridBits({ bits, open, solved, onResult, onComplete, hintsUsed = 0 }: ActivityProps & { bits: Bits; hintsUsed?: number }) {
   const n = bits.size;
   const target = bits.solution?.flat() ?? null;
   const targetCount = target?.filter(Boolean).length ?? 0;
@@ -904,12 +971,25 @@ function GridBits({ bits, open, solved, onResult, onComplete }: ActivityProps & 
     }
   }
 
-  const showHint = !success && target && attempts >= (bits.hintAfterAttempts ?? Infinity);
+  // after enough tries, or once the child has asked for the hint that is the picture itself (1.3 s7)
+  const ghostAsked = bits.hints?.lines.slice(0, hintsUsed).includes(null) ?? false;
+  const showHint = !success && target && (ghostAsked || attempts >= (bits.hintAfterAttempts ?? Infinity));
 
   return (
     <div className={styles.bits}>
       <div className={styles.bitsText}>
+        {bits.solo && (
+          <span className={styles.kindChip} data-kind="solo">
+            {bits.solo.badge}
+          </span>
+        )}
         {bits.prompt && <h2 className={styles.panelTitle}>{bits.prompt}</h2>}
+        {bits.targetAlt && bits.solution && (
+          // 1.3 s12: the picture to copy, beside the grid
+          <span className={styles.bitsTarget} role="img" aria-label={`${bits.targetAlt}: ${bits.solution.map((r) => r.join(' ')).join('، ')}`}>
+            <PixelGrid grid={bits.solution} size={28} />
+          </span>
+        )}
         {bits.hint?.some(Boolean) && (
           <p className={styles.bitsHint}>
             {bits.hint.filter((l): l is string => Boolean(l)).map((l, i) => (
