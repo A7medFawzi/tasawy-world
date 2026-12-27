@@ -22,7 +22,7 @@ import { DebugActivity } from './debug';
 import { RoutineActivity } from './routine';
 import { CertificatePreview, levelProgress, LockedClosingPanel, PrintBadgeButton, PrintCertificateButton } from './awards';
 import { BuilderActivity, CanvasActivity, ClickActivity, FilesActivity, TypingActivity } from './activities2';
-import { ClosingCard, DoorCard, BadgeCard, CelebrateCard, ExplainPanel, MissionCard, NextCard, OffscreenPanel, OldClosing, UnitMission, type LineRead, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
+import { ClosingCard, DoorCard, BadgeCard, CelebrateCard, ExplainPanel, MissionCard, NextCard, OffscreenPanel, OldClosing, type LineRead, ReflectionCard, SceneCards, SceneProps, UnitClosingCard, type PanelRead } from './panels';
 import { PropSizes } from './prop-sizes';
 import { OfflinePanel } from '@/components/Offline/OfflinePanel';
 import { useDownloadedUnits, useOnline } from '@/lib/offline';
@@ -141,6 +141,13 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
   const isClosing = CLOSING_TEMPLATES.has(slide.template);
   const slideDone = done.has(slide.id) || isClosing;
   const closingReady = isClosing && started && done.has(slide.id) && !leaving;
+  // 4.5: the mission slide follows the certificate, so its end button leads there
+  const more = isClosing && index < lesson.slides.length - 1;
+  const onward = (
+    <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && goNext()}>
+      التالي
+    </button>
+  );
 
   return (
     <main className={`tasawi-kids ${styles.lessonRoot}`}>
@@ -179,21 +186,26 @@ export function LessonPlayer({ lesson, unit, mapHref, nextLessonHref, nextUnitHr
               <span className={styles.showHint}>
                 <span aria-hidden="true">★ </span>اعرضها على أسرتك وأصدقائك
               </span>
-              <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
-                العودة إلى الخريطة
-              </button>
+              {more ? (
+                onward
+              ) : (
+                <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
+                  العودة إلى الخريطة
+                </button>
+              )}
             </div>
           ) : (
           <div className={styles.closingButtons}>
-            <button type="button" className={slide.lockedClosing ? styles.primaryButton : styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
+            <button type="button" className={slide.lockedClosing && !more ? styles.primaryButton : styles.secondaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(mapHref)}>
               العودة إلى الخريطة
             </button>
+            {more && onward}
             {slide.template === 'closing' && nextLessonHref && (
               <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextLessonHref)}>
                 الدرس التالي
               </button>
             )}
-            {slide.template === 'unit-closing' && nextUnitHref && (
+            {slide.template === 'unit-closing' && !more && nextUnitHref && (
               <button type="button" className={styles.primaryButton} aria-disabled={!closingReady || undefined} onClick={() => closingReady && router.push(nextUnitHref)}>
                 الوحدة التالية
               </button>
@@ -601,8 +613,14 @@ function SlideView({
     );
   else if (slide.lockedClosing) panel = <LockedClosingPanel unit={unit} title={slide.lockedClosing.title} line={slide.lockedClosing.line} currentLessonId={lesson.id} />;
   else if (slide.closing?.celebrate?.badge)
-    panel = <BadgeCard celebrate={slide.closing.celebrate} printButton={<PrintBadgeButton unit={unit} text={null} className={styles.badgePrint} />} />;
+    panel = <BadgeCard celebrate={slide.closing.celebrate} printButton={<PrintBadgeButton unit={unit} text={slide.closing.summary} className={styles.badgePrint} />} />;
   else if (slide.closing?.celebrate) panel = <CelebrateCard celebrate={slide.closing.celebrate} />;
+  else if (slide.closing?.mission)
+    panel = (
+      <div className={styles.nextCard}>
+        <MissionCard {...slide.closing.mission} read={lineRead} />
+      </div>
+    );
   else if (slide.closing?.next) {
     const next = slide.closing.next;
     panel =
@@ -614,21 +632,8 @@ function SlideView({
         <NextCard next={next} read={lineRead} />
       );
   } else if (slide.closing) panel = <ClosingCard summary={slide.closing.summary} number={lesson.number} />;
-  else if (slide.levelClosing) {
-    // 4.5: the mission card stands in the certificate's place while Sawi reads it
-    const mission = slide.levelClosing.mission;
-    panel = mission && lineRead?.line === mission.line ? <MissionCard {...mission} read={lineRead} /> : <CertificatePreview unit={unit} />;
-  } else if (slide.unitClosing) {
-    const card = <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} layout={slide.unitClosing.layout} />;
-    const mission = slide.unitClosing.mission;
-    panel = mission ? (
-      <UnitMission unit={unit} mission={mission} read={lineRead} tall={slide.unitClosing.layout === 'tall'} printButton={<PrintBadgeButton unit={unit} text={slide.unitClosing.summary} className={styles.printChip} />}>
-        {card}
-      </UnitMission>
-    ) : (
-      card
-    );
-  }
+  else if (slide.levelClosing) panel = <CertificatePreview unit={unit} />;
+  else if (slide.unitClosing) panel = <UnitClosingCard unit={unit} summary={slide.unitClosing.summary} layout={slide.unitClosing.layout} />;
   const together = seg ? slide.columnCast?.[String(seg.lineIndex)] : undefined;
 
   const columnBox: Box = column.plate
@@ -640,7 +645,7 @@ function SlideView({
       {background}
       {slide.unitClosing?.doorCard && <DoorCard box={slide.unitClosing.doorCard} text={slide.unitClosing.doorCard.text ?? null} />}
       <section
-        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing && !slide.closing?.next ? styles.closingPanel : styles.panel}
+        className={slide.lockedClosing ? styles.lockedPanel : slide.levelClosing ? styles.certPanel : slide.unitClosing?.layout === 'tall' ? styles.closingPanelTall : isClosing && !slide.closing?.next && !slide.closing?.mission ? styles.closingPanel : styles.panel}
         data-visible={slide.levelClosing ? certShown || instant : (n.phase >= 3 && !panelWaits) || (isClosing && n.lineDone) || (Boolean(slide.closing?.next) && n.phase >= 2)}
         data-input-open={n.phase >= 4}
         data-stuck={stuck || undefined}
@@ -649,7 +654,7 @@ function SlideView({
         aria-label={slide.name}
         style={{
           // the board's height is a minimum: a quiz with a longer question still shows all its options (4.5 s6 was cut off)
-          ...((!isClosing || slide.closing?.next) && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
+          ...((!isClosing || slide.closing?.next || slide.closing?.mission) && slide.panelHeight ? { minHeight: slide.panelHeight } : {}),
           ...(slide.panelTitleSize ? ({ '--panel-title-size': `${slide.panelTitleSize}px` } as CSSProperties) : {}),
         }}
       >

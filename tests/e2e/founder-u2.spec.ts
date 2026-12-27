@@ -139,34 +139,11 @@ test('2.4 save: the on-screen keyboard types the file name, and the card is save
   expect(saved?.image).toMatch(/^data:image\/png/);
 });
 
-test('L24-10: the welcome card hangs on the neighbourhood door at the end of Unit 2', async ({ page }) => {
+test('the last lesson of Unit 2 ends on the badge slide (board T4c-Badge)', async ({ page }) => {
   await openAt(page, 'L1-U2-2.4', 's10');
-  const card = page.getByRole('img', { name: /بطاقة الترحيب على باب/ });
-  await expect(card).toBeVisible();
-  await expect(card).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
-  // Where board L24-10 puts it: on the door (x 538–734, y 342–447 of the 1280×720 stage).
-  const stage = (await page.getByTestId('stage').boundingBox())!;
-  const s = stage.width / 1280;
-  const b = (await card.boundingBox())!;
-  expect(Math.abs((b.x - stage.x) / s - 538)).toBeLessThan(3);
-  expect(Math.abs((b.y - stage.y) / s - 342)).toBeLessThan(3);
-  expect(Math.abs(b.width / s - 196)).toBeLessThan(3);
-  // Not hidden behind the closing panel or anything else.
-  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('[role="img"]')?.getAttribute('aria-label') ?? null, [b.x + b.width / 2, b.y + b.height / 2]);
-  expect(hit).toMatch(/بطاقة الترحيب على باب/);
-});
-
-test('L24-10: the card the child saved hangs on the door', async ({ page }) => {
-  await page.addInitScript(() => {
-    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    localStorage.setItem('tasawy.guest.card', JSON.stringify({ name: 'بطاقة تجربة', folder: 'بطاقة الترحيب', image: png, from: 'نجمة تجربة' }));
-  });
-  await openAt(page, 'L1-U2-2.4', 's10');
-  const card = page.getByRole('img', { name: /بطاقة الترحيب على باب/ });
-  await expect(card.locator('img')).toHaveAttribute('src', /^data:image\/png/);
-  // as on board L24-10: the drawing, the card's line, and «من:» with the child's nickname
-  await expect(card).toContainText('أهلًا بك يا ساوي في حيّ المستكشفين!');
-  await expect(card).toContainText('من: نجمة تجربة');
+  await expect(page.getByRole('heading', { name: 'أحسنت يا مستكشف!' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'شارة مستخدم ماهر' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اطبع شارتك' })).toBeVisible();
 });
 
 for (const slideId of ['s4', 's5', 's7']) {

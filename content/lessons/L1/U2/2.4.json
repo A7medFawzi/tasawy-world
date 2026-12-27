@@ -724,22 +724,30 @@
       "number": 10,
       "name": "ختام الوحدة والشارة",
       "board": [
-        "L24-10"
+        "T4c-Badge"
       ],
-      "template": "unit-closing",
+      "template": "celebrate",
       "background": {
         "src": "/art/backgrounds/bg_library.webp",
-        "blurPx": 1
+        "blurPx": 7
       },
       "lines": [
         {
-          "speaker": "sawi",
-          "text": "بطاقتك معلقة على باب مكتبة الحيّ! شكرًا على هذا الترحيب الجميل.",
+          "speaker": "keeper",
+          "text": "ما أجمل هذه البطاقة! شكرًا لكم على هذا الترحيب.",
           "sentences": [
-            "بطاقتك معلقة على باب مكتبة الحيّ!",
-            "شكرًا على هذا الترحيب الجميل."
+            "ما أجمل هذه البطاقة!",
+            "شكرًا لكم على هذا الترحيب."
           ],
-          "audio": "L1-U2-2.4-s10-01-sawi.mp3"
+          "audio": "L1-U2-2.4-s10-01-keeper.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "بطاقتك معلقة على باب مكتبة الحيّ!",
+          "sentences": [
+            "بطاقتك معلقة على باب مكتبة الحيّ!"
+          ],
+          "audio": "L1-U2-2.4-s10-02-sawi.mp3"
         },
         {
           "speaker": "adam-salma",
@@ -747,7 +755,74 @@
           "sentences": [
             "مبروك يا مستخدم ماهر!"
           ],
-          "audio": "L1-U2-2.4-s10-02-adam-salma.mp3"
+          "audio": "L1-U2-2.4-s10-03-adam-salma.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535
+      },
+      "closing": {
+        "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ.",
+        "celebrate": {
+          "title": "أحسنت يا مستكشف!",
+          "chip": "حصلت على نجمة الدرس الرابع",
+          "badge": {
+            "name": "مستخدم ماهر",
+            "image": {
+              "src": "/art/props/badge_skilled_user.webp",
+              "alt": "شارة مستخدم ماهر"
+            },
+            "stars": 4,
+            "line": [
+              "جمعت نجوم الوحدة كلها،",
+              "وهذه شارتك"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "number": 11,
+      "name": "مهمتك يا مستكشف",
+      "board": [
+        "T4b-Next-Mission"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_library.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "وفي تلك اللحظة اهتزّ جهاز سلمى برسالة.",
+          "sentences": [
+            "وفي تلك اللحظة اهتزّ جهاز سلمى برسالة."
+          ],
+          "audio": "L1-U2-2.4-s11-01-narrator.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "رسالة من شخص لا أعرفه! هل رأى بطاقتنا؟",
+          "sentences": [
+            "رسالة من شخص لا أعرفه!",
+            "هل رأى بطاقتنا؟"
+          ],
+          "audio": "L1-U2-2.4-s11-02-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "لا نفتحها الآن. هيّا نسأل الجدة نور!",
+          "sentences": [
+            "لا نفتحها الآن.",
+            "هيّا نسأل الجدة نور!"
+          ],
+          "audio": "L1-U2-2.4-s11-03-sawi.mp3"
         },
         {
           "speaker": "sawi",
@@ -756,110 +831,24 @@
             "فكّر في رسمة تحبها: ما الاسم الواضح الذي تحفظها به حتى تجدها بعد شهر؟",
             "قل الاسم لأحد أهلك."
           ],
-          "audio": "L1-U2-2.4-s10-mission-sawi.mp3"
-        },
-        {
-          "speaker": "sawi",
-          "text": "الآن استرح قليلًا. في الوحدة القادمة نتعلّم كيف نحمي أنفسنا على الإنترنت.",
-          "sentences": [
-            "الآن استرح قليلًا.",
-            "في الوحدة القادمة نتعلّم كيف نحمي أنفسنا على الإنترنت."
-          ],
-          "audio": "L1-U2-2.4-s10-03-sawi.mp3"
+          "audio": "L1-U2-2.4-s11-mission-sawi.mp3"
         }
       ],
-      "boardBubbles": {
-        "1": {
-          "board": "L24-10",
-          "top": 100,
-          "right": 24,
-          "width": 400,
-          "fontSize": 24,
-          "tailRight": 170
-        }
-      },
-      "propSizes": {
-        "badge_skilled_user": {
-          "height": 190
-        }
-      },
+      "panelHeight": 480,
       "column": {
-        "asset": "adam_celebrate",
-        "alt": "آدم يحتفل",
-        "height": 350,
-        "aspect": 0.4813,
-        "right": 250
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "height": 238,
+        "aspect": 0.9556,
+        "plate": true
       },
-      "moods": {
-        "0": {
-          "column": {
-            "asset": "sawi_celebrate",
-            "alt": "ساوي يحتفل",
-            "height": 320,
-            "aspect": 0.7535
-          }
-        },
-        "1": {
-          "column": {
-            "asset": "salma_celebrate",
-            "alt": "سلمى فرحانة",
-            "height": 350,
-            "aspect": 0.5784
-          }
-        },
-        "2": {
-          "column": {
-            "asset": "sawi_happy",
-            "alt": "ساوي سعيد",
-            "height": 238,
-            "aspect": 0.9556,
-            "plate": true
-          }
-        },
-        "3": {
-          "column": {
-            "asset": "sawi_wave",
-            "alt": "ساوي يلوّح",
-            "height": 320,
-            "aspect": 0.6687
-          }
-        }
-      },
-      "unitClosing": {
-        "summary": "تستخدم الماوس ولوحة المفاتيح، وتنظّم ملفاتك، وترسم وتحفظ.",
-        "layout": "tall",
-        "doorCard": {
-          "left": 538,
-          "top": 342,
-          "width": 196,
-          "height": 105,
-          "text": "أهلًا بك يا ساوي في حيّ المستكشفين!"
-        },
+      "closing": {
+        "summary": null,
         "mission": {
           "title": "مهمتك يا مستكشف",
           "text": "فكّر في رسمة تحبها: ما الاسم الواضح الذي تحفظها به حتى تجدها بعد شهر؟ قل الاسم لأحد أهلك.",
-          "line": 2
+          "line": 3
         }
-      },
-      "columnCast": {
-        "1": [
-          {
-            "asset": "salma_celebrate",
-            "alt": "سلمى فرحانة",
-            "height": 350,
-            "aspect": 0.5784,
-            "right": 40,
-            "bottom": 40
-          },
-          {
-            "asset": "adam_celebrate",
-            "alt": "آدم يحتفل",
-            "height": 350,
-            "aspect": 0.4813,
-            "right": 250,
-            "bottom": 40
-          }
-        ]
       }
     }
   ],

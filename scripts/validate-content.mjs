@@ -111,7 +111,7 @@ for (const file of listJson(path.join(root, 'content/levels'))) {
 }
 
 // Lessons (CLAUDE.md §7): ids, speakers, audio names, alt text, quiz feedback, activities.
-const SPEAKERS = new Set(['sawi', 'salma', 'adam', 'noor', 'narrator', 'salma-adam', 'adam-salma']);
+const SPEAKERS = new Set(['sawi', 'salma', 'adam', 'noor', 'narrator', 'keeper', 'salma-adam', 'adam-salma']);
 const TEMPLATES = new Set(['scene', 'explain', 'question', 'activity', 'reflection', 'offscreen', 'celebrate', 'closing', 'unit-closing', 'level-closing']);
 const charMap = readJson(path.join(root, 'content/characters/map.json'))?.assets ?? {};
 const lessonsDir = path.join(root, 'content/lessons');

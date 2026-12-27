@@ -364,7 +364,7 @@ const MISSIONS = {
 function applyMissions() {
   const label = screenRow(['L11-s14', 'T4b-Next', 'T4b-Next-Mission'], 'فوق سؤال الدرس القادم');
   for (const [number, [docNumber, starts]] of Object.entries(MISSIONS)) {
-    if (REBUILT.has(number)) continue;
+    if (REBUILT.has(number) || BADGE_LESSONS[number]) continue;
     const found = lessons
       .find((l) => l.number === docNumber)
       .slides.flatMap((s) => s.lines)
@@ -378,35 +378,113 @@ function applyMissions() {
     const added = line(lesson.id, slide.id, 'mission', found.speaker, vocalize(found.text));
     let at = slide.lines.findIndex((l) => l.audio === added.audio);
     if (at >= 0) slide.lines[at] = added;
-    else {
-      const count = slide.lines.length;
-      at = slide.closing ? count : slide.lines.findIndex((l) => stripTashkeel(l.text).startsWith('مبروك')) + 1;
-      if (!at) throw new Error(`${number}: no «مبروك» line on the closing slide`);
-      slide.lines.splice(at, 0, added);
-      for (const key of ['moods', 'columnCast', 'boardBubbles']) {
-        if (!slide[key]) continue;
-        slide[key] = Object.fromEntries(Object.entries(slide[key]).map(([k, v]) => [Number(k) >= at && Number(k) < count ? Number(k) + 1 : k, v]));
-      }
-    }
+    else at = slide.lines.push(added) - 1;
     slide.moods = { ...slide.moods, [at]: { column: figure({ asset: 'sawi_happy' }) } };
-    if (slide.closing) {
-      // the teaser is what the slide said before the mission; a single line also carries the praise,
-      // so the «أحسنت» card stays for it
-      const from = at === 1 ? 0 : slide.closing.next?.from ?? teaserStart(number, at);
-      slide.closing.next = { title: MISSION_TITLE, why: added.text, label, teaser: slide.lines.slice(from, at).map((l) => l.text).join(' '), from: at === 1 ? 1 : from, missionLine: at };
-      delete slide.closing.title;
-      slide.panelHeight ??= 480;
-    } else {
-      const closing = slide.unitClosing ?? slide.levelClosing;
-      delete closing.title;
-      closing.mission = { title: MISSION_TITLE, text: added.text, line: at };
-    }
-    const json = `${JSON.stringify(lesson, null, 2)}\n`;
-    if (!check) fs.writeFileSync(file, json);
-    else if (fs.readFileSync(file, 'utf8') !== json) {
-      console.error(`${path.relative(root, file)} is out of date: run npm run import-lessons`);
-      process.exitCode = 1;
-    }
+    // the teaser is what the slide said before the mission; a single line also carries the praise,
+    // so the «أحسنت» card stays for it
+    const from = at === 1 ? 0 : (slide.closing.next?.from ?? teaserStart(number, at));
+    slide.closing.next = { title: MISSION_TITLE, why: added.text, label, teaser: slide.lines.slice(from, at).map((l) => l.text).join(' '), from: at === 1 ? 1 : from, missionLine: at };
+    delete slide.closing.title;
+    slide.panelHeight ??= 480;
+    writeLesson(file, lesson);
+  }
+  for (const number of Object.keys(BADGE_LESSONS)) if (!REBUILT.has(number)) splitBadge(number);
+}
+
+// A unit's last lesson not rebuilt yet: the badge slide (board T4c-Badge), then the mission on its
+// own slide (T4b-Next-Mission, no teaser). Where the built lesson's closing matches the scripts'
+// badge lesson, the two slides take their lines from it; 1.4 and 3.5 stand in for 1.5 and 3.7
+// until those are built, so their own lines are split the same way.
+const BADGE_LESSONS = { '1.4': {}, '2.4': { badge: 14, mission: 15 }, '3.5': {}, '4.5': { badge: 13, mission: 15 } };
+
+function splitBadge(number) {
+  const unit = Number(number.split('.')[0]);
+  const file = path.join(root, 'content', 'lessons', 'L1', `U${unit}`, `${number}.json`);
+  const lesson = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const meta = JSON.parse(fs.readFileSync(path.join(root, `content/units/L1-U${unit}.json`), 'utf8'));
+  const old = lesson.slides.find((s) => s.closing?.celebrate?.badge) ?? lesson.slides.find((s) => s.unitClosing || s.badgeCard);
+  const oldMission = lesson.slides.find((s) => s.closing?.mission);
+  const source = BADGE_LESSONS[number];
+  const doc = lessons.find((l) => l.number === (MISSIONS[number]?.[0] ?? number));
+  const missionStart = stripTashkeel(MISSIONS[number][1]);
+  const remade = (slideId, list) =>
+    list.map((l, k) =>
+      line(lesson.id, slideId, stripTashkeel(l.text).startsWith(missionStart) ? 'mission' : pad(k + 1), l.speaker, l.text, l.parts ? { part: l.part, parts: l.parts } : {}),
+    );
+  const fromDoc = (n) =>
+    doc.slides
+      .find((s) => s.number === n)
+      .lines.flatMap((l) => {
+        const parts = l.text.split('‖').map((t) => t.trim());
+        return parts.map((t, p) => ({ speaker: l.speaker, text: vocalize(t), ...(parts.length > 1 ? { part: p + 1, parts: parts.length } : {}) }));
+      });
+
+  let badgeLines;
+  let missionLines;
+  if (source.badge) {
+    badgeLines = fromDoc(source.badge);
+    missionLines = fromDoc(source.mission);
+  } else {
+    const kept = [...old.lines, ...(oldMission?.lines ?? [])].filter((l) => !stripTashkeel(l.text).startsWith(missionStart));
+    const praise = kept.findIndex((l) => stripTashkeel(l.text).startsWith('مبروك')) + 1;
+    if (!praise) throw new Error(`${number}: no «مبروك» line on the badge slide`);
+    badgeLines = kept.slice(0, praise);
+    const mission = doc.slides.flatMap((s) => s.lines).findLast((l) => stripTashkeel(l.text).startsWith(missionStart));
+    missionLines = [...kept.slice(praise), { speaker: mission.speaker, text: vocalize(mission.text) }];
+  }
+
+  const inUnit = meta.lessons.findIndex((l) => l.number === number);
+  const rows = (where) => SCREEN_TEXTS.filter((r) => r.board === 'L00-s01' && r.where === where).map((r) => ((r.used = true), r.text));
+  const background = { ...old.background, blurPx: 7 };
+  const common = { ...(old.station ? { station: old.station } : {}), background };
+  const badge = {
+    id: old.id,
+    number: old.number,
+    name: old.name,
+    board: ['T4c-Badge'],
+    template: 'celebrate',
+    ...common,
+    lines: remade(old.id, badgeLines),
+    panelHeight: 480,
+    column: figure({ asset: 'sawi_celebrate' }),
+    closing: {
+      summary: old.unitClosing?.summary ?? old.closing?.summary ?? null,
+      celebrate: {
+        title: rows('عنوان')[0],
+        chip: rows('شريحة النجمة')[0].replace('{n}', rows('ترتيب الدرس')[inUnit]),
+        badge: { name: meta.badge.name, image: meta.badge.image, stars: meta.lessons.length, line: rows('سطر الشارة') },
+      },
+    },
+  };
+  // 4.5: the certificate stands between the badge and the mission
+  const before = lesson.slides.find((s) => s.levelClosing) ?? badge;
+  const id = oldMission?.id ?? `s${before.number + 1}`;
+  const lines = remade(id, missionLines);
+  const at = lines.findIndex((l) => l.audio.includes('-mission-'));
+  if (at !== lines.length - 1 || lines[at].speaker !== 'sawi') throw new Error(`${number}: the mission is not Sawi's last line`);
+  const mission = {
+    id,
+    number: before.number + 1,
+    name: MISSION_TITLE,
+    board: ['T4b-Next-Mission'],
+    template: 'unit-closing',
+    ...common,
+    lines,
+    panelHeight: 480,
+    column: figure({ asset: 'sawi_happy' }),
+    closing: { summary: null, mission: { title: MISSION_TITLE, text: lines[at].text, line: at } },
+  };
+  lesson.slides = lesson.slides.filter((s) => s !== oldMission).map((s) => (s === old ? badge : s));
+  lesson.slides.splice(lesson.slides.indexOf(before === old ? badge : before) + 1, 0, mission);
+  writeLesson(file, lesson);
+}
+
+function writeLesson(file, lesson) {
+  const json = `${JSON.stringify(lesson, null, 2)}\n`;
+  if (!check) fs.writeFileSync(file, json);
+  else if (fs.readFileSync(file, 'utf8') !== json) {
+    console.error(`${path.relative(root, file)} is out of date: run npm run import-lessons`);
+    process.exitCode = 1;
   }
 }
 

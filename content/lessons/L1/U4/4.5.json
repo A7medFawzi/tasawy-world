@@ -733,12 +733,12 @@
       "number": 8,
       "name": "ختام الوحدة والشارة",
       "board": [
-        "L45-08"
+        "T4c-Badge"
       ],
-      "template": "scene",
+      "template": "celebrate",
       "background": {
         "src": "/art/backgrounds/bg_park.webp",
-        "blurPx": 0,
+        "blurPx": 7,
         "alt": "النزهة في الحديقة ناجحة: طاولة عليها شطائر، وبالونات على الشجرة، وأهل الحي سعداء."
       },
       "lines": [
@@ -761,71 +761,87 @@
         },
         {
           "speaker": "adam",
+          "text": "ولبست معطفي هذه المرة!",
+          "sentences": [
+            "ولبست معطفي هذه المرة!"
+          ],
+          "audio": "L1-U4-4.5-s8-03-adam.mp3"
+        },
+        {
+          "speaker": "noor",
+          "text": "أنتم الآن تكتبون خطوات واضحة،",
+          "sentences": [
+            "أنتم الآن تكتبون خطوات واضحة،"
+          ],
+          "audio": "L1-U4-4.5-s8-04-noor.mp3",
+          "part": 1,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وترتبونها، وتصلحون أخطاءها،",
+          "sentences": [
+            "وترتبونها، وتصلحون أخطاءها،"
+          ],
+          "audio": "L1-U4-4.5-s8-05-noor.mp3",
+          "part": 2,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وتقسّمون المهام الكبيرة،",
+          "sentences": [
+            "وتقسّمون المهام الكبيرة،"
+          ],
+          "audio": "L1-U4-4.5-s8-06-noor.mp3",
+          "part": 3,
+          "parts": 4
+        },
+        {
+          "speaker": "noor",
+          "text": "وتبنون روتينًا فيه شرط وتكرار.",
+          "sentences": [
+            "وتبنون روتينًا فيه شرط وتكرار."
+          ],
+          "audio": "L1-U4-4.5-s8-07-noor.mp3",
+          "part": 4,
+          "parts": 4
+        },
+        {
+          "speaker": "salma-adam",
           "text": "مبروك يا مفكّر الخطوات!",
           "sentences": [
             "مبروك يا مفكّر الخطوات!"
           ],
-          "audio": "L1-U4-4.5-s8-03-adam.mp3"
+          "audio": "L1-U4-4.5-s8-08-salma-adam.mp3"
         }
       ],
-      "cast": [
-        {
-          "asset": "salma_celebrate",
-          "alt": "سلمى فرحانة",
-          "height": 350,
-          "aspect": 0.5784,
-          "right": 1060,
-          "bottom": 40
-        },
-        {
-          "asset": "adam_celebrate",
-          "alt": "آدم يحتفل",
-          "height": 350,
-          "aspect": 0.4813,
-          "right": 840,
-          "bottom": 40
-        },
-        {
-          "asset": "sawi_balloons",
-          "alt": "ساوي يحمل بالونات",
-          "height": 320,
-          "aspect": 0.7278,
-          "right": 300,
-          "bottom": 44
-        }
-      ],
-      "boardBubbles": {
-        "0": {
-          "board": "L45-08",
-          "top": 100,
-          "right": 880,
-          "width": 340,
-          "fontSize": 24,
-          "tailRight": 230
-        }
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535
       },
-      "propSizes": {
-        "prop_sandwiches": {
-          "height": 66
-        },
-        "badge_steps": {
-          "height": 170
+      "closing": {
+        "summary": null,
+        "celebrate": {
+          "title": "أحسنت يا مستكشف!",
+          "chip": "حصلت على نجمة الدرس الخامس",
+          "badge": {
+            "name": "مفكّر الخطوات",
+            "image": {
+              "src": "/art/props/badge_steps.webp",
+              "alt": "شارة مفكّر الخطوات"
+            },
+            "stars": 5,
+            "line": [
+              "جمعت نجوم الوحدة كلها،",
+              "وهذه شارتك"
+            ]
+          }
         }
-      },
-      "badgeCard": {
-        "left": 450,
-        "top": 110,
-        "width": 380
-      },
-      "sceneProps": [
-        {
-          "src": "/art/props/prop_sandwiches.webp",
-          "alt": "طبق شطائر",
-          "left": 1150,
-          "top": 428,
-          "height": 66
-        }
-      ]
+      }
     },
     {
       "id": "s9",
@@ -900,14 +916,6 @@
         },
         {
           "speaker": "sawi",
-          "text": "اكتب خطوات روتين الصباح في بيتك، وأضف إليه كلمة «إذا» مرّة واحدة: إذا كان الجو باردًا، ألبس معطفًا.",
-          "sentences": [
-            "اكتب خطوات روتين الصباح في بيتك، وأضف إليه كلمة «إذا» مرّة واحدة: إذا كان الجو باردًا، ألبس معطفًا."
-          ],
-          "audio": "L1-U4-4.5-s9-mission-sawi.mp3"
-        },
-        {
-          "speaker": "sawi",
           "text": "والآن احتفل مع أسرتك، بعيدًا عن الشاشة!",
           "sentences": [
             "والآن احتفل مع أسرتك، بعيدًا عن الشاشة!"
@@ -963,15 +971,6 @@
         },
         "6": {
           "column": {
-            "asset": "sawi_happy",
-            "alt": "ساوي سعيد",
-            "height": 238,
-            "aspect": 0.9556,
-            "plate": true
-          }
-        },
-        "7": {
-          "column": {
             "asset": "sawi_celebrate",
             "alt": "ساوي يحتفل",
             "height": 320,
@@ -993,11 +992,46 @@
             ],
             "audio": "L1-U4-4.5-s9-locked-noor.mp3"
           }
-        },
+        }
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "مهمتك يا مستكشف",
+      "board": [
+        "T4b-Next-Mission"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_park.webp",
+        "blurPx": 7,
+        "alt": "النزهة في الحديقة ناجحة: طاولة عليها شطائر، وبالونات على الشجرة، وأهل الحي سعداء."
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "اكتب خطوات روتين الصباح في بيتك، وأضف إليه كلمة «إذا» مرّة واحدة: إذا كان الجو باردًا، ألبس معطفًا.",
+          "sentences": [
+            "اكتب خطوات روتين الصباح في بيتك، وأضف إليه كلمة «إذا» مرّة واحدة: إذا كان الجو باردًا، ألبس معطفًا."
+          ],
+          "audio": "L1-U4-4.5-s10-mission-sawi.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "height": 238,
+        "aspect": 0.9556,
+        "plate": true
+      },
+      "closing": {
+        "summary": null,
         "mission": {
           "title": "مهمتك يا مستكشف",
           "text": "اكتب خطوات روتين الصباح في بيتك، وأضف إليه كلمة «إذا» مرّة واحدة: إذا كان الجو باردًا، ألبس معطفًا.",
-          "line": 6
+          "line": 0
         }
       }
     }

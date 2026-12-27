@@ -912,12 +912,12 @@
       "number": 10,
       "name": "ختام الوحدة والشارة",
       "board": [
-        "L14-11"
+        "T4c-Badge"
       ],
-      "template": "unit-closing",
+      "template": "celebrate",
       "background": {
         "src": "/art/backgrounds/bg_noor_day.webp",
-        "blurPx": 2
+        "blurPx": 7
       },
       "lines": [
         {
@@ -936,16 +936,48 @@
             "مبروك يا مستكشف الكمبيوتر!"
           ],
           "audio": "L1-U1-1.4-s10-02-salma-adam.mp3"
-        },
-        {
-          "speaker": "sawi",
-          "text": "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه. ثم افتحه من جديد وتأكد أنه بقي.",
-          "sentences": [
-            "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه.",
-            "ثم افتحه من جديد وتأكد أنه بقي."
-          ],
-          "audio": "L1-U1-1.4-s10-mission-sawi.mp3"
-        },
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535
+      },
+      "closing": {
+        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويعالج، ويُخرج، ويحفظ.",
+        "celebrate": {
+          "title": "أحسنت يا مستكشف!",
+          "chip": "حصلت على نجمة الدرس الرابع",
+          "badge": {
+            "name": "مستكشف الكمبيوتر",
+            "image": {
+              "src": "/art/props/badge_explorer.webp",
+              "alt": "شارة مستكشف الكمبيوتر"
+            },
+            "stars": 4,
+            "line": [
+              "جمعت نجوم الوحدة كلها،",
+              "وهذه شارتك"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "number": 11,
+      "name": "مهمتك يا مستكشف",
+      "board": [
+        "T4b-Next-Mission"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
         {
           "speaker": "noor",
           "text": "والآن استرح قليلًا. اخرج والعب،",
@@ -953,7 +985,7 @@
             "والآن استرح قليلًا.",
             "اخرج والعب،"
           ],
-          "audio": "L1-U1-1.4-s10-03-noor.mp3",
+          "audio": "L1-U1-1.4-s11-01-noor.mp3",
           "part": 1,
           "parts": 2
         },
@@ -963,71 +995,30 @@
           "sentences": [
             "ثم عُد إلينا في الوحدة القادمة."
           ],
-          "audio": "L1-U1-1.4-s10-04-noor.mp3",
+          "audio": "L1-U1-1.4-s11-02-noor.mp3",
           "part": 2,
           "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه. ثم افتحه من جديد وتأكد أنه بقي.",
+          "sentences": [
+            "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه.",
+            "ثم افتحه من جديد وتأكد أنه بقي."
+          ],
+          "audio": "L1-U1-1.4-s11-mission-sawi.mp3"
         }
       ],
-      "boardBubbles": {
-        "3": {
-          "board": "L14-11",
-          "top": 110,
-          "right": 24,
-          "width": 356,
-          "fontSize": 22,
-          "tailRight": 160
-        }
-      },
-      "propSizes": {
-        "badge_explorer": {
-          "height": 300
-        }
-      },
+      "panelHeight": 480,
       "column": {
-        "asset": "noor_celebrate",
-        "alt": "الجدة نور فخورة",
-        "height": 380,
-        "aspect": 0.5984,
-        "right": 88
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "height": 238,
+        "aspect": 0.9556,
+        "plate": true
       },
-      "moods": {
-        "0": {
-          "column": {
-            "asset": "sawi_celebrate",
-            "alt": "ساوي يحتفل",
-            "height": 320,
-            "aspect": 0.7535
-          }
-        },
-        "1": {
-          "column": {
-            "asset": "salma_celebrate",
-            "alt": "سلمى فرحانة",
-            "height": 350,
-            "aspect": 0.5784
-          }
-        },
-        "2": {
-          "column": {
-            "asset": "sawi_happy",
-            "alt": "ساوي سعيد",
-            "height": 238,
-            "aspect": 0.9556,
-            "plate": true
-          }
-        },
-        "3": {
-          "column": {
-            "asset": "noor_celebrate",
-            "alt": "الجدة نور فخورة",
-            "height": 380,
-            "aspect": 0.5984
-          }
-        }
-      },
-      "unitClosing": {
-        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويعالج، ويُخرج، ويحفظ.",
-        "layout": "wide",
+      "closing": {
+        "summary": null,
         "mission": {
           "title": "مهمتك يا مستكشف",
           "text": "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه. ثم افتحه من جديد وتأكد أنه بقي.",

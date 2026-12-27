@@ -5,7 +5,7 @@
 
 import type { ImageRef } from '@/lib/content-types';
 
-export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'salma-adam' | 'adam-salma';
+export type Speaker = 'sawi' | 'salma' | 'adam' | 'noor' | 'narrator' | 'keeper' | 'salma-adam' | 'adam-salma';
 
 export type Template = 'scene' | 'explain' | 'question' | 'activity' | 'reflection' | 'offscreen' | 'celebrate' | 'closing' | 'unit-closing' | 'level-closing';
 
@@ -526,16 +526,17 @@ export interface Slide {
     /** T4: the star celebration; T4c (the unit's last lesson): with the unit badge. */
     celebrate?: { title: string; chip: string; badge?: { name: string; image: ImageRef; stars: number; line: string[] } };
     /** T4b: why the lesson matters and the next lesson's question. */
+    /** The unit's last lesson: the mission on its own slide, after the badge (T4b-Next-Mission). */
+    mission?: Mission;
     next?: { title: string; why: string; label: string; teaser: string; from: number; missionLine: number };
   };
   /** Board L45-09: the level certificate preview, with print and back to the map (no share button). */
-  levelClosing?: { level: number; mission?: Mission; locked?: { title: string; line: string; noor: Line } };
+  levelClosing?: { level: number; locked?: { title: string; line: string; noor: Line } };
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
   lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
-    mission?: Mission;
     summary: string | null;
     layout: 'wide' | 'tall';
     /** Where the child's saved card hangs in the scene (stage px), as on board L24-10. */

@@ -715,12 +715,12 @@
       "number": 9,
       "name": "ختام الوحدة والشارة",
       "board": [
-        "L35-09"
+        "T4c-Badge"
       ],
-      "template": "unit-closing",
+      "template": "celebrate",
       "background": {
         "src": "/art/backgrounds/bg_noor_evening.webp",
-        "blurPx": 2
+        "blurPx": 7
       },
       "lines": [
         {
@@ -760,6 +760,55 @@
             "مبروك يا حارس الأمان الرقمي!"
           ],
           "audio": "L1-U3-3.5-s9-04-salma-adam.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_celebrate",
+        "alt": "ساوي يحتفل",
+        "height": 320,
+        "aspect": 0.7535
+      },
+      "closing": {
+        "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك.",
+        "celebrate": {
+          "title": "أحسنت يا مستكشف!",
+          "chip": "حصلت على نجمة الدرس الخامس",
+          "badge": {
+            "name": "حارس الأمان الرقمي",
+            "image": {
+              "src": "/art/props/badge_guardian.webp",
+              "alt": "شارة حارس الأمان الرقمي"
+            },
+            "stars": 5,
+            "line": [
+              "جمعت نجوم الوحدة كلها،",
+              "وهذه شارتك"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "s10",
+      "number": 10,
+      "name": "مهمتك يا مستكشف",
+      "board": [
+        "T4b-Next-Mission"
+      ],
+      "template": "unit-closing",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_evening.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "والآن، أغلق الشاشة، واخرج لتلعب قليلًا!",
+          "sentences": [
+            "والآن، أغلق الشاشة، واخرج لتلعب قليلًا!"
+          ],
+          "audio": "L1-U3-3.5-s10-01-sawi.mp3"
         },
         {
           "speaker": "sawi",
@@ -767,81 +816,23 @@
           "sentences": [
             "اتفق مع أسرتك على وقت الشاشة قبل أن تبدأ اليوم، واكتبوه على ورقة تعلّقونها."
           ],
-          "audio": "L1-U3-3.5-s9-mission-sawi.mp3"
-        },
-        {
-          "speaker": "sawi",
-          "text": "والآن، أغلق الشاشة، واخرج لتلعب قليلًا!",
-          "sentences": [
-            "والآن، أغلق الشاشة، واخرج لتلعب قليلًا!"
-          ],
-          "audio": "L1-U3-3.5-s9-05-sawi.mp3"
+          "audio": "L1-U3-3.5-s10-mission-sawi.mp3"
         }
       ],
-      "boardBubbles": {
-        "5": {
-          "board": "L35-09",
-          "top": 110,
-          "right": 24,
-          "width": 356,
-          "fontSize": 22,
-          "tailRight": 160
-        }
-      },
-      "propSizes": {
-        "badge_guardian": {
-          "height": 290
-        }
-      },
+      "panelHeight": 480,
       "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "height": 320,
-        "aspect": 0.7535,
-        "right": 81
+        "asset": "sawi_happy",
+        "alt": "ساوي سعيد",
+        "height": 238,
+        "aspect": 0.9556,
+        "plate": true
       },
-      "moods": {
-        "0": {
-          "column": {
-            "asset": "noor_celebrate",
-            "alt": "الجدة نور فخورة",
-            "height": 380,
-            "aspect": 0.5984
-          }
-        },
-        "3": {
-          "column": {
-            "asset": "salma_celebrate",
-            "alt": "سلمى فرحانة",
-            "height": 350,
-            "aspect": 0.5784
-          }
-        },
-        "4": {
-          "column": {
-            "asset": "sawi_happy",
-            "alt": "ساوي سعيد",
-            "height": 238,
-            "aspect": 0.9556,
-            "plate": true
-          }
-        },
-        "5": {
-          "column": {
-            "asset": "sawi_celebrate",
-            "alt": "ساوي يحتفل",
-            "height": 320,
-            "aspect": 0.7535
-          }
-        }
-      },
-      "unitClosing": {
-        "summary": "تعرف كيف تسافر الرسائل، وكيف تحمي معلوماتك وكلمات سرّك، وماذا تفعل مع الغرباء، وكيف توازن يومك.",
-        "layout": "wide",
+      "closing": {
+        "summary": null,
         "mission": {
           "title": "مهمتك يا مستكشف",
           "text": "اتفق مع أسرتك على وقت الشاشة قبل أن تبدأ اليوم، واكتبوه على ورقة تعلّقونها.",
-          "line": 4
+          "line": 1
         }
       }
     }

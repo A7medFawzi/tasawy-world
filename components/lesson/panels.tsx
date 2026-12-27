@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Mission, Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
+import type { Panel, PanelItem, ParentNote, SceneCard, Slide, Tone } from '@/lib/lesson-types';
 import { lessonNumber, toArabicDigits } from '@/lib/arabic';
 import { characterSrc, propSrc } from '@/lib/characters';
 import { CheckIcon, LampGrid, PAINT_TOOLS, PaintIcon, ReplayIcon, type PaintTool, ReadAlong } from './parts';
@@ -1799,10 +1799,10 @@ function useLatch(on: boolean) {
 }
 
 /** The mission card of board T4b-Next-Mission; its words light up while Sawi reads them. */
-export function MissionCard({ title, text, line, read, small }: { title: string; text: string; line: number; read: LineRead; small?: boolean }) {
+export function MissionCard({ title, text, line, read }: { title: string; text: string; line: number; read: LineRead }) {
   const shown = useLatch(started(read, line));
   return (
-    <div className={styles.mission} data-visible={shown} data-small={small || undefined} data-long={text.length > 100 || undefined}>
+    <div className={styles.mission} data-visible={shown} data-long={text.length > 100 || undefined}>
       <h2>
         <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 3v18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
@@ -1837,22 +1837,6 @@ export function NextCard({ next, read }: { next: NonNullable<NonNullable<Slide['
 export function OldClosing({ next, read, children }: { next: NonNullable<NonNullable<Slide['closing']>['next']>; read: LineRead; children: ReactNode }) {
   const switched = useLatch(started(read, next.from));
   return switched ? <NextCard next={next} read={read} /> : <>{children}</>;
-}
-
-/** A badge slide of a lesson not rebuilt yet: the badge, then a small badge row above the mission. */
-export function UnitMission({ unit, mission, read, tall, printButton, children }: { unit: Unit; mission: Mission; read: LineRead; tall: boolean; printButton: ReactNode; children: ReactNode }) {
-  const switched = useLatch(started(read, mission.line));
-  if (!switched) return <>{children}</>;
-  return (
-    <div className={styles.unitMission} data-tall={tall || undefined}>
-      <div className={styles.unitMissionBadge}>
-        <img src={unit.badge.image.src} alt={unit.badge.image.alt} />
-        <b>{unit.badge.name}</b>
-        {printButton}
-      </div>
-      <MissionCard title={mission.title} text={mission.text} line={mission.line} read={read} small={tall} />
-    </div>
-  );
 }
 
 export function ClosingCard({ summary, number }: { summary: string | null; number: string }) {

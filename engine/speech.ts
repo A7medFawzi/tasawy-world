@@ -53,6 +53,7 @@ export const SPEAKER_NAMES: Record<Line['speaker'], string> = {
   adam: 'آدم',
   noor: 'الجدة نور',
   narrator: 'الراوي',
+  keeper: 'العم فهيم',
   'salma-adam': 'سلمى وآدم',
   'adam-salma': 'آدم وسلمى',
 };

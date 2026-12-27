@@ -232,3 +232,7 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 - Closing slides follow T4b-Next-Mission: teaser strip, then the mission card that appears with Sawi's line and lights word by word; the mission is the last line, or right after «مبروك…» on badge slides. Lessons not rebuilt yet show their «أحسنت» or badge card first.
 - 1.3 s7 draws an arrow. 1.2 «جسمنا يشبه الكمبيوتر» uses adam_show_hands with moved points.
 - TODO(art), still open: «الميكروفون على الجهاز» (1.2 s8).
+
+## Badge slides, 27 Dec 2026
+- Built unit-end lessons (1.4 standing for 1.5, 2.4, 3.5 standing for 3.7, 4.5): badge slide is T4c-Badge, the mission has its own slide (T4b-Next-Mission, no teaser).
+- 2.4: T4c covers the library door, so the child's card no longer shows there. Open for the founder.
