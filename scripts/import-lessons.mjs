@@ -23,7 +23,7 @@ const check = process.argv.includes('--check');
 // Lessons already rebuilt from the seven-station scripts (founder, 26 Dec 2026: one at a time, each checked
 // on the preview). The others keep their JSON as it is: their scripts are not on boards or staging yet, so
 // they are neither rewritten nor checked.
-const REBUILT = new Set(['1.1', '1.2', '1.3']);
+const REBUILT = new Set(['1.1', '1.2', '1.3', '1.4']);
 const LESSON_VERSION = 2;
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e'];
 const CORRECT_TITLES = ['إجابة صحيحة!', 'أحسنت!', 'صحيح!', 'رائع!', 'ممتاز!'];

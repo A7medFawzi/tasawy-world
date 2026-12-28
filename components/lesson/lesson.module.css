@@ -610,6 +610,11 @@
 /* ---------- off-screen ---------- */
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font: 700 24px/1.5 var(--font-ar); color: var(--tasawi-deep); }
 .steps li { display: flex; align-items: center; gap: 14px; }
+/* six steps and a parents' note (1.4 «انقطاع الكهرباء») must stay above y 590 */
+.offscreen:has(.steps > li:nth-child(6)) { gap: 10px; }
+.steps:has(> li:nth-child(6)) { gap: 6px; font-size: 21px; }
+.steps:has(> li:nth-child(6)) .stepNumber { width: 32px; height: 32px; font-size: 17px; }
+.offscreen:has(.steps > li:nth-child(6)) .parentNote { font-size: 15px; padding-block: 8px; }
 .stepNumber { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--tasawi-gold); color: var(--tasawi-deep); display: grid; place-items: center; font: 800 20px var(--font-ar); }
 .parentNote { margin: 0; margin-block-start: auto; background: var(--tasawi-soft-orange); border-radius: 20px; padding: 12px 18px; font: 500 17px/1.65 var(--font-ar); color: var(--tasawi-deep); }
 .parentNote b { font-weight: 800; }
@@ -1901,6 +1906,10 @@ button.gridChip[aria-disabled='true'] { cursor: default; }
 .stepPicture { inline-size: 168px; block-size: 168px; flex: none; border-radius: 50%; background: #EDE6F9; display: grid; place-items: center; }
 .stepPicture img { block-size: 112px; inline-size: auto; max-inline-size: 120px; object-fit: contain; opacity: 0.55; transition: opacity 0.5s ease; }
 .stepPicture[data-lit] img { opacity: 1; }
+.stepPicture:has(.stepAfter) > img { grid-area: 1 / 1; }
+.stepPicture img.stepAfter { opacity: 0; }
+.stepPicture[data-lit] img.stepAfter { opacity: 1; }
+.featureMark { flex: 1; text-align: center; font: 800 140px/1.2 var(--font-kids-heading); color: var(--tasawi-purple); }
 @media (prefers-reduced-motion: reduce) { .stepPicture img { transition: none; } }
 
 /* 1.1 worked example (board T1-WorkedExample-L11): a larger picture in every row */

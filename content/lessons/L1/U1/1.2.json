@@ -924,7 +924,13 @@
         "layout": "detective",
         "badge": "سؤال المحقق",
         "title": "ماذا لو؟",
-        "image": "prop_mic",
+        "steps": [
+          {
+            "image": "prop_mic_device_plain",
+            "after": "prop_mic_device",
+            "alt": "الميكروفون على الجهاز"
+          }
+        ],
         "lines": [
           "نزعنا الميكروفون من ساوي",
           "ماذا لن يستطيع أن يفعل؟"

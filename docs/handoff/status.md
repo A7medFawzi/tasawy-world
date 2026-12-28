@@ -236,3 +236,8 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 ## Badge slides, 27 Dec 2026
 - Built unit-end lessons (1.4 standing for 1.5, 2.4, 3.5 standing for 3.7, 4.5): badge slide is T4c-Badge, the mission has its own slide (T4b-Next-Mission, no teaser).
 - 2.4 now closes in three slides (PR 53): the card on the library door (scene), the badge, the mission.
+
+## Lesson 1.4 rebuilt, 28 Dec 2026
+- 1.4 is on the seven-station script (15 slides on screen: the closing is celebrate + mission). Waiting for the founder on the preview.
+- It no longer carries the Unit 1 badge: the scripts move the badge and project to 1.5, which is not built yet.
+- 1.2 s8 uses the mic-on-device pictures (PR 54).

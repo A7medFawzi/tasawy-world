@@ -1,53 +1,60 @@
 {
   "id": "L1-U1-1.4",
-  "version": 1,
+  "version": 2,
   "level": 1,
   "unit": 1,
   "number": "1.4",
   "title": "العقل والتخزين",
-  "goal": "يفرّق الطفل بين المعالج (يفكر وينفذ) والتخزين (يحفظ)، ويعرف لماذا نحفظ عملنا.",
+  "goal": "يفرّق الطفل بين المُعالِج (يفكر وينفذ الأوامر) والتخزين (يحفظ)، ويعرف أن عمله يضيع إن لم يضغط «احفظ».",
   "slides": [
     {
       "id": "s1",
       "number": 1,
       "name": "قصة الافتتاح",
       "board": [
-        "L14-01",
-        "L14-02"
+        "L14-s01"
       ],
       "template": "scene",
       "background": {
         "src": "/art/backgrounds/bg_noor_day.webp",
         "blurPx": 1.5,
-        "alt": "بيت الجدة نور. سلمى ترسم على شاشة ساوي وردة جميلة، ثم ينطفئ ساوي فجأة لأن بطاريته فرغت."
+        "alt": "بيت الجدة نور. وجه ساوي عليه الوردة التي رسمها الطفل في الدرس السابق، وبجانبه سلمى وآدم والجدة نور. في الصورة التالية وجه ساوي فارغ."
       },
       "lines": [
         {
-          "speaker": "salma",
-          "text": "انتهيت! انظروا إلى وردتي على شاشة ساوي.",
+          "speaker": "adam",
+          "text": "ساوي، هل ستبقى الوردة على وجهك إذا انطفأت؟ جرّب!",
           "sentences": [
-            "انتهيت!",
-            "انظروا إلى وردتي على شاشة ساوي."
+            "ساوي، هل ستبقى الوردة على وجهك إذا انطفأت؟",
+            "جرّب!"
           ],
-          "audio": "L1-U1-1.4-s1-01-salma.mp3"
+          "audio": "L1-U1-1.4-s1-01-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "حسنًا. سأنطفئ دقيقة ثم أعود.",
+          "sentences": [
+            "حسنًا.",
+            "سأنطفئ دقيقة ثم أعود."
+          ],
+          "audio": "L1-U1-1.4-s1-02-sawi.mp3"
         },
         {
           "speaker": "narrator",
-          "text": "وفجأة، انطفأ ساوي. ثم أُعيد تشغيله.",
+          "text": "انطفأ ساوي، ثم أُعيد تشغيله.",
           "sentences": [
-            "وفجأة، انطفأ ساوي.",
-            "ثم أُعيد تشغيله."
+            "انطفأ ساوي، ثم أُعيد تشغيله."
           ],
-          "audio": "L1-U1-1.4-s1-02-narrator.mp3"
+          "audio": "L1-U1-1.4-s1-03-narrator.mp3"
         },
         {
           "speaker": "salma",
-          "text": "أين وردتي؟ لقد اختفت!",
+          "text": "وجهك فارغ! أين الوردة التي رسمناها؟",
           "sentences": [
-            "أين وردتي؟",
-            "لقد اختفت!"
+            "وجهك فارغ!",
+            "أين الوردة التي رسمناها؟"
           ],
-          "audio": "L1-U1-1.4-s1-03-salma.mp3"
+          "audio": "L1-U1-1.4-s1-04-salma.mp3"
         }
       ],
       "cast": [
@@ -56,15 +63,23 @@
           "alt": "ساوي وعلى شاشته وردة",
           "height": 320,
           "aspect": 0.545,
-          "right": 53,
-          "bottom": 44
+          "right": 40,
+          "bottom": 40
         },
         {
-          "asset": "salma_celebrate",
-          "alt": "سلمى فرحانة",
+          "asset": "salma_welcome",
+          "alt": "سلمى ترحّب",
           "height": 350,
-          "aspect": 0.5784,
-          "right": 509,
+          "aspect": 0.7018,
+          "right": 350,
+          "bottom": 40
+        },
+        {
+          "asset": "adam_ask",
+          "alt": "آدم يسأل",
+          "height": 350,
+          "aspect": 0.4422,
+          "right": 590,
           "bottom": 40
         },
         {
@@ -72,28 +87,10 @@
           "alt": "الجدة نور ترحّب",
           "height": 380,
           "aspect": 0.75,
-          "right": 836,
-          "bottom": 44
+          "right": 870,
+          "bottom": 40
         }
       ],
-      "boardBubbles": {
-        "0": {
-          "board": "L14-01",
-          "top": 96,
-          "right": 470,
-          "width": 420,
-          "fontSize": 24,
-          "tailRight": 180
-        },
-        "2": {
-          "board": "L14-02",
-          "top": 96,
-          "right": 470,
-          "width": 400,
-          "fontSize": 26,
-          "tailRight": 160
-        }
-      },
       "moods": {
         "0": {
           "sawi": {
@@ -101,52 +98,44 @@
             "alt": "ساوي وعلى شاشته وردة",
             "height": 320,
             "aspect": 0.545,
-            "right": 53,
-            "bottom": 44
-          },
-          "salma": {
-            "asset": "salma_celebrate",
-            "alt": "سلمى فرحانة",
-            "height": 350,
-            "aspect": 0.5784,
-            "right": 509,
+            "right": 40,
             "bottom": 40
           },
-          "noor": {
-            "asset": "noor_welcome",
-            "alt": "الجدة نور ترحّب",
-            "height": 380,
-            "aspect": 0.75,
-            "right": 836,
-            "bottom": 44
+          "adam": {
+            "asset": "adam_ask",
+            "alt": "آدم يسأل",
+            "height": 350,
+            "aspect": 0.4422,
+            "right": 590,
+            "bottom": 40
+          },
+          "salma": {
+            "asset": "salma_welcome",
+            "alt": "سلمى ترحّب",
+            "height": 350,
+            "aspect": 0.7018,
+            "right": 350,
+            "bottom": 40
           }
         },
-        "1": {
+        "2": {
           "sawi": {
             "asset": "sawi_off",
             "alt": "ساوي مطفأ",
             "height": 320,
             "aspect": 0.5187,
-            "right": 53,
-            "bottom": 44
+            "right": 40,
+            "bottom": 40
           }
         },
-        "2": {
+        "3": {
           "salma": {
-            "asset": "salma_worried",
+            "asset": "salma_worried_v2",
             "alt": "سلمى قلقة",
             "height": 350,
-            "aspect": 0.384,
-            "right": 509,
+            "aspect": 0.3802,
+            "right": 350,
             "bottom": 40
-          },
-          "noor": {
-            "asset": "noor_explain",
-            "alt": "الجدة نور تشرح",
-            "height": 380,
-            "aspect": 0.5941,
-            "right": 836,
-            "bottom": 44
           }
         }
       }
@@ -154,145 +143,9 @@
     {
       "id": "s2",
       "number": 2,
-      "name": "خطأ ساوي",
-      "board": [
-        "L14-03"
-      ],
-      "template": "scene",
-      "background": {
-        "src": "/art/backgrounds/bg_noor_day.webp",
-        "blurPx": 1.5
-      },
-      "lines": [
-        {
-          "speaker": "sawi",
-          "text": "لا تقلقي! الشاشة هي التي تحفظ الرسومات.",
-          "sentences": [
-            "لا تقلقي!",
-            "الشاشة هي التي تحفظ الرسومات."
-          ],
-          "audio": "L1-U1-1.4-s2-01-sawi.mp3"
-        },
-        {
-          "speaker": "adam",
-          "text": "لكن إذا كانت الشاشة تحفظ، فلماذا اختفت الوردة؟",
-          "sentences": [
-            "لكن إذا كانت الشاشة تحفظ، فلماذا اختفت الوردة؟"
-          ],
-          "audio": "L1-U1-1.4-s2-02-adam.mp3"
-        },
-        {
-          "speaker": "noor",
-          "text": "سؤال ممتاز يا آدم. من أين عرفت ذلك يا ساوي؟",
-          "sentences": [
-            "سؤال ممتاز يا آدم.",
-            "من أين عرفت ذلك يا ساوي؟"
-          ],
-          "audio": "L1-U1-1.4-s2-03-noor.mp3"
-        },
-        {
-          "speaker": "sawi",
-          "text": "أوه! يبدو أنني أخطأت. الشاشة تعرض فقط، ولا تحفظ. شكرًا لأنكم انتبهتم!",
-          "sentences": [
-            "أوه!",
-            "يبدو أنني أخطأت.",
-            "الشاشة تعرض فقط، ولا تحفظ.",
-            "شكرًا لأنكم انتبهتم!"
-          ],
-          "audio": "L1-U1-1.4-s2-04-sawi.mp3"
-        }
-      ],
-      "cast": [
-        {
-          "asset": "sawi_oops",
-          "alt": "ساوي يعترف بخطئه",
-          "height": 320,
-          "aspect": 0.492,
-          "right": 62,
-          "bottom": 44
-        },
-        {
-          "asset": "adam_idle",
-          "alt": "آدم",
-          "height": 350,
-          "aspect": 0.3733,
-          "right": 606,
-          "bottom": 40
-        },
-        {
-          "asset": "noor_explain",
-          "alt": "الجدة نور تشرح",
-          "height": 380,
-          "aspect": 0.5941,
-          "right": 837,
-          "bottom": 44
-        }
-      ],
-      "boardBubbles": {
-        "3": {
-          "board": "L14-03",
-          "top": 96,
-          "right": 24,
-          "width": 480,
-          "fontSize": 24,
-          "tailRight": 130
-        }
-      },
-      "moods": {
-        "0": {
-          "sawi": {
-            "asset": "sawi_point",
-            "alt": "ساوي يشرح",
-            "height": 320,
-            "aspect": 0.7298,
-            "right": 62,
-            "bottom": 44
-          },
-          "adam": {
-            "asset": "adam_idle",
-            "alt": "آدم",
-            "height": 350,
-            "aspect": 0.3733,
-            "right": 606,
-            "bottom": 40
-          },
-          "noor": {
-            "asset": "noor_explain",
-            "alt": "الجدة نور تشرح",
-            "height": 380,
-            "aspect": 0.5941,
-            "right": 837,
-            "bottom": 44
-          }
-        },
-        "1": {
-          "adam": {
-            "asset": "adam_confused",
-            "alt": "آدم محتار",
-            "height": 350,
-            "aspect": 0.449,
-            "right": 606,
-            "bottom": 40
-          }
-        },
-        "3": {
-          "sawi": {
-            "asset": "sawi_oops",
-            "alt": "ساوي يعترف بخطئه",
-            "height": 320,
-            "aspect": 0.492,
-            "right": 62,
-            "bottom": 44
-          }
-        }
-      }
-    },
-    {
-      "id": "s3",
-      "number": 3,
       "name": "سؤال استكشافي",
       "board": [
-        "L14-04"
+        "L14-s02"
       ],
       "template": "question",
       "background": {
@@ -302,16 +155,14 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟",
+          "text": "أين ذهبت الوردة؟ اختر ما تظنّه.",
           "sentences": [
-            "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟"
+            "أين ذهبت الوردة؟",
+            "اختر ما تظنّه."
           ],
-          "audio": "L1-U1-1.4-s3-01-sawi.mp3",
-          "readsPrompt": true
+          "audio": "L1-U1-1.4-s2-01-sawi.mp3"
         }
       ],
-      "panelHeight": 400,
-      "panelTitleSize": 32,
       "column": {
         "asset": "sawi_curious",
         "alt": "ساوي فضولي",
@@ -321,38 +172,38 @@
       },
       "activity": "quiz",
       "quiz": {
-        "prompt": "إذن، أين تذهب الأشياء عندما نطفئ الجهاز؟",
+        "prompt": "أين ذهبت الوردة؟",
         "explore": true,
         "options": [
           {
             "id": "a",
-            "text": "تختفي"
+            "text": "اختفت إلى الأبد"
           },
           {
             "id": "b",
-            "text": "تبقى في مكان ما"
+            "text": "ذهبت إلى مكان ما"
           },
           {
             "id": "c",
-            "text": "لا أعرف"
+            "text": "لست متأكدًا"
           }
         ],
         "ack": {
           "speaker": "sawi",
-          "text": "هيّا نكتشف معًا أين أحفظ أشيائي.",
+          "text": "هيّا نبحث عن الجواب معًا!",
           "sentences": [
-            "هيّا نكتشف معًا أين أحفظ أشيائي."
+            "هيّا نبحث عن الجواب معًا!"
           ],
-          "audio": "L1-U1-1.4-s3-ack-sawi.mp3"
+          "audio": "L1-U1-1.4-s2-ack-sawi.mp3"
         }
       }
     },
     {
-      "id": "s4",
-      "number": 4,
-      "name": "الشرح، المعالج",
+      "id": "s3",
+      "number": 3,
+      "name": "الشرح، الشاشة تعرض فقط",
       "board": [
-        "L14-05"
+        "L14-s03"
       ],
       "template": "explain",
       "background": {
@@ -362,32 +213,118 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "في داخلي جزء صغير اسمه المُعالِج. هو عقلي. يفكّر، وينفذ التعليمات، ويحسب بسرعة كبيرة جدًا.",
+          "text": "ربما الشاشة هي التي تحفظ الرسم!",
           "sentences": [
-            "في داخلي جزء صغير اسمه المُعالِج.",
-            "هو عقلي.",
-            "يفكّر، وينفذ التعليمات، ويحسب بسرعة كبيرة جدًا."
+            "ربما الشاشة هي التي تحفظ الرسم!"
           ],
-          "audio": "L1-U1-1.4-s4-01-sawi.mp3"
+          "audio": "L1-U1-1.4-s3-01-sawi.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "لكن الشاشة انطفأت، والوردة اختفت.",
+          "sentences": [
+            "لكن الشاشة انطفأت، والوردة اختفت."
+          ],
+          "audio": "L1-U1-1.4-s3-02-adam.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "أوه، أخطأت! الشاشة تعرض فقط، ولا تحفظ.",
+          "sentences": [
+            "أوه، أخطأت!",
+            "الشاشة تعرض فقط، ولا تحفظ."
+          ],
+          "audio": "L1-U1-1.4-s3-03-sawi.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "شكرًا لأنك انتبهت يا آدم!",
+          "sentences": [
+            "شكرًا لأنك انتبهت يا آدم!"
+          ],
+          "audio": "L1-U1-1.4-s3-04-sawi.mp3"
         }
       ],
-      "boardBubbles": {
-        "0": {
-          "board": "L14-05",
-          "top": 110,
-          "right": 24,
-          "width": 356,
-          "fontSize": 22,
-          "tailRight": 160
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
+      },
+      "moods": {
+        "1": {
+          "column": {
+            "asset": "adam_ask",
+            "alt": "آدم يسأل",
+            "height": 350,
+            "aspect": 0.4422
+          }
+        },
+        "2": {
+          "column": {
+            "asset": "sawi_oops",
+            "alt": "ساوي يعترف بخطئه",
+            "height": 320,
+            "aspect": 0.492
+          }
         }
       },
-      "panelHeight": 400,
-      "panelTitleSize": 32,
-      "propSizes": {
-        "prop_process": {
-          "height": 200
-        }
+      "panel": {
+        "layout": "feature",
+        "title": "الشاشة تعرض فقط",
+        "image": "sawi_off",
+        "mark": "؟"
+      }
+    },
+    {
+      "id": "s4",
+      "number": 4,
+      "name": "الشرح، المُعالِج",
+      "board": [
+        "L14-s04"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
       },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "في داخلي جزء صغير اسمه المُعالِج. هو عقلي.",
+          "sentences": [
+            "في داخلي جزء صغير اسمه المُعالِج.",
+            "هو عقلي."
+          ],
+          "audio": "L1-U1-1.4-s4-01-sawi.mp3",
+          "part": 1,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "يفكّر وينفذ الأوامر بسرعة كبيرة.",
+          "sentences": [
+            "يفكّر وينفذ الأوامر بسرعة كبيرة."
+          ],
+          "audio": "L1-U1-1.4-s4-02-sawi.mp3",
+          "part": 2,
+          "parts": 3
+        },
+        {
+          "speaker": "sawi",
+          "text": "تذكّرون المُعالَجة؟ المُعالِج هو الذي يقوم بها.",
+          "sentences": [
+            "تذكّرون المُعالَجة؟",
+            "المُعالِج هو الذي يقوم بها."
+          ],
+          "audio": "L1-U1-1.4-s4-03-sawi.mp3",
+          "part": 3,
+          "parts": 3
+        }
+      ],
+      "panelHeight": 480,
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -397,25 +334,8 @@
       },
       "panel": {
         "layout": "feature",
-        "title": "المُعالِج: العقل الذي يفكّر",
-        "image": "prop_process",
-        "items": [
-          {
-            "label": "يفكّر",
-            "image": "icon:bulb",
-            "at": 2
-          },
-          {
-            "label": "ينفّذ التعليمات",
-            "image": "icon:next",
-            "at": 2
-          },
-          {
-            "label": "يحسب بسرعة كبيرة جدًا",
-            "image": "icon:calc",
-            "at": 2
-          }
-        ]
+        "title": "المُعالِج: العقل الذي يفكر",
+        "image": "prop_process"
       }
     },
     {
@@ -433,39 +353,31 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "وفي داخلي أيضًا مكان اسمه التخزين. يحفظ الصور والألعاب والرسومات، حتى بعد أن أنطفئ.",
+          "text": "وفي داخلي خزانة اسمها التخزين. تحفظ الصور والألعاب حتى بعد أن أنطفئ.",
           "sentences": [
-            "وفي داخلي أيضًا مكان اسمه التخزين.",
-            "يحفظ الصور والألعاب والرسومات، حتى بعد أن أنطفئ."
+            "وفي داخلي خزانة اسمها التخزين.",
+            "تحفظ الصور والألعاب حتى بعد أن أنطفئ."
           ],
           "audio": "L1-U1-1.4-s5-01-sawi.mp3"
         },
         {
           "speaker": "noor",
-          "text": "مثل ألبوم الصور عندي! أضع فيه صوري، فتبقى سنوات.",
+          "text": "مثل ألبوم صوري. أضع الصور فيه فتبقى سنوات.",
           "sentences": [
-            "مثل ألبوم الصور عندي!",
-            "أضع فيه صوري، فتبقى سنوات."
+            "مثل ألبوم صوري.",
+            "أضع الصور فيه فتبقى سنوات."
           ],
           "audio": "L1-U1-1.4-s5-02-noor.mp3"
         },
         {
           "speaker": "sawi",
-          "text": "بالضبط يا جدتي! لكن يجب أن نضغط زرّ «احفظ»، حتى تذهب الرسمة إلى الخزانة.",
+          "text": "بالضبط! لكن الصورة لا تدخل الخزانة وحدها. يجب أن نضغط «احفظ».",
           "sentences": [
-            "بالضبط يا جدتي!",
-            "لكن يجب أن نضغط زرّ «احفظ»، حتى تذهب الرسمة إلى الخزانة."
+            "بالضبط!",
+            "لكن الصورة لا تدخل الخزانة وحدها.",
+            "يجب أن نضغط «احفظ»."
           ],
           "audio": "L1-U1-1.4-s5-03-sawi.mp3"
-        },
-        {
-          "speaker": "salma",
-          "text": "آه! أنا لم أضغط «احفظ»، لذلك اختفت الوردة.",
-          "sentences": [
-            "آه!",
-            "أنا لم أضغط «احفظ»، لذلك اختفت الوردة."
-          ],
-          "audio": "L1-U1-1.4-s5-04-salma.mp3"
         }
       ],
       "boardBubbles": {
@@ -489,27 +401,19 @@
         }
       },
       "column": {
-        "asset": "noor_reading",
-        "alt": "الجدة نور تقرأ في ألبوم الصور",
-        "height": 380,
-        "aspect": 0.4888,
-        "right": 109
+        "asset": "sawi_point",
+        "alt": "ساوي يشرح",
+        "height": 320,
+        "aspect": 0.7298,
+        "right": 85
       },
       "moods": {
-        "0": {
-          "column": {
-            "asset": "sawi_point",
-            "alt": "ساوي يشرح",
-            "height": 320,
-            "aspect": 0.7298
-          }
-        },
         "1": {
           "column": {
-            "asset": "noor_reading",
-            "alt": "الجدة نور تقرأ في ألبوم الصور",
+            "asset": "noor_explain",
+            "alt": "الجدة نور تشرح",
             "height": 380,
-            "aspect": 0.4888
+            "aspect": 0.5941
           }
         },
         "2": {
@@ -518,14 +422,6 @@
             "alt": "ساوي يشرح",
             "height": 320,
             "aspect": 0.7298
-          }
-        },
-        "3": {
-          "column": {
-            "asset": "salma_idea",
-            "alt": "سلمى لديها فكرة",
-            "height": 350,
-            "aspect": 0.4417
           }
         }
       },
@@ -537,8 +433,7 @@
             "label": "التخزين في الكمبيوتر",
             "image": "prop_storage",
             "tone": "gold",
-            "at": 0,
-            "button": "احفظ"
+            "at": 0
           },
           {
             "label": "ألبوم الجدة نور",
@@ -552,9 +447,115 @@
     {
       "id": "s6",
       "number": 6,
-      "name": "نشاط التصنيف",
+      "name": "مثال محلول، رحلة الوردة إلى الخزانة",
       "board": [
-        "L14-07"
+        "L14-s06"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7,
+        "alt": "سلمى بجانب البطاقات تشير إلى الخطوة التي تتكلم عنها."
+      },
+      "lines": [
+        {
+          "speaker": "salma",
+          "text": "أولًا أرسم الوردة. المُعالِج يعمل، والشاشة تعرض.",
+          "sentences": [
+            "أولًا أرسم الوردة.",
+            "المُعالِج يعمل، والشاشة تعرض."
+          ],
+          "audio": "L1-U1-1.4-s6-01-salma.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "ثانيًا أضغط «احفظ». تنتقل نسخة إلى الخزانة.",
+          "sentences": [
+            "ثانيًا أضغط «احفظ».",
+            "تنتقل نسخة إلى الخزانة."
+          ],
+          "audio": "L1-U1-1.4-s6-02-salma.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "ثالثًا أُطفئ الجهاز. الشاشة تفرغ.",
+          "sentences": [
+            "ثالثًا أُطفئ الجهاز.",
+            "الشاشة تفرغ."
+          ],
+          "audio": "L1-U1-1.4-s6-03-salma.mp3"
+        },
+        {
+          "speaker": "salma",
+          "text": "رابعًا أشغّله وأفتح الوردة. ها هي!",
+          "sentences": [
+            "رابعًا أشغّله وأفتح الوردة.",
+            "ها هي!"
+          ],
+          "audio": "L1-U1-1.4-s6-04-salma.mp3"
+        },
+        {
+          "speaker": "sawi",
+          "text": "الشاشة فرغت، لكن الخزانة حفظت الوردة.",
+          "sentences": [
+            "الشاشة فرغت، لكن الخزانة حفظت الوردة."
+          ],
+          "audio": "L1-U1-1.4-s6-05-sawi.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "salma_welcome",
+        "alt": "سلمى ترحّب",
+        "height": 350,
+        "aspect": 0.7018,
+        "right": 110
+      },
+      "moods": {
+        "4": {
+          "column": {
+            "asset": "sawi_point",
+            "alt": "ساوي يشرح",
+            "height": 320,
+            "aspect": 0.7298
+          }
+        }
+      },
+      "panel": {
+        "layout": "flow",
+        "badge": "مثال محلول",
+        "title": "كيف تبقى الوردة؟",
+        "numbered": true,
+        "items": [
+          {
+            "label": "أرسم الوردة",
+            "image": "prop_tablet_touch",
+            "at": 0
+          },
+          {
+            "label": "أضغط «احفظ»",
+            "image": "prop_storage",
+            "at": 2
+          },
+          {
+            "label": "أُطفئ الجهاز",
+            "image": "prop_tablet_off",
+            "at": 4
+          },
+          {
+            "label": "أشغّله وأفتح الوردة",
+            "image": "prop_monitor",
+            "at": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "s7",
+      "number": 7,
+      "name": "تدريب موجَّه، من يفعل ماذا؟",
+      "board": [
+        "L14-s07"
       ],
       "template": "activity",
       "background": {
@@ -564,24 +565,26 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "من يفعل ماذا؟",
+          "text": "ضع كلّ بطاقة في صندوقها.",
           "sentences": [
-            "من يفعل ماذا؟"
+            "ضع كلّ بطاقة في صندوقها."
           ],
-          "audio": "L1-U1-1.4-s6-01-sawi.mp3",
-          "readsPrompt": true
+          "audio": "L1-U1-1.4-s7-01-sawi.mp3",
+          "part": 1,
+          "parts": 2
+        },
+        {
+          "speaker": "sawi",
+          "text": "اضغط «تلميح» إن احتجت مساعدة.",
+          "sentences": [
+            "اضغط «تلميح» إن احتجت مساعدة."
+          ],
+          "audio": "L1-U1-1.4-s7-02-sawi.mp3",
+          "part": 2,
+          "parts": 2
         }
       ],
       "panelHeight": 480,
-      "panelTitleSize": 28,
-      "propSizes": {
-        "prop_process": {
-          "height": 42
-        },
-        "prop_storage": {
-          "height": 42
-        }
-      },
       "column": {
         "asset": "sawi_point",
         "alt": "ساوي يشرح",
@@ -592,24 +595,50 @@
       "activity": "sort",
       "sort": {
         "prompt": "من يفعل ماذا؟",
+        "look": "board",
+        "hints": {
+          "lines": [
+            {
+              "speaker": "sawi",
+              "text": "المُعالِج مثل عقلك. يفكّر ويحسب.",
+              "sentences": [
+                "المُعالِج مثل عقلك.",
+                "يفكّر ويحسب."
+              ],
+              "audio": "L1-U1-1.4-s7-hint1-sawi.mp3"
+            },
+            {
+              "speaker": "sawi",
+              "text": "التخزين مثل ألبوم الجدة نور. يحفظ ما نضعه فيه.",
+              "sentences": [
+                "التخزين مثل ألبوم الجدة نور.",
+                "يحفظ ما نضعه فيه."
+              ],
+              "audio": "L1-U1-1.4-s7-hint2-sawi.mp3"
+            },
+            {
+              "speaker": "sawi",
+              "text": "اسأل نفسك: هل سيبقى هذا غدًا بعد إطفاء الجهاز؟ إن بقي فمكانه التخزين.",
+              "sentences": [
+                "اسأل نفسك: هل سيبقى هذا غدًا بعد إطفاء الجهاز؟",
+                "إن بقي فمكانه التخزين."
+              ],
+              "audio": "L1-U1-1.4-s7-hint3-sawi.mp3"
+            }
+          ],
+          "button": "تلميح",
+          "title": "تلميح {n} من {total}",
+          "left": "{n} متبقية",
+          "figure": "sawi_thinking"
+        },
         "buckets": [
           {
             "id": "b1",
-            "title": "المُعالِج يفكّر",
-            "border": "#7CC3EA",
-            "icon": {
-              "prop": "prop_process",
-              "height": 42
-            }
+            "title": "المُعالِج يفكّر"
           },
           {
             "id": "b2",
-            "title": "التخزين يحفظ",
-            "border": "#FFBE21",
-            "icon": {
-              "prop": "prop_storage",
-              "height": 42
-            }
+            "title": "التخزين يحفظ"
           }
         ],
         "cards": [
@@ -657,24 +686,77 @@
             "ممتاز!",
             "العقل يفكّر، والخزانة تحفظ."
           ],
-          "audio": "L1-U1-1.4-s6-ok-sawi.mp3"
+          "audio": "L1-U1-1.4-s7-ok-sawi.mp3"
         },
         "retry": {
           "speaker": "sawi",
-          "text": "اسأل نفسك: هل هذا تفكير وعمل، أم حفظ للأشياء؟",
+          "text": "اقتربت! اضغط «تلميح» إن أردت المساعدة.",
           "sentences": [
-            "اسأل نفسك: هل هذا تفكير وعمل، أم حفظ للأشياء؟"
+            "اقتربت!",
+            "اضغط «تلميح» إن أردت المساعدة."
           ],
-          "audio": "L1-U1-1.4-s6-retry-sawi.mp3"
+          "audio": "L1-U1-1.4-s7-retry-sawi.mp3"
         }
       }
     },
     {
-      "id": "s7",
-      "number": 7,
+      "id": "s8",
+      "number": 8,
+      "name": "سؤال المحقق",
+      "board": [
+        "L14-s08"
+      ],
+      "template": "explain",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "ماذا لو ضغطت سلمى «احفظ» قبل أن أنطفئ؟ فكّر قليلًا.",
+          "sentences": [
+            "ماذا لو ضغطت سلمى «احفظ» قبل أن أنطفئ؟",
+            "فكّر قليلًا."
+          ],
+          "audio": "L1-U1-1.4-s8-01-sawi.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_magnifier",
+        "alt": "ساوي بعدسة مكبّرة",
+        "height": 320,
+        "aspect": 0.54,
+        "right": 100
+      },
+      "panel": {
+        "layout": "detective",
+        "badge": "سؤال المحقق",
+        "title": "ماذا لو؟",
+        "steps": [
+          {
+            "image": "prop_storage",
+            "alt": "خزانة التخزين"
+          }
+        ],
+        "button": "فكّرتُ!",
+        "answer": {
+          "speaker": "sawi",
+          "text": "ستنتقل الوردة إلى الخزانة، فتبقى حتى بعد أن أنطفئ.",
+          "sentences": [
+            "ستنتقل الوردة إلى الخزانة، فتبقى حتى بعد أن أنطفئ."
+          ],
+          "audio": "L1-U1-1.4-s8-answer-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s9",
+      "number": 9,
       "name": "اختبار سريع",
       "board": [
-        "L14-08"
+        "L14-s09"
       ],
       "template": "question",
       "background": {
@@ -684,37 +766,24 @@
       "lines": [
         {
           "speaker": "sawi",
-          "text": "أيّ جزء ينفّذ التعليمات ويفكّر؟",
+          "text": "أيّ جزء ينفّذ الأوامر ويفكّر؟",
           "sentences": [
-            "أيّ جزء ينفّذ التعليمات ويفكّر؟"
+            "أيّ جزء ينفّذ الأوامر ويفكّر؟"
           ],
-          "audio": "L1-U1-1.4-s7-01-sawi.mp3",
+          "audio": "L1-U1-1.4-s9-01-sawi.mp3",
           "readsPrompt": true
         }
       ],
-      "panelHeight": 400,
-      "panelTitleSize": 32,
-      "propSizes": {
-        "prop_process": {
-          "height": 110
-        },
-        "prop_monitor": {
-          "height": 110
-        },
-        "prop_mouse": {
-          "height": 110
-        }
-      },
       "column": {
-        "asset": "sawi_oops",
-        "alt": "ساوي يعترف بخطئه",
-        "height": 320,
-        "aspect": 0.492,
-        "right": 123
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
       },
       "activity": "quiz",
       "quiz": {
-        "prompt": "أيّ جزء ينفّذ التعليمات ويفكّر؟",
+        "prompt": "أيّ جزء ينفّذ الأوامر ويفكّر؟",
         "explore": false,
         "options": [
           {
@@ -727,7 +796,7 @@
               "sentences": [
                 "المُعالِج هو عقل الكمبيوتر."
               ],
-              "audio": "L1-U1-1.4-s7-fb-a-sawi.mp3",
+              "audio": "L1-U1-1.4-s9-fb-a-sawi.mp3",
               "title": "صحيح!"
             },
             "image": "/art/props/prop_process.webp"
@@ -737,11 +806,12 @@
             "text": "الشاشة",
             "feedback": {
               "speaker": "sawi",
-              "text": "الشاشة تعرض النتيجة فقط، تذكّر خطأ ساوي!",
+              "text": "الشاشة تعرض النتيجة فقط. تذكّر خطأ ساوي!",
               "sentences": [
-                "الشاشة تعرض النتيجة فقط، تذكّر خطأ ساوي!"
+                "الشاشة تعرض النتيجة فقط.",
+                "تذكّر خطأ ساوي!"
               ],
-              "audio": "L1-U1-1.4-s7-fb-b-sawi.mp3"
+              "audio": "L1-U1-1.4-s9-fb-b-sawi.mp3"
             },
             "image": "/art/props/prop_monitor.webp"
           },
@@ -750,11 +820,11 @@
             "text": "الماوس",
             "feedback": {
               "speaker": "sawi",
-              "text": "الماوس مُدخَل نختار به، لكنه لا يفكّر.",
+              "text": "الماوس نختار به، لكنه لا يفكّر.",
               "sentences": [
-                "الماوس مُدخَل نختار به، لكنه لا يفكّر."
+                "الماوس نختار به، لكنه لا يفكّر."
               ],
-              "audio": "L1-U1-1.4-s7-fb-c-sawi.mp3"
+              "audio": "L1-U1-1.4-s9-fb-c-sawi.mp3"
             },
             "image": "/art/props/prop_mouse.webp"
           }
@@ -762,11 +832,11 @@
       }
     },
     {
-      "id": "s8",
-      "number": 8,
+      "id": "s10",
+      "number": 10,
       "name": "اختبار سريع",
       "board": [
-        "L14-09"
+        "L14-s10"
       ],
       "template": "question",
       "background": {
@@ -781,18 +851,16 @@
             "رسمتَ رسمة جميلة.",
             "ماذا تفعل حتى لا تضيع؟"
           ],
-          "audio": "L1-U1-1.4-s8-01-sawi.mp3",
+          "audio": "L1-U1-1.4-s10-01-sawi.mp3",
           "readsPrompt": true
         }
       ],
-      "panelHeight": 400,
-      "panelTitleSize": 32,
       "column": {
-        "asset": "sawi_celebrate",
-        "alt": "ساوي يحتفل",
-        "height": 320,
-        "aspect": 0.7535,
-        "right": 81
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
       },
       "activity": "quiz",
       "quiz": {
@@ -805,11 +873,11 @@
             "correct": true,
             "feedback": {
               "speaker": "sawi",
-              "text": "الحفظ يرسل الرسمة إلى التخزين، فتبقى.",
+              "text": "الحفظ يرسل الرسمة إلى التخزين فتبقى.",
               "sentences": [
-                "الحفظ يرسل الرسمة إلى التخزين، فتبقى."
+                "الحفظ يرسل الرسمة إلى التخزين فتبقى."
               ],
-              "audio": "L1-U1-1.4-s8-fb-a-sawi.mp3",
+              "audio": "L1-U1-1.4-s10-fb-a-sawi.mp3",
               "title": "أحسنت!"
             }
           },
@@ -818,11 +886,12 @@
             "text": "أطفئ الجهاز بسرعة",
             "feedback": {
               "speaker": "sawi",
-              "text": "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ.",
+              "text": "الإطفاء قبل الحفظ يُضيّع الرسمة. تذكّر الوردة التي ضاعت.",
               "sentences": [
-                "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ."
+                "الإطفاء قبل الحفظ يُضيّع الرسمة.",
+                "تذكّر الوردة التي ضاعت."
               ],
-              "audio": "L1-U1-1.4-s8-fb-b-sawi.mp3"
+              "audio": "L1-U1-1.4-s10-fb-b-sawi.mp3"
             }
           },
           {
@@ -830,22 +899,204 @@
             "text": "أنظر إليها جيدًا",
             "feedback": {
               "speaker": "sawi",
-              "text": "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ.",
+              "text": "النظر لا يحفظها. الشاشة تعرض فقط.",
               "sentences": [
-                "تذكّر وردة سلمى: اختفت لأنها لم تُحفظ."
+                "النظر لا يحفظها.",
+                "الشاشة تعرض فقط."
               ],
-              "audio": "L1-U1-1.4-s8-fb-c-sawi.mp3"
+              "audio": "L1-U1-1.4-s10-fb-c-sawi.mp3"
             }
           }
         ]
       }
     },
     {
-      "id": "s9",
-      "number": 9,
-      "name": "مشروع الوحدة",
+      "id": "s11",
+      "number": 11,
+      "name": "اختبار سريع",
       "board": [
-        "L14-10"
+        "L14-s11"
+      ],
+      "template": "question",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "أين تبقى الصورة المحفوظة بعد إطفاء الجهاز؟",
+          "sentences": [
+            "أين تبقى الصورة المحفوظة بعد إطفاء الجهاز؟"
+          ],
+          "audio": "L1-U1-1.4-s11-01-sawi.mp3",
+          "readsPrompt": true
+        }
+      ],
+      "column": {
+        "asset": "sawi_curious",
+        "alt": "ساوي فضولي",
+        "height": 238,
+        "aspect": 0.9522,
+        "plate": true
+      },
+      "activity": "quiz",
+      "quiz": {
+        "prompt": "أين تبقى الصورة المحفوظة بعد إطفاء الجهاز؟",
+        "explore": false,
+        "options": [
+          {
+            "id": "a",
+            "text": "في التخزين",
+            "correct": true,
+            "feedback": {
+              "speaker": "sawi",
+              "text": "التخزين يحفظ الصورة حتى بعد الإطفاء.",
+              "sentences": [
+                "التخزين يحفظ الصورة حتى بعد الإطفاء."
+              ],
+              "audio": "L1-U1-1.4-s11-fb-a-sawi.mp3",
+              "title": "صحيح!"
+            },
+            "image": "/art/props/prop_storage.webp"
+          },
+          {
+            "id": "b",
+            "text": "على الشاشة",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "الشاشة تفرغ عند الإطفاء، فهي تعرض فقط.",
+              "sentences": [
+                "الشاشة تفرغ عند الإطفاء، فهي تعرض فقط."
+              ],
+              "audio": "L1-U1-1.4-s11-fb-b-sawi.mp3"
+            },
+            "image": "/art/props/prop_monitor.webp"
+          },
+          {
+            "id": "c",
+            "text": "في المُعالِج",
+            "feedback": {
+              "speaker": "sawi",
+              "text": "المُعالِج يفكّر ولا يحفظ. الحفظ عمل الخزانة.",
+              "sentences": [
+                "المُعالِج يفكّر ولا يحفظ.",
+                "الحفظ عمل الخزانة."
+              ],
+              "audio": "L1-U1-1.4-s11-fb-c-sawi.mp3"
+            },
+            "image": "/art/props/prop_process.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "number": 12,
+      "name": "مهمتك وحدك، من يفعل ماذا؟",
+      "board": [
+        "L14-s12"
+      ],
+      "template": "activity",
+      "background": {
+        "src": "/art/backgrounds/bg_noor_day.webp",
+        "blurPx": 7
+      },
+      "lines": [
+        {
+          "speaker": "sawi",
+          "text": "الآن بلا مساعدة! ضع كلّ بطاقة في صندوقها.",
+          "sentences": [
+            "الآن بلا مساعدة!",
+            "ضع كلّ بطاقة في صندوقها."
+          ],
+          "audio": "L1-U1-1.4-s12-01-sawi.mp3"
+        }
+      ],
+      "panelHeight": 480,
+      "column": {
+        "asset": "sawi_idle",
+        "alt": "ساوي",
+        "height": 320,
+        "aspect": 0.5434,
+        "right": 85
+      },
+      "activity": "sort",
+      "sort": {
+        "prompt": "مهمة جديدة!",
+        "look": "board",
+        "solo": {
+          "badge": "مهمتك وحدك",
+          "note": "بلا تلميحات"
+        },
+        "buckets": [
+          {
+            "id": "b1",
+            "title": "المُعالِج يفكّر"
+          },
+          {
+            "id": "b2",
+            "title": "التخزين يحفظ"
+          }
+        ],
+        "cards": [
+          {
+            "id": "c1",
+            "text": "جمع نقاط اللعبة بسرعة",
+            "bucket": "b1"
+          },
+          {
+            "id": "c2",
+            "text": "معرفة ماذا يفعل زرّ «العب»",
+            "bucket": "b1"
+          },
+          {
+            "id": "c3",
+            "text": "حل مسألة داخل اللعبة",
+            "bucket": "b1"
+          },
+          {
+            "id": "c4",
+            "text": "صورة العيد بعد إطفاء الجهاز",
+            "bucket": "b2"
+          },
+          {
+            "id": "c5",
+            "text": "قصة آدم صباح الغد",
+            "bucket": "b2"
+          },
+          {
+            "id": "c6",
+            "text": "رسمة سلمى بعد انقطاع الكهرباء",
+            "bucket": "b2"
+          }
+        ],
+        "success": {
+          "speaker": "sawi",
+          "text": "رائع! أصبحت تعرف عمل العقل وعمل الخزانة.",
+          "sentences": [
+            "رائع!",
+            "أصبحت تعرف عمل العقل وعمل الخزانة."
+          ],
+          "audio": "L1-U1-1.4-s12-ok-sawi.mp3"
+        },
+        "retry": {
+          "speaker": "sawi",
+          "text": "لم تنجح بعد. اسأل نفسك: هل هذا تفكير، أم حفظ؟",
+          "sentences": [
+            "لم تنجح بعد.",
+            "اسأل نفسك: هل هذا تفكير، أم حفظ؟"
+          ],
+          "audio": "L1-U1-1.4-s12-retry-sawi.mp3"
+        }
+      }
+    },
+    {
+      "id": "s13",
+      "number": 13,
+      "name": "نشاط بلا شاشة والواجب، لعبة انقطاع الكهرباء",
+      "board": [
+        "L14-s13"
       ],
       "template": "offscreen",
       "background": {
@@ -855,34 +1106,62 @@
       "lines": [
         {
           "speaker": "adam",
-          "text": "حان وقت المشروع!",
+          "text": "لعبة «انقطاع الكهرباء»!",
           "sentences": [
-            "حان وقت المشروع!"
+            "لعبة «انقطاع الكهرباء»!"
           ],
-          "audio": "L1-U1-1.4-s9-01-adam.mp3"
+          "audio": "L1-U1-1.4-s13-01-adam.mp3"
         },
         {
           "speaker": "adam",
-          "text": "خذ ورقة وارسم كمبيوترًا من خيالك. اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمُعالِج، والتخزين. ثم قارن رسمتك بجهاز حقيقي في بيتك.",
+          "text": "خذ صندوق أحذية أو أيّ علبة. هذا صندوقك، وهو الخزانة.",
           "sentences": [
-            "خذ ورقة وارسم كمبيوترًا من خيالك.",
-            "اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمُعالِج، والتخزين.",
-            "ثم قارن رسمتك بجهاز حقيقي في بيتك."
+            "خذ صندوق أحذية أو أيّ علبة.",
+            "هذا صندوقك، وهو الخزانة."
           ],
-          "audio": "L1-U1-1.4-s9-02-adam.mp3"
+          "audio": "L1-U1-1.4-s13-02-adam.mp3"
+        },
+        {
+          "speaker": "adam",
+          "text": "ارسم على ورقات صغيرة رسمات كثيرة.",
+          "sentences": [
+            "ارسم على ورقات صغيرة رسمات كثيرة."
+          ],
+          "audio": "L1-U1-1.4-s13-03-adam.mp3",
+          "part": 2,
+          "parts": 5
+        },
+        {
+          "speaker": "adam",
+          "text": "كلما قلت «احفظ»، ضع رسمة في الصندوق.",
+          "sentences": [
+            "كلما قلت «احفظ»، ضع رسمة في الصندوق."
+          ],
+          "audio": "L1-U1-1.4-s13-04-adam.mp3",
+          "part": 3,
+          "parts": 5
+        },
+        {
+          "speaker": "adam",
+          "text": "ثم يصيح أحد والديك: «انقطعت الكهرباء!» ويأخذ كلّ ما على الطاولة.",
+          "sentences": [
+            "ثم يصيح أحد والديك: «انقطعت الكهرباء!» ويأخذ كلّ ما على الطاولة."
+          ],
+          "audio": "L1-U1-1.4-s13-05-adam.mp3",
+          "part": 4,
+          "parts": 5
+        },
+        {
+          "speaker": "adam",
+          "text": "افتح الصندوق: ماذا بقي؟",
+          "sentences": [
+            "افتح الصندوق: ماذا بقي؟"
+          ],
+          "audio": "L1-U1-1.4-s13-06-adam.mp3",
+          "part": 5,
+          "parts": 5
         }
       ],
-      "boardBubbles": {
-        "0": {
-          "board": "L14-10",
-          "top": 110,
-          "right": 24,
-          "width": 356,
-          "fontSize": 22,
-          "tailRight": 160
-        }
-      },
-      "panelHeight": 480,
       "column": {
         "asset": "adam_confident",
         "alt": "آدم واثق",
@@ -891,51 +1170,58 @@
         "right": 131
       },
       "offscreen": {
-        "title": "مشروعك: كمبيوتر من خيالي",
+        "title": "انقطاع الكهرباء",
         "steps": [
-          "خذ ورقة وارسم كمبيوترًا من خيالك.",
-          "اكتب عليه أسماء أجزائه: الشاشة، ولوحة المفاتيح، والمُعالِج، والتخزين.",
-          "ثم قارن رسمتك بجهاز حقيقي في بيتك."
+          "خذ صندوق أحذية أو أيّ علبة.",
+          "هذا صندوقك، وهو الخزانة.",
+          "ارسم على ورقات صغيرة رسمات كثيرة.",
+          "كلما قلت «احفظ»، ضع رسمة في الصندوق.",
+          "ثم يصيح أحد والديك: «انقطعت الكهرباء!» ويأخذ كلّ ما على الطاولة.",
+          "افتح الصندوق: ماذا بقي؟"
         ],
         "stepAt": [
           1,
           2,
-          3
+          3,
+          4,
+          5,
+          6
         ],
-        "parentNote": "اطلبوا من طفلكم أن يشرح لكم رسمته. الشرح دليل على الفهم.",
+        "parentNote": "الصندوق هو التخزين، والطاولة هي الشاشة. شاركوا طفلكم بدور «انقطاع الكهرباء»، وأعيدوا إليه رسماته بعد اللعبة. اسألوه: «لماذا بقيت هذه الرسمات في الصندوق؟»",
+        "accountNote": "بعد النشاط: افتحوا لوحة «تساوي للأسرة»، ثم اضغطوا «حللناه معًا» واختاروا ملصقًا.",
         "panelFrom": 1,
-        "panelLines": 1
+        "panelLines": 5
       }
     },
     {
-      "id": "s10",
-      "number": 10,
-      "name": "ختام الوحدة والشارة",
+      "id": "s14",
+      "number": 14,
+      "name": "الختام",
       "board": [
-        "T4c-Badge"
+        "L14-s14"
       ],
       "template": "celebrate",
       "background": {
         "src": "/art/backgrounds/bg_noor_day.webp",
-        "blurPx": 7
+        "blurPx": 2,
+        "alt": "سلمى ترسم الوردة من جديد على وجه ساوي وتضغط «احفظ». ثم وجه ساوي عليه الوردة بعد أن عاد."
       },
       "lines": [
         {
-          "speaker": "sawi",
-          "text": "أنت الآن تعرف كيف أعمل: أستقبل، وأفكر، وأُخرج، وأحفظ. وتعرف لغتي السرّية!",
+          "speaker": "salma",
+          "text": "رسمتُ الوردة من جديد، وضغطتُ «احفظ» هذه المرة.",
           "sentences": [
-            "أنت الآن تعرف كيف أعمل: أستقبل، وأفكر، وأُخرج، وأحفظ.",
-            "وتعرف لغتي السرّية!"
+            "رسمتُ الوردة من جديد، وضغطتُ «احفظ» هذه المرة."
           ],
-          "audio": "L1-U1-1.4-s10-01-sawi.mp3"
+          "audio": "L1-U1-1.4-s14-01-salma.mp3"
         },
         {
-          "speaker": "salma-adam",
-          "text": "مبروك يا مستكشف الكمبيوتر!",
+          "speaker": "sawi",
+          "text": "انطفأتُ وعدتُ، والوردة بقيت على وجهي!",
           "sentences": [
-            "مبروك يا مستكشف الكمبيوتر!"
+            "انطفأتُ وعدتُ، والوردة بقيت على وجهي!"
           ],
-          "audio": "L1-U1-1.4-s10-02-salma-adam.mp3"
+          "audio": "L1-U1-1.4-s14-02-sawi.mp3"
         }
       ],
       "panelHeight": 480,
@@ -943,61 +1229,47 @@
         "asset": "sawi_celebrate",
         "alt": "ساوي يحتفل",
         "height": 320,
-        "aspect": 0.7535
+        "aspect": 0.7535,
+        "right": 81
       },
       "closing": {
-        "summary": "أنت الآن تعرف كيف يعمل الكمبيوتر: يستقبل، ويعالج، ويُخرج، ويحفظ.",
+        "summary": null,
         "celebrate": {
           "title": "أحسنت يا مستكشف!",
-          "chip": "حصلت على نجمة الدرس الرابع",
-          "badge": {
-            "name": "مستكشف الكمبيوتر",
-            "image": {
-              "src": "/art/props/badge_explorer.webp",
-              "alt": "شارة مستكشف الكمبيوتر"
-            },
-            "stars": 4,
-            "line": [
-              "جمعت نجوم الوحدة كلها،",
-              "وهذه شارتك"
-            ]
-          }
+          "chip": "حصلت على نجمة الدرس الرابع"
         }
       }
     },
     {
-      "id": "s11",
-      "number": 11,
-      "name": "مهمتك يا مستكشف",
+      "id": "s15",
+      "number": 15,
+      "name": "الختام",
       "board": [
-        "T4b-Next-Mission"
+        "L14-s14"
       ],
-      "template": "unit-closing",
+      "template": "closing",
       "background": {
         "src": "/art/backgrounds/bg_noor_day.webp",
-        "blurPx": 7
+        "blurPx": 2,
+        "alt": "سلمى ترسم الوردة من جديد على وجه ساوي وتضغط «احفظ». ثم وجه ساوي عليه الوردة بعد أن عاد."
       },
       "lines": [
         {
-          "speaker": "noor",
-          "text": "والآن استرح قليلًا. اخرج والعب،",
+          "speaker": "sawi",
+          "text": "لكن سؤالًا يحيّرني: من أعطى المُعالِج أوامره؟ من علّمني أن أرسم الوردة؟",
           "sentences": [
-            "والآن استرح قليلًا.",
-            "اخرج والعب،"
+            "لكن سؤالًا يحيّرني: من أعطى المُعالِج أوامره؟",
+            "من علّمني أن أرسم الوردة؟"
           ],
-          "audio": "L1-U1-1.4-s11-01-noor.mp3",
-          "part": 1,
-          "parts": 2
+          "audio": "L1-U1-1.4-s15-01-sawi.mp3"
         },
         {
           "speaker": "noor",
-          "text": "ثم عُد إلينا في الوحدة القادمة.",
+          "text": "سنعرف ذلك في الدرس القادم.",
           "sentences": [
-            "ثم عُد إلينا في الوحدة القادمة."
+            "سنعرف ذلك في الدرس القادم."
           ],
-          "audio": "L1-U1-1.4-s11-02-noor.mp3",
-          "part": 2,
-          "parts": 2
+          "audio": "L1-U1-1.4-s15-02-noor.mp3"
         },
         {
           "speaker": "sawi",
@@ -1006,7 +1278,7 @@
             "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه.",
             "ثم افتحه من جديد وتأكد أنه بقي."
           ],
-          "audio": "L1-U1-1.4-s11-mission-sawi.mp3"
+          "audio": "L1-U1-1.4-s15-03-sawi.mp3"
         }
       ],
       "panelHeight": 480,
@@ -1019,17 +1291,20 @@
       },
       "closing": {
         "summary": null,
-        "mission": {
+        "next": {
           "title": "مهمتك يا مستكشف",
-          "text": "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه. ثم افتحه من جديد وتأكد أنه بقي.",
-          "line": 2
+          "why": "حين ترسم أو تكتب على جهاز في بيتك، اضغط «احفظ» قبل أن تغلقه. ثم افتحه من جديد وتأكد أنه بقي.",
+          "label": "في الدرس القادم",
+          "teaser": "لكن سؤالًا يحيّرني: من أعطى المُعالِج أوامره؟ من علّمني أن أرسم الوردة؟",
+          "from": 0,
+          "missionLine": 2
         }
       }
     }
   ],
   "offScreen": {
-    "slide": "s9",
-    "title": "مشروعك: كمبيوتر من خيالي",
-    "parentNote": "اطلبوا من طفلكم أن يشرح لكم رسمته. الشرح دليل على الفهم."
+    "slide": "s13",
+    "title": "انقطاع الكهرباء",
+    "parentNote": "الصندوق هو التخزين، والطاولة هي الشاشة. شاركوا طفلكم بدور «انقطاع الكهرباء»، وأعيدوا إليه رسماته بعد اللعبة. اسألوه: «لماذا بقيت هذه الرسمات في الصندوق؟»"
   }
 }

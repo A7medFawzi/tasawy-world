@@ -186,7 +186,7 @@ export function parseLessonScripts(markdown) {
         }
       } else if (block === 'cards') {
         const cm = item.match(/^(.+?):\s*(.+?)\.?$/);
-        if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«|»$/g, '').trim()) });
+        if (cm) slide.cards.push({ bucket: cm[1].trim(), items: cm[2].split('، ').map((s) => s.replace(/^«(.*)»([.]?)$/, '$1$2').trim()) });
       } else if (block === 'rows') {
         // «حيوان: «فيل»، «قرد»، …»: one row of word cards for the builder (3.3 s5).
         const rm = item.match(/^(.+?):\s*(.+?)\.?$/);
@@ -349,7 +349,7 @@ export function parseLessonScripts(markdown) {
       continue;
     }
     // «البطاقات» or «البطاقات (جديدة، …)»
-    if (key === 'البطاقات' || /^البطاقات \(/.test(key)) {
+    if (key === 'البطاقات' || /^البطاقات( الجديدة)? \(/.test(key)) {
       slide.cards = [];
       block = 'cards';
       continue;

@@ -58,7 +58,7 @@ for (const [id, slide, idea, step, name] of [
   ['L1-U1-1.1', 's13', 'حان وقت المغامرة!', 'تجوّل في بيتك', 'نشاط بلا شاشة والواجب، صياد الكمبيوتر'],
   ['L1-U1-1.2', 's13', 'العب مع أحد والديك!', 'هو يقول أمرًا', 'نشاط بلا شاشة والواجب، أنا الكمبيوتر'],
   ['L1-U1-1.3', 's13', 'خذ ورقة مربعات.', 'يكتب أحد والديك', 'نشاط بلا شاشة والواجب، رسائل سرية بالمربعات'],
-  ['L1-U1-1.4', 's9', 'حان وقت المشروع!', 'خذ ورقة وارسم', 'مشروع الوحدة'],
+  ['L1-U1-1.4', 's13', 'لعبة «انقطاع الكهرباء»!', 'خذ صندوق', 'نشاط بلا شاشة والواجب، لعبة انقطاع الكهرباء'],
 ] as const) {
   test(`off-screen ${id}: «${idea}» in the bubble first, then the steps in the panel`, async ({ page }) => {
     await page.addInitScript(() => {
@@ -87,7 +87,7 @@ for (const [id, slide, idea, step, name] of [
 }
 
 test('sort cards carry icon tiles (1.4)', async ({ page }) => {
-  await openAt(page, 'L1-U1-1.4', 's6');
+  await openAt(page, 'L1-U1-1.4', 's7');
   await expect(page.locator('[data-icon] svg')).toHaveCount(6);
 });
 

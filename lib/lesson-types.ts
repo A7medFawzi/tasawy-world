@@ -70,6 +70,8 @@ export interface PanelItem {
 }
 
 export interface Panel {
+  /** feature: a mark beside the picture («صورة شاشة ساوي فارغة، وبجانبها علامة سؤال»). */
+  mark?: string;
   layout: 'flow' | 'cards' | 'body' | 'feature' | 'network' | 'boxes' | 'statement' | 'checks' | 'donut' | 'rules' | 'keyboard' | 'bin' | 'faces' | 'guess' | 'mix' | 'word' | 'grid' | 'sequence' | 'term' | 'tree' | 'condition' | 'repeat' | 'worked' | 'detective' | 'pixels' | 'pixelrows';
   /** pixelrows (1.3 s6): a small grid of lamps, row r lit by the item with index r. */
   pixelRows?: number[][];
@@ -80,7 +82,7 @@ export interface Panel {
   answer?: Line;
   /** detective (T2-Detective-L11): faded pictures that light up one by one while the answer is read. */
   /** A step is a prop picture, or (L13) a magnifier over a small grid of squares. */
-  steps?: { image?: string; lens?: number[][]; alt: string }[];
+  steps?: { image?: string; after?: string; lens?: number[][]; alt: string }[];
   title?: string;
   items?: PanelItem[];
   groups?: { label: string; tone?: Tone; icon?: string; at: number; items: PanelItem[] }[];

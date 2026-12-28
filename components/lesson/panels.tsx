@@ -85,6 +85,8 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                 {step.image ? (
                   <span className={styles.stepPicture} data-lit={solved || i < lit || undefined}>
                     <img src={propSrc(step.image)} alt={step.alt} draggable={false} />
+                    {/* the same frame with the change the answer makes, laid exactly over it */}
+                    {step.after && <img className={styles.stepAfter} src={propSrc(step.after)} alt="" draggable={false} />}
                   </span>
                 ) : (
                   // T2-Detective-L13: a magnifier over the screen's small squares
@@ -134,7 +136,17 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
     case 'flow':
       return (
         <div className={styles.explain}>
-          {panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>}
+          {panel.badge ? (
+            <div className={styles.kindRow}>
+              <span className={styles.kindChip} data-kind="worked">
+                <LineIcon name="check" size={18} />
+                {panel.badge}
+              </span>
+              <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>
+            </div>
+          ) : (
+            panel.title && <h2 className={styles.panelTitle}>{ltr(panel.title)}</h2>
+          )}
           <div className={styles.flow} data-plain={panel.plain || undefined}>
             {items.map((it, i) => (
               <FlowItem key={i} item={it} index={i} last={i === items.length - 1} on={on(it.at)} numbered={panel.numbered} plain={panel.plain} />
@@ -319,9 +331,15 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
           <div className={styles.feature}>
             {panel.image && (
               <span className={styles.featureImage}>
-                <img src={propSrc(panel.image)} alt="" />
+                <img src={panel.image.startsWith('prop_') ? propSrc(panel.image) : characterSrc(panel.image)} alt="" />
               </span>
             )}
+            {panel.mark && (
+              <span className={styles.featureMark} aria-hidden="true">
+                {panel.mark}
+              </span>
+            )}
+            {items.length > 0 && (
             <ul className={styles.featureList}>
               {items.map((it, i) => (
                 <Appear key={i} as="li" on={on(it.at)} className={it.image?.startsWith('icon:') ? styles.featureItem : undefined}>
@@ -334,6 +352,7 @@ export function ExplainPanel({ panel, reached, all, solved = false, lit = 0, onS
                 </Appear>
               ))}
             </ul>
+            )}
           </div>
         </div>
       );
