@@ -722,14 +722,14 @@
     {
       "id": "s10",
       "number": 10,
-      "name": "ختام الوحدة والشارة",
+      "name": "بطاقة الطفل على باب المكتبة",
       "board": [
-        "T4c-Badge"
+        "L24-10"
       ],
-      "template": "celebrate",
+      "template": "scene",
       "background": {
         "src": "/art/backgrounds/bg_library.webp",
-        "blurPx": 7
+        "blurPx": 1
       },
       "lines": [
         {
@@ -748,14 +748,70 @@
             "بطاقتك معلقة على باب مكتبة الحيّ!"
           ],
           "audio": "L1-U2-2.4-s10-02-sawi.mp3"
+        }
+      ],
+      "cast": [
+        {
+          "asset": "adam_celebrate",
+          "alt": "آدم يحتفل",
+          "height": 350,
+          "aspect": 0.4813,
+          "right": 912,
+          "bottom": 30
         },
+        {
+          "asset": "salma_celebrate",
+          "alt": "سلمى فرحانة",
+          "height": 350,
+          "aspect": 0.5784,
+          "right": 748,
+          "bottom": 30
+        },
+        {
+          "asset": "keeper_welcome",
+          "alt": "العم فهيم يلوّح مرحبًا",
+          "height": 380,
+          "aspect": 0.614,
+          "right": 285,
+          "bottom": 30
+        },
+        {
+          "asset": "sawi_celebrate",
+          "alt": "ساوي يحتفل",
+          "height": 320,
+          "aspect": 0.7535,
+          "right": 24,
+          "bottom": 30
+        }
+      ],
+      "doorCard": {
+        "left": 538,
+        "top": 342,
+        "width": 196,
+        "height": 105,
+        "text": "أهلًا بك يا ساوي في حيّ المستكشفين!"
+      }
+    },
+    {
+      "id": "s11",
+      "number": 11,
+      "name": "ختام الوحدة والشارة",
+      "board": [
+        "T4c-Badge"
+      ],
+      "template": "celebrate",
+      "background": {
+        "src": "/art/backgrounds/bg_library.webp",
+        "blurPx": 7
+      },
+      "lines": [
         {
           "speaker": "adam-salma",
           "text": "مبروك يا مستخدم ماهر!",
           "sentences": [
             "مبروك يا مستخدم ماهر!"
           ],
-          "audio": "L1-U2-2.4-s10-03-adam-salma.mp3"
+          "audio": "L1-U2-2.4-s11-01-adam-salma.mp3"
         }
       ],
       "panelHeight": 480,
@@ -786,8 +842,8 @@
       }
     },
     {
-      "id": "s11",
-      "number": 11,
+      "id": "s12",
+      "number": 12,
       "name": "مهمتك يا مستكشف",
       "board": [
         "T4b-Next-Mission"
@@ -804,7 +860,7 @@
           "sentences": [
             "وفي تلك اللحظة اهتزّ جهاز سلمى برسالة."
           ],
-          "audio": "L1-U2-2.4-s11-01-narrator.mp3"
+          "audio": "L1-U2-2.4-s12-01-narrator.mp3"
         },
         {
           "speaker": "salma",
@@ -813,7 +869,7 @@
             "رسالة من شخص لا أعرفه!",
             "هل رأى بطاقتنا؟"
           ],
-          "audio": "L1-U2-2.4-s11-02-salma.mp3"
+          "audio": "L1-U2-2.4-s12-02-salma.mp3"
         },
         {
           "speaker": "sawi",
@@ -822,7 +878,7 @@
             "لا نفتحها الآن.",
             "هيّا نسأل الجدة نور!"
           ],
-          "audio": "L1-U2-2.4-s11-03-sawi.mp3"
+          "audio": "L1-U2-2.4-s12-03-sawi.mp3"
         },
         {
           "speaker": "sawi",
@@ -831,7 +887,7 @@
             "فكّر في رسمة تحبها: ما الاسم الواضح الذي تحفظها به حتى تجدها بعد شهر؟",
             "قل الاسم لأحد أهلك."
           ],
-          "audio": "L1-U2-2.4-s11-mission-sawi.mp3"
+          "audio": "L1-U2-2.4-s12-mission-sawi.mp3"
         }
       ],
       "panelHeight": 480,

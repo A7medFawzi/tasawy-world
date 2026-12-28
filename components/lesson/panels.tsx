@@ -1962,7 +1962,7 @@ export function DoorCard({ box, text }: { box: { left: number; top: number; widt
   const [card, setCard] = useState<{ image: string; from?: string } | null>(null);
   useEffect(() => setCard(savedCard()), []);
   return (
-    <div className={styles.doorCard} data-drawn={card ? true : undefined} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
+    <div className={styles.doorCard} data-obstacle="" data-drawn={card ? true : undefined} style={box} aria-label="بطاقة الترحيب على باب المكتبة" role="img">
       {card && <img src={card.image} alt="" />}
       {text && <span className={styles.doorCardText}>{text}</span>}
       <span className={styles.doorCardFrom}>

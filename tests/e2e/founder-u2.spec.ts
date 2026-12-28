@@ -140,7 +140,7 @@ test('2.4 save: the on-screen keyboard types the file name, and the card is save
 });
 
 test('the last lesson of Unit 2 ends on the badge slide (board T4c-Badge)', async ({ page }) => {
-  await openAt(page, 'L1-U2-2.4', 's10');
+  await openAt(page, 'L1-U2-2.4', 's11');
   await expect(page.getByRole('heading', { name: 'أحسنت يا مستكشف!' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'شارة مستخدم ماهر' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'اطبع شارتك' })).toBeVisible();

@@ -12,7 +12,7 @@ interface Entry {
 const assets = map.assets as Record<string, Entry>;
 
 /** Fixed heights so scale never changes (CLAUDE.md §8); same rule as scripts/import-lessons.mjs. */
-export const STANDING_HEIGHT: Record<string, number> = { sawi: 320, salma: 350, adam: 350, noor: 380 };
+export const STANDING_HEIGHT: Record<string, number> = { sawi: 320, salma: 350, adam: 350, noor: 380, keeper: 380 };
 export const PLATE = { size: 260, image: 238, right: 72, bottom: 30 } as const;
 /** Character column x 900–1256; feet on y 690 (bottom 30). */
 export const COLUMN = { left: 900, right: 1256, feet: 690 } as const;

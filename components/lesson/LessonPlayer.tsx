@@ -476,6 +476,7 @@ function SlideView({
     return shell(
       <>
         {background}
+        {slide.doorCard && <DoorCard box={slide.doorCard} text={slide.doorCard.text ?? null} />}
         {cast.map((c) => (
           <CharacterFigure
             key={who(c.asset)}

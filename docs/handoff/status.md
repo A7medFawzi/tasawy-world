@@ -235,4 +235,4 @@ Rule for the next lessons: a card that stands for a physical object needs its pi
 
 ## Badge slides, 27 Dec 2026
 - Built unit-end lessons (1.4 standing for 1.5, 2.4, 3.5 standing for 3.7, 4.5): badge slide is T4c-Badge, the mission has its own slide (T4b-Next-Mission, no teaser).
-- 2.4: T4c covers the library door, so the child's card no longer shows there. Open for the founder.
+- 2.4 now closes in three slides (PR 53): the card on the library door (scene), the badge, the mission.

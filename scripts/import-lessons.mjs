@@ -143,7 +143,7 @@ function byText(table, text, where) {
 
 /* ---------- characters: fixed heights so scale never changes (CLAUDE.md §8) ---------- */
 const CHARACTERS = JSON.parse(fs.readFileSync(path.join(root, 'content/characters/map.json'), 'utf8')).assets;
-const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 380 };
+const STANDING_HEIGHT = { sawi: 320, salma: 350, adam: 350, noor: 380, keeper: 380 };
 const PLATE_HEIGHT = 238;
 function figure(c) {
   const meta = CHARACTERS[c.asset];
@@ -394,8 +394,9 @@ function applyMissions() {
 // A unit's last lesson not rebuilt yet: the badge slide (board T4c-Badge), then the mission on its
 // own slide (T4b-Next-Mission, no teaser). Where the built lesson's closing matches the scripts'
 // badge lesson, the two slides take their lines from it; 1.4 and 3.5 stand in for 1.5 and 3.7
-// until those are built, so their own lines are split the same way.
-const BADGE_LESSONS = { '1.4': {}, '2.4': { badge: 14, mission: 15 }, '3.5': {}, '4.5': { badge: 13, mission: 15 } };
+// until those are built, so their own lines are split the same way. 2.4 first shows the child's card
+// on the library door (a scene with no panel).
+const BADGE_LESSONS = { '1.4': {}, '2.4': { card: 14, badge: 15, mission: 16 }, '3.5': {}, '4.5': { badge: 13, mission: 15 } };
 
 function splitBadge(number) {
   const unit = Number(number.split('.')[0]);
@@ -437,14 +438,37 @@ function splitBadge(number) {
   const rows = (where) => SCREEN_TEXTS.filter((r) => r.board === 'L00-s01' && r.where === where).map((r) => ((r.used = true), r.text));
   const background = { ...old.background, blurPx: 7 };
   const common = { ...(old.station ? { station: old.station } : {}), background };
+  // the card's scene takes the badge slide's place, and the badge moves one on
+  const oldCard = lesson.slides.find((s) => s.doorCard);
+  const place = source.card ? (oldCard ?? old) : old;
+  const card = source.card && {
+    id: place.id,
+    number: place.number,
+    name: 'بطاقة الطفل على باب المكتبة',
+    board: ['L24-10'],
+    template: 'scene',
+    ...(old.station ? { station: old.station } : {}),
+    background: { ...old.background, blurPx: 1 },
+    lines: remade(place.id, fromDoc(source.card)),
+    // the friends left of the door, the keeper who hung the card and Sawi right of it
+    cast: [
+      { asset: 'adam_celebrate', right: 912 },
+      { asset: 'salma_celebrate', right: 748 },
+      { asset: 'keeper_welcome', right: 285 },
+      { asset: 'sawi_celebrate', right: 24 },
+    ].map(({ right, ...c }) => ({ ...figure(c), right, bottom: 30 })),
+    doorCard: (oldCard ?? old.unitClosing).doorCard,
+  };
+  const badgeNumber = place.number + (card ? 1 : 0);
+  const badgeId = card ? `s${badgeNumber}` : old.id;
   const badge = {
-    id: old.id,
-    number: old.number,
-    name: old.name,
+    id: badgeId,
+    number: badgeNumber,
+    name: 'ختام الوحدة والشارة',
     board: ['T4c-Badge'],
     template: 'celebrate',
     ...common,
-    lines: remade(old.id, badgeLines),
+    lines: remade(badgeId, badgeLines),
     panelHeight: 480,
     column: figure({ asset: 'sawi_celebrate' }),
     closing: {
@@ -474,7 +498,9 @@ function splitBadge(number) {
     column: figure({ asset: 'sawi_happy' }),
     closing: { summary: null, mission: { title: MISSION_TITLE, text: lines[at].text, line: at } },
   };
-  lesson.slides = lesson.slides.filter((s) => s !== oldMission).map((s) => (s === old ? badge : s));
+  lesson.slides = lesson.slides
+    .filter((s) => s !== oldMission && !(oldCard && s === old))
+    .flatMap((s) => (s === (oldCard ?? old) ? (card ? [card, badge] : [badge]) : [s]));
   lesson.slides.splice(lesson.slides.indexOf(before === old ? badge : before) + 1, 0, mission);
   writeLesson(file, lesson);
 }

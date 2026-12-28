@@ -535,6 +535,8 @@ export interface Slide {
   /** Board L45-09b: the level closing without a certificate (set on the slide the player shows when not all lessons are done). */
   lockedClosing?: { title: string; line: string };
   /** Board L45-08: the unit badge card placed in a scene (design px). */
+  /** 2.4: the child's card on the library door, part of the scene (design px). */
+  doorCard?: { left: number; top: number; width: number; height: number; text?: string };
   badgeCard?: { left: number; top: number; width: number };
   unitClosing?: {
     summary: string | null;

@@ -19,9 +19,9 @@ describe('quoting helpers', () => {
 });
 
 describe('lesson scripts', () => {
-  it('finds all 21 Level 1 lessons, each of 13 to 15 slides', () => {
+  it('finds all 21 Level 1 lessons, each of 13 to 16 slides', () => {
     expect(lessons).toHaveLength(21);
-    for (const l of lessons) expect([13, 14, 15]).toContain(l.slides.length);
+    for (const l of lessons) expect([13, 14, 15, 16]).toContain(l.slides.length);
   });
   it('reads a slide heading that ends with its station', () => {
     const l = lesson('1.1');
